@@ -321,7 +321,7 @@ const ShareModal: React.FC<ShareModalProps> = ({
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/70 backdrop-blur-sm px-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/70 px-4"
             onClick={onClose}
         >
             <div

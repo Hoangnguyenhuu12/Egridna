@@ -20,7 +20,7 @@ export const PALETTE: PaletteColor[] = [
     { key: 'green', name: 'Green', value: '#15803d', dark: '#4ade80' },
     { key: 'teal', name: 'Teal', value: '#0f766e', dark: '#2dd4bf' },
     { key: 'cyan', name: 'Cyan', value: '#0e7490', dark: '#22d3ee' },
-    { key: 'blue', name: 'Blue', value: '#1d4ed8', dark: '#60a5fa' },
+    { key: 'blue', name: 'Blue', value: '#404040', dark: '#a3a3a3' },
     { key: 'indigo', name: 'Indigo', value: '#4338ca', dark: '#818cf8' },
     { key: 'purple', name: 'Purple', value: '#7e22ce', dark: '#c084fc' },
     { key: 'pink', name: 'Pink', value: '#be185d', dark: '#f472b6' },
@@ -84,7 +84,7 @@ export const ACCENT = {
     // Tints of the card surface (SURFACE.card), for "done" states. In dark
     // mode the tint is mixed into the lifted gray so warm hues stay clean.
     surface:
-        'bg-[color:color-mix(in_srgb,var(--accent-light)_7%,white)] dark:bg-[color:color-mix(in_srgb,var(--accent-dark)_6%,rgb(55_65_81))]',
+        'bg-[color:color-mix(in_srgb,var(--accent-light)_7%,white)] dark:bg-[color:color-mix(in_srgb,var(--accent-dark)_6%,rgb(23_23_23))]',
     surfaceStrong:
         'bg-[color:color-mix(in_srgb,var(--accent-light)_14%,white)] dark:bg-black/15',
     // A footer or inset strip: tinted in light mode, neutral in dark mode.
@@ -96,7 +96,7 @@ export const ACCENT = {
 export const SURFACE = {
     // A hairline outline so cards separate from the page in both modes. It
     // is a ring, so it adds no layout width.
-    outline: 'ring-1 ring-gray-900/[0.06] dark:ring-white/10',
-    card: 'bg-white dark:bg-gray-700 ring-1 ring-gray-900/[0.06] dark:ring-white/10',
-    inset: 'bg-gray-100 dark:bg-gray-800/70',
+    outline: 'ring-1 ring-gray-200 dark:ring-gray-700',
+    card: 'bg-white dark:bg-gray-800 ring-1 ring-gray-200 dark:ring-gray-700',
+    inset: 'bg-gray-50 dark:bg-gray-800/70',
 };

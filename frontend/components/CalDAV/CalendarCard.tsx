@@ -70,7 +70,7 @@ const CalendarCard: React.FC<CalendarCardProps> = ({
                         <div
                             className="w-4 h-4 rounded-full border-2 border-gray-300 dark:border-gray-600"
                             style={{
-                                backgroundColor: calendar.color || '#3b82f6',
+                                backgroundColor: calendar.color || '#404040',
                             }}
                         />
                         <h4 className="text-lg font-semibold text-gray-900 dark:text-white">

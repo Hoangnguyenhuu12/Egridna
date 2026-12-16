@@ -487,6 +487,8 @@ async function eraseUserAccount(userId, { beforeErase } = {}) {
     for (const [baseDir, file] of filesToDelete) {
         await unlinkWithin(baseDir, file);
     }
+    // Egridna: uploaded page backgrounds go with the account.
+    await require('../modules/users/backgrounds').removeAllFor(userId);
 
     return true;
 }

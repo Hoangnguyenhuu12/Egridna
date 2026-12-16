@@ -55,13 +55,10 @@ describe('SidebarTab', () => {
         ).toBeInTheDocument();
     });
 
-    it('offers the Access row to admins only', () => {
-        const { unmount } = renderTab();
-        expect(screen.queryByText('Access')).toBeNull();
-        unmount();
-
+    // Egridna is for one person: no Access row, even for an admin.
+    it('never offers the Access row', () => {
         renderTab({ isAdmin: true });
-        expect(screen.getByText('Access')).toBeInTheDocument();
+        expect(screen.queryByText('Access')).toBeNull();
     });
 
     it('passes a switch click on as the item key', () => {

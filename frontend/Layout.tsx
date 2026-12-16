@@ -41,6 +41,8 @@ import {
     CONTENT_BACKGROUND_OVERLAY,
     contentBackgroundUrl,
     findContentBackground,
+    isUploadedBackground,
+    uploadedBackgroundPath,
 } from './constants/contentBackgrounds';
 
 interface LayoutProps {
@@ -134,9 +136,16 @@ const Layout: React.FC<LayoutProps> = ({
             hasLoaded: hasTagsLoaded,
         },
     } = useStore();
-    const contentBackground = findContentBackground(
-        useStore((state) => state.userSettingsStore.contentBackground)
+    const contentBackgroundId = useStore(
+        (state) => state.userSettingsStore.contentBackground
     );
+    const contentBackground = findContentBackground(contentBackgroundId);
+    // Egridna: a picture the user uploaded has no photographer to credit.
+    const contentBackgroundImage = contentBackground
+        ? contentBackgroundUrl(contentBackground)
+        : isUploadedBackground(contentBackgroundId)
+          ? getApiPath(uploadedBackgroundPath(contentBackgroundId as string))
+          : null;
 
     // A Focus pointing at a deleted area or project, or at a project that
     // left its area, is cleared once the lists it needs are loaded.
@@ -426,13 +435,13 @@ const Layout: React.FC<LayoutProps> = ({
     // 64px down, where fixed overlays (modals, toasts, search) expect it.
     // The page background photo sits behind both the top bar and the page,
     // so the bar reads as part of the panel.
-    const background = contentBackground ? (
+    const background = contentBackgroundImage ? (
         <>
             <div
                 aria-hidden="true"
                 className="absolute inset-0 bg-cover bg-center"
                 style={{
-                    backgroundImage: `url(${contentBackgroundUrl(contentBackground)})`,
+                    backgroundImage: `url(${contentBackgroundImage})`,
                 }}
                 data-testid="content-background"
             />
@@ -440,10 +449,12 @@ const Layout: React.FC<LayoutProps> = ({
                 aria-hidden="true"
                 className={`absolute inset-0 ${CONTENT_BACKGROUND_OVERLAY}`}
             />
-            <PhotoCredit
-                background={contentBackground}
-                className="absolute bottom-3 left-3"
-            />
+            {contentBackground && (
+                <PhotoCredit
+                    background={contentBackground}
+                    className="absolute bottom-3 left-3"
+                />
+            )}
         </>
     ) : null;
 
@@ -475,7 +486,7 @@ const Layout: React.FC<LayoutProps> = ({
                 <div
                     className={`transition-all duration-300 ease-in-out ${mainContentMarginLeft} h-screen flex flex-col sm:p-2 sm:pl-0`}
                 >
-                    <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 pt-[env(safe-area-inset-top)] sm:rounded-2xl sm:shadow-sm sm:pt-0">
+                    <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden bg-white dark:bg-black text-gray-900 dark:text-gray-100 pt-[env(safe-area-inset-top)] sm:rounded-2xl sm:ring-1 sm:ring-gray-200 dark:sm:ring-gray-800 sm:pt-0">
                         {background}
                         <Navbar
                             transparent={!!background}

@@ -6,7 +6,7 @@ module.exports = (
     _i18n,
     { name, email, pageUrl, appVersion, message, url }
 ) => ({
-    subject: `[tududi feedback] ${name || email}`,
+    subject: `[Egridna feedback] ${name || email}`,
     text: [
         `From: ${name ? `${name} <${email}>` : email}`,
         pageUrl && `Page: ${pageUrl}`,

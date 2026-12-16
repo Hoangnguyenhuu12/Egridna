@@ -145,7 +145,7 @@ const Register: React.FC = () => {
 
     if (loading) {
         return (
-            <div className="bg-gray-100 dark:bg-gray-900 min-h-screen flex items-center justify-center">
+            <div className="bg-white dark:bg-black min-h-screen flex items-center justify-center">
                 <div className="text-gray-600 dark:text-gray-400">
                     {t('common.loading', 'Loading...')}
                 </div>
@@ -171,7 +171,7 @@ const Register: React.FC = () => {
                     </div>
                 </nav>
 
-                <div className="bg-gray-100 dark:bg-gray-900 min-h-screen px-4 pt-16 flex items-center justify-center">
+                <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
                     <div className="w-full max-w-2xl text-center">
                         <h2 className="text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-4">
                             {t(
@@ -215,7 +215,7 @@ const Register: React.FC = () => {
                     </div>
                 </nav>
 
-                <div className="bg-gray-100 dark:bg-gray-900 min-h-screen px-4 pt-16 flex items-center justify-center">
+                <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
                     <div className="w-full max-w-md text-center">
                         <h2 className="text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-4">
                             {t(
@@ -260,7 +260,7 @@ const Register: React.FC = () => {
                 </nav>
 
                 {/* Main Content */}
-                <div className="bg-gray-100 dark:bg-gray-900 min-h-screen px-4 pt-16 flex items-center justify-center">
+                <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
                     <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
                         {/* Left side - Success Message */}
                         <div className="w-full lg:w-auto flex flex-col items-center">
@@ -304,9 +304,9 @@ const Register: React.FC = () => {
                         {/* Right side - Graphic */}
                         <div className="hidden lg:flex items-center justify-center">
                             <img
-                                src={getAssetPath('login-gfx.png')}
+                                src={getAssetPath('brand/egridna-mark.png')}
                                 alt="Registration illustration"
-                                className="max-w-md w-full h-auto"
+                                className="max-w-xs w-full h-auto dark:invert"
                             />
                         </div>
                     </div>
@@ -333,7 +333,7 @@ const Register: React.FC = () => {
             </nav>
 
             {/* Main Content */}
-            <div className="bg-gray-100 dark:bg-gray-900 min-h-screen px-4 pt-16 flex items-center justify-center">
+            <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
                 <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
                     {/* Left side - Register Form */}
                     <div className="w-full lg:w-auto flex flex-col items-center">
@@ -472,9 +472,9 @@ const Register: React.FC = () => {
                     {/* Right side - Graphic */}
                     <div className="hidden lg:flex items-center justify-center">
                         <img
-                            src={getAssetPath('login-gfx.png')}
+                            src={getAssetPath('brand/egridna-mark.png')}
                             alt="Registration illustration"
-                            className="max-w-md w-full h-auto"
+                            className="max-w-xs w-full h-auto dark:invert"
                         />
                     </div>
                 </div>

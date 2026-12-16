@@ -12,6 +12,12 @@ jest.mock('react-i18next', () => {
     return { useTranslation: () => value };
 });
 
+// The uploaded-pictures row talks to the server; it has its own test.
+jest.mock('../UploadedBackgroundsRow', () => ({
+    __esModule: true,
+    default: () => <div data-testid="uploaded-backgrounds" />,
+}));
+
 const renderTab = (contentBackground: string | null) => {
     const onContentBackgroundChange = jest.fn();
     render(
@@ -36,6 +42,7 @@ describe('AppearanceTab background', () => {
         renderTab(null);
 
         expect(cards()).toHaveLength(CONTENT_BACKGROUNDS.length + 1);
+        expect(screen.getByTestId('uploaded-backgrounds')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'None' })).toHaveAttribute(
             'aria-pressed',
             'true'
@@ -65,5 +72,22 @@ describe('AppearanceTab background', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'None' }));
         expect(onContentBackgroundChange).toHaveBeenLastCalledWith(null);
+    });
+});
+
+describe('AppearanceTab themes', () => {
+    it('groups every photo under one of the four themes', () => {
+        renderTab(null);
+
+        for (const category of ['nature', 'city', 'minimal', 'abstract']) {
+            expect(
+                screen.getByTestId(`content-background-category-${category}`)
+            ).toBeInTheDocument();
+        }
+        expect(
+            within(
+                screen.getByTestId('content-background-category-city')
+            ).getByRole('button', { name: /Ha Long Bay/ })
+        ).toBeInTheDocument();
     });
 });

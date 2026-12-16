@@ -100,7 +100,9 @@
     "telegramConnected": "Telegram connected",
     "telegramProblem": "Telegram connection problem",
     "collapseViews": "Collapse views list",
-    "expandViews": "Expand views list"
+    "expandViews": "Expand views list",
+    "more": "More",
+    "less": "Less"
   },
   "navigation": {
     "home": "Home",
@@ -112,12 +114,13 @@
     "about": "About",
     "logout": "Logout",
     "toggleSearch": "Toggle Search",
-    "quickInboxCapture": "Quick Inbox Capture",
+    "quickInboxCapture": "Quick add to Inbox",
     "userMenu": "User Menu",
     "search": "Search",
     "admin": "Admin",
     "adminBadge": "Admin",
-    "templates": "Templates"
+    "templates": "Templates",
+    "quickAdd": "Quick add"
   },
   "settings": {
     "todayPageSettings": "Today Page Settings",
@@ -236,7 +239,12 @@
     "assignedTo": "Assigned to",
     "subtasks": "Subtasks",
     "openFullPage": "Open full view",
-    "openPanel": "Open in side panel"
+    "openPanel": "Open in side panel",
+    "hideInfo": "Hide info",
+    "aboutTasks": "About tasks",
+    "hideSearch": "Hide search",
+    "searchTasks": "Search tasks",
+    "createFirst": "Create a task"
   },
   "comments": {
     "count": "{{count}} comments",
@@ -308,7 +316,7 @@
     "settings": "Profile Settings",
     "sidebarSectionDescription": "Show the {{name}} section in the sidebar.",
     "sidebarLayoutDescription": "This is a preview of your sidebar. Use the switches to choose what appears, and drag the handles to change the order.",
-    "sidebarLayoutHint": "Templates and Access stay at the bottom. Items marked as off in Features stay hidden until you turn the feature on.",
+    "sidebarLayoutHint": "Rewards and Templates stay where they are. Items marked as off in Features stay hidden until you turn the feature on.",
     "sidebarShowItem": "Show {{name}}",
     "sidebarMoveItem": "Move {{name}}",
     "sidebarFeatureOff": "Off in Features",
@@ -783,7 +791,7 @@
     "aiProfilePlaceholder": "e.g. Academic researcher. My work revolves around grant deadlines, paper reviews, and teaching cycles, not sprints or deploys.",
     "systemMode": "System",
     "contentBackground": "Background",
-    "contentBackgroundDescription": "Show a photo behind the main content area. Photos come from Unsplash and are credited to their photographers.",
+    "contentBackgroundDescription": "Show a picture behind the main content area. Pick a photo from Unsplash or upload your own.",
     "contentBackgroundNone": "None",
     "photoBy": "Photo by",
     "photoOn": "on",
@@ -892,7 +900,34 @@
       "botName": "Bot Name:"
     },
     "telegramRequiredForSummaries": "Telegram integration must be set up to use task summaries.",
-    "sendSummaryFailed": "Failed to send the summary."
+    "sendSummaryFailed": "Failed to send the summary.",
+    "switchToVietnamese": "Switch to Vietnamese",
+    "switchToEnglish": "Switch to English",
+    "backgroundCategory": {
+      "yours": "Yours",
+      "nature": "Nature",
+      "city": "Cities & Vietnam",
+      "minimal": "Minimal black & white",
+      "abstract": "Abstract & space"
+    },
+    "backgroundUploadHint": "Upload up to 5 pictures from your computer, 5MB each. Only you can see them.",
+    "backgroundUpload": "Upload a picture",
+    "backgroundUploading": "Uploading…",
+    "backgroundUseYours": "Use this picture",
+    "backgroundDelete": "Delete this picture",
+    "backgroundTooBig": "The picture is larger than 5MB. Pick a smaller one.",
+    "backgroundUploadFailed": "Upload failed",
+    "backgroundDeleteFailed": "Delete failed",
+    "backgroundPreviewTitle": "How it will look",
+    "backgroundSharpGood": "Looks sharp. This picture is big enough to cover the whole page.",
+    "backgroundSharpFair": "A little small: stretched over the whole page it will look slightly soft. You can still use it, but a bigger version of the photo will look better.",
+    "backgroundSharpPoor": "This picture is too small: stretched over the whole page it turns blurry and blocky, as you can see above. That usually happens with screenshots, thumbnails and photos sent through Zalo, Messenger or Facebook. Pick the original photo from your phone's gallery or your camera instead.",
+    "backgroundPickAnother": "Pick another picture",
+    "backgroundUseIt": "Use this picture",
+    "backgroundBlurry": "Blurry",
+    "backgroundBlurryHint": "This picture looks blurry on the page. Delete it and upload a sharper or original photo.",
+    "backgroundUploadTip": "For a sharp result use an original photo from your phone or camera, ideally a wide one, not a screenshot or a picture saved from a chat.",
+    "backgroundSharpSoft": "This photo looks blurry in itself, as if the camera moved or was out of focus, so it will look blurry as a background too. You can still use it, but if you have a sharper shot of it, use that one."
   },
   "productivity": {
     "nothingYet": "Nothing to review yet.",
@@ -2053,7 +2088,7 @@
   },
   "navbar": {
     "appName": "Egridna",
-    "quickInboxCapture": "Quick Inbox Capture",
+    "quickInboxCapture": "Quick add to Inbox",
     "userMenu": "User Menu",
     "collapseSidebar": "Collapse Sidebar",
     "expandSidebar": "Expand Sidebar"
@@ -2153,7 +2188,7 @@
   },
   "about": {
     "title": "About",
-    "version": "Version",
+    "version": "Version (based on tududi)",
     "description": "Self-hosted task management with hierarchical organization and multi-language support. Built with love for productivity enthusiasts.",
     "madeWithLove": "Made with love",
     "appreciation": "Thank you for using Egridna! Your support helps keep this project alive and growing. If you find it useful, consider supporting the development.",
@@ -2161,7 +2196,11 @@
     "community": "Community",
     "viewOnGitHub": "View on GitHub",
     "license": "Licensed for personal use",
-    "builtBy": "Built by"
+    "builtBy": "Built by",
+    "egridnaDescription": "Egridna is a personal task manager that rewards you: plan your tasks and habits, earn coins when you finish them, and spend the coins on rewards you set for yourself.",
+    "basedOn": "Egridna is built on",
+    "basedOnAuthor": "by Chris Veleris (MIT license).",
+    "madeBy": "Made by"
   },
   "admin": {
     "billing": {
@@ -2414,7 +2453,7 @@
     "blog": {
       "title": "Blog",
       "description": "Pick one of your notes as the front page. The public notes it links with [[Title]] become the posts. Share the front page and each post publicly for them to show.",
-      "placeholder": "Note link or ID, e.g. https://app.tududi.com/notes/abc123",
+      "placeholder": "Note link or ID, e.g. https://egridna.example.com/notes/abc123",
       "inputLabel": "Front page note",
       "turnOff": "Turn off",
       "shared": "Public",
@@ -2904,7 +2943,7 @@
       "subscribed": "This device receives push notifications. Choose which ones in the Push column below.",
       "needsInstall": "To get notifications on iPhone or iPad, add Egridna to your Home Screen first: tap Share, then Add to Home Screen, and open it from there.",
       "unsupported": "This browser does not support push notifications.",
-      "denied": "Notifications are blocked for tududi. Allow them in your browser or system settings, then come back here.",
+      "denied": "Notifications are blocked for Egridna. Allow them in your browser or system settings, then come back here.",
       "enable": "Turn on",
       "disable": "Turn off",
       "failed": "Something went wrong. Please try again."
@@ -3042,9 +3081,9 @@
   },
   "subscription": {
     "title": "Subscription",
-    "chooseForCloud": "Choose a plan for tududi Cloud",
+    "chooseForCloud": "Choose a plan for Egridna Cloud",
     "noActive": "No active subscription",
-    "chooseToContinue": "Choose a plan to continue using tududi Cloud.",
+    "chooseToContinue": "Choose a plan to continue using Egridna Cloud.",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "priceMonthly": "{{price}} per month",
@@ -3066,7 +3105,7 @@
     "lockedMembers": "Adding members is part of the paid plan.",
     "trialEnded": "Your trial has ended",
     "onTrial": "You are on the free trial",
-    "readOnlyUntil": "Your data is read-only until {{date}}, then the account is deleted. Subscribe to keep using tududi Cloud.",
+    "readOnlyUntil": "Your data is read-only until {{date}}, then the account is deleted. Subscribe to keep using Egridna Cloud.",
     "trialIncludes": "Your trial ends on {{date}}. The AI assistant, public notes and adding members unlock when you subscribe.",
     "backToApp": "Back to Egridna",
     "trialBanner_one": "You're on the free trial, {{count}} day left",
@@ -3165,7 +3204,7 @@
     "failedToUpdate": "Failed to update member",
     "addEmailHint": "Adding an email sends them an invitation to set a password. It cannot be changed afterwards.",
     "remove": "Remove member",
-    "removeConfirm": "Remove {{name}}? Their account and everything in it is deleted, and this cannot be undone. On tududi Cloud their seat becomes free for someone else.",
+    "removeConfirm": "Remove {{name}}? Their account and everything in it is deleted, and this cannot be undone. On Egridna Cloud their seat becomes free for someone else.",
     "removed": "Member removed",
     "updated": "Member updated",
     "invitationSent": "Invitation sent",
@@ -3345,7 +3384,10 @@
     },
     "durationMinutes": "{{minutes}}m",
     "durationHours": "{{hours}}h",
-    "durationHoursMinutes": "{{hours}}h {{minutes}}m"
+    "durationHoursMinutes": "{{hours}}h {{minutes}}m",
+    "afternoonKicker": "Good afternoon",
+    "eveningKicker": "Good evening",
+    "unplannedBodyNoCalendar": "Pick what you'll actually do today and give each a rough length. Everything else stays out of sight until you need it."
   },
   "relations": {
     "title": "Relations",
@@ -3561,10 +3603,10 @@
   "blog": {
     "nav": "Blog",
     "navCta": "Start now",
-    "footerCloud": "tududi Cloud",
+    "footerCloud": "Egridna Cloud",
     "footerTerms": "Terms",
     "footerPrivacy": "Privacy",
-    "ctaEyebrow": "tududi Cloud",
+    "ctaEyebrow": "Egridna Cloud",
     "ctaTitle": "Get the small things out of your head.",
     "ctaBody": "Tasks, projects, notes and habits in one calm place, shared with the people you live and work with. No server, nothing to install.",
     "ctaPrice": "{{monthly}} a month or {{annual}} a year",
@@ -3967,6 +4009,40 @@
     "todayEarned": "+{{count}} today",
     "level": "Level {{level}}",
     "levelProgress": "Progress to the next level",
-    "streaks": "Streaks"
+    "streaks": "Streaks",
+    "howItWorks": "How coins work",
+    "openRewards": "Open Rewards",
+    "howItWorksText": "Finish a task to earn coins: {{low}} for low priority, {{medium}} for medium, {{high}} for high. Every coin you earn also fills the level bar; {{needed}} takes you to the next level. Spend coins on rewards you set yourself on the Rewards page."
+  },
+  "insights": {
+    "burndown": {
+      "title": "4-week burndown",
+      "weeksAgo": "{{count}}w ago",
+      "lastWeek": "Last week",
+      "today": "Today",
+      "createdOnly": "Tasks created (completion tracking coming soon)",
+      "loading": "Loading…",
+      "noData": "No tasks yet"
+    }
+  },
+  "guest": {
+    "tryButton": "Try without an account",
+    "tryHint": "Look around with sample tasks. Nothing to fill in; your data is deleted after 24 hours without use.",
+    "opening": "Opening…",
+    "keepData": "Keep my data",
+    "menuTitle": "You are trying Egridna as a guest",
+    "menuHint": "Your data is deleted after 24 hours without use. Create an account to keep it.",
+    "ringGuest": "Guest: deleted after 24 hours without use",
+    "ringUnverified": "Email not verified yet",
+    "ringVerified": "Email verified",
+    "convertTitle": "Keep your data",
+    "convertIntro": "Add an email and a password. Everything you made as a guest stays, and we send you a link to verify the email.",
+    "passwordTooShort": "The password needs at least 8 characters.",
+    "converting": "Creating…",
+    "convertButton": "Create my account",
+    "convertDoneTitle": "Your account is ready",
+    "convertDoneEmail": "We sent a link to {{email}}. Open it to verify the email; until then the ring around your picture stays yellow.",
+    "convertDoneNoEmail": "Your data is saved. This server cannot send email yet, so ask the admin to verify your address; until then the ring around your picture stays yellow.",
+    "convertDoneClose": "Got it"
   }
 }

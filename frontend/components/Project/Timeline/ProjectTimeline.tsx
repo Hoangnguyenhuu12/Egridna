@@ -658,7 +658,7 @@ const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
                                     >
                                         <path
                                             d="M0 0 L6 4 L0 8 z"
-                                            fill="#1d4ed8"
+                                            fill="#404040"
                                         />
                                     </marker>
                                 </defs>
@@ -668,7 +668,7 @@ const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
                                         d={arrow.d}
                                         fill="none"
                                         stroke={
-                                            arrow.onPath ? '#1d4ed8' : '#94a3b8'
+                                            arrow.onPath ? '#404040' : '#94a3b8'
                                         }
                                         strokeWidth={arrow.onPath ? 2 : 1.5}
                                         markerEnd={`url(#${

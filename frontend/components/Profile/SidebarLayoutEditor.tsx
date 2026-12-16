@@ -17,9 +17,6 @@ import {
     RectangleStackIcon,
     Squares2X2Icon,
     TagIcon,
-    UserGroupIcon,
-    UserIcon,
-    UsersIcon,
 } from '@heroicons/react/24/outline';
 import {
     DndContext,
@@ -136,15 +133,15 @@ const PreviewRow = React.forwardRef<
                         checked ? '' : 'opacity-40'
                     } ${
                         isSection
-                            ? 'text-[10.5px] font-semibold uppercase tracking-[0.01em] text-gray-400 dark:text-[oklch(58%_0.006_95)]'
-                            : 'text-[13.5px] text-gray-700 dark:text-[oklch(75%_0.006_95)]'
+                            ? 'text-[10.5px] font-semibold uppercase tracking-[0.01em] text-gray-400 dark:text-[oklch(58%_0_0)]'
+                            : 'text-[13.5px] text-gray-700 dark:text-[oklch(75%_0_0)]'
                     }`}
                 >
                     <Icon
                         className={`flex-shrink-0 ${
                             isSection
                                 ? 'h-[14px] w-[14px]'
-                                : 'h-[15px] w-[15px] text-gray-400 dark:text-[oklch(55%_0.006_95)]'
+                                : 'h-[15px] w-[15px] text-gray-400 dark:text-[oklch(55%_0_0)]'
                         }`}
                     />
                     <span className="truncate">{row.label}</span>
@@ -288,7 +285,6 @@ const SidebarLayoutEditor: React.FC<SidebarLayoutEditorProps> = ({
     visibleSections,
     linkOrder,
     sectionOrder,
-    isAdmin,
     onToggleSection,
     onReorder,
 }) => {
@@ -307,9 +303,6 @@ const SidebarLayoutEditor: React.FC<SidebarLayoutEditorProps> = ({
     );
     const kanbanEnabled = useStore(
         (state) => state.userSettingsStore.kanbanEnabled
-    );
-    const hasCollaborators = useStore(
-        (state) => state.userSettingsStore.hasCollaborators
     );
 
     const featureOff = t('profile.sidebarFeatureOff', 'Off in Features');
@@ -337,19 +330,8 @@ const SidebarLayoutEditor: React.FC<SidebarLayoutEditorProps> = ({
             label: t('sidebar.allTasks', 'All Tasks'),
             Icon: ListBulletIcon,
         },
-        {
-            id: 'assignedToMe',
-            label: t('sidebar.assignedToMe', 'Assigned to me'),
-            Icon: UserIcon,
-        },
-        {
-            id: 'everyone',
-            label: t('sidebar.everyone', 'Everyone'),
-            Icon: UsersIcon,
-            note: hasCollaborators
-                ? undefined
-                : t('profile.sidebarNoCollaborators', 'No collaborators'),
-        },
+        // Egridna: one person, so no Assigned to me, Everyone, People or
+        // Access rows; the sidebar does not show them either.
         {
             id: 'roadmap',
             label: t('sidebar.roadmap', 'Roadmap'),
@@ -381,11 +363,6 @@ const SidebarLayoutEditor: React.FC<SidebarLayoutEditorProps> = ({
         },
         { id: 'tags', label: t('sidebar.tags', 'Tags'), Icon: TagIcon },
         {
-            id: 'people',
-            label: t('sidebar.people', 'People'),
-            Icon: UserGroupIcon,
-        },
-        {
             id: 'habits',
             label: t('sidebar.habits', 'Habits'),
             Icon: FireIcon,
@@ -416,15 +393,6 @@ const SidebarLayoutEditor: React.FC<SidebarLayoutEditorProps> = ({
             Icon: RectangleStackIcon,
             note: templatesEnabled ? undefined : featureOff,
         },
-        ...(isAdmin
-            ? [
-                  {
-                      id: 'access',
-                      label: t('admin.access.title', 'Access'),
-                      Icon: UsersIcon,
-                  },
-              ]
-            : []),
     ];
 
     return (

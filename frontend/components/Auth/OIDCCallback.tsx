@@ -37,13 +37,13 @@ const OIDCCallback: React.FC = () => {
                                 ? 'wide-logo-light.png'
                                 : 'wide-logo-dark.png'
                         )}
-                        alt="tududi"
+                        alt="Egridna"
                         className="h-9 w-auto"
                     />
                 </div>
             </nav>
 
-            <div className="bg-gray-100 dark:bg-gray-900 min-h-screen px-4 pt-16 flex items-center justify-center">
+            <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
                 <div className="w-full max-w-md text-center">
                     <div className="p-10 rounded-lg">
                         <div className="flex justify-center mb-6">

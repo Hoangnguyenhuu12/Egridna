@@ -3,6 +3,7 @@ import { toZonedTime } from 'date-fns-tz';
 import { enUS } from 'date-fns/locale/en-US';
 import { es } from 'date-fns/locale/es';
 import { el } from 'date-fns/locale/el';
+import { vi } from 'date-fns/locale/vi';
 import i18n from '../i18n';
 import {
     isTaskInProgress,
@@ -89,6 +90,7 @@ const localeMap: Record<string, Locale> = {
     en: enUS,
     es: es,
     el: el,
+    vi: vi, // Egridna
 };
 
 /**

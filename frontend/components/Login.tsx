@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { startGuest } from '../utils/guestService';
 import { getApiPath, getAssetPath } from '../config/paths';
 import OIDCProviderButtons from './Auth/OIDCProviderButtons';
 import CaptchaWidget from './Auth/CaptchaWidget';
@@ -25,6 +26,9 @@ const Login: React.FC = () => {
     >('loading');
     // Password (or SSO) accepted, the 2FA code still to come.
     const [mfaStep, setMfaStep] = useState(false);
+    // Egridna: "Try without an account" (modules/guest)
+    const [guestAvailable, setGuestAvailable] = useState(false);
+    const [guestBusy, setGuestBusy] = useState(false);
     const [oidcProviders, setOidcProviders] = useState<
         Array<{ slug: string; name: string }>
     >([]);
@@ -189,6 +193,30 @@ const Login: React.FC = () => {
         setResendState('sent');
     };
 
+    useEffect(() => {
+        fetch(getApiPath('guest/status'), { credentials: 'include' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => setGuestAvailable(!!data?.available))
+            .catch(() => setGuestAvailable(false));
+    }, []);
+
+    const handleTryAsGuest = async () => {
+        setError(null);
+        setGuestBusy(true);
+        try {
+            const data = await startGuest(
+                (i18n.language || 'vi').startsWith('en') ? 'en' : 'vi'
+            );
+            await completeSignIn(data);
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : t('errors.generalError')
+            );
+        } finally {
+            setGuestBusy(false);
+        }
+    };
+
     const completeSignIn = async (data: any) => {
         // A token fetched before signing in belongs to another session.
         clearCsrfToken();
@@ -264,11 +292,7 @@ const Login: React.FC = () => {
             {/* Navbar */}
             <nav className="fixed top-0 left-0 right-0 z-50 text-gray-900 dark:text-white">
                 <div className="h-16 flex items-center px-4 sm:px-6 lg:px-8">
-                    <a
-                        href="https://tududi.com"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
+                    <a href="/">
                         <img
                             src={getAssetPath(
                                 isDarkMode
@@ -283,7 +307,7 @@ const Login: React.FC = () => {
             </nav>
 
             {/* Main Content */}
-            <div className="bg-gray-100 dark:bg-gray-900 min-h-screen px-4 pt-16 flex items-center justify-center">
+            <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
                 <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
                     {/* Left side - Login Form */}
                     <div className="w-full lg:w-auto flex flex-col items-center">
@@ -487,15 +511,39 @@ const Login: React.FC = () => {
                                         </Link>
                                     </div>
                                 )}
+                            {!mfaStep && guestAvailable && (
+                                <div className="mt-6 border-t border-gray-200 dark:border-gray-700 pt-5 text-center">
+                                    <button
+                                        type="button"
+                                        onClick={handleTryAsGuest}
+                                        disabled={guestBusy}
+                                        className="w-full rounded-md border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-medium text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 disabled:opacity-50"
+                                        data-testid="login-try-guest"
+                                    >
+                                        {guestBusy
+                                            ? t('guest.opening', 'Opening…')
+                                            : t(
+                                                  'guest.tryButton',
+                                                  'Try without an account'
+                                              )}
+                                    </button>
+                                    <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                                        {t(
+                                            'guest.tryHint',
+                                            'Look around with sample tasks. Nothing to fill in; your data is deleted after 24 hours without use.'
+                                        )}
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     </div>
 
                     {/* Right side - Graphic */}
                     <div className="hidden lg:flex items-center justify-center">
                         <img
-                            src={getAssetPath('login-gfx.png')}
+                            src={getAssetPath('brand/egridna-mark.png')}
                             alt="Login illustration"
-                            className="max-w-md w-full h-auto"
+                            className="max-w-xs w-full h-auto dark:invert"
                         />
                     </div>
                 </div>

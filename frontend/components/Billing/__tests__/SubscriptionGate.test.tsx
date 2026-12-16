@@ -16,6 +16,11 @@ jest.mock('../../../utils/billingService', () => ({
     fetchBillingStatus: jest.fn(),
 }));
 
+// Egridna: the gate only asks for billing on a hosted instance.
+jest.mock('../../../utils/featureFlags', () => ({
+    getFeatureFlags: jest.fn().mockResolvedValue({ hosted: true }),
+}));
+
 const mockStatus = fetchBillingStatus as jest.Mock;
 
 const renderGate = () =>
@@ -84,5 +89,17 @@ describe('SubscriptionGate', () => {
         renderGate();
 
         expect(await screen.findByText('the app')).toBeInTheDocument();
+    });
+
+    it('does not ask for billing on a self-hosted instance', async () => {
+        const { getFeatureFlags } = jest.requireMock(
+            '../../../utils/featureFlags'
+        );
+        getFeatureFlags.mockResolvedValueOnce({ hosted: false });
+        mockStatus.mockClear();
+        renderGate();
+
+        expect(await screen.findByText('the app')).toBeInTheDocument();
+        expect(mockStatus).not.toHaveBeenCalled();
     });
 });

@@ -6,9 +6,9 @@
         "trialUntil": "Je gratis proefperiode loopt tot {{date}}."
     },
     "verification": {
-        "subject": "Welkom bij Tududi - Bevestig je e-mailadres",
-        "welcome": "Welkom bij Tududi!",
-        "opening": "Bedankt voor je registratie. Bevestig je e-mailadres via de link hieronder om je registratie af te ronden en Tududi te gaan gebruiken:",
+        "subject": "Welkom bij Egridna - Bevestig je e-mailadres",
+        "welcome": "Welkom bij Egridna!",
+        "opening": "Bedankt voor je registratie. Bevestig je e-mailadres via de link hieronder om je registratie af te ronden en Egridna te gaan gebruiken:",
         "button": "E-mailadres bevestigen",
         "expires_one": "Deze bevestigingslink verloopt over {{count}} uur.",
         "expires_other": "Deze bevestigingslink verloopt over {{count}} uur.",
@@ -21,11 +21,11 @@
             "Terugkerende taken instellen",
             "Je productiviteit bijhouden"
         ],
-        "ignore": "Heb je geen account bij Tududi aangemaakt? Dan kun je deze e-mail gerust negeren."
+        "ignore": "Heb je geen account bij Egridna aangemaakt? Dan kun je deze e-mail gerust negeren."
     },
     "verificationReminder": {
-        "subject": "Herinnering: bevestig je e-mailadres om Tududi te gaan gebruiken",
-        "opening": "Je hebt je ongeveer een dag geleden aangemeld bij Tududi, maar je e-mailadres is nog niet bevestigd. Je account (en je gratis proefperiode) start zodra je het bevestigt."
+        "subject": "Herinnering: bevestig je e-mailadres om Egridna te gaan gebruiken",
+        "opening": "Je hebt je ongeveer een dag geleden aangemeld bij Egridna, maar je e-mailadres is nog niet bevestigd. Je account (en je gratis proefperiode) start zodra je het bevestigt."
     },
     "passwordReset": {
         "subject": "Stel je Tududi-wachtwoord opnieuw in",
@@ -47,18 +47,18 @@
         "subjectTomorrow": "Je tududi-proefperiode eindigt morgen",
         "subjectDays_one": "Je tududi-proefperiode eindigt over {{count}} dag",
         "subjectDays_other": "Je tududi-proefperiode eindigt over {{count}} dagen",
-        "endsTomorrow": "Je proefperiode van tududi Cloud eindigt morgen, op {{date}}.",
-        "endsInDays_one": "Je proefperiode van tududi Cloud eindigt over {{count}} dag, op {{date}}.",
-        "endsInDays_other": "Je proefperiode van tududi Cloud eindigt over {{count}} dagen, op {{date}}.",
+        "endsTomorrow": "Je proefperiode van Egridna Cloud eindigt morgen, op {{date}}.",
+        "endsInDays_one": "Je proefperiode van Egridna Cloud eindigt over {{count}} dag, op {{date}}.",
+        "endsInDays_other": "Je proefperiode van Egridna Cloud eindigt over {{count}} dagen, op {{date}}.",
         "afterReadOnly_one": "Daarna is je account {{count}} dag alleen-lezen, zodat je je gegevens nog kunt exporteren, en daarna wordt het verwijderd.",
         "afterReadOnly_other": "Daarna is je account {{count}} dagen alleen-lezen, zodat je je gegevens nog kunt exporteren, en daarna wordt het verwijderd.",
         "afterFree": "Daarna gaat je account over naar het gratis abonnement.",
-        "keep": "Wil je tududi Cloud blijven gebruiken zoals nu, inclusief de AI-assistent en leden? Neem dan een abonnement:",
+        "keep": "Wil je Egridna Cloud blijven gebruiken zoals nu, inclusief de AI-assistent en leden? Neem dan een abonnement:",
         "button": "Abonneren"
     },
     "deletionWarning": {
         "subject": "Je tududi-account wordt verwijderd op {{date}}",
-        "ended": "Je proefperiode van tududi Cloud is afgelopen en sindsdien is je account alleen-lezen.",
+        "ended": "Je proefperiode van Egridna Cloud is afgelopen en sindsdien is je account alleen-lezen.",
         "deleteOn": "Op {{date}} worden het account en alles wat erin staat verwijderd.",
         "keep": "Wil je het houden? Neem dan een abonnement:",
         "button": "Mijn account behouden",
@@ -66,7 +66,7 @@
         "final": "Als je niets doet, wordt het account op {{date}} verwijderd en is dit de laatste e-mail die je hierover van ons krijgt."
     },
     "emptyAccount": {
-        "subject": "Je tududi is nog leeg",
+        "subject": "Je Egridna is nog leeg",
         "intro": "Je hebt al een paar dagen een tududi-account, maar er staat nog niets in. De meeste mensen beginnen met een van deze, en elk kost minder dan een minuut:",
         "ideas": [
             "Schrijf alles wat je bezighoudt op in je Inbox en zoek het later uit.",
@@ -78,7 +78,7 @@
     },
     "comeBack": {
         "subject": "Je taken staan nog waar je ze liet",
-        "intro": "Je bent al een tijdje niet in tududi geweest. Alles wat je hebt toegevoegd staat er nog, precies zoals je het achterliet.",
+        "intro": "Je bent al een tijdje niet in Egridna geweest. Alles wat je hebt toegevoegd staat er nog, precies zoals je het achterliet.",
         "tip": "Is de lijst te lang geworden? Begin klein: open Plannen, kies drie dingen voor vandaag en bewaar de rest voor later.",
         "button": "Plan vandaag",
         "outro": "We sturen je geen nieuwe e-mail als deze tot je weer bent langs geweest."

@@ -205,7 +205,7 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                       count: Math.abs(daysLeft),
                   });
 
-    const tint = project.color || '#3b82f6';
+    const tint = project.color || '#404040';
     const menuItemClass =
         'block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700';
     const actionClass =

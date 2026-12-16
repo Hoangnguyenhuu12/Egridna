@@ -1,0 +1,30 @@
+// Egridna: parts of tududi that are hidden for now, not deleted. The code and
+// the data behind them stay; to bring one back, take it off these lists.
+
+// Pages that send the visitor home instead of opening. A path matches itself
+// and everything under it.
+export const HIDDEN_PATHS = [
+    '/blog',
+    '/demo',
+    '/subscription',
+    '/people',
+    '/person',
+    '/everyone',
+    '/groups',
+    '/admin/billing',
+    '/admin/ai-usage',
+    '/admin/waitlist',
+    '/admin/groups',
+];
+
+// Tabs left out of Profile settings.
+export const HIDDEN_SETTINGS_TABS = ['api-keys', 'mcp', 'oidc'];
+
+// The visitor, signup, funnel and trend panels on the admin dashboard, and
+// its Waitlist and Blog buttons. Users and Feedback stay.
+export const HIDE_ADMIN_MARKETING = true;
+
+export const isHiddenPath = (pathname: string): boolean =>
+    HIDDEN_PATHS.some(
+        (path) => pathname === path || pathname.startsWith(`${path}/`)
+    );

@@ -305,6 +305,17 @@ module.exports = (sequelize) => {
                 allowNull: false,
                 defaultValue: true,
             },
+            // Egridna: a temporary account opened from "Try without an
+            // account". Deleted after 24 hours without use (modules/guest).
+            is_guest: {
+                type: DataTypes.BOOLEAN,
+                allowNull: false,
+                defaultValue: false,
+            },
+            guest_last_active_at: {
+                type: DataTypes.DATE,
+                allowNull: true,
+            },
             onboarded_at: {
                 type: DataTypes.DATE,
                 allowNull: true,

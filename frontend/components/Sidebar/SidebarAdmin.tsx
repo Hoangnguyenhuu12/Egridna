@@ -3,7 +3,6 @@ import { Location } from 'react-router-dom';
 import { RectangleStackIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { useStore } from '../../store/useStore';
 import { useTranslation } from 'react-i18next';
-import { canOpenAccess } from '../../entities/Role';
 
 interface SidebarAdminProps {
     handleNavClick: (path: string, title: string) => void;
@@ -14,7 +13,6 @@ interface SidebarAdminProps {
 const SidebarAdmin: React.FC<SidebarAdminProps> = ({
     handleNavClick,
     location,
-    currentUser,
 }) => {
     const { t } = useTranslation();
     const templatesFeatureEnabled = useStore(
@@ -25,8 +23,9 @@ const SidebarAdmin: React.FC<SidebarAdminProps> = ({
     );
     const templatesEnabled =
         templatesFeatureEnabled && visibleSections.templates !== false;
-    const accessVisible =
-        canOpenAccess(currentUser) && visibleSections.access !== false;
+    // Egridna is for one person, so the sharing and roles page (Access)
+    // stays out of the sidebar. Admins still reach it from the admin pages.
+    const accessVisible = false;
 
     if (!templatesEnabled && !accessVisible) {
         return null;
@@ -34,10 +33,10 @@ const SidebarAdmin: React.FC<SidebarAdminProps> = ({
 
     const linkClass = (path: string) => {
         const isActive = location.pathname.startsWith(path);
-        return `flex items-center rounded-[8px] px-[10px] py-[4px] max-sm:min-h-[44px] text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase cursor-pointer hover:bg-gray-100 dark:hover:bg-[oklch(24%_0.015_250)] hover:text-gray-900 dark:hover:text-white ${
+        return `flex items-center rounded-[8px] px-[10px] py-[4px] max-sm:min-h-[44px] text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase cursor-pointer hover:bg-gray-100 dark:hover:bg-[oklch(24%_0_0)] hover:text-gray-900 dark:hover:text-white ${
             isActive
-                ? 'bg-gray-100 dark:bg-[oklch(24%_0.015_250)] text-gray-900 dark:text-white'
-                : 'text-gray-400 dark:text-[oklch(58%_0.006_95)]'
+                ? 'bg-gray-100 dark:bg-[oklch(24%_0_0)] text-gray-900 dark:text-white'
+                : 'text-gray-400 dark:text-[oklch(58%_0_0)]'
         }`;
     };
 

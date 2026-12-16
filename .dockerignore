@@ -60,7 +60,7 @@ Thumbs.db
 README.md
 LICENSE
 docs/
-screenshots/
+docs/tududi/screenshots/
 **/*.md
 
 # Build artifacts (built in container)

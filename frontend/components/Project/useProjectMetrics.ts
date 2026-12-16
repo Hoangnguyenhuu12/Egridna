@@ -93,7 +93,7 @@ export const useProjectMetrics = (
 
         const segments = [
             { value: taskStats.completed, color: '#22c55e' },
-            { value: taskStats.inProgress, color: '#3b82f6' },
+            { value: taskStats.inProgress, color: '#404040' },
             { value: taskStats.notStarted, color: '#9ca3af' },
         ];
 

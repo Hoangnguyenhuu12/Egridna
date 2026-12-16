@@ -65,7 +65,7 @@ const SidebarNotes: React.FC<SidebarNotesProps> = ({
                     className={`flex items-center gap-[6px] text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase cursor-pointer hover:text-black dark:hover:text-white ${
                         location.pathname.startsWith('/notes')
                             ? 'text-black dark:text-white'
-                            : 'text-gray-400 dark:text-[oklch(58%_0.006_95)]'
+                            : 'text-gray-400 dark:text-[oklch(58%_0_0)]'
                     }`}
                     onClick={(e) => {
                         e.stopPropagation();

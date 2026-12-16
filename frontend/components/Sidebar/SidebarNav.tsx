@@ -8,8 +8,7 @@ import {
     ListBulletIcon,
     ClockIcon,
     CalendarIcon,
-    UserIcon,
-    UsersIcon,
+    GiftIcon,
 } from '@heroicons/react/24/outline';
 import { useStore } from '../../store/useStore';
 import { useDailyPlanProgress } from '../../store/dailyPlanStore';
@@ -34,9 +33,6 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
     const store = useStore();
     const calendarEnabled = useStore(
         (state) => state.userSettingsStore.calendarEnabled
-    );
-    const hasCollaborators = useStore(
-        (state) => state.userSettingsStore.hasCollaborators
     );
     const visibleSections = useStore(
         (state) => state.userSettingsStore.sidebarVisibleSections
@@ -87,19 +83,6 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
             query: 'status=active',
         },
         {
-            id: 'assignedToMe',
-            path: '/tasks?assigned_to=me&status=active',
-            title: t('sidebar.assignedToMe', 'Assigned to me'),
-            icon: <UserIcon className="h-[15px] w-[15px]" />,
-            query: 'assigned_to=me',
-        },
-        {
-            id: 'everyone',
-            path: '/everyone',
-            title: t('sidebar.everyone', 'Everyone'),
-            icon: <UsersIcon className="h-[15px] w-[15px]" />,
-        },
-        {
             id: 'roadmap',
             path: '/roadmap',
             title: t('sidebar.roadmap', 'Roadmap'),
@@ -110,16 +93,22 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
     const navLinks = sortByOrder(
         allNavLinks.filter((link) => {
             if (link.id === 'calendar' && !calendarEnabled) return false;
-            if (link.id === 'everyone' && !hasCollaborators) return false;
             return visibleSections[link.id as SidebarLinkId] !== false;
         }),
         linkOrder
     );
+    // Egridna: the coin shop always closes the list.
+    navLinks.push({
+        id: 'rewards',
+        path: '/rewards',
+        title: t('rewards.title', 'Rewards'),
+        icon: <GiftIcon className="h-[15px] w-[15px]" />,
+    });
 
     const activeClass =
-        'bg-blue-50 dark:bg-[oklch(27%_0.02_250)] text-gray-900 dark:text-[oklch(90%_0.01_250)] font-semibold hover:bg-blue-100 dark:hover:bg-[oklch(27%_0.02_250)]';
+        'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white font-semibold hover:bg-gray-200 dark:hover:bg-gray-800';
     const inactiveClass =
-        'text-gray-700 dark:text-[oklch(75%_0.006_95)] hover:bg-gray-100 dark:hover:bg-[oklch(24%_0.015_250)]';
+        'text-gray-700 dark:text-[oklch(75%_0_0)] hover:bg-gray-100 dark:hover:bg-[oklch(24%_0_0)]';
 
     const isActiveLink = (path: string, query?: string): boolean => {
         if (path === '/today') {
@@ -129,7 +118,8 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
             path === '/inbox' ||
             path === '/calendar' ||
             path === '/everyone' ||
-            path === '/roadmap'
+            path === '/roadmap' ||
+            path === '/rewards'
         ) {
             return location.pathname === path;
         }
@@ -167,7 +157,7 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
                             className={`relative flex items-center justify-center h-9 w-9 rounded-[8px] transition-colors duration-150 ${isActive(link.path, link.query)}`}
                         >
                             <span
-                                className={`[&>svg]:h-[18px] [&>svg]:w-[18px] ${isActiveLink(link.path, link.query) ? 'text-blue-600 dark:text-[oklch(68%_0.14_250)]' : 'text-gray-500 dark:text-[oklch(65%_0.006_95)]'}`}
+                                className={`[&>svg]:h-[18px] [&>svg]:w-[18px] ${isActiveLink(link.path, link.query) ? 'text-blue-600 dark:text-[oklch(68%_0_0)]' : 'text-gray-500 dark:text-[oklch(65%_0_0)]'}`}
                             >
                                 {link.icon}
                             </span>
@@ -193,7 +183,7 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
                         className={`w-full flex items-center gap-[5px] max-sm:gap-3 px-[10px] py-[4px] max-sm:min-h-[44px] rounded-[8px] transition-colors duration-150 ${isActive(link.path, link.query)}`}
                     >
                         <span
-                            className={`flex-shrink-0 max-sm:[&>svg]:h-5 max-sm:[&>svg]:w-5 ${isActiveLink(link.path, link.query) ? 'text-blue-600 dark:text-[oklch(68%_0.14_250)]' : 'text-gray-400 dark:text-[oklch(55%_0.006_95)]'}`}
+                            className={`flex-shrink-0 max-sm:[&>svg]:h-5 max-sm:[&>svg]:w-5 ${isActiveLink(link.path, link.query) ? 'text-blue-600 dark:text-[oklch(68%_0_0)]' : 'text-gray-400 dark:text-[oklch(55%_0_0)]'}`}
                         >
                             {link.icon}
                         </span>
@@ -202,7 +192,7 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
                         </span>
                         {link.path === '/today' && planProgress && (
                             <span
-                                className="text-[12px] text-gray-400 dark:text-[oklch(60%_0.01_250)]"
+                                className="text-[12px] text-gray-400 dark:text-[oklch(60%_0_0)]"
                                 aria-label={t(
                                     'dailyPlan.sidebarProgress',
                                     '{{done}} of {{total}} planned tasks done',
@@ -213,7 +203,7 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
                             </span>
                         )}
                         {link.path === '/inbox' && inboxItemsCount > 0 && (
-                            <span className="text-[12px] text-gray-400 dark:text-[oklch(60%_0.01_250)]">
+                            <span className="text-[12px] text-gray-400 dark:text-[oklch(60%_0_0)]">
                                 {inboxItemsCount > 99 ? '99+' : inboxItemsCount}
                             </span>
                         )}

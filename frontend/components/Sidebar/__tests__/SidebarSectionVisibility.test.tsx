@@ -79,7 +79,6 @@ const sections = [
     'goals',
     'notes',
     'tags',
-    'people',
     'habits',
     'views',
     'boards',
@@ -126,6 +125,8 @@ describe('Sidebar section visibility', () => {
             }));
         });
         setVisibleSections({});
+        // Egridna: open "More" so every section is in the page.
+        localStorage.setItem('egridnaSidebarMoreOpen', 'true');
     });
 
     it('shows every section when nothing has been turned off', () => {
@@ -134,6 +135,13 @@ describe('Sidebar section visibility', () => {
         for (const id of sections) {
             expect(screen.getByTestId(id)).toBeInTheDocument();
         }
+    });
+
+    // Egridna is for one person, so the People section never shows.
+    it('never shows the People section', () => {
+        renderSidebar();
+
+        expect(screen.queryByTestId('people')).toBeNull();
     });
 
     it.each(sections)('hides %s when it is turned off', (id) => {
@@ -190,7 +198,7 @@ describe('Sidebar section visibility', () => {
     it('renders the sections in the saved order', () => {
         act(() => {
             useStore.getState().userSettingsStore.setSidebarOrder({
-                sectionOrder: ['insights', 'notes'],
+                sectionOrder: ['notes', 'projects'],
             });
         });
 
@@ -199,7 +207,7 @@ describe('Sidebar section visibility', () => {
         const rendered = screen
             .getAllByTestId(new RegExp(`^(${sections.join('|')})$`))
             .map((el) => el.getAttribute('data-testid'));
-        expect(rendered.slice(0, 2)).toEqual(['insights', 'notes']);
+        expect(rendered.slice(0, 2)).toEqual(['notes', 'projects']);
         expect(rendered).toHaveLength(sections.length);
 
         act(() => {
@@ -223,5 +231,19 @@ describe('Sidebar section visibility', () => {
         act(() => {
             useStore.getState().userSettingsStore.setSidebarOrder({});
         });
+    });
+
+    // Egridna: goals, views, boards and insights fold under "More".
+    it('folds the less used sections under More', () => {
+        localStorage.setItem('egridnaSidebarMoreOpen', 'false');
+        renderSidebar();
+
+        expect(screen.queryByTestId('goals')).toBeNull();
+        expect(screen.getByTestId('projects')).toBeInTheDocument();
+
+        act(() => {
+            screen.getByTestId('sidebar-more').click();
+        });
+        expect(screen.getByTestId('goals')).toBeInTheDocument();
     });
 });

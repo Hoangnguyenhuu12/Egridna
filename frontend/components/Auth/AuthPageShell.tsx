@@ -30,13 +30,13 @@ const AuthPageShell: React.FC<AuthPageShellProps> = ({ title, children }) => {
                                 ? 'wide-logo-light.png'
                                 : 'wide-logo-dark.png'
                         )}
-                        alt="tududi"
+                        alt="Egridna"
                         className="h-9 w-auto"
                     />
                 </div>
             </nav>
 
-            <div className="bg-gray-100 dark:bg-gray-900 min-h-screen px-4 pt-16 flex items-center justify-center">
+            <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
                 <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
                     <div className="w-full lg:w-auto flex flex-col items-center">
                         <div className="p-10 rounded-lg w-full max-w-2xl">
@@ -49,9 +49,9 @@ const AuthPageShell: React.FC<AuthPageShellProps> = ({ title, children }) => {
 
                     <div className="hidden lg:flex items-center justify-center">
                         <img
-                            src={getAssetPath('login-gfx.png')}
+                            src={getAssetPath('brand/egridna-mark.png')}
                             alt=""
-                            className="max-w-md w-full h-auto"
+                            className="max-w-xs w-full h-auto dark:invert"
                         />
                     </div>
                 </div>

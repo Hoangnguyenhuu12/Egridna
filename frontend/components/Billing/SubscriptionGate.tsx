@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { fetchBillingStatus } from '../../utils/billingService';
+import { getFeatureFlags } from '../../utils/featureFlags';
 
 // On an instance that sells access, an account with no subscription is sent
 // to the subscription page before it can reach the app. The server enforces
@@ -22,8 +23,12 @@ const SubscriptionGate: React.FC<{ children: React.ReactNode }> = ({
 
     useEffect(() => {
         let cancelled = false;
-        fetchBillingStatus()
+        // Egridna: only a hosted instance has billing; asking a self-hosted
+        // one just logs a 404 in the console.
+        getFeatureFlags()
+            .then((flags) => (flags.hosted ? fetchBillingStatus() : null))
             .then((status) => {
+                if (!status) return;
                 if (cancelled) return;
                 setLocked(
                     !!status.subscription_required &&

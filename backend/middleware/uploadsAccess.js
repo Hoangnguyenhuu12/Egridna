@@ -12,6 +12,7 @@ const {
 const permissionsService = require('../services/permissionsService');
 const permissionSources = require('../services/permissionSources');
 const { getAuthenticatedUserId } = require('../utils/request-utils');
+const { isOwnBackground } = require('../modules/users/backgrounds');
 
 const LEVELS = { none: 0, ro: 1, rw: 2, admin: 3 };
 
@@ -173,6 +174,9 @@ const uploadsAccessControl = async (req, res, next) => {
             allowed = await canAccessProjectFile(userId, filename);
         } else if (category === 'avatars' && filename) {
             allowed = await canAccessAvatarFile(userId, filename);
+        } else if (category === 'backgrounds' && filename) {
+            // Egridna: uploaded page backgrounds are for their owner only.
+            allowed = isOwnBackground(userId, filename);
         }
 
         if (!allowed) {

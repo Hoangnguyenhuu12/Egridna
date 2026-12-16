@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import SidebarFooter from '../SidebarFooter';
 
@@ -30,10 +30,13 @@ jest.mock('../../../contexts/TelegramStatusContext', () => ({
 
 const noop = jest.fn();
 
-const renderFooter = async (setIsSidebarOpen = jest.fn()) => {
+const renderFooter = async (
+    setIsSidebarOpen = jest.fn(),
+    user: { email: string; is_guest?: boolean } = { email: 'test@example.com' }
+) => {
     render(
         <SidebarFooter
-            currentUser={{ email: 'test@example.com' }}
+            currentUser={user}
             isDarkMode={false}
             toggleDarkMode={noop}
             isSidebarOpen
@@ -47,7 +50,8 @@ const renderFooter = async (setIsSidebarOpen = jest.fn()) => {
             openTagModal={noop}
         />
     );
-    await screen.findByText('v1');
+    // Egridna: the version is no longer shown; wait for its fetch instead.
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
     return { setIsSidebarOpen };
 };
 
@@ -122,5 +126,14 @@ describe('SidebarFooter feedback button', () => {
         fireEvent.click(screen.getByTestId('feedback-button'));
 
         expect(screen.getByTestId('feedback-modal')).toBeInTheDocument();
+    });
+
+    // Egridna: feedback is for signed-up people, guests do not get it.
+    it('is not shown to a guest', async () => {
+        await renderFooter(jest.fn(), {
+            email: 'guest-1@guest.egridna.invalid',
+            is_guest: true,
+        });
+        expect(screen.queryByTestId('feedback-button')).toBeNull();
     });
 });

@@ -113,7 +113,7 @@ const UniversalSearch: React.FC = () => {
             {/* Backdrop Overlay */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-black/10 backdrop-blur-[2px] z-40"
+                    className="fixed inset-0 bg-black/20 z-40"
                     onClick={() => setIsOpen(false)}
                 />
             )}
@@ -126,8 +126,10 @@ const UniversalSearch: React.FC = () => {
             >
                 {/* Search Bar */}
                 <div
-                    className={`flex items-center bg-white dark:bg-gray-900/60 rounded-lg px-3 py-2 transition-all ${
-                        isOpen ? 'ring-2 ring-blue-500 relative z-50' : ''
+                    className={`flex items-center bg-white dark:bg-gray-900 rounded-lg px-3 py-2 transition-all ${
+                        isOpen
+                            ? 'ring-1 ring-gray-300 dark:ring-gray-600 relative z-50'
+                            : ''
                     }`}
                 >
                     <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 dark:text-gray-500" />

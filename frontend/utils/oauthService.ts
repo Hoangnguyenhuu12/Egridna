@@ -103,7 +103,7 @@ export const followRedirect = (url: string) => {
 // A consent link opened while signed out goes through /login first; this
 // remembers where to come back to. sessionStorage, so it stays in the tab
 // that started the connection and is gone when the tab closes.
-const RESUME_KEY = 'tududi:oauth-consent-resume';
+const RESUME_KEY = 'Egridna:oauth-consent-resume';
 
 export const rememberConsentPage = (path: string) => {
     try {

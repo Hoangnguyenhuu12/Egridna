@@ -9,6 +9,17 @@ import {
     useLocation,
 } from 'react-router-dom';
 
+// Egridna: a page whose feature is switched off in Profile > Features goes
+// back to Today instead of opening from a bookmark or typed address.
+type FeatureFlag = 'calendarEnabled' | 'kanbanEnabled' | 'eisenhowerEnabled';
+const FeatureRoute: React.FC<{
+    flag: FeatureFlag;
+    children: React.ReactElement;
+}> = ({ flag, children }) => {
+    const enabled = useStore((state) => state.userSettingsStore[flag]);
+    return enabled ? children : <Navigate to="/today" replace />;
+};
+
 const NoteRedirect: React.FC = () => {
     const { uidSlug } = useParams<{ uidSlug: string }>();
     const uid = uidSlug?.split('-')[0] || '';
@@ -70,6 +81,7 @@ import { setCurrentUser as setUserInStorage } from './utils/userUtils';
 import type { StarterResult } from './utils/onboardingService';
 import { getApiPath, getLocalesPath } from './config/paths';
 import { useStore } from './store/useStore';
+import { isHiddenPath } from './constants/egridnaHidden';
 import { sanitizeFocus } from './utils/focus';
 import { invalidateProfileCache } from './utils/profileService';
 import { notifySwSession, notifySwClearCache } from './utils/swUtils';
@@ -380,491 +392,540 @@ const App: React.FC = () => {
 
     return (
         <Suspense fallback={<LoadingComponent />}>
-            <Routes>
-                {/* Reachable signed in or out: a browser that already has a
+            {/* Egridna: a hidden page sends the visitor home. */}
+            {isHiddenPath(location.pathname) ? (
+                <Navigate to="/" replace />
+            ) : (
+                <Routes>
+                    {/* Reachable signed in or out: a browser that already has a
                     session can still open a member's link. */}
-                <Route path="/sign-in-link" element={<SignInLink />} />
-                {/* An MCP app asking for access: signed-out visitors are sent
+                    <Route path="/sign-in-link" element={<SignInLink />} />
+                    {/* An MCP app asking for access: signed-out visitors are sent
                     to /login and brought back. Outside the app layout. */}
-                <Route
-                    path="/oauth/consent"
-                    element={
-                        <OAuthConsent
-                            isSignedIn={!!currentUser}
-                            isDarkMode={isDarkMode}
-                        />
-                    }
-                />
-                {/* A shared note: readable by anyone with the link, signed in
+                    <Route
+                        path="/oauth/consent"
+                        element={
+                            <OAuthConsent
+                                isSignedIn={!!currentUser}
+                                isDarkMode={isDarkMode}
+                            />
+                        }
+                    />
+                    {/* A shared note: readable by anyone with the link, signed in
                     or not, and outside the app layout (no sidebar). */}
-                <Route
-                    path="/public/notes/:token"
-                    element={
-                        <PublicNotePage
-                            isSignedIn={!!currentUser}
-                            isDarkMode={isDarkMode}
-                            toggleDarkMode={toggleDarkMode}
-                        />
-                    }
-                />
-                {/* The blog, for anyone, signed in or not. On a blog host it
+                    <Route
+                        path="/public/notes/:token"
+                        element={
+                            <PublicNotePage
+                                isSignedIn={!!currentUser}
+                                isDarkMode={isDarkMode}
+                                toggleDarkMode={toggleDarkMode}
+                            />
+                        }
+                    />
+                    {/* The blog, for anyone, signed in or not. On a blog host it
                     renders at the root instead (see index.tsx). */}
-                <Route
-                    path="/blog/*"
-                    element={
-                        <BlogApp
-                            basePath="/blog"
-                            isDarkMode={isDarkMode}
-                            toggleDarkMode={toggleDarkMode}
-                        />
-                    }
-                />
-                {currentUser ? (
-                    <>
-                        <Route
-                            path="/subscription/new"
-                            element={<SubscriptionRequired />}
-                        />
-                        <Route path="/demo" element={<DemoEntry />} />
-                        {/* The marketing site links here whether or not the
+                    <Route
+                        path="/blog/*"
+                        element={
+                            <BlogApp
+                                basePath="/blog"
+                                isDarkMode={isDarkMode}
+                                toggleDarkMode={toggleDarkMode}
+                            />
+                        }
+                    />
+                    {currentUser ? (
+                        <>
+                            <Route
+                                path="/subscription/new"
+                                element={<SubscriptionRequired />}
+                            />
+                            <Route path="/demo" element={<DemoEntry />} />
+                            {/* The marketing site links here whether or not the
                             visitor is signed in, so these send an existing
                             session home instead of falling through to 404. */}
-                        {['/login', '/register', '/forgot-password'].map(
-                            (path) => (
+                            {['/login', '/register', '/forgot-password'].map(
+                                (path) => (
+                                    <Route
+                                        key={path}
+                                        path={path}
+                                        element={<Navigate to="/" replace />}
+                                    />
+                                )
+                            )}
+                            <Route
+                                path="/reset-password"
+                                element={<ResetPassword />}
+                            />
+                            <Route
+                                element={
+                                    <SubscriptionGate>
+                                        <Layout
+                                            currentUser={currentUser}
+                                            setCurrentUser={setCurrentUser}
+                                            isDarkMode={isDarkMode}
+                                            toggleDarkMode={toggleDarkMode}
+                                        >
+                                            {currentUser.onboarding_starter ===
+                                                null &&
+                                            location.pathname !== '/welcome' ? (
+                                                <Navigate
+                                                    to="/welcome"
+                                                    replace
+                                                />
+                                            ) : (
+                                                <Outlet />
+                                            )}
+                                        </Layout>
+                                    </SubscriptionGate>
+                                }
+                            >
                                 <Route
-                                    key={path}
-                                    path={path}
-                                    element={<Navigate to="/" replace />}
+                                    index
+                                    element={<Navigate to="/today" replace />}
                                 />
-                            )
-                        )}
-                        <Route
-                            path="/reset-password"
-                            element={<ResetPassword />}
-                        />
-                        <Route
-                            element={
-                                <SubscriptionGate>
-                                    <Layout
-                                        currentUser={currentUser}
-                                        setCurrentUser={setCurrentUser}
-                                        isDarkMode={isDarkMode}
-                                        toggleDarkMode={toggleDarkMode}
-                                    >
-                                        {currentUser.onboarding_starter ===
-                                            null &&
-                                        location.pathname !== '/welcome' ? (
-                                            <Navigate to="/welcome" replace />
+                                <Route path="/today" element={<TodayPage />} />
+                                <Route
+                                    path="/welcome"
+                                    element={
+                                        currentUser.onboarding_starter ===
+                                        null ? (
+                                            <Suspense
+                                                fallback={<LoadingScreen />}
+                                            >
+                                                <Welcome
+                                                    onDone={finishWelcome}
+                                                />
+                                            </Suspense>
                                         ) : (
-                                            <Outlet />
-                                        )}
-                                    </Layout>
-                                </SubscriptionGate>
-                            }
-                        >
-                            <Route
-                                index
-                                element={<Navigate to="/today" replace />}
-                            />
-                            <Route path="/today" element={<TodayPage />} />
-                            <Route
-                                path="/welcome"
-                                element={
-                                    currentUser.onboarding_starter === null ? (
-                                        <Suspense fallback={<LoadingScreen />}>
-                                            <Welcome onDone={finishWelcome} />
+                                            <Navigate to="/today" replace />
+                                        )
+                                    }
+                                />
+                                <Route
+                                    path="/today_legacy"
+                                    element={<Navigate to="/today" replace />}
+                                />
+                                <Route
+                                    path="/today/plan"
+                                    element={
+                                        <Suspense
+                                            fallback={
+                                                <div className="p-4">
+                                                    {i18n.t(
+                                                        'common.loading',
+                                                        'Loading...'
+                                                    )}
+                                                </div>
+                                            }
+                                        >
+                                            <PlanMyDay />
                                         </Suspense>
-                                    ) : (
-                                        <Navigate to="/today" replace />
-                                    )
-                                }
-                            />
-                            <Route
-                                path="/today_legacy"
-                                element={<Navigate to="/today" replace />}
-                            />
-                            <Route
-                                path="/today/plan"
-                                element={
-                                    <Suspense
-                                        fallback={
-                                            <div className="p-4">
-                                                {i18n.t(
-                                                    'common.loading',
-                                                    'Loading...'
-                                                )}
-                                            </div>
-                                        }
-                                    >
-                                        <PlanMyDay />
-                                    </Suspense>
-                                }
-                            />
-                            <Route
-                                path="/task/:uid"
-                                element={<TaskLinkRedirect />}
-                            />
-                            <Route
-                                path="/task/:uid/details"
-                                element={<TaskDetails />}
-                            />
-                            <Route
-                                path="/upcoming"
-                                element={
-                                    <Suspense
-                                        fallback={
-                                            <div className="p-4">
-                                                {i18n.t(
-                                                    'common.loading',
-                                                    'Loading...'
-                                                )}
-                                            </div>
-                                        }
-                                    >
-                                        <Tasks />
-                                    </Suspense>
-                                }
-                            />
-                            <Route
-                                path="/tasks"
-                                element={
-                                    <Suspense
-                                        fallback={
-                                            <div className="p-4">
-                                                {i18n.t(
-                                                    'common.loading',
-                                                    'Loading...'
-                                                )}
-                                            </div>
-                                        }
-                                    >
-                                        <Tasks />
-                                    </Suspense>
-                                }
-                            />
-                            <Route
-                                path="/eisenhower"
-                                element={
-                                    <Navigate to="/boards/eisenhower" replace />
-                                }
-                            />
-                            <Route
-                                path="/kanban"
-                                element={
-                                    <Navigate to="/boards/kanban" replace />
-                                }
-                            />
-                            <Route
-                                path="/boards/eisenhower"
-                                element={<EisenhowerMatrix />}
-                            />
-                            <Route
-                                path="/boards/kanban"
-                                element={<KanbanBoard />}
-                            />
-                            <Route
-                                path="/insights/daily-brief"
-                                element={<DailyBriefPage />}
-                            />
-                            <Route
-                                path="/insights/productivity"
-                                element={<ProductivityPage />}
-                            />
-                            <Route
-                                path="/insights/reports"
-                                element={<ReportsPage />}
-                            />
-                            <Route path="/inbox" element={<InboxItems />} />
-                            <Route path="/habits" element={<Habits />} />
-                            <Route path="/rewards" element={<Rewards />} />
-                            <Route
-                                path="/habit/new"
-                                element={<Navigate to="/habits" replace />}
-                            />
-                            <Route
-                                path="/habit/:uid"
-                                element={<HabitDetails />}
-                            />
-                            <Route path="/templates" element={<Templates />} />
-                            <Route path="/projects" element={<Projects />} />
-                            <Route
-                                path="/projects/completed"
-                                element={<ProjectHistory />}
-                            />
-                            <Route
-                                path="/project/:uidSlug"
-                                element={<ProjectDetails />}
-                            />
-                            <Route path="/areas" element={<Areas />} />
-                            <Route
-                                path="/area/:uidSlug"
-                                element={<AreaDetails />}
-                            />
-                            <Route path="/tags" element={<Tags />} />
-                            <Route
-                                path="/tag/:uidSlug"
-                                element={<TagDetails />}
-                            />
-                            <Route path="/goals" element={<Goals />} />
-                            <Route
-                                path="/goal/new"
-                                element={<Navigate to="/goals" replace />}
-                            />
-                            <Route
-                                path="/goal/:uidSlug"
-                                element={<GoalDetails />}
-                            />
-                            <Route path="/views" element={<Views />} />
-                            <Route
-                                path="/views/:uid"
-                                element={<ViewDetail />}
-                            />
-                            <Route path="/notes" element={<Notes />} />
-                            <Route path="/notes/:uid" element={<Notes />} />
-                            <Route
-                                path="/note/:uidSlug"
-                                element={<NoteRedirect />}
-                            />
-                            <Route path="/calendar" element={<Calendar />} />
-                            <Route
-                                path="/profile"
-                                element={
-                                    <ProfileSettings
-                                        currentUser={currentUser}
-                                        isDarkMode={isDarkMode}
-                                        toggleDarkMode={toggleDarkMode}
-                                        setAppearance={setAppearance}
-                                    />
-                                }
-                            />
-                            <Route
-                                path="/about"
-                                element={<About isDarkMode={isDarkMode} />}
-                            />
-                            <Route
-                                path="/backup"
-                                element={
-                                    <BackupRestore
-                                        isAdmin={currentUser.is_admin === true}
-                                        onImportSuccess={() => {
-                                            // A restore brings back the profile
-                                            // settings, so reload them (#1776)
-                                            invalidateProfileCache();
-                                            fetchCurrentUser();
-                                            // The sidebar and Tags page load
-                                            // these once, so they would keep
-                                            // showing the pre-import lists
-                                            // (#2058)
-                                            const state = useStore.getState();
-                                            state.tagsStore.loadTags(true);
-                                            state.areasStore.loadAreas(true);
-                                            state.goalsStore.loadGoals(true);
-                                            state.peopleStore.loadPeople(true);
-                                            state.projectsStore.loadProjects();
-                                            state.notesStore.loadNotes();
-                                        }}
-                                    />
-                                }
-                            />
-                            <Route path="/people" element={<PeopleList />} />
-                            <Route
-                                path="/person/:uid"
-                                element={<PersonDetails />}
-                            />
-                            <Route
-                                path="/everyone"
-                                element={<EveryoneDashboard />}
-                            />
-                            <Route path="/roadmap" element={<Roadmap />} />
-                            <Route
-                                path="/groups/:uid"
-                                element={<GroupPage />}
-                            />
-                            <Route
-                                path="/admin/billing"
-                                element={
-                                    currentUser?.is_admin === true ? (
-                                        adminElement(
-                                            <React.Suspense
-                                                fallback={
-                                                    <div className="p-4">
-                                                        Loading...
-                                                    </div>
-                                                }
-                                            >
-                                                {React.createElement(
-                                                    React.lazy(
-                                                        () =>
-                                                            import('./components/Admin/AdminBillingPage')
-                                                    )
-                                                )}
-                                            </React.Suspense>
+                                    }
+                                />
+                                <Route
+                                    path="/task/:uid"
+                                    element={<TaskLinkRedirect />}
+                                />
+                                <Route
+                                    path="/task/:uid/details"
+                                    element={<TaskDetails />}
+                                />
+                                <Route
+                                    path="/upcoming"
+                                    element={
+                                        <Suspense
+                                            fallback={
+                                                <div className="p-4">
+                                                    {i18n.t(
+                                                        'common.loading',
+                                                        'Loading...'
+                                                    )}
+                                                </div>
+                                            }
+                                        >
+                                            <Tasks />
+                                        </Suspense>
+                                    }
+                                />
+                                <Route
+                                    path="/tasks"
+                                    element={
+                                        <Suspense
+                                            fallback={
+                                                <div className="p-4">
+                                                    {i18n.t(
+                                                        'common.loading',
+                                                        'Loading...'
+                                                    )}
+                                                </div>
+                                            }
+                                        >
+                                            <Tasks />
+                                        </Suspense>
+                                    }
+                                />
+                                <Route
+                                    path="/eisenhower"
+                                    element={
+                                        <Navigate
+                                            to="/boards/eisenhower"
+                                            replace
+                                        />
+                                    }
+                                />
+                                <Route
+                                    path="/kanban"
+                                    element={
+                                        <Navigate to="/boards/kanban" replace />
+                                    }
+                                />
+                                <Route
+                                    path="/boards/eisenhower"
+                                    element={
+                                        <FeatureRoute flag="eisenhowerEnabled">
+                                            <EisenhowerMatrix />
+                                        </FeatureRoute>
+                                    }
+                                />
+                                <Route
+                                    path="/boards/kanban"
+                                    element={
+                                        <FeatureRoute flag="kanbanEnabled">
+                                            <KanbanBoard />
+                                        </FeatureRoute>
+                                    }
+                                />
+                                <Route
+                                    path="/insights/daily-brief"
+                                    element={<DailyBriefPage />}
+                                />
+                                <Route
+                                    path="/insights/productivity"
+                                    element={<ProductivityPage />}
+                                />
+                                <Route
+                                    path="/insights/reports"
+                                    element={<ReportsPage />}
+                                />
+                                <Route path="/inbox" element={<InboxItems />} />
+                                <Route path="/habits" element={<Habits />} />
+                                <Route path="/rewards" element={<Rewards />} />
+                                <Route
+                                    path="/habit/new"
+                                    element={<Navigate to="/habits" replace />}
+                                />
+                                <Route
+                                    path="/habit/:uid"
+                                    element={<HabitDetails />}
+                                />
+                                <Route
+                                    path="/templates"
+                                    element={<Templates />}
+                                />
+                                <Route
+                                    path="/projects"
+                                    element={<Projects />}
+                                />
+                                <Route
+                                    path="/projects/completed"
+                                    element={<ProjectHistory />}
+                                />
+                                <Route
+                                    path="/project/:uidSlug"
+                                    element={<ProjectDetails />}
+                                />
+                                <Route path="/areas" element={<Areas />} />
+                                <Route
+                                    path="/area/:uidSlug"
+                                    element={<AreaDetails />}
+                                />
+                                <Route path="/tags" element={<Tags />} />
+                                <Route
+                                    path="/tag/:uidSlug"
+                                    element={<TagDetails />}
+                                />
+                                <Route path="/goals" element={<Goals />} />
+                                <Route
+                                    path="/goal/new"
+                                    element={<Navigate to="/goals" replace />}
+                                />
+                                <Route
+                                    path="/goal/:uidSlug"
+                                    element={<GoalDetails />}
+                                />
+                                <Route path="/views" element={<Views />} />
+                                <Route
+                                    path="/views/:uid"
+                                    element={<ViewDetail />}
+                                />
+                                <Route path="/notes" element={<Notes />} />
+                                <Route path="/notes/:uid" element={<Notes />} />
+                                <Route
+                                    path="/note/:uidSlug"
+                                    element={<NoteRedirect />}
+                                />
+                                <Route
+                                    path="/calendar"
+                                    element={
+                                        <FeatureRoute flag="calendarEnabled">
+                                            <Calendar />
+                                        </FeatureRoute>
+                                    }
+                                />
+                                <Route
+                                    path="/profile"
+                                    element={
+                                        <ProfileSettings
+                                            currentUser={currentUser}
+                                            isDarkMode={isDarkMode}
+                                            toggleDarkMode={toggleDarkMode}
+                                            setAppearance={setAppearance}
+                                        />
+                                    }
+                                />
+                                <Route
+                                    path="/about"
+                                    element={<About isDarkMode={isDarkMode} />}
+                                />
+                                <Route
+                                    path="/backup"
+                                    element={
+                                        <BackupRestore
+                                            isAdmin={
+                                                currentUser.is_admin === true
+                                            }
+                                            onImportSuccess={() => {
+                                                // A restore brings back the profile
+                                                // settings, so reload them (#1776)
+                                                invalidateProfileCache();
+                                                fetchCurrentUser();
+                                                // The sidebar and Tags page load
+                                                // these once, so they would keep
+                                                // showing the pre-import lists
+                                                // (#2058)
+                                                const state =
+                                                    useStore.getState();
+                                                state.tagsStore.loadTags(true);
+                                                state.areasStore.loadAreas(
+                                                    true
+                                                );
+                                                state.goalsStore.loadGoals(
+                                                    true
+                                                );
+                                                state.peopleStore.loadPeople(
+                                                    true
+                                                );
+                                                state.projectsStore.loadProjects();
+                                                state.notesStore.loadNotes();
+                                            }}
+                                        />
+                                    }
+                                />
+                                <Route
+                                    path="/people"
+                                    element={<PeopleList />}
+                                />
+                                <Route
+                                    path="/person/:uid"
+                                    element={<PersonDetails />}
+                                />
+                                <Route
+                                    path="/everyone"
+                                    element={<EveryoneDashboard />}
+                                />
+                                <Route path="/roadmap" element={<Roadmap />} />
+                                <Route
+                                    path="/groups/:uid"
+                                    element={<GroupPage />}
+                                />
+                                <Route
+                                    path="/admin/billing"
+                                    element={
+                                        currentUser?.is_admin === true ? (
+                                            adminElement(
+                                                <React.Suspense
+                                                    fallback={
+                                                        <div className="p-4">
+                                                            Loading...
+                                                        </div>
+                                                    }
+                                                >
+                                                    {React.createElement(
+                                                        React.lazy(
+                                                            () =>
+                                                                import('./components/Admin/AdminBillingPage')
+                                                        )
+                                                    )}
+                                                </React.Suspense>
+                                            )
+                                        ) : (
+                                            <Navigate to="/today" replace />
                                         )
-                                    ) : (
-                                        <Navigate to="/today" replace />
-                                    )
-                                }
-                            />
-                            <Route
-                                path="/admin"
-                                element={
-                                    currentUser?.is_admin === true ? (
-                                        adminElement(
-                                            <React.Suspense
-                                                fallback={
-                                                    <div className="p-4">
-                                                        Loading...
-                                                    </div>
-                                                }
-                                            >
-                                                {React.createElement(
-                                                    React.lazy(
-                                                        () =>
-                                                            import('./components/Admin/AdminDashboardPage')
-                                                    )
-                                                )}
-                                            </React.Suspense>
+                                    }
+                                />
+                                <Route
+                                    path="/admin"
+                                    element={
+                                        currentUser?.is_admin === true ? (
+                                            adminElement(
+                                                <React.Suspense
+                                                    fallback={
+                                                        <div className="p-4">
+                                                            Loading...
+                                                        </div>
+                                                    }
+                                                >
+                                                    {React.createElement(
+                                                        React.lazy(
+                                                            () =>
+                                                                import('./components/Admin/AdminDashboardPage')
+                                                        )
+                                                    )}
+                                                </React.Suspense>
+                                            )
+                                        ) : (
+                                            <Navigate to="/today" replace />
                                         )
-                                    ) : (
-                                        <Navigate to="/today" replace />
-                                    )
-                                }
-                            />
-                            <Route
-                                path="/admin/ai-usage"
-                                element={
-                                    currentUser?.is_admin === true ? (
-                                        adminElement(
-                                            <React.Suspense
-                                                fallback={
-                                                    <div className="p-4">
-                                                        Loading...
-                                                    </div>
-                                                }
-                                            >
-                                                {React.createElement(
-                                                    React.lazy(
-                                                        () =>
-                                                            import('./components/Admin/AdminAiUsagePage')
-                                                    )
-                                                )}
-                                            </React.Suspense>
+                                    }
+                                />
+                                <Route
+                                    path="/admin/ai-usage"
+                                    element={
+                                        currentUser?.is_admin === true ? (
+                                            adminElement(
+                                                <React.Suspense
+                                                    fallback={
+                                                        <div className="p-4">
+                                                            Loading...
+                                                        </div>
+                                                    }
+                                                >
+                                                    {React.createElement(
+                                                        React.lazy(
+                                                            () =>
+                                                                import('./components/Admin/AdminAiUsagePage')
+                                                        )
+                                                    )}
+                                                </React.Suspense>
+                                            )
+                                        ) : (
+                                            <Navigate to="/today" replace />
                                         )
-                                    ) : (
-                                        <Navigate to="/today" replace />
-                                    )
-                                }
-                            />
-                            <Route
-                                path="/admin/feedback"
-                                element={
-                                    currentUser?.is_admin === true ? (
-                                        adminElement(
-                                            <React.Suspense
-                                                fallback={
-                                                    <div className="p-4">
-                                                        Loading...
-                                                    </div>
-                                                }
-                                            >
-                                                {React.createElement(
-                                                    React.lazy(
-                                                        () =>
-                                                            import('./components/Admin/AdminFeedbackPage')
-                                                    )
-                                                )}
-                                            </React.Suspense>
+                                    }
+                                />
+                                <Route
+                                    path="/admin/feedback"
+                                    element={
+                                        currentUser?.is_admin === true ? (
+                                            adminElement(
+                                                <React.Suspense
+                                                    fallback={
+                                                        <div className="p-4">
+                                                            Loading...
+                                                        </div>
+                                                    }
+                                                >
+                                                    {React.createElement(
+                                                        React.lazy(
+                                                            () =>
+                                                                import('./components/Admin/AdminFeedbackPage')
+                                                        )
+                                                    )}
+                                                </React.Suspense>
+                                            )
+                                        ) : (
+                                            <Navigate to="/today" replace />
                                         )
-                                    ) : (
-                                        <Navigate to="/today" replace />
-                                    )
-                                }
-                            />
-                            <Route
-                                path="/admin/waitlist"
-                                element={
-                                    currentUser?.is_admin === true ? (
-                                        adminElement(
-                                            <React.Suspense
-                                                fallback={
-                                                    <div className="p-4">
-                                                        Loading...
-                                                    </div>
-                                                }
-                                            >
-                                                {React.createElement(
-                                                    React.lazy(
-                                                        () =>
-                                                            import('./components/Admin/AdminWaitlistPage')
-                                                    )
-                                                )}
-                                            </React.Suspense>
+                                    }
+                                />
+                                <Route
+                                    path="/admin/waitlist"
+                                    element={
+                                        currentUser?.is_admin === true ? (
+                                            adminElement(
+                                                <React.Suspense
+                                                    fallback={
+                                                        <div className="p-4">
+                                                            Loading...
+                                                        </div>
+                                                    }
+                                                >
+                                                    {React.createElement(
+                                                        React.lazy(
+                                                            () =>
+                                                                import('./components/Admin/AdminWaitlistPage')
+                                                        )
+                                                    )}
+                                                </React.Suspense>
+                                            )
+                                        ) : (
+                                            <Navigate to="/today" replace />
                                         )
-                                    ) : (
-                                        <Navigate to="/today" replace />
-                                    )
-                                }
-                            />
-                            <Route
-                                path="/admin/users"
-                                element={
-                                    canOpenAccess(currentUser) ? (
-                                        adminElement(
-                                            <React.Suspense
-                                                fallback={
-                                                    <div className="p-4">
-                                                        Loading...
-                                                    </div>
-                                                }
-                                            >
-                                                <AdminUsersPage />
-                                            </React.Suspense>
+                                    }
+                                />
+                                <Route
+                                    path="/admin/users"
+                                    element={
+                                        canOpenAccess(currentUser) ? (
+                                            adminElement(
+                                                <React.Suspense
+                                                    fallback={
+                                                        <div className="p-4">
+                                                            Loading...
+                                                        </div>
+                                                    }
+                                                >
+                                                    <AdminUsersPage />
+                                                </React.Suspense>
+                                            )
+                                        ) : (
+                                            <Navigate to="/today" replace />
                                         )
-                                    ) : (
-                                        <Navigate to="/today" replace />
-                                    )
-                                }
+                                    }
+                                />
+                                <Route
+                                    path="/admin/groups"
+                                    element={
+                                        <Navigate
+                                            to="/admin/users?tab=groups"
+                                            replace
+                                        />
+                                    }
+                                />
+                                <Route path="*" element={<NotFound />} />
+                            </Route>
+                        </>
+                    ) : (
+                        <>
+                            <Route path="/login" element={<Login />} />
+                            <Route path="/demo" element={<DemoEntry />} />
+                            <Route path="/register" element={<Register />} />
+                            <Route
+                                path="/forgot-password"
+                                element={<ForgotPassword />}
                             />
                             <Route
-                                path="/admin/groups"
-                                element={
-                                    <Navigate
-                                        to="/admin/users?tab=groups"
-                                        replace
-                                    />
-                                }
+                                path="/reset-password"
+                                element={<ResetPassword />}
                             />
-                            <Route path="*" element={<NotFound />} />
-                        </Route>
-                    </>
-                ) : (
-                    <>
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/demo" element={<DemoEntry />} />
-                        <Route path="/register" element={<Register />} />
-                        <Route
-                            path="/forgot-password"
-                            element={<ForgotPassword />}
-                        />
-                        <Route
-                            path="/reset-password"
-                            element={<ResetPassword />}
-                        />
-                        <Route
-                            path="/auth/callback/:provider"
-                            element={<OIDCCallback />}
-                        />
-                        <Route
-                            path="/"
-                            element={<Navigate to="/login" replace />}
-                        />
-                        <Route
-                            path="*"
-                            element={<Navigate to="/login" replace />}
-                        />
-                    </>
-                )}
-            </Routes>
+                            <Route
+                                path="/auth/callback/:provider"
+                                element={<OIDCCallback />}
+                            />
+                            <Route
+                                path="/"
+                                element={<Navigate to="/login" replace />}
+                            />
+                            <Route
+                                path="*"
+                                element={<Navigate to="/login" replace />}
+                            />
+                        </>
+                    )}
+                </Routes>
+            )}
         </Suspense>
     );
 };

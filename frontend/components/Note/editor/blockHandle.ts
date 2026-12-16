@@ -445,8 +445,8 @@ export const blockHandleTheme = EditorView.baseTheme({
         borderRadius: '1px',
         pointerEvents: 'none',
     },
-    '&light .cm-block-handle-dropline': { background: '#2563eb' },
-    '&dark .cm-block-handle-dropline': { background: '#60a5fa' },
+    '&light .cm-block-handle-dropline': { background: '#404040' },
+    '&dark .cm-block-handle-dropline': { background: '#a3a3a3' },
     '.cm-block-handle-menu': {
         position: 'absolute',
         minWidth: '160px',
@@ -463,7 +463,7 @@ export const blockHandleTheme = EditorView.baseTheme({
         border: '1px solid rgba(0,0,0,0.1)',
     },
     '&dark .cm-block-handle-menu': {
-        background: '#1f2937',
+        background: '#171717',
         border: '1px solid rgba(255,255,255,0.1)',
     },
     '.cm-block-handle-menu-label': {
@@ -484,7 +484,7 @@ export const blockHandleTheme = EditorView.baseTheme({
         cursor: 'pointer',
         fontSize: '13px',
     },
-    '&light .cm-block-handle-menu-item': { color: '#111827' },
+    '&light .cm-block-handle-menu-item': { color: '#0a0a0a' },
     '&dark .cm-block-handle-menu-item': { color: '#f3f4f6' },
     '&light .cm-block-handle-menu-item:hover': {
         background: 'rgba(0,0,0,0.06)',

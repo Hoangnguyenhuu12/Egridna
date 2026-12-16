@@ -24,8 +24,10 @@ services:
     restart: unless-stopped
 
   tududi:
-    image: chrisvel/tududi:latest
-    container_name: tududi
+    # Egridna: build this repository instead of pulling upstream tududi.
+    build: .
+    image: egridna:latest
+    container_name: egridna
     env_file:
       - .env
     environment:

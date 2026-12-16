@@ -138,7 +138,7 @@ const TwoFactorCard: React.FC = () => {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'tududi-recovery-codes.txt';
+        link.download = 'egridna-recovery-codes.txt';
         link.click();
         URL.revokeObjectURL(url);
     };

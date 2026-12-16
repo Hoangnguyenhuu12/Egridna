@@ -429,6 +429,7 @@ const authModule = require('./modules/auth');
 const backupModule = require('./modules/backup');
 const featureFlagsModule = require('./modules/feature-flags');
 const demoModule = require('./modules/demo');
+const guestModule = require('./modules/guest');
 const habitsModule = require('./modules/habits');
 const inboxModule = require('./modules/inbox');
 const notesModule = require('./modules/notes');
@@ -553,6 +554,7 @@ const registerApiRoutes = (basePath) => {
     app.use(basePath, mfaModule.publicRoutes);
     app.use(basePath, featureFlagsModule.routes);
     app.use(basePath, demoModule.routes);
+    app.use(basePath, guestModule.routes); // Egridna
     app.use(`${basePath}/oidc`, oidcModule.routes);
     // Public note links: reachable without signing in
     app.use(basePath, notesModule.publicRoutes);
@@ -702,6 +704,18 @@ async function startServer() {
                         );
                 }, everyMs).unref();
             }
+        }
+
+        // Egridna: guests idle for 24 hours are deleted, checked hourly.
+        if (!config.disableScheduler) {
+            const clearGuests = () =>
+                guestModule.service
+                    .cleanupIdleGuests()
+                    .catch((error) =>
+                        console.error('Guest cleanup failed:', error)
+                    );
+            clearGuests();
+            setInterval(clearGuests, 60 * 60 * 1000).unref();
         }
 
         // Validate authentication configuration

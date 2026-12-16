@@ -30,7 +30,7 @@ const BlogLayout: React.FC<BlogLayoutProps> = ({
     return (
         <div className="relative min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
             <nav
-                className="sticky top-0 z-50 bg-white/90 dark:bg-gray-800/90 backdrop-blur shadow-sm"
+                className="sticky top-0 z-50 bg-white/90 dark:bg-gray-800/90 shadow-sm"
                 data-testid="blog-navbar"
             >
                 <div className="w-full max-w-7xl mx-auto h-16 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
@@ -42,7 +42,7 @@ const BlogLayout: React.FC<BlogLayoutProps> = ({
                                         ? 'wide-logo-light.png'
                                         : 'wide-logo-dark.png'
                                 )}
-                                alt="tududi"
+                                alt="Egridna"
                                 className="h-8 w-auto"
                             />
                         </a>
@@ -105,7 +105,7 @@ const BlogLayout: React.FC<BlogLayoutProps> = ({
                     <p>
                         &copy; {new Date().getFullYear()}{' '}
                         <span className="font-semibold text-gray-700 dark:text-gray-200">
-                            tududi
+                            Egridna
                         </span>
                     </p>
                     {links && (
@@ -120,7 +120,7 @@ const BlogLayout: React.FC<BlogLayoutProps> = ({
                                 href={links.cloud}
                                 className="hover:text-gray-900 dark:hover:text-white"
                             >
-                                {t('blog.footerCloud', 'tududi Cloud')}
+                                {t('blog.footerCloud', 'Egridna Cloud')}
                             </a>
                             <a
                                 href={`${links.landing}/terms`}

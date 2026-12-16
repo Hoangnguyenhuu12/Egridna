@@ -4,6 +4,13 @@ import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom';
 import AdminDashboardPage from '../AdminDashboardPage';
 
+// Egridna hides the marketing panels for now; these tests keep checking
+// them as they were, so they are switched back on here.
+jest.mock('../../../constants/egridnaHidden', () => ({
+    ...jest.requireActual('../../../constants/egridnaHidden'),
+    HIDE_ADMIN_MARKETING: false,
+}));
+
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({
         t: (key: string, fallback?: any, vars?: any) => {

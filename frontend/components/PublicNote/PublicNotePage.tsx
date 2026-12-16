@@ -73,7 +73,7 @@ const PublicNotePage: React.FC<PublicNotePageProps> = ({
     useEffect(() => {
         const previous = document.title;
         if (stage === 'ready' && note?.title) {
-            document.title = `${note.title} | tududi`;
+            document.title = `${note.title} | Egridna`;
         }
         return () => {
             document.title = previous;
@@ -99,7 +99,7 @@ const PublicNotePage: React.FC<PublicNotePageProps> = ({
                                     ? 'wide-logo-light.png'
                                     : 'wide-logo-dark.png'
                             )}
-                            alt="tududi"
+                            alt="Egridna"
                             className="h-9 w-auto"
                         />
                     </Link>
@@ -124,7 +124,7 @@ const PublicNotePage: React.FC<PublicNotePageProps> = ({
                                 to="/today"
                                 className="px-4 py-2 rounded bg-blue-600 text-white text-sm hover:bg-blue-700"
                             >
-                                {t('publicNote.openApp', 'Open tududi')}
+                                {t('publicNote.openApp', 'Open Egridna')}
                             </Link>
                         ) : (
                             <>
@@ -213,7 +213,7 @@ const PublicNotePage: React.FC<PublicNotePageProps> = ({
 
             {showSignUp && stage !== 'loading' && (
                 <footer
-                    className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 dark:border-gray-700 bg-white/90 dark:bg-gray-800/90 backdrop-blur"
+                    className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 dark:border-gray-700 bg-white/90 dark:bg-gray-800/90"
                     data-testid="public-note-cta"
                 >
                     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">

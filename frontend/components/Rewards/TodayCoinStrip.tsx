@@ -15,6 +15,9 @@ import {
 const TodayCoinStrip: React.FC = () => {
     const { t } = useTranslation();
     const [wallet, setWallet] = useState<CoinWallet | null>(null);
+    // Egridna: how coins work, shown until the first coin is earned and
+    // behind the ? button after that.
+    const [showHelp, setShowHelp] = useState(false);
     const habitsEnabled = useStore(
         (state) => state.userSettingsStore.habitsEnabled
     );
@@ -55,6 +58,8 @@ const TodayCoinStrip: React.FC = () => {
     if (!wallet) return null;
     const { level, current, needed } = wallet.level;
     const percent = Math.min(100, Math.round((current / needed) * 100));
+    const isNew = wallet.lifetime_earned === 0;
+    const helpOpen = isNew || showHelp;
 
     return (
         <div
@@ -99,6 +104,20 @@ const TodayCoinStrip: React.FC = () => {
                 </div>
             </div>
 
+            {!isNew && (
+                <button
+                    type="button"
+                    onClick={() => setShowHelp((v) => !v)}
+                    aria-expanded={showHelp}
+                    aria-label={t('rewards.howItWorks', 'How coins work')}
+                    title={t('rewards.howItWorks', 'How coins work')}
+                    className="flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white"
+                    data-testid="coin-help-toggle"
+                >
+                    ?
+                </button>
+            )}
+
             {streaks.length > 0 && (
                 <ul
                     className="flex flex-wrap gap-2"
@@ -113,6 +132,27 @@ const TodayCoinStrip: React.FC = () => {
                         </li>
                     ))}
                 </ul>
+            )}
+            {helpOpen && (
+                <p
+                    className="basis-full text-sm text-gray-600 dark:text-gray-300"
+                    data-testid="coin-help"
+                >
+                    {t('rewards.howItWorksText', {
+                        low: wallet.defaults.low,
+                        medium: wallet.defaults.medium,
+                        high: wallet.defaults.high,
+                        needed,
+                        defaultValue:
+                            'Finish a task to earn coins: {{low}} for low priority, {{medium}} for medium, {{high}} for high. Every coin you earn also fills the level bar; {{needed}} takes you to the next level. Spend coins on rewards you set yourself on the Rewards page.',
+                    })}{' '}
+                    <Link
+                        to="/rewards"
+                        className="font-medium underline underline-offset-2"
+                    >
+                        {t('rewards.openRewards', 'Open Rewards')}
+                    </Link>
+                </p>
             )}
         </div>
     );

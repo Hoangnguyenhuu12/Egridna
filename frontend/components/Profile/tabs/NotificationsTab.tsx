@@ -83,6 +83,11 @@ const DEFAULT_PREFERENCES: NotificationPreferences = {
     },
 };
 
+// Egridna: email notifications are not built yet, and tasks are never
+// assigned by someone else on a one-person instance, so both stay hidden.
+const SHOW_EMAIL_CHANNEL = false;
+const SHOW_TASK_ASSIGNED = false;
+
 type Channel = 'inApp' | 'email' | 'push' | 'telegram' | 'apprise';
 
 interface NotificationTypeRowProps {
@@ -162,9 +167,11 @@ const NotificationTypeRow: React.FC<NotificationTypeRowProps> = ({
             <td className="py-4 px-4 text-center">
                 {renderToggle('inApp', preferences.inApp, true)}
             </td>
-            <td className="py-4 px-4 text-center">
-                {renderToggle('email', preferences.email, false)}
-            </td>
+            {SHOW_EMAIL_CHANNEL && (
+                <td className="py-4 px-4 text-center">
+                    {renderToggle('email', preferences.email, false)}
+                </td>
+            )}
             <td className="py-4 px-4 text-center">
                 {renderToggle('push', preferences.push, pushAvailable)}
             </td>
@@ -366,15 +373,24 @@ const NotificationsTab: React.FC<NotificationsTabProps> = ({
                             <th className="py-3 px-4 text-center text-sm font-semibold text-gray-700 dark:text-gray-300">
                                 {t('notifications.channels.inApp', 'In-app')}
                             </th>
-                            <th className="py-3 px-4 text-center text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                <div className="flex items-center justify-center gap-1">
-                                    {t('notifications.channels.email', 'Email')}
-                                    <span className="text-[10px] text-gray-500 dark:text-gray-500 font-normal">
-                                        ({t('common.comingSoon', 'Coming Soon')}
-                                        )
-                                    </span>
-                                </div>
-                            </th>
+                            {SHOW_EMAIL_CHANNEL && (
+                                <th className="py-3 px-4 text-center text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                    <div className="flex items-center justify-center gap-1">
+                                        {t(
+                                            'notifications.channels.email',
+                                            'Email'
+                                        )}
+                                        <span className="text-[10px] text-gray-500 dark:text-gray-500 font-normal">
+                                            (
+                                            {t(
+                                                'common.comingSoon',
+                                                'Coming Soon'
+                                            )}
+                                            )
+                                        </span>
+                                    </div>
+                                </th>
+                            )}
                             <th className="py-3 px-4 text-center text-sm font-semibold text-gray-700 dark:text-gray-300">
                                 {t('notifications.channels.push', 'Push')}
                             </th>
@@ -449,25 +465,27 @@ const NotificationsTab: React.FC<NotificationsTabProps> = ({
                             pushAvailable={pushAvailable}
                             appriseConfigured={appriseConfigured}
                         />
-                        <NotificationTypeRow
-                            icon={BellIcon}
-                            label={t(
-                                'notifications.types.taskAssigned',
-                                'Task Assigned'
-                            )}
-                            description={t(
-                                'notifications.descriptions.taskAssigned',
-                                'A task was assigned to you by someone else'
-                            )}
-                            preferences={preferences.taskAssigned}
-                            onToggle={(channel, value) =>
-                                handleToggle('taskAssigned', channel, value)
-                            }
-                            telegramConfigured={telegramConfigured}
-                            showTelegram={showTelegram}
-                            pushAvailable={pushAvailable}
-                            appriseConfigured={appriseConfigured}
-                        />
+                        {SHOW_TASK_ASSIGNED && (
+                            <NotificationTypeRow
+                                icon={BellIcon}
+                                label={t(
+                                    'notifications.types.taskAssigned',
+                                    'Task Assigned'
+                                )}
+                                description={t(
+                                    'notifications.descriptions.taskAssigned',
+                                    'A task was assigned to you by someone else'
+                                )}
+                                preferences={preferences.taskAssigned}
+                                onToggle={(channel, value) =>
+                                    handleToggle('taskAssigned', channel, value)
+                                }
+                                telegramConfigured={telegramConfigured}
+                                showTelegram={showTelegram}
+                                pushAvailable={pushAvailable}
+                                appriseConfigured={appriseConfigured}
+                            />
+                        )}
                         <NotificationTypeRow
                             icon={ChatBubbleLeftRightIcon}
                             label={t(
@@ -564,7 +582,10 @@ const NotificationsTab: React.FC<NotificationsTabProps> = ({
                             )
                                 .filter(
                                     (channel) =>
-                                        showTelegram || channel !== 'telegram'
+                                        (showTelegram ||
+                                            channel !== 'telegram') &&
+                                        (SHOW_EMAIL_CHANNEL ||
+                                            channel !== 'email')
                                 )
                                 .map((channel) => (
                                     <td

@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { getAssetPath } from '../config/paths';
 import { Area } from '../entities/Area';
@@ -55,7 +57,7 @@ interface SidebarProps {
 }
 
 // The sidebar sits on the app canvas; the page is a panel beside it.
-export const SIDEBAR_CANVAS = 'bg-gray-200 dark:bg-gray-900';
+export const SIDEBAR_CANVAS = 'bg-white dark:bg-black';
 
 const Sidebar: React.FC<SidebarProps> = ({
     isSidebarOpen,
@@ -101,7 +103,23 @@ const Sidebar: React.FC<SidebarProps> = ({
     const isSectionVisible = (key: keyof SidebarVisibleSections) =>
         visibleSections[key] !== false;
 
+    const { t } = useTranslation();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    // Egridna: the less used sections sit under "More", folded by default,
+    // so the sidebar shows fewer items at once. A page inside it opens it.
+    const MORE_SECTIONS = ['goals', 'views', 'boards', 'insights'];
+    const MORE_PATHS = ['/goals', '/views', '/boards', '/insights'];
+    const [isMoreOpen, setIsMoreOpen] = useState(
+        () => localStorage.getItem('egridnaSidebarMoreOpen') === 'true'
+    );
+    const inMore = MORE_PATHS.some((p) => location.pathname.startsWith(p));
+    const showMore = isMoreOpen || inMore;
+    const toggleMore = () => {
+        const next = !isMoreOpen;
+        setIsMoreOpen(next);
+        localStorage.setItem('egridnaSidebarMoreOpen', String(next));
+    };
 
     const toggleDropdown = () => {
         setIsDropdownOpen(!isDropdownOpen);
@@ -250,17 +268,54 @@ const Sidebar: React.FC<SidebarProps> = ({
                                 openTaskModal={openTaskModal}
                             />
                         </div>
-                        {sectionOrder.map((id) => {
-                            if (!isSectionVisible(id as SidebarSectionId)) {
-                                return null;
-                            }
-                            if (id === 'habits' && !habitsEnabled) return null;
-                            return (
+                        {(() => {
+                            const shown = sectionOrder.filter((id) => {
+                                if (!isSectionVisible(id as SidebarSectionId))
+                                    return false;
+                                if (id === 'habits' && !habitsEnabled)
+                                    return false;
+                                // Egridna is for one person: no People section.
+                                return id !== 'people';
+                            });
+                            const render = (id: string) => (
                                 <div key={id} className="mb-[6px]">
                                     {sectionElements[id as SidebarSectionId]}
                                 </div>
                             );
-                        })}
+                            const main = shown.filter(
+                                (id) => !MORE_SECTIONS.includes(id)
+                            );
+                            const more = shown.filter((id) =>
+                                MORE_SECTIONS.includes(id)
+                            );
+                            return (
+                                <>
+                                    {main.map(render)}
+                                    {more.length > 0 && (
+                                        <button
+                                            type="button"
+                                            onClick={toggleMore}
+                                            aria-expanded={showMore}
+                                            className="mt-1 mb-[6px] flex w-full items-center gap-[6px] rounded-md px-[10px] py-[4px] max-sm:min-h-[44px] text-[10.5px] max-sm:text-[13px] font-semibold uppercase tracking-[0.01em] text-gray-400 hover:text-gray-900 dark:text-[oklch(58%_0_0)] dark:hover:text-white"
+                                            data-testid="sidebar-more"
+                                        >
+                                            <ChevronRightIcon
+                                                className="h-3 w-3 transition-transform duration-150"
+                                                style={{
+                                                    transform: showMore
+                                                        ? 'rotate(90deg)'
+                                                        : 'none',
+                                                }}
+                                            />
+                                            {showMore
+                                                ? t('sidebar.less', 'Less')
+                                                : t('sidebar.more', 'More')}
+                                        </button>
+                                    )}
+                                    {showMore && more.map(render)}
+                                </>
+                            );
+                        })()}
                         <div className="mb-[6px]">
                             <SidebarAdmin
                                 handleNavClick={handleNavClick}

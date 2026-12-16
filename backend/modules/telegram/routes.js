@@ -1,6 +1,7 @@
 'use strict';
 
 const express = require('express');
+const { blockGuestUser } = require('../../middleware/demo');
 const router = express.Router();
 const { requireFeature } = require('../../middleware/entitlements');
 const telegramController = require('./controller');
@@ -24,6 +25,7 @@ router.get('/telegram/polling-status', telegramController.getPollingStatus);
 router.post(
     '/telegram/setup',
     requireFeature('telegram'),
+    blockGuestUser,
     telegramController.setup
 );
 router.post('/telegram/send-welcome', telegramController.sendWelcome);

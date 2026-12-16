@@ -75,12 +75,12 @@ const OAuthConsent: React.FC<OAuthConsentProps> = ({
         t('oauthConsent.unknownApp', 'An app');
 
     return (
-        <div className="bg-gray-100 dark:bg-gray-900 min-h-screen px-4 flex flex-col items-center justify-center">
+        <div className="bg-white dark:bg-black min-h-screen px-4 flex flex-col items-center justify-center">
             <img
                 src={getAssetPath(
                     isDarkMode ? 'wide-logo-light.png' : 'wide-logo-dark.png'
                 )}
-                alt="tududi"
+                alt="Egridna"
                 className="h-9 w-auto mb-8"
             />
             <div className="w-full max-w-md bg-white dark:bg-gray-800 rounded-xl shadow-sm p-8">
@@ -103,7 +103,7 @@ const OAuthConsent: React.FC<OAuthConsentProps> = ({
                         <h1 className="text-center text-xl font-semibold text-gray-900 dark:text-white mb-2">
                             {t(
                                 'oauthConsent.title',
-                                '{{app}} wants to use your tududi',
+                                '{{app}} wants to use your Egridna',
                                 { app: appName }
                             )}
                         </h1>

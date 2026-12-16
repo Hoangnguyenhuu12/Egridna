@@ -1,7 +1,7 @@
 {
   "name": "tududi",
   "version": "v2.1.7",
-  "description": "Self-hosted task management with hierarchical organization, multi-language support, and Telegram integration.",
+  "description": "Egridna: a personal, self-hosted task manager with coins and rewards. Built on tududi.",
   "directories": {
     "test": "test"
   },
@@ -61,7 +61,7 @@
     "mcp:dev": "cd backend && nodemon modules/mcp/server.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Huu Hoang",
   "license": "ISC",
   "devDependencies": {
     "@babel/core": "^7.29.6",

@@ -54,7 +54,7 @@ tududi/                      # Repository root
 ├── docs/                  # Documentation (this directory)
 │
 └── Other
-    ├── screenshots/       # App screenshots for README
+    ├── docs/tududi/       # Upstream blog posts and screenshots
     ├── uploads/           # User file uploads (not in git)
     ├── test-results/      # Playwright test results
     └── node_modules/      # Dependencies
