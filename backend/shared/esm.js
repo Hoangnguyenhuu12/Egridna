@@ -6,9 +6,16 @@
 // code reads them with load(). Everywhere else load() is a plain require.
 const loaded = new Map();
 
+// Written out by name: Vercel only packs a dependency into the function when
+// it sees import('name') with the name spelled out.
+const importers = {
+    jose: () => import('jose'),
+    marked: () => import('marked'),
+};
+
 async function preload(names) {
     for (const name of names) {
-        if (!loaded.has(name)) loaded.set(name, await import(name));
+        if (!loaded.has(name)) loaded.set(name, await importers[name]());
     }
 }
 
