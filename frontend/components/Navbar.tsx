@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { UserIcon, BoltIcon, InboxIcon } from '@heroicons/react/24/solid';
+import { UserIcon, BoltIcon } from '@heroicons/react/24/solid';
 import {
     EnvelopeIcon,
     MagnifyingGlassIcon,
@@ -273,7 +273,10 @@ const Navbar: React.FC<NavbarProps> = ({
                         title={t('navigation.quickInboxCapture')}
                     >
                         <BoltIcon className="h-4 w-4 text-white" />
-                        <InboxIcon className="hidden md:inline-block ml-1.5 h-4 w-4 text-blue-200" />
+                        {/* Egridna: a word, not just two icons, on wide screens */}
+                        <span className="hidden lg:inline ml-1.5 text-sm font-medium">
+                            {t('navigation.quickAdd', 'Quick add')}
+                        </span>
                     </button>
                     <CoinBadge />
                     {pomodoroEnabled && <PomodoroTimer />}

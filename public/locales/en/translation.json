@@ -100,7 +100,9 @@
     "telegramConnected": "Telegram connected",
     "telegramProblem": "Telegram connection problem",
     "collapseViews": "Collapse views list",
-    "expandViews": "Expand views list"
+    "expandViews": "Expand views list",
+    "more": "More",
+    "less": "Less"
   },
   "navigation": {
     "home": "Home",
@@ -112,12 +114,13 @@
     "about": "About",
     "logout": "Logout",
     "toggleSearch": "Toggle Search",
-    "quickInboxCapture": "Quick Inbox Capture",
+    "quickInboxCapture": "Quick add to Inbox",
     "userMenu": "User Menu",
     "search": "Search",
     "admin": "Admin",
     "adminBadge": "Admin",
-    "templates": "Templates"
+    "templates": "Templates",
+    "quickAdd": "Quick add"
   },
   "settings": {
     "todayPageSettings": "Today Page Settings",
@@ -915,7 +918,16 @@
     "backgroundTooBig": "The picture is larger than 5MB. Pick a smaller one.",
     "backgroundUploadFailed": "Upload failed",
     "backgroundDeleteFailed": "Delete failed",
-    "backgroundTooSmall": "This picture is only {{width}}px wide, so it will look blurry. For a sharp background use one at least {{min}}px wide."
+    "backgroundPreviewTitle": "How it will look",
+    "backgroundSharpGood": "Looks sharp. This picture is big enough to cover the whole page.",
+    "backgroundSharpFair": "A little small: stretched over the whole page it will look slightly soft. You can still use it, but a bigger version of the photo will look better.",
+    "backgroundSharpPoor": "This picture is too small: stretched over the whole page it turns blurry and blocky, as you can see above. That usually happens with screenshots, thumbnails and photos sent through Zalo, Messenger or Facebook. Pick the original photo from your phone's gallery or your camera instead.",
+    "backgroundPickAnother": "Pick another picture",
+    "backgroundUseIt": "Use this picture",
+    "backgroundBlurry": "Blurry",
+    "backgroundBlurryHint": "This picture looks blurry on the page. Delete it and upload a sharper or original photo.",
+    "backgroundUploadTip": "For a sharp result use an original photo from your phone or camera, ideally a wide one, not a screenshot or a picture saved from a chat.",
+    "backgroundSharpSoft": "This photo looks blurry in itself, as if the camera moved or was out of focus, so it will look blurry as a background too. You can still use it, but if you have a sharper shot of it, use that one."
   },
   "productivity": {
     "nothingYet": "Nothing to review yet.",
@@ -2076,7 +2088,7 @@
   },
   "navbar": {
     "appName": "Egridna",
-    "quickInboxCapture": "Quick Inbox Capture",
+    "quickInboxCapture": "Quick add to Inbox",
     "userMenu": "User Menu",
     "collapseSidebar": "Collapse Sidebar",
     "expandSidebar": "Expand Sidebar"
@@ -2176,7 +2188,7 @@
   },
   "about": {
     "title": "About",
-    "version": "Version",
+    "version": "Version (based on tududi)",
     "description": "Self-hosted task management with hierarchical organization and multi-language support. Built with love for productivity enthusiasts.",
     "madeWithLove": "Made with love",
     "appreciation": "Thank you for using Egridna! Your support helps keep this project alive and growing. If you find it useful, consider supporting the development.",
@@ -3374,7 +3386,8 @@
     "durationHours": "{{hours}}h",
     "durationHoursMinutes": "{{hours}}h {{minutes}}m",
     "afternoonKicker": "Good afternoon",
-    "eveningKicker": "Good evening"
+    "eveningKicker": "Good evening",
+    "unplannedBodyNoCalendar": "Pick what you'll actually do today and give each a rough length. Everything else stays out of sight until you need it."
   },
   "relations": {
     "title": "Relations",
@@ -3996,7 +4009,10 @@
     "todayEarned": "+{{count}} today",
     "level": "Level {{level}}",
     "levelProgress": "Progress to the next level",
-    "streaks": "Streaks"
+    "streaks": "Streaks",
+    "howItWorks": "How coins work",
+    "openRewards": "Open Rewards",
+    "howItWorksText": "Finish a task to earn coins: {{low}} for low priority, {{medium}} for medium, {{high}} for high. Every coin you earn also fills the level bar; {{needed}} takes you to the next level. Spend coins on rewards you set yourself on the Rewards page."
   },
   "insights": {
     "burndown": {

@@ -6,7 +6,11 @@ import {
     accentVars,
     hashColor,
 } from '../../constants/colorPalette';
-import { XMarkIcon, ArrowDownTrayIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import {
+    XMarkIcon,
+    ArrowDownTrayIcon,
+    CheckCircleIcon,
+} from '@heroicons/react/24/outline';
 import { Template } from '../../entities/Template';
 import { Task } from '../../entities/Task';
 
@@ -30,7 +34,9 @@ const TaskTree: React.FC<{ task: Task }> = ({ task }) => {
         <div>
             <div className="flex items-start gap-2.5 py-1.5">
                 <CheckCircleIcon className="h-4 w-4 text-gray-300 dark:text-gray-600 flex-shrink-0 mt-0.5" />
-                <span className="text-sm text-gray-700 dark:text-gray-300">{task.name}</span>
+                <span className="text-sm text-gray-700 dark:text-gray-300">
+                    {task.name}
+                </span>
                 {(task as any).due_date && (
                     <span className="text-xs text-gray-400 dark:text-gray-500 ml-auto whitespace-nowrap">
                         {new Date((task as any).due_date).toLocaleDateString()}
@@ -41,8 +47,12 @@ const TaskTree: React.FC<{ task: Task }> = ({ task }) => {
                 <div className="ml-6 pl-3 border-l-2 border-gray-100 dark:border-gray-700 mb-1">
                     {subtasks.map((sub: Task, i: number) => (
                         <div key={i} className="flex items-start gap-2 py-1">
-                            <span className="text-gray-300 dark:text-gray-600 text-xs mt-px">—</span>
-                            <span className="text-xs text-gray-500 dark:text-gray-400">{sub.name}</span>
+                            <span className="text-gray-300 dark:text-gray-600 text-xs mt-px">
+                                —
+                            </span>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                                {sub.name}
+                            </span>
                         </div>
                     ))}
                 </div>
@@ -62,14 +72,15 @@ const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
 
     return (
         <div
-            className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50"
+            className="fixed inset-0 flex items-center justify-center bg-black/50 z-50"
             onClick={onClose}
         >
             <div
                 className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg mx-4 max-h-[85vh] flex flex-col overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className={`h-1.5 w-full flex-shrink-0 ${ACCENT.bg}`}
+                <div
+                    className={`h-1.5 w-full flex-shrink-0 ${ACCENT.bg}`}
                     style={accentVars(accent)}
                 />
 
@@ -105,14 +116,21 @@ const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
                 <div className="px-6 py-3 flex-shrink-0">
                     <p className="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide">
                         {t('templates.taskList', 'Tasks')}
-                        {tasks.length > 0 && <span className="ml-1.5 normal-case font-normal">({tasks.length})</span>}
+                        {tasks.length > 0 && (
+                            <span className="ml-1.5 normal-case font-normal">
+                                ({tasks.length})
+                            </span>
+                        )}
                     </p>
                 </div>
 
                 <div className="flex-1 overflow-y-auto px-6 pb-4 min-h-0">
                     {tasks.length === 0 ? (
                         <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-6">
-                            {t('templates.noTasks', 'No tasks in this template')}
+                            {t(
+                                'templates.noTasks',
+                                'No tasks in this template'
+                            )}
                         </p>
                     ) : (
                         <div className="flex flex-col gap-1">
@@ -126,12 +144,16 @@ const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
                 <div className="border-t border-gray-100 dark:border-gray-700 px-6 py-4 flex items-center justify-between flex-shrink-0 bg-gray-50 dark:bg-gray-800/80">
                     <span className="text-xs text-gray-400 dark:text-gray-500">
                         {tasks.length} {t('templates.tasks', 'tasks')}
-                        {template.clone_count !== undefined && template.clone_count > 0 && (
-                            <>
-                                <span className="mx-2 text-gray-300 dark:text-gray-600">&bull;</span>
-                                {template.clone_count} {t('templates.uses', 'uses')}
-                            </>
-                        )}
+                        {template.clone_count !== undefined &&
+                            template.clone_count > 0 && (
+                                <>
+                                    <span className="mx-2 text-gray-300 dark:text-gray-600">
+                                        &bull;
+                                    </span>
+                                    {template.clone_count}{' '}
+                                    {t('templates.uses', 'uses')}
+                                </>
+                            )}
                     </span>
                     <button
                         onClick={onClone}

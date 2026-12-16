@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import SidebarFooter from '../SidebarFooter';
 
@@ -50,7 +50,8 @@ const renderFooter = async (
             openTagModal={noop}
         />
     );
-    await screen.findByText('v1');
+    // Egridna: the version is no longer shown; wait for its fetch instead.
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
     return { setIsSidebarOpen };
 };
 

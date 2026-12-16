@@ -213,7 +213,7 @@ const PublicNotePage: React.FC<PublicNotePageProps> = ({
 
             {showSignUp && stage !== 'loading' && (
                 <footer
-                    className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 dark:border-gray-700 bg-white/90 dark:bg-gray-800/90 backdrop-blur"
+                    className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 dark:border-gray-700 bg-white/90 dark:bg-gray-800/90"
                     data-testid="public-note-cta"
                 >
                     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3">

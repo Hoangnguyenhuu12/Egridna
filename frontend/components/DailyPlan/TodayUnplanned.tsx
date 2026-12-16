@@ -84,10 +84,15 @@ const TodayUnplanned: React.FC<TodayUnplannedProps> = ({
                           )}
                 </h2>
                 <p className="max-w-xl text-[15px] leading-relaxed text-gray-600 dark:text-gray-400">
-                    {t(
-                        'dailyPlan.unplannedBody',
-                        "Pick what you'll actually do, give each a rough length, and fit it around your meetings. Everything else stays out of sight until you need it."
-                    )}
+                    {calendarEnabled
+                        ? t(
+                              'dailyPlan.unplannedBody',
+                              "Pick what you'll actually do, give each a rough length, and fit it around your meetings. Everything else stays out of sight until you need it."
+                          )
+                        : t(
+                              'dailyPlan.unplannedBodyNoCalendar',
+                              "Pick what you'll actually do today and give each a rough length. Everything else stays out of sight until you need it."
+                          )}
                 </p>
             </div>
 

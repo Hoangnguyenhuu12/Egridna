@@ -6,7 +6,11 @@ import {
     accentVars,
     hashColor,
 } from '../../constants/colorPalette';
-import { XMarkIcon, ArrowDownTrayIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import {
+    XMarkIcon,
+    ArrowDownTrayIcon,
+    CheckCircleIcon,
+} from '@heroicons/react/24/outline';
 import { MarketplaceTemplate } from '../../entities/Template';
 import { fetchMarketplaceTemplate } from '../../utils/templatesService';
 
@@ -47,14 +51,15 @@ const MarketplacePreviewModal: React.FC<MarketplacePreviewModalProps> = ({
 
     return (
         <div
-            className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50"
+            className="fixed inset-0 flex items-center justify-center bg-black/50 z-50"
             onClick={onClose}
         >
             <div
                 className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg mx-4 max-h-[85vh] flex flex-col overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
-                <div className={`h-1.5 w-full flex-shrink-0 ${ACCENT.bg}`}
+                <div
+                    className={`h-1.5 w-full flex-shrink-0 ${ACCENT.bg}`}
                     style={accentVars(accent)}
                 />
 
@@ -70,8 +75,18 @@ const MarketplacePreviewModal: React.FC<MarketplacePreviewModalProps> = ({
                                         {full.category}
                                     </span>
                                 )}
-                                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${full.is_free ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300' : 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300'}`}>
-                                    {full.is_free ? t('templates.marketplace.free', 'Free') : t('templates.marketplace.paid', 'Paid')}
+                                <span
+                                    className={`text-xs px-2 py-0.5 rounded-full font-medium ${full.is_free ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300' : 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300'}`}
+                                >
+                                    {full.is_free
+                                        ? t(
+                                              'templates.marketplace.free',
+                                              'Free'
+                                          )
+                                        : t(
+                                              'templates.marketplace.paid',
+                                              'Paid'
+                                          )}
                                 </span>
                             </div>
                         </div>
@@ -95,7 +110,11 @@ const MarketplacePreviewModal: React.FC<MarketplacePreviewModalProps> = ({
                 <div className="px-6 py-3 flex-shrink-0">
                     <p className="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide">
                         {t('templates.taskList', 'Tasks')}
-                        {!loading && tasks.length > 0 && <span className="ml-1.5 normal-case font-normal">({tasks.length})</span>}
+                        {!loading && tasks.length > 0 && (
+                            <span className="ml-1.5 normal-case font-normal">
+                                ({tasks.length})
+                            </span>
+                        )}
                     </p>
                 </div>
 
@@ -106,7 +125,10 @@ const MarketplacePreviewModal: React.FC<MarketplacePreviewModalProps> = ({
                         </div>
                     ) : tasks.length === 0 ? (
                         <p className="text-sm text-gray-400 dark:text-gray-500 text-center py-6">
-                            {t('templates.noTasks', 'No tasks in this template')}
+                            {t(
+                                'templates.noTasks',
+                                'No tasks in this template'
+                            )}
                         </p>
                     ) : (
                         <div className="flex flex-col gap-1">
@@ -114,16 +136,27 @@ const MarketplacePreviewModal: React.FC<MarketplacePreviewModalProps> = ({
                                 <div key={i}>
                                     <div className="flex items-start gap-2.5 py-1.5">
                                         <CheckCircleIcon className="h-4 w-4 text-gray-300 dark:text-gray-600 flex-shrink-0 mt-0.5" />
-                                        <span className="text-sm text-gray-700 dark:text-gray-300">{task.name}</span>
+                                        <span className="text-sm text-gray-700 dark:text-gray-300">
+                                            {task.name}
+                                        </span>
                                     </div>
                                     {(task.subtasks || []).length > 0 && (
                                         <div className="ml-6 pl-3 border-l-2 border-gray-100 dark:border-gray-700 mb-1">
-                                            {(task.subtasks || []).map((sub, si) => (
-                                                <div key={si} className="flex items-start gap-2 py-1">
-                                                    <span className="text-gray-300 dark:text-gray-600 text-xs mt-px">—</span>
-                                                    <span className="text-xs text-gray-500 dark:text-gray-400">{sub.name}</span>
-                                                </div>
-                                            ))}
+                                            {(task.subtasks || []).map(
+                                                (sub, si) => (
+                                                    <div
+                                                        key={si}
+                                                        className="flex items-start gap-2 py-1"
+                                                    >
+                                                        <span className="text-gray-300 dark:text-gray-600 text-xs mt-px">
+                                                            —
+                                                        </span>
+                                                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                                                            {sub.name}
+                                                        </span>
+                                                    </div>
+                                                )
+                                            )}
                                         </div>
                                     )}
                                 </div>
@@ -134,13 +167,24 @@ const MarketplacePreviewModal: React.FC<MarketplacePreviewModalProps> = ({
 
                 <div className="border-t border-gray-100 dark:border-gray-700 px-6 py-4 flex items-center justify-between flex-shrink-0 bg-gray-50 dark:bg-gray-800/80">
                     <span className="text-xs text-gray-400 dark:text-gray-500">
-                        {tasks.length > 0 && <>{tasks.length} {t('templates.tasks', 'tasks')}</>}
-                        {full.clone_count !== undefined && full.clone_count > 0 && (
-                            <span className="ml-2 text-gray-300 dark:text-gray-600">&bull;</span>
+                        {tasks.length > 0 && (
+                            <>
+                                {tasks.length} {t('templates.tasks', 'tasks')}
+                            </>
                         )}
-                        {full.clone_count !== undefined && full.clone_count > 0 && (
-                            <span className="ml-2">{full.clone_count} {t('templates.uses', 'uses')}</span>
-                        )}
+                        {full.clone_count !== undefined &&
+                            full.clone_count > 0 && (
+                                <span className="ml-2 text-gray-300 dark:text-gray-600">
+                                    &bull;
+                                </span>
+                            )}
+                        {full.clone_count !== undefined &&
+                            full.clone_count > 0 && (
+                                <span className="ml-2">
+                                    {full.clone_count}{' '}
+                                    {t('templates.uses', 'uses')}
+                                </span>
+                            )}
                     </span>
                     <button
                         onClick={() => onInstall(full)}
@@ -148,7 +192,12 @@ const MarketplacePreviewModal: React.FC<MarketplacePreviewModalProps> = ({
                         className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors"
                     >
                         <ArrowDownTrayIcon className="h-4 w-4" />
-                        {installing ? t('templates.marketplace.installing', 'Installing...') : t('templates.marketplace.install', 'Install')}
+                        {installing
+                            ? t(
+                                  'templates.marketplace.installing',
+                                  'Installing...'
+                              )
+                            : t('templates.marketplace.install', 'Install')}
                     </button>
                 </div>
             </div>

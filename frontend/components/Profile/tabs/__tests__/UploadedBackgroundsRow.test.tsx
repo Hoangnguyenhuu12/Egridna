@@ -2,7 +2,7 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import UploadedBackgroundsRow from '../UploadedBackgroundsRow';
+import UploadedBackgroundsRow, { sharpnessOf } from '../UploadedBackgroundsRow';
 import * as service from '../../../../utils/backgroundsService';
 
 jest.mock('react-i18next', () => {
@@ -113,5 +113,66 @@ describe('UploadedBackgroundsRow', () => {
         expect(mocked.deleteUploadedBackground).toHaveBeenCalledWith(
             'bg-1-1.png'
         );
+    });
+
+    // Egridna: the preview, with a picture the browser can measure.
+    describe('preview', () => {
+        const withSize = (width: number, height: number) => {
+            (global as any).createImageBitmap = jest.fn().mockResolvedValue({
+                width,
+                height,
+                close: jest.fn(),
+            });
+            (global as any).URL.createObjectURL = jest.fn(() => 'blob:x');
+            (global as any).URL.revokeObjectURL = jest.fn();
+        };
+        afterEach(() => {
+            delete (global as any).createImageBitmap;
+        });
+
+        const choose = async () => {
+            mocked.listUploadedBackgrounds.mockResolvedValue([]);
+            render(
+                <UploadedBackgroundsRow
+                    contentBackground={null}
+                    onContentBackgroundChange={jest.fn()}
+                />
+            );
+            const file = new File(['x'], 'photo.jpg', { type: 'image/jpeg' });
+            fireEvent.change(screen.getByTestId('upload-background-input'), {
+                target: { files: [file] },
+            });
+            await screen.findByTestId('background-preview');
+        };
+
+        it('refuses a picture too small to look sharp', async () => {
+            withSize(224, 299);
+            await choose();
+            expect(
+                screen.getByTestId('background-sharpness-poor')
+            ).toBeInTheDocument();
+            expect(screen.queryByTestId('background-preview-use')).toBeNull();
+            expect(mocked.uploadBackground).not.toHaveBeenCalled();
+        });
+
+        it('uploads a big picture once confirmed', async () => {
+            withSize(4000, 3000);
+            mocked.uploadBackground.mockResolvedValue(picture(9));
+            await choose();
+            expect(
+                screen.getByTestId('background-sharpness-good')
+            ).toBeInTheDocument();
+            fireEvent.click(screen.getByTestId('background-preview-use'));
+            await waitFor(() =>
+                expect(mocked.uploadBackground).toHaveBeenCalled()
+            );
+        });
+    });
+
+    it('rates sharpness against a full-page cover', () => {
+        expect(sharpnessOf(1920, 1080)).toBe('good');
+        expect(sharpnessOf(1200, 900)).toBe('fair');
+        expect(sharpnessOf(224, 299)).toBe('poor');
+        expect(sharpnessOf(3000, 4000)).toBe('good');
     });
 });

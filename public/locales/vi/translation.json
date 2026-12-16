@@ -116,7 +116,9 @@
     "telegramProblem": "Sự cố kết nối Telegram",
     "resize": "Đổi kích thước thanh bên",
     "collapseViews": "Thu gọn danh sách chế độ xem",
-    "expandViews": "Mở rộng danh sách chế độ xem"
+    "expandViews": "Mở rộng danh sách chế độ xem",
+    "more": "Thêm",
+    "less": "Thu gọn"
   },
   "navigation": {
     "home": "Trang chủ",
@@ -128,7 +130,7 @@
     "logout": "Đăng xuất",
     "backupRestore": "Sao lưu & Khôi phục",
     "toggleSearch": "Chuyển đổi Tìm kiếm",
-    "quickInboxCapture": "Chụp nhanh Hộp thư đến",
+    "quickInboxCapture": "Ghi nhanh vào Hộp thư đến",
     "userMenu": "Menu Người dùng",
     "search": "Tìm kiếm",
     "admin": "Quản trị viên",
@@ -137,7 +139,8 @@
     "inbox": "Hộp thư đến",
     "notes": "Ghi chú",
     "projects": "Dự án",
-    "today": "Hôm nay"
+    "today": "Hôm nay",
+    "quickAdd": "Ghi nhanh"
   },
   "settings": {
     "todayPageSettings": "Cài đặt Trang Hôm nay",
@@ -928,7 +931,16 @@
     "backgroundTooBig": "Ảnh lớn hơn 5MB. Hãy chọn ảnh nhỏ hơn.",
     "backgroundUploadFailed": "Tải ảnh lên không được",
     "backgroundDeleteFailed": "Xoá ảnh không được",
-    "backgroundTooSmall": "Ảnh này chỉ rộng {{width}}px nên sẽ bị mờ, vỡ hình. Để nền sắc nét, hãy dùng ảnh rộng ít nhất {{min}}px."
+    "backgroundPreviewTitle": "Ảnh nền sẽ trông như thế này",
+    "backgroundSharpGood": "Ảnh đủ nét để phủ cả trang.",
+    "backgroundSharpFair": "Ảnh hơi nhỏ: phủ cả trang sẽ hơi nhòe một chút. Bạn vẫn dùng được, nhưng bản ảnh lớn hơn sẽ đẹp hơn.",
+    "backgroundSharpPoor": "Ảnh này quá nhỏ: phủ cả trang sẽ bị nhòe và vỡ hạt như bạn thấy ở trên. Thường là do ảnh chụp màn hình, ảnh thu nhỏ hoặc ảnh đã gửi qua Zalo, Messenger, Facebook. Hãy chọn ảnh gốc trong thư viện ảnh của điện thoại hoặc máy ảnh.",
+    "backgroundPickAnother": "Chọn ảnh khác",
+    "backgroundUseIt": "Dùng ảnh này",
+    "backgroundBlurry": "Mờ",
+    "backgroundBlurryHint": "Ảnh này trông bị mờ trên trang. Hãy xoá và tải lên tấm nét hơn hoặc ảnh gốc.",
+    "backgroundUploadTip": "Để ảnh nét, hãy dùng ảnh gốc chụp bằng điện thoại hoặc máy ảnh (tốt nhất là ảnh ngang), không dùng ảnh chụp màn hình hay ảnh lưu từ tin nhắn.",
+    "backgroundSharpSoft": "Ảnh này có vẻ bị nhòe sẵn (máy bị rung hoặc chụp mất nét), nên làm hình nền cũng sẽ nhòe. Bạn vẫn dùng được, nhưng nếu có tấm khác nét hơn thì hãy dùng tấm đó."
   },
   "productivity": {
     "stalledProjects": "Dự án Đang Tạm Dừng",
@@ -2057,7 +2069,7 @@
   },
   "navbar": {
     "appName": "Egridna",
-    "quickInboxCapture": "Chụp nhanh Hộp thư đến",
+    "quickInboxCapture": "Ghi nhanh vào Hộp thư đến",
     "userMenu": "Menu Người dùng",
     "collapseSidebar": "Thu gọn Thanh bên",
     "expandSidebar": "Mở rộng Thanh bên"
@@ -2157,7 +2169,7 @@
   },
   "about": {
     "title": "Giới thiệu",
-    "version": "Phiên bản",
+    "version": "Phiên bản (dựa trên tududi)",
     "description": "Quản lý công việc cá nhân, tự lưu trữ, có xu và phần thưởng.",
     "madeWithLove": "Được làm với tình yêu",
     "appreciation": "Cảm ơn bạn đã dùng Egridna! Nếu có góp ý, hãy bấm biểu tượng con bọ ở góc dưới thanh bên.",
@@ -3604,7 +3616,8 @@
     "refreshCalendarError": "Không làm mới được lịch.",
     "refreshingCalendar": "Đang làm mới lịch…",
     "afternoonKicker": "Chào buổi chiều",
-    "eveningKicker": "Chào buổi tối"
+    "eveningKicker": "Chào buổi tối",
+    "unplannedBodyNoCalendar": "Chọn những việc bạn thực sự sẽ làm hôm nay và ước lượng thời gian cho từng việc. Mọi thứ khác được ẩn đi cho đến khi bạn cần."
   },
   "capture": {
     "add": "Thêm",
@@ -4221,7 +4234,10 @@
     "todayEarned": "+{{count}} hôm nay",
     "level": "Cấp {{level}}",
     "levelProgress": "Tiến độ lên cấp tiếp theo",
-    "streaks": "Chuỗi ngày"
+    "streaks": "Chuỗi ngày",
+    "howItWorks": "Xu hoạt động thế nào",
+    "openRewards": "Mở Phần thưởng",
+    "howItWorksText": "Hoàn thành công việc để nhận xu: ưu tiên thấp {{low}} xu, vừa {{medium}} xu, cao {{high}} xu. Mỗi xu kiếm được cũng làm đầy thanh cấp độ; đủ {{needed}} là lên cấp. Dùng xu đổi lấy phần thưởng bạn tự đặt ở trang Phần thưởng."
   },
   "comments": {
     "count": "{{count}} bình luận",
