@@ -1119,7 +1119,13 @@
     },
     "captcha_required": "Please complete the verification and try again.",
     "registration_successful": "Verify your email address",
-    "registration_email_sent": "Verify your email address to activate your account. We have sent you a link, check your inbox."
+    "registration_email_sent": "Verify your email address to activate your account. We have sent you a link, check your inbox.",
+    "sign_in_title": "Sign in",
+    "sign_in_subtitle": "Welcome back. Sign in to continue.",
+    "sign_in_button": "Sign in",
+    "forgot_password_short": "Forgot password?",
+    "no_account": "Don't have an account?",
+    "sign_up": "Sign up"
   },
   "dropdown": {
     "createNew": "Create New",
@@ -4043,6 +4049,8 @@
     "convertDoneTitle": "Your account is ready",
     "convertDoneEmail": "We sent a link to {{email}}. Open it to verify the email; until then the ring around your picture stays yellow.",
     "convertDoneNoEmail": "Your data is saved. This server cannot send email yet, so ask the admin to verify your address; until then the ring around your picture stays yellow.",
-    "convertDoneClose": "Got it"
+    "convertDoneClose": "Got it",
+    "justLooking": "Just looking?",
+    "tryLink": "Try a demo"
   }
 }
