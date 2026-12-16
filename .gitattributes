@@ -1,0 +1,2 @@
+# Egridna: shell scripts run inside the Linux image, so keep LF even on Windows.
+*.sh text eol=lf
