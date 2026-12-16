@@ -1,0 +1,13 @@
+# Task attachments, avatars and project images. Plain files, any storage works.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tududi-uploads
+  labels:
+    app.kubernetes.io/name: tududi
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
