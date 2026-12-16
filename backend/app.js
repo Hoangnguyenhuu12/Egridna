@@ -239,7 +239,15 @@ app.use((req, res, next) => {
 });
 app.get('/api/internal/cron', async (req, res) => {
     const secret = process.env.CRON_SECRET;
-    if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    // Egridna: compared in constant time so the secret cannot be guessed
+    // one character at a time from response times.
+    const given = Buffer.from(String(req.headers.authorization || ''));
+    const expected = Buffer.from(`Bearer ${secret || ''}`);
+    const ok =
+        Boolean(secret) &&
+        given.length === expected.length &&
+        require('crypto').timingSafeEqual(given, expected);
+    if (!ok) {
         return res.status(401).json({ error: 'Unauthorized' });
     }
     try {
