@@ -275,7 +275,7 @@ const Login: React.FC = () => {
                                     ? 'wide-logo-light.png'
                                     : 'wide-logo-dark.png'
                             )}
-                            alt="tududi"
+                            alt="Egridna"
                             className="h-9 w-auto"
                         />
                     </a>

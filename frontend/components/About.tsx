@@ -56,7 +56,7 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
                                         ? '/wide-logo-light.png'
                                         : '/wide-logo-dark.png'
                                 }
-                                alt="tududi"
+                                alt="Egridna"
                                 className="h-16 w-auto"
                             />
                         </div>

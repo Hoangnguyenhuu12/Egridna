@@ -226,7 +226,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                                         ? 'wide-logo-light.png'
                                         : 'wide-logo-dark.png'
                                 )}
-                                alt="tududi"
+                                alt="Egridna"
                                 className="h-8 w-auto"
                             />
                         </Link>
