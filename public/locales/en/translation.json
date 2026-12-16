@@ -2161,7 +2161,10 @@
     "community": "Community",
     "viewOnGitHub": "View on GitHub",
     "license": "Licensed for personal use",
-    "builtBy": "Built by"
+    "builtBy": "Built by",
+    "egridnaDescription": "Plan your tasks and habits, earn coins when you finish them, and spend the coins on rewards you set for yourself.",
+    "basedOn": "Egridna is built on",
+    "basedOnAuthor": "by Chris Veleris (MIT license)."
   },
   "admin": {
     "billing": {
@@ -2904,7 +2907,7 @@
       "subscribed": "This device receives push notifications. Choose which ones in the Push column below.",
       "needsInstall": "To get notifications on iPhone or iPad, add Egridna to your Home Screen first: tap Share, then Add to Home Screen, and open it from there.",
       "unsupported": "This browser does not support push notifications.",
-      "denied": "Notifications are blocked for tududi. Allow them in your browser or system settings, then come back here.",
+      "denied": "Notifications are blocked for Egridna. Allow them in your browser or system settings, then come back here.",
       "enable": "Turn on",
       "disable": "Turn off",
       "failed": "Something went wrong. Please try again."
@@ -3042,9 +3045,9 @@
   },
   "subscription": {
     "title": "Subscription",
-    "chooseForCloud": "Choose a plan for tududi Cloud",
+    "chooseForCloud": "Choose a plan for Egridna Cloud",
     "noActive": "No active subscription",
-    "chooseToContinue": "Choose a plan to continue using tududi Cloud.",
+    "chooseToContinue": "Choose a plan to continue using Egridna Cloud.",
     "monthly": "Monthly",
     "yearly": "Yearly",
     "priceMonthly": "{{price}} per month",
@@ -3066,7 +3069,7 @@
     "lockedMembers": "Adding members is part of the paid plan.",
     "trialEnded": "Your trial has ended",
     "onTrial": "You are on the free trial",
-    "readOnlyUntil": "Your data is read-only until {{date}}, then the account is deleted. Subscribe to keep using tududi Cloud.",
+    "readOnlyUntil": "Your data is read-only until {{date}}, then the account is deleted. Subscribe to keep using Egridna Cloud.",
     "trialIncludes": "Your trial ends on {{date}}. The AI assistant, public notes and adding members unlock when you subscribe.",
     "backToApp": "Back to Egridna",
     "trialBanner_one": "You're on the free trial, {{count}} day left",
@@ -3165,7 +3168,7 @@
     "failedToUpdate": "Failed to update member",
     "addEmailHint": "Adding an email sends them an invitation to set a password. It cannot be changed afterwards.",
     "remove": "Remove member",
-    "removeConfirm": "Remove {{name}}? Their account and everything in it is deleted, and this cannot be undone. On tududi Cloud their seat becomes free for someone else.",
+    "removeConfirm": "Remove {{name}}? Their account and everything in it is deleted, and this cannot be undone. On Egridna Cloud their seat becomes free for someone else.",
     "removed": "Member removed",
     "updated": "Member updated",
     "invitationSent": "Invitation sent",
@@ -3561,10 +3564,10 @@
   "blog": {
     "nav": "Blog",
     "navCta": "Start now",
-    "footerCloud": "tududi Cloud",
+    "footerCloud": "Egridna Cloud",
     "footerTerms": "Terms",
     "footerPrivacy": "Privacy",
-    "ctaEyebrow": "tududi Cloud",
+    "ctaEyebrow": "Egridna Cloud",
     "ctaTitle": "Get the small things out of your head.",
     "ctaBody": "Tasks, projects, notes and habits in one calm place, shared with the people you live and work with. No server, nothing to install.",
     "ctaPrice": "{{monthly}} a month or {{annual}} a year",

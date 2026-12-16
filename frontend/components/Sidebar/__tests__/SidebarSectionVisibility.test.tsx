@@ -79,7 +79,6 @@ const sections = [
     'goals',
     'notes',
     'tags',
-    'people',
     'habits',
     'views',
     'boards',
@@ -134,6 +133,13 @@ describe('Sidebar section visibility', () => {
         for (const id of sections) {
             expect(screen.getByTestId(id)).toBeInTheDocument();
         }
+    });
+
+    // Egridna is for one person, so the People section never shows.
+    it('never shows the People section', () => {
+        renderSidebar();
+
+        expect(screen.queryByTestId('people')).toBeNull();
     });
 
     it.each(sections)('hides %s when it is turned off', (id) => {

@@ -90,7 +90,7 @@ const BurndownChart: React.FC = () => {
     }, [dataPoints]);
 
     const lineColor = useMemo(() => {
-        if (!hasCompletedAt || dataPoints.length < 7) return '#3b82f6';
+        if (!hasCompletedAt || dataPoints.length < 7) return '#404040';
         const recent = dataPoints.slice(-7);
         const delta = recent[recent.length - 1].count - recent[0].count;
         if (delta < -1) return '#22c55e';

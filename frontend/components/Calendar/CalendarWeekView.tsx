@@ -162,7 +162,7 @@ const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({
                                                 event.type === 'task' ? 'cursor-move' : ''
                                             } ${draggedEventId === event.id ? 'opacity-40' : ''}`}
                                             style={{
-                                                backgroundColor: event.color || '#3b82f6',
+                                                backgroundColor: event.color || '#404040',
                                                 left: `${(100 / eventCount) * index}%`,
                                                 width: `${eventCount > 1 ? 100 / eventCount - 1 : 100}%`,
                                                 top: `calc(0.25rem + ${(event.start.getMinutes() / 60) * WEEK_HOUR_HEIGHT}px)`,

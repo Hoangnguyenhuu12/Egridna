@@ -182,7 +182,7 @@ const PersonDetails: React.FC = () => {
             {/* Person header, same card as the other detail pages */}
             <PersonHero
                 name={person.name}
-                tint={person.color || '#3b82f6'}
+                tint={person.color || '#404040'}
                 doneCount={
                     assignedTasks.filter((task) =>
                         [2, 3, 'done', 'archived'].includes(task.status as any)

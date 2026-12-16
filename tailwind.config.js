@@ -1,3 +1,34 @@
+// Egridna: black and white. Grays are neutral and run to pure black, and the
+// blue/indigo/violet/purple accents become the same black-and-white scale,
+// so every button, link and selection reads in black (white in dark mode).
+// Red, green, amber and the colors users pick for their own items stay.
+const neutral = {
+  50: '#fafafa',
+  100: '#f5f5f5',
+  200: '#e5e5e5',
+  300: '#d4d4d4',
+  400: '#a3a3a3',
+  500: '#737373',
+  600: '#525252',
+  700: '#262626',
+  800: '#171717',
+  900: '#0a0a0a',
+  950: '#000000',
+};
+const mono = {
+  50: '#f5f5f5',
+  100: '#e5e5e5',
+  200: '#d4d4d4',
+  300: '#e5e5e5',
+  400: '#d4d4d4',
+  500: '#262626',
+  600: '#171717',
+  700: '#0a0a0a',
+  800: '#262626',
+  900: '#171717',
+  950: '#0a0a0a',
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
@@ -7,6 +38,14 @@ module.exports = {
   ],
   theme: {
     extend: {
+      colors: {
+        gray: neutral,
+        blue: mono,
+        indigo: mono,
+        sky: mono,
+        violet: mono,
+        purple: mono,
+      },
       spacing: {
         sidebar: 'var(--sidebar-width, 22rem)',
         rail: '3.5rem',

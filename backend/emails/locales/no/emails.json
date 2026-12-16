@@ -6,9 +6,9 @@
         "trialUntil": "Den gratis prøveperioden din varer til {{date}}."
     },
     "verification": {
-        "subject": "Velkommen til Tududi - Bekreft e-postadressen din",
-        "welcome": "Velkommen til Tududi!",
-        "opening": "Takk for at du registrerte deg. For å fullføre registreringen og begynne å bruke Tududi, bekrefter du e-postadressen din ved å klikke på lenken nedenfor:",
+        "subject": "Velkommen til Egridna - Bekreft e-postadressen din",
+        "welcome": "Velkommen til Egridna!",
+        "opening": "Takk for at du registrerte deg. For å fullføre registreringen og begynne å bruke Egridna, bekrefter du e-postadressen din ved å klikke på lenken nedenfor:",
         "button": "Bekreft e-postadresse",
         "expires_one": "Denne bekreftelseslenken utløper om {{count}} time.",
         "expires_other": "Denne bekreftelseslenken utløper om {{count}} timer.",
@@ -21,11 +21,11 @@
             "Sette opp gjentakende oppgaver",
             "Følge med på produktiviteten din"
         ],
-        "ignore": "Hvis du ikke har opprettet en konto hos Tududi, kan du trygt se bort fra denne e-posten."
+        "ignore": "Hvis du ikke har opprettet en konto hos Egridna, kan du trygt se bort fra denne e-posten."
     },
     "verificationReminder": {
-        "subject": "Påminnelse: bekreft e-postadressen din for å begynne å bruke Tududi",
-        "opening": "Du registrerte deg hos Tududi for omtrent en dag siden, men e-postadressen din er ikke bekreftet ennå. Kontoen din (og den gratis prøveperioden) starter så snart du bekrefter den."
+        "subject": "Påminnelse: bekreft e-postadressen din for å begynne å bruke Egridna",
+        "opening": "Du registrerte deg hos Egridna for omtrent en dag siden, men e-postadressen din er ikke bekreftet ennå. Kontoen din (og den gratis prøveperioden) starter så snart du bekrefter den."
     },
     "passwordReset": {
         "subject": "Tilbakestill Tududi-passordet ditt",
@@ -44,21 +44,21 @@
         "expires_other": "Lenken utløper om {{count}} timer. Hvis du ikke ventet dette, kan du se bort fra denne e-posten."
     },
     "trialReminder": {
-        "subjectTomorrow": "Prøveperioden din for tududi slutter i morgen",
-        "subjectDays_one": "Prøveperioden din for tududi slutter om {{count}} dag",
-        "subjectDays_other": "Prøveperioden din for tududi slutter om {{count}} dager",
-        "endsTomorrow": "Prøveperioden din for tududi Cloud slutter i morgen, {{date}}.",
-        "endsInDays_one": "Prøveperioden din for tududi Cloud slutter om {{count}} dag, {{date}}.",
-        "endsInDays_other": "Prøveperioden din for tududi Cloud slutter om {{count}} dager, {{date}}.",
+        "subjectTomorrow": "Prøveperioden din for Egridna slutter i morgen",
+        "subjectDays_one": "Prøveperioden din for Egridna slutter om {{count}} dag",
+        "subjectDays_other": "Prøveperioden din for Egridna slutter om {{count}} dager",
+        "endsTomorrow": "Prøveperioden din for Egridna Cloud slutter i morgen, {{date}}.",
+        "endsInDays_one": "Prøveperioden din for Egridna Cloud slutter om {{count}} dag, {{date}}.",
+        "endsInDays_other": "Prøveperioden din for Egridna Cloud slutter om {{count}} dager, {{date}}.",
         "afterReadOnly_one": "Deretter blir kontoen din skrivebeskyttet i {{count}} dag, slik at du fortsatt kan eksportere dataene dine, og så slettes den.",
         "afterReadOnly_other": "Deretter blir kontoen din skrivebeskyttet i {{count}} dager, slik at du fortsatt kan eksportere dataene dine, og så slettes den.",
         "afterFree": "Deretter flyttes kontoen din over til gratisplanen.",
-        "keep": "Vil du fortsette å bruke tududi Cloud slik det er nå, med AI-assistent og medlemmer, kan du abonnere her:",
+        "keep": "Vil du fortsette å bruke Egridna Cloud slik det er nå, med AI-assistent og medlemmer, kan du abonnere her:",
         "button": "Abonner"
     },
     "deletionWarning": {
         "subject": "tududi-kontoen din slettes {{date}}",
-        "ended": "Prøveperioden din for tududi Cloud er over, og kontoen din har vært skrivebeskyttet siden da.",
+        "ended": "Prøveperioden din for Egridna Cloud er over, og kontoen din har vært skrivebeskyttet siden da.",
         "deleteOn": "{{date}} slettes kontoen og alt innholdet i den.",
         "keep": "Vil du beholde den, kan du abonnere her:",
         "button": "Behold kontoen min",
@@ -78,7 +78,7 @@
     },
     "comeBack": {
         "subject": "Oppgavene dine er der du forlot dem",
-        "intro": "Du har ikke vært innom tududi på en stund. Alt du la til er der fortsatt, akkurat slik du forlot det.",
+        "intro": "Du har ikke vært innom Egridna på en stund. Alt du la til er der fortsatt, akkurat slik du forlot det.",
         "tip": "Hvis listen har blitt for lang, start i det små: åpne Plan, velg tre ting for i dag, og spar resten til senere.",
         "button": "Planlegg i dag",
         "outro": "Vi sender ikke flere slike e-poster før du har vært tilbake."

@@ -94,7 +94,7 @@ const GoalHero: React.FC<GoalHeroProps> = ({
               )
             : null;
 
-    const tint = goal.color || goal.Area?.color || '#3b82f6';
+    const tint = goal.color || goal.Area?.color || '#404040';
     const actionClass =
         'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800';
 

@@ -171,7 +171,7 @@ const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
                                         className={`text-xs px-1.5 py-1 rounded text-white truncate font-medium cursor-pointer hover:opacity-90 transition-opacity ${
                                             draggedEventId === event.id ? 'opacity-40' : ''
                                         }`}
-                                        style={{ backgroundColor: event.color || '#3b82f6' }}
+                                        style={{ backgroundColor: event.color || '#404040' }}
                                         title={event.title}
                                     >
                                         {event.title}

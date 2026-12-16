@@ -128,11 +128,11 @@ const SidebarRail: React.FC<SidebarRailProps> = ({
             <Link
                 to="/"
                 className="flex items-center justify-center h-10 w-10 mb-1"
-                aria-label="tududi"
+                aria-label="Egridna"
             >
                 <img
                     src={getAssetPath('icon-logo.png')}
-                    alt="tududi"
+                    alt="Egridna"
                     className="h-7 w-7 rounded-md"
                 />
             </Link>
@@ -177,8 +177,8 @@ const SidebarRail: React.FC<SidebarRailProps> = ({
                                     data-testid={`sidebar-rail-${id}`}
                                     className={`flex items-center justify-center h-9 w-9 rounded-[8px] transition-colors duration-150 ${
                                         active
-                                            ? 'bg-blue-50 text-blue-600 dark:bg-[oklch(27%_0.02_250)] dark:text-[oklch(68%_0.14_250)]'
-                                            : 'text-gray-500 hover:bg-gray-100 dark:text-[oklch(65%_0.006_95)] dark:hover:bg-[oklch(24%_0.015_250)]'
+                                            ? 'bg-blue-50 text-blue-600 dark:bg-[oklch(27%_0_0)] dark:text-[oklch(68%_0_0)]'
+                                            : 'text-gray-500 hover:bg-gray-100 dark:text-[oklch(65%_0_0)] dark:hover:bg-[oklch(24%_0_0)]'
                                     }`}
                                 >
                                     <section.Icon className="h-[18px] w-[18px]" />

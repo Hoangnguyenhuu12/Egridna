@@ -77,7 +77,7 @@ const MemberRemoveDialog: React.FC<MemberRemoveDialogProps> = ({
                 <p className="text-gray-700 dark:text-gray-300 mb-6">
                     {t('members.removeConfirm', {
                         defaultValue:
-                            'Remove {{name}}? Their account and everything in it is deleted, and this cannot be undone. On tududi Cloud their seat is taken off your subscription.',
+                            'Remove {{name}}? Their account and everything in it is deleted, and this cannot be undone. On Egridna Cloud their seat is taken off your subscription.',
                         name: memberName,
                     })}
                 </p>

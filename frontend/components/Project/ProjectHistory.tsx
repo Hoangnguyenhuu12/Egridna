@@ -270,7 +270,7 @@ const HistoryRow: React.FC<HistoryRowProps> = ({
             : null;
     const area = project.area || (project as any).Area;
     const tasks = project.task_status;
-    const tint = project.color || '#3b82f6';
+    const tint = project.color || '#404040';
 
     const details = [
         area?.name,

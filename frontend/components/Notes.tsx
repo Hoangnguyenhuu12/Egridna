@@ -713,7 +713,7 @@ const Notes: React.FC = () => {
                                       },
                                       {
                                           id: 2,
-                                          name: 'tududi',
+                                          name: 'Egridna',
                                           active: true,
                                           priority: 'high',
                                       },

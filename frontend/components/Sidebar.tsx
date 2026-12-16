@@ -55,7 +55,7 @@ interface SidebarProps {
 }
 
 // The sidebar sits on the app canvas; the page is a panel beside it.
-export const SIDEBAR_CANVAS = 'bg-gray-200 dark:bg-gray-900';
+export const SIDEBAR_CANVAS = 'bg-white dark:bg-black';
 
 const Sidebar: React.FC<SidebarProps> = ({
     isSidebarOpen,
@@ -255,6 +255,8 @@ const Sidebar: React.FC<SidebarProps> = ({
                                 return null;
                             }
                             if (id === 'habits' && !habitsEnabled) return null;
+                            // Egridna is for one person: no People section.
+                            if (id === 'people') return null;
                             return (
                                 <div key={id} className="mb-[6px]">
                                     {sectionElements[id as SidebarSectionId]}

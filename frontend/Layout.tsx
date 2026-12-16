@@ -475,7 +475,7 @@ const Layout: React.FC<LayoutProps> = ({
                 <div
                     className={`transition-all duration-300 ease-in-out ${mainContentMarginLeft} h-screen flex flex-col sm:p-2 sm:pl-0`}
                 >
-                    <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 pt-[env(safe-area-inset-top)] sm:rounded-2xl sm:shadow-sm sm:pt-0">
+                    <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden bg-white dark:bg-black text-gray-900 dark:text-gray-100 pt-[env(safe-area-inset-top)] sm:rounded-2xl sm:ring-1 sm:ring-gray-200 dark:sm:ring-gray-800 sm:pt-0">
                         {background}
                         <Navbar
                             transparent={!!background}

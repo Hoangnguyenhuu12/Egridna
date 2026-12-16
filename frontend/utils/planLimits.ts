@@ -2,7 +2,7 @@
 // wrappers turn it into a PlanLimitError and broadcast it so the upgrade
 // modal can explain it wherever the user happened to be.
 
-export const PLAN_LIMIT_EVENT = 'tududi:plan-limit';
+export const PLAN_LIMIT_EVENT = 'Egridna:plan-limit';
 
 export interface PlanLimitDetail {
     code: 'PLAN_LIMIT_REACHED' | 'FEATURE_NOT_IN_PLAN' | 'TRIAL_ENDED' | string;

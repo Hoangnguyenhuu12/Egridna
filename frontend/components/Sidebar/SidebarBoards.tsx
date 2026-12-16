@@ -32,8 +32,8 @@ const SidebarBoards: React.FC<SidebarBoardsProps> = ({ handleNavClick, location 
 
     const isActive = (path: string) =>
         location.pathname === path
-            ? 'bg-gray-100 dark:bg-[oklch(24%_0.015_250)] text-gray-500 dark:text-[oklch(82%_0.006_95)]'
-            : 'text-gray-500 dark:text-[oklch(82%_0.006_95)]';
+            ? 'bg-gray-100 dark:bg-[oklch(24%_0_0)] text-gray-500 dark:text-[oklch(82%_0_0)]'
+            : 'text-gray-500 dark:text-[oklch(82%_0_0)]';
 
     const boards = [
         eisenhowerEnabled && {
@@ -51,7 +51,7 @@ const SidebarBoards: React.FC<SidebarBoardsProps> = ({ handleNavClick, location 
     return (
         <ul className="flex flex-col">
             <li className="flex justify-between items-center px-[10px] py-[4px] max-sm:min-h-[44px] rounded-md">
-                <span className="flex items-center gap-[6px] text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase cursor-pointer hover:text-gray-900 dark:hover:text-white text-gray-400 dark:text-[oklch(58%_0.006_95)]" onClick={toggleCollapsed}>
+                <span className="flex items-center gap-[6px] text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase cursor-pointer hover:text-gray-900 dark:hover:text-white text-gray-400 dark:text-[oklch(58%_0_0)]" onClick={toggleCollapsed}>
                     <RectangleGroupIcon className="h-[14px] w-[14px]" />
                     {t('sidebar.boards', 'Boards')}
                 </span>
@@ -71,7 +71,7 @@ const SidebarBoards: React.FC<SidebarBoardsProps> = ({ handleNavClick, location 
                         {boards.map((board) => (
                             <div
                                 key={board.path}
-                                className={`flex items-center gap-[4px] rounded-[8px] px-[10px] py-[4px] max-sm:min-h-[44px] text-[13.5px] max-sm:text-[16px] cursor-pointer hover:bg-gray-100 dark:hover:bg-[oklch(24%_0.015_250)] ${isActive(board.path)}`}
+                                className={`flex items-center gap-[4px] rounded-[8px] px-[10px] py-[4px] max-sm:min-h-[44px] text-[13.5px] max-sm:text-[16px] cursor-pointer hover:bg-gray-100 dark:hover:bg-[oklch(24%_0_0)] ${isActive(board.path)}`}
                                 onClick={() => handleNavClick(board.path, board.title, board.icon)}
                             >
                                 {board.icon}

@@ -107,9 +107,8 @@ describe('SidebarNav link order and visibility', () => {
             'sidebar-nav-upcoming',
             'sidebar-nav-calendar',
             'sidebar-nav-tasks',
-            'sidebar-nav-tasks',
-            'sidebar-nav-everyone',
             'sidebar-nav-roadmap',
+            'sidebar-nav-rewards',
         ]);
     });
 
@@ -135,7 +134,6 @@ describe('SidebarNav link order and visibility', () => {
         ['today', 'Today'],
         ['allTasks', 'All Tasks'],
         ['upcomingTasks', 'Upcoming'],
-        ['assignedToMe', 'Assigned to me'],
     ])('hides %s when it is turned off', (key, label) => {
         setSettings({ calendarEnabled: true }, { [key]: false });
 
@@ -155,45 +153,25 @@ describe('SidebarAdmin templates and access visibility', () => {
             />
         );
 
-    it('shows Templates and Access to an admin by default', () => {
+    // Egridna is for one person: Access never shows in the sidebar.
+    it('shows Templates and never Access to an admin', () => {
         setSettings({ templatesEnabled: true });
 
         renderAdmin(true);
 
         expect(screen.getByText('Templates')).toBeInTheDocument();
-        expect(screen.getByText('Access')).toBeInTheDocument();
-    });
-
-    it('hides Templates when it is turned off', () => {
-        setSettings({ templatesEnabled: true }, { templates: false });
-
-        renderAdmin(true);
-
-        expect(screen.queryByText('Templates')).toBeNull();
-        expect(screen.getByText('Access')).toBeInTheDocument();
-    });
-
-    it('hides Access when it is turned off', () => {
-        setSettings({ templatesEnabled: true }, { access: false });
-
-        renderAdmin(true);
-
         expect(screen.queryByText('Access')).toBeNull();
-        expect(screen.getByText('Templates')).toBeInTheDocument();
     });
 
-    it('renders nothing when every link is hidden', () => {
-        setSettings(
-            { templatesEnabled: true },
-            { templates: false, access: false }
-        );
+    it('renders nothing when Templates is turned off', () => {
+        setSettings({ templatesEnabled: true }, { templates: false });
 
         const { container } = renderAdmin(true);
 
         expect(container).toBeEmptyDOMElement();
     });
 
-    it('never shows Access to a non-admin', () => {
+    it('shows Templates to a non-admin', () => {
         setSettings({ templatesEnabled: true });
 
         renderAdmin(false);

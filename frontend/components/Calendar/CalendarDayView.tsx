@@ -131,7 +131,7 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                                         onEventClick?.(event);
                                     }}
                                     className="text-xs px-2.5 py-1.5 rounded-lg text-white cursor-pointer hover:opacity-90 transition-opacity font-medium"
-                                    style={{ backgroundColor: event.color || '#3b82f6' }}
+                                    style={{ backgroundColor: event.color || '#404040' }}
                                     title={event.title}
                                 >
                                     {event.title}
@@ -177,7 +177,7 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                                         event.type === 'task' ? 'cursor-move' : ''
                                     } ${draggedEventId === event.id ? 'opacity-40' : ''}`}
                                     style={{
-                                        backgroundColor: event.color || '#3b82f6',
+                                        backgroundColor: event.color || '#404040',
                                         top: layout.top,
                                         height: layout.height,
                                         left: layout.left,

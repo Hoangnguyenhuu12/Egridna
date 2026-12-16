@@ -80,8 +80,8 @@ const SortableViewItem: React.FC<SortableViewItemProps> = ({
         <li
             ref={setNodeRef}
             style={style}
-            className={`group flex justify-between items-center rounded-[8px] pl-[30px] pr-[10px] py-[4px] max-sm:min-h-[44px] text-[13.5px] max-sm:text-[16px] cursor-pointer text-gray-500 dark:text-[oklch(82%_0.006_95)] hover:bg-gray-100 dark:hover:bg-[oklch(24%_0.015_250)] ${
-                isActive ? 'bg-gray-100 dark:bg-[oklch(24%_0.015_250)]' : ''
+            className={`group flex justify-between items-center rounded-[8px] pl-[30px] pr-[10px] py-[4px] max-sm:min-h-[44px] text-[13.5px] max-sm:text-[16px] cursor-pointer text-gray-500 dark:text-[oklch(82%_0_0)] hover:bg-gray-100 dark:hover:bg-[oklch(24%_0_0)] ${
+                isActive ? 'bg-gray-100 dark:bg-[oklch(24%_0_0)]' : ''
             } ${isDragging ? 'opacity-50' : ''}`}
             onClick={handleClick}
             {...listeners}
@@ -278,7 +278,7 @@ const SidebarViews: React.FC<SidebarViewsProps> = ({
                     className={`flex items-center gap-[6px] text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase cursor-pointer hover:text-black dark:hover:text-white ${
                         isActiveView('/views')
                             ? 'text-black dark:text-white'
-                            : 'text-gray-400 dark:text-[oklch(58%_0.006_95)]'
+                            : 'text-gray-400 dark:text-[oklch(58%_0_0)]'
                     }`}
                     onClick={(e) => {
                         e.stopPropagation();

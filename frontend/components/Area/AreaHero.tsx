@@ -37,7 +37,7 @@ const AreaHero: React.FC<AreaHeroProps> = ({
     onEditClick,
     onLeaveClick,
 }) => {
-    const tint = area.color || '#3b82f6';
+    const tint = area.color || '#404040';
     const percent =
         totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
     const actionClass =
