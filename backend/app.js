@@ -685,6 +685,8 @@ async function checkEncryptionKeyOnStart() {
     } catch (error) {
         if (error instanceof EncryptionKeyMismatchError) {
             console.error(error.message);
+            // Egridna: a serverless function reports it instead of exiting.
+            if (config.serverless) throw error;
             process.exit(1);
         }
         throw error;

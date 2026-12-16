@@ -234,7 +234,7 @@ const Navbar: React.FC<NavbarProps> = ({
                                 data-testid="navbar-logo"
                             >
                                 <img
-                                    src={getAssetPath('icon-logo.png')}
+                                    src={getAssetPath('brand/egridna-mark.svg')}
                                     alt="Egridna"
                                     className="h-7 w-7 rounded-md"
                                 />

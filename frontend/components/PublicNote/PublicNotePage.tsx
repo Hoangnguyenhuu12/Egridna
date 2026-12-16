@@ -96,8 +96,8 @@ const PublicNotePage: React.FC<PublicNotePageProps> = ({
                         <img
                             src={getAssetPath(
                                 isDarkMode
-                                    ? 'wide-logo-light.png'
-                                    : 'wide-logo-dark.png'
+                                    ? 'wide-logo-light.svg'
+                                    : 'wide-logo-dark.svg'
                             )}
                             alt="Egridna"
                             className="h-9 w-auto"

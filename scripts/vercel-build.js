@@ -22,6 +22,13 @@ if (!process.env.DATABASE_URL && !process.env.DB_HOST) {
     process.exit(1);
 }
 
+if (!process.env.TUDUDI_SESSION_SECRET) {
+    console.error(
+        'TUDUDI_SESSION_SECRET is not set. Add a long random string under Settings > Environment Variables in the Vercel project, then redeploy. Without it every sign-in breaks.'
+    );
+    process.exit(1);
+}
+
 run('npm run frontend:build');
 run('node scripts/with-db-lock.js node scripts/db-prepare.js', backend);
 run(

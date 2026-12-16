@@ -131,7 +131,7 @@ const SidebarRail: React.FC<SidebarRailProps> = ({
                 aria-label="Egridna"
             >
                 <img
-                    src={getAssetPath('icon-logo.png')}
+                    src={getAssetPath('brand/egridna-mark.svg')}
                     alt="Egridna"
                     className="h-7 w-7 rounded-md"
                 />

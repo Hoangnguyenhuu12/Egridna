@@ -7,6 +7,27 @@
 
 const { applyDefaultTestDatabase, testDatabaseName } = require('./test-db');
 
+// Egridna: tests create and delete files (avatars, backgrounds,
+// attachments) for users whose ids also exist in the dev database, so they
+// must never touch the real uploads folder. Each worker gets its own.
+{
+    const os = require('os');
+    const path = require('path');
+    const worker = process.env.JEST_WORKER_ID || '1';
+    if (!process.env.TUDUDI_UPLOAD_PATH) {
+        process.env.TUDUDI_UPLOAD_PATH = path.join(
+            os.tmpdir(),
+            `egridna-test-uploads-${worker}`
+        );
+    }
+    if (!process.env.TUDUDI_BACKUP_PATH) {
+        process.env.TUDUDI_BACKUP_PATH = path.join(
+            os.tmpdir(),
+            `egridna-test-backups-${worker}`
+        );
+    }
+}
+
 // Telegram is off by default; the suite covers it switched on.
 if (process.env.TELEGRAM_ENABLED === undefined) {
     process.env.TELEGRAM_ENABLED = 'true';

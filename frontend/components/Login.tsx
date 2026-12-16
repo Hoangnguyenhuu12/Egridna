@@ -296,8 +296,8 @@ const Login: React.FC = () => {
                         <img
                             src={getAssetPath(
                                 isDarkMode
-                                    ? 'wide-logo-light.png'
-                                    : 'wide-logo-dark.png'
+                                    ? 'wide-logo-light.svg'
+                                    : 'wide-logo-dark.svg'
                             )}
                             alt="Egridna"
                             className="h-9 w-auto"
@@ -541,7 +541,7 @@ const Login: React.FC = () => {
                     {/* Right side - Graphic */}
                     <div className="hidden lg:flex items-center justify-center">
                         <img
-                            src={getAssetPath('brand/egridna-mark.png')}
+                            src={getAssetPath('brand/egridna-mark.svg')}
                             alt="Login illustration"
                             className="max-w-xs w-full h-auto dark:invert"
                         />

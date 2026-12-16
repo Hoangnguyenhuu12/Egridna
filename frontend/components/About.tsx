@@ -48,8 +48,8 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
                 <img
                     src={
                         isDarkMode
-                            ? '/wide-logo-light.png'
-                            : '/wide-logo-dark.png'
+                            ? '/wide-logo-light.svg'
+                            : '/wide-logo-dark.svg'
                     }
                     alt="Egridna"
                     className="h-16 w-auto mx-auto mb-4"

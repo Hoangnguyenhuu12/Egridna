@@ -52,7 +52,8 @@ function ico(images) {
 (async () => {
     const browser = await chromium.launch({ channel: 'msedge' });
     const page = await browser.newPage();
-    const dataUrl = `data:image/png;base64,${fs.readFileSync(source).toString('base64')}`;
+    const mime = source.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
+    const dataUrl = `data:${mime};base64,${fs.readFileSync(source).toString('base64')}`;
     const results = await page.evaluate(
         async ({ dataUrl, icons }) => {
             const img = new Image();

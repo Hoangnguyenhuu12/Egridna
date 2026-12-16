@@ -45,6 +45,13 @@ Supabase works too (it is also PostgreSQL): use its **pooler** connection string
 - The first request after a quiet spell takes a few seconds while the function starts.
 - Telegram polling and CalDAV background sync do not run.
 
+### If the sign-in page says it cannot load the sign-in options
+
+The API function is not answering. Open `https://<project>.vercel.app/api/health`:
+
+- `Missing settings: ...` names what to add under **Settings → Environment Variables**; redeploy afterwards.
+- `Server failed to start`, or a Vercel error page: open the project's **Logs** tab (or **Deployments → the deployment → Functions**) and look for the line starting with `Egridna could not start`.
+
 ## Option B: Render
 
 1. Sign in to [render.com](https://render.com) with GitHub.

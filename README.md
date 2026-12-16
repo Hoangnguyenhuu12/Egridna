@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/wide-logo-readme.png" alt="Egridna" width="400">
+  <img src="public/wide-logo-readme.svg" alt="Egridna" width="400">
 </div>
 
 # Egridna

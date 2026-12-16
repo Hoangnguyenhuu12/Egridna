@@ -78,7 +78,7 @@ const OAuthConsent: React.FC<OAuthConsentProps> = ({
         <div className="bg-white dark:bg-black min-h-screen px-4 flex flex-col items-center justify-center">
             <img
                 src={getAssetPath(
-                    isDarkMode ? 'wide-logo-light.png' : 'wide-logo-dark.png'
+                    isDarkMode ? 'wide-logo-light.svg' : 'wide-logo-dark.svg'
                 )}
                 alt="Egridna"
                 className="h-9 w-auto mb-8"

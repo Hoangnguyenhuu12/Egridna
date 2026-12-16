@@ -391,7 +391,7 @@ describe('Task Attachments Routes', () => {
 
     describe('DELETE /api/tasks/:taskUid/attachments/:attachmentUid', () => {
         let attachment;
-        const uploadPath = path.join(__dirname, '../../uploads/tasks');
+        const uploadPath = path.join(process.env.TUDUDI_UPLOAD_PATH, 'tasks');
 
         beforeEach(async () => {
             // Create upload directory
@@ -538,7 +538,7 @@ describe('Task Attachments Routes', () => {
 
     describe('GET /api/attachments/:attachmentUid/download', () => {
         let attachment;
-        const uploadPath = path.join(__dirname, '../../uploads/tasks');
+        const uploadPath = path.join(process.env.TUDUDI_UPLOAD_PATH, 'tasks');
 
         beforeEach(async () => {
             // Create upload directory

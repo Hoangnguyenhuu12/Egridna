@@ -10,7 +10,8 @@ const {
 } = require('../helpers/testUtils');
 
 describe('GET /api/uploads/:category/:filename', () => {
-    const uploadsDir = path.join(__dirname, '../../uploads');
+    // Egridna: the uploads folder the app uses (a temp folder in tests).
+    const uploadsDir = process.env.TUDUDI_UPLOAD_PATH;
 
     let owner, ownerAgent, task;
 
