@@ -6,6 +6,8 @@
 const { execSync, execFileSync } = require('child_process');
 const path = require('path');
 
+require('../api/_env').applyDatabaseUrl();
+
 const root = path.join(__dirname, '..');
 const backend = path.join(root, 'backend');
 const env = { ...process.env, NODE_ENV: 'production' };
@@ -17,7 +19,11 @@ const run = (command, cwd = root) => {
 
 if (!process.env.DATABASE_URL && !process.env.DB_HOST) {
     console.error(
-        'DATABASE_URL is not set. Add your PostgreSQL address (for example from Neon) in the Vercel project settings, then redeploy.'
+        [
+            'No database address found (DATABASE_URL, POSTGRES_URL or a prefixed name such as STORAGE_DATABASE_URL).',
+            'In the Vercel project: Storage > Create Database > Neon, connect it to the Production and Preview environments, then Redeploy.',
+            'Or add DATABASE_URL by hand under Settings > Environment Variables with the connection string from neon.tech.',
+        ].join('\n')
     );
     process.exit(1);
 }

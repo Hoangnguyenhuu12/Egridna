@@ -2,6 +2,8 @@
 // CalDAV) request here; the React app itself is served as static files from
 // dist/. The Express app is the same one `node backend/app.js` runs.
 
+require('./_env').applyDatabaseUrl();
+
 // Settings the app cannot run without. Shown by name (never by value) so a
 // missing one is easy to spot at /api/health.
 const missingSettings = () =>
