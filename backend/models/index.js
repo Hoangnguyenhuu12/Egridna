@@ -60,6 +60,7 @@ const BillingEvent = require('./billing_event')(sequelize);
 const WaitlistSubscriber = require('./waitlist_subscriber')(sequelize);
 // Egridna: coins and rewards
 const CoinTransaction = require('./coin_transaction')(sequelize);
+const StoredFile = require('./stored_file')(sequelize);
 const Reward = require('./reward')(sequelize);
 const SiteVisit = require('./site_visit')(sequelize);
 const EmailDelivery = require('./email_delivery')(sequelize);
@@ -725,5 +726,6 @@ module.exports = {
     OAuthAuthorizationCode,
     OAuthGrant,
     CoinTransaction,
+    StoredFile,
     Reward,
 };

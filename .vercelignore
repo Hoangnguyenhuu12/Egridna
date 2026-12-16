@@ -1,0 +1,9 @@
+# Egridna: kept out of the Vercel upload and function bundle.
+backend/tests
+backend/uploads
+backend/backups
+backend/.env
+e2e
+docs
+screenshots
+coverage

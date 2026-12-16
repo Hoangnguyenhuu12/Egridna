@@ -124,12 +124,15 @@ module.exports = {
                     // a deploy. The API cache name stays stable on purpose.
                     transform(content, absoluteFrom) {
                         if (!absoluteFrom.endsWith('sw.js')) return content;
-                        return content
-                            .toString()
-                            .replace(
-                                "const CACHE_VERSION = 'tududi-v1';",
-                                `const CACHE_VERSION = 'tududi-${buildId}';`
-                            );
+                        return (
+                            content
+                                .toString()
+                                // Egridna: match whatever name sw.js carries.
+                                .replace(
+                                    /const CACHE_VERSION = '[^']*';/,
+                                    `const CACHE_VERSION = 'egridna-${buildId}';`
+                                )
+                        );
                     },
                 },
             ],

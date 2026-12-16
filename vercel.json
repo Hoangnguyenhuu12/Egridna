@@ -1,0 +1,29 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": null,
+    "installCommand": "npm install",
+    "buildCommand": "node scripts/vercel-build.js",
+    "outputDirectory": "dist",
+    "functions": {
+        "api/index.js": {
+            "maxDuration": 60,
+            "includeFiles": "backend/**"
+        }
+    },
+    "rewrites": [
+        { "source": "/api/:path*", "destination": "/api" },
+        { "source": "/oauth/:path*", "destination": "/api" },
+        { "source": "/.well-known/:path*", "destination": "/api" },
+        { "source": "/caldav/:path*", "destination": "/api" },
+        { "source": "/api-docs/:path*", "destination": "/api" },
+        { "source": "/billing/pay", "destination": "/api" },
+        { "source": "/(.*)", "destination": "/index.html" }
+    ],
+    "headers": [
+        {
+            "source": "/(sw.js|manifest.json|index.html)",
+            "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+        }
+    ],
+    "crons": [{ "path": "/api/internal/cron", "schedule": "0 7 * * *" }]
+}

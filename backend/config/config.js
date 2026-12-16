@@ -144,6 +144,11 @@ const config = {
 
     disableScheduler: process.env.DISABLE_SCHEDULER === 'true',
 
+    // Egridna: running as a Vercel function (see api/index.js). There is no
+    // long-running process and the disk is temporary, so uploads are kept in
+    // the database and scheduled jobs catch up on requests instead.
+    serverless: Boolean(process.env.VERCEL),
+
     disableTelegram: process.env.DISABLE_TELEGRAM === 'true',
 
     // Telegram is off unless TELEGRAM_ENABLED=true: no polling, no
@@ -329,17 +334,27 @@ const config = {
     memberSignInLinkExpiryHours,
 
     uploadPath:
-        process.env.TUDUDI_UPLOAD_PATH || path.join(projectRootPath, 'uploads'),
+        process.env.TUDUDI_UPLOAD_PATH ||
+        (process.env.VERCEL
+            ? '/tmp/egridna/uploads'
+            : path.join(projectRootPath, 'uploads')),
 
     // Per-user backup exports (Profile > Backup). A separate volume in Docker
     // so they survive a container recreate like uploads do.
     backupPath:
-        process.env.TUDUDI_BACKUP_PATH || path.join(projectRootPath, 'backups'),
+        process.env.TUDUDI_BACKUP_PATH ||
+        (process.env.VERCEL
+            ? '/tmp/egridna/backups'
+            : path.join(projectRootPath, 'backups')),
 
     // File upload limit in MB (default 10MB)
+    // Egridna: Vercel refuses request bodies over 4.5 MB, so the limit there
+    // is 4 MB and an upload gets a clear "too large" answer instead.
     fileUploadLimitMB: process.env.FILE_UPLOAD_LIMIT_MB
         ? parseInt(process.env.FILE_UPLOAD_LIMIT_MB, 10)
-        : 10,
+        : process.env.VERCEL
+          ? 4
+          : 10,
 
     // API Documentation (Swagger)
     swagger: {
@@ -348,6 +363,10 @@ const config = {
 
     trustProxy: (() => {
         const val = process.env.TUDUDI_TRUST_PROXY;
+        if ((val === undefined || val === '') && process.env.VERCEL) {
+            // Egridna: Vercel always sits one proxy hop in front.
+            return 1;
+        }
         if (val === undefined || val === '') {
             console.log('[Config] TUDUDI_TRUST_PROXY not set, using false');
             return false;

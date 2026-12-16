@@ -29,6 +29,9 @@ function buildSequelizeOptions({ logging } = {}) {
 
     return {
         dialect: 'postgres',
+        // Egridna: name the driver outright so bundlers (Vercel) include it;
+        // Sequelize would otherwise load it by a name they cannot see.
+        dialectModule: require('pg'),
         host: db.host,
         port: db.port,
         database: db.database,

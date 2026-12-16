@@ -56,7 +56,7 @@ A few npm scripts use Linux shell syntax and do not run in PowerShell or cmd:
 
 ## Deploying
 
-See [docs/deploy.md](docs/deploy.md). Egridna is one Node server plus PostgreSQL, so it runs on any host that runs Docker or Node (Render, Railway, Fly.io, a VPS).
+See [docs/deploy.md](docs/deploy.md). It runs for free on Vercel with a Neon database, or on any host that runs Docker (Render, Railway, a VPS).
 
 ## Repository layout
 

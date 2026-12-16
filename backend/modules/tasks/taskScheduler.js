@@ -252,6 +252,7 @@ const getStatus = () => ({
 
 module.exports = {
     initialize,
+    runJob,
     stop,
     restart,
     getStatus,
@@ -263,4 +264,5 @@ module.exports = {
     _createSchedulerState: createSchedulerState,
     _shouldDisableScheduler: shouldDisableScheduler,
     _getCronExpression: getCronExpression,
+    getCronExpression,
 };

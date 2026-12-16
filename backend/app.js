@@ -221,6 +221,37 @@ app.use((req, res, next) => {
 const drainRequestBody = require('./middleware/drainRequestBody');
 app.use(drainRequestBody({ maxBytes: config.fileUploadLimitMB * 1024 * 1024 }));
 
+// Egridna: serverless hosts (Vercel). Uploaded files are mirrored into the
+// database around each request, scheduled jobs catch up after requests, and
+// Vercel Cron calls /api/internal/cron once a day. All three are no-ops on a
+// normal server.
+const fileStore = require('./services/fileStore');
+const catchUpScheduler = require('./modules/tasks/catchUpScheduler');
+app.use(fileStore.middleware());
+app.use((req, res, next) => {
+    if (catchUpScheduler.isEnabled()) {
+        res.on('finish', () => {
+            const run = catchUpScheduler.maybeRunDueJobs();
+            if (run) fileStore.waitUntil(run);
+        });
+    }
+    next();
+});
+app.get('/api/internal/cron', async (req, res) => {
+    const secret = process.env.CRON_SECRET;
+    if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+    try {
+        const ran = await catchUpScheduler.runDueJobs();
+        if (fileStore.isEnabled()) await fileStore.syncUp();
+        res.json({ ran });
+    } catch (error) {
+        console.error('Cron run failed:', error);
+        res.status(500).json({ error: 'Cron run failed' });
+    }
+});
+
 // OAuth for MCP clients: tududi's own authorization server (/oauth/*) and the
 // RFC 9728 / RFC 8414 metadata documents. No session needed: the consent
 // page itself is in the web app.
@@ -787,8 +818,28 @@ async function startServer() {
     }
 }
 
+// Egridna: the one-time setup a Vercel function needs before its first
+// request (see api/index.js). The schema and the first user are made during
+// the build (scripts/vercel-build.js); nothing here listens on a port or
+// starts timers.
+let serverlessReady = null;
+async function prepareForServerless() {
+    if (!serverlessReady) {
+        serverlessReady = (async () => {
+            await sessionStore.sync();
+            await checkEncryptionKeyOnStart();
+            initializeEmailService();
+        })().catch((error) => {
+            serverlessReady = null;
+            throw error;
+        });
+    }
+    return serverlessReady;
+}
+
 if (require.main === module) {
     startServer();
 }
 
 module.exports = app;
+module.exports.prepareForServerless = prepareForServerless;
