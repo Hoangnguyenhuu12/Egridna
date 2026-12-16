@@ -1,6 +1,7 @@
 const request = require('supertest');
 const app = require('../../app');
-const { CoinTransaction, RecurringCompletion } = require('../../models');
+const { CoinTransaction, RecurringCompletion, Task } = require('../../models');
+const coins = require('../../modules/rewards/coins');
 const { createTestUser } = require('../helpers/testUtils');
 
 // Hooks credit coins after the transaction commits, so give them a tick.
@@ -114,6 +115,56 @@ describe('Egridna coins and rewards', () => {
             .send({ name: 'Bỏ đường', habit_polarity: 'quit' });
         await agent.post(`/api/habits/${res.body.habit.uid}/complete`).send({});
         expect(await balance()).toBe(0);
+    });
+
+    it('adds a streak bonus when a habit reaches 3 days in a row', async () => {
+        const res = await agent.post('/api/habits').send({ name: 'Chạy bộ' });
+        const habit = res.body.habit;
+        const day = 86400000;
+        await Task.update(
+            { created_at: new Date(Date.now() - 3 * day) },
+            { where: { id: habit.id } }
+        );
+        for (const daysAgo of [2, 1]) {
+            const at = new Date(Date.now() - daysAgo * day);
+            await RecurringCompletion.create({
+                task_id: habit.id,
+                completed_at: at,
+                original_due_date: at,
+            });
+        }
+        expect(await balance()).toBe(10);
+
+        await agent.post(`/api/habits/${habit.uid}/complete`).send({});
+        // 5 for the check-in and 5 for reaching a 3-day streak.
+        expect(await balance()).toBe(20);
+        const bonus = await CoinTransaction.findOne({
+            where: { user_id: user.id, kind: 'streak_bonus' },
+        });
+        expect(bonus.label).toBe('Chạy bộ 🔥3');
+
+        const today = await RecurringCompletion.findOne({
+            where: { task_id: habit.id },
+            order: [['completed_at', 'DESC']],
+        });
+        await agent.delete(`/api/habits/${habit.uid}/completions/${today.id}`);
+        expect(await balance()).toBe(10);
+    });
+
+    it('picks the highest streak milestone crossed', () => {
+        expect(coins.streakMilestoneCrossed(2, 3)).toEqual({
+            days: 3,
+            bonus: 5,
+        });
+        expect(coins.streakMilestoneCrossed(3, 4)).toBeNull();
+        expect(coins.streakMilestoneCrossed(6, 7)).toEqual({
+            days: 7,
+            bonus: 15,
+        });
+        expect(coins.streakMilestoneCrossed(0, 30)).toEqual({
+            days: 30,
+            bonus: 60,
+        });
     });
 
     describe('rewards shop', () => {

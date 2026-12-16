@@ -7,12 +7,19 @@
 // - A one-off task that becomes done earns its coins; leaving done takes them
 //   back. Recurring tasks and habits never stay done, so they earn per
 //   check-in instead: each recurring_completions row that is not a skip.
-// - Deleting a check-in takes its coins back.
+// - A habit check-in that lifts its streak to a milestone (3, 7, 14, 30, 60,
+//   100 or 365 periods) also earns a streak bonus.
+// - Deleting a check-in takes its coins back, bonus included.
 // Every sync is idempotent: it looks at what the ledger already holds for the
 // task or check-in and writes only the difference.
 
 const { fn, col, Op } = require('sequelize');
-const { sequelize, CoinTransaction, Task } = require('../../models');
+const {
+    sequelize,
+    CoinTransaction,
+    RecurringCompletion,
+    Task,
+} = require('../../models');
 const { logError } = require('../../services/logService');
 
 // Coins for a task when it has no reward_coins of its own: low, medium, high.
@@ -23,9 +30,30 @@ const KIND = {
     TASK_UNDONE: 'task_undone',
     CHECKIN: 'checkin',
     CHECKIN_UNDONE: 'checkin_undone',
+    STREAK_BONUS: 'streak_bonus',
     REWARD_REDEEMED: 'reward_redeemed',
     ADJUSTMENT: 'adjustment',
 };
+
+// Streak length (in the habit's periods: days for a daily habit) to bonus.
+const STREAK_BONUSES = [
+    [3, 5],
+    [7, 15],
+    [14, 30],
+    [30, 60],
+    [60, 120],
+    [100, 200],
+    [365, 500],
+];
+
+// The highest milestone a check-in crossed, going from `before` to `after`.
+function streakMilestoneCrossed(before, after) {
+    let crossed = null;
+    for (const [days, bonus] of STREAK_BONUSES) {
+        if (before < days && after >= days) crossed = { days, bonus };
+    }
+    return crossed;
+}
 
 function coinsForTask(task) {
     if (!task) return 0;
@@ -134,19 +162,59 @@ async function onCheckInCreated(completion, options = {}) {
         if (already !== 0) return null;
 
         const amount = coinsForTask(task);
-        if (amount === 0) return null;
-        return CoinTransaction.create(
-            {
-                user_id: task.user_id,
-                task_id: task.id,
-                completion_id: completion.id,
-                kind: KIND.CHECKIN,
-                amount,
-                label: task.name,
-            },
-            { transaction }
-        );
+        const earned =
+            amount === 0
+                ? null
+                : await CoinTransaction.create(
+                      {
+                          user_id: task.user_id,
+                          task_id: task.id,
+                          completion_id: completion.id,
+                          kind: KIND.CHECKIN,
+                          amount,
+                          label: task.name,
+                      },
+                      { transaction }
+                  );
+        if (task.habit_mode) {
+            await creditStreakBonus(task, completion, transaction);
+        }
+        return earned;
     });
+}
+
+// Compares the habit's streak with and without this check-in.
+async function creditStreakBonus(task, completion, transaction) {
+    // Loaded lazily: the habits module requires the models this file uses.
+    const habitService = require('../habits/habitService');
+    const engine = require('../habits/habitEngine');
+    const full = await Task.findByPk(task.id, { transaction });
+    if (!full) return null;
+    const ctx = await habitService.getUserContext(task.user_id);
+    const entries = await RecurringCompletion.findAll({
+        where: { task_id: task.id },
+        order: [['completed_at', 'ASC']],
+        transaction,
+    });
+    const after = engine.evaluate(full, entries, ctx).currentStreak;
+    const before = engine.evaluate(
+        full,
+        entries.filter((entry) => entry.id !== completion.id),
+        ctx
+    ).currentStreak;
+    const milestone = streakMilestoneCrossed(before, after);
+    if (!milestone) return null;
+    return CoinTransaction.create(
+        {
+            user_id: task.user_id,
+            task_id: task.id,
+            completion_id: completion.id,
+            kind: KIND.STREAK_BONUS,
+            amount: milestone.bonus,
+            label: `${task.name} 🔥${milestone.days}`,
+        },
+        { transaction }
+    );
 }
 
 async function onCheckInDestroyed(completion, options = {}) {
@@ -162,7 +230,8 @@ async function onCheckInDestroyed(completion, options = {}) {
             );
             if (net <= 0) return null;
             const earned = await CoinTransaction.findOne({
-                where: { completion_id: completion.id, kind: KIND.CHECKIN },
+                where: { completion_id: completion.id },
+                order: [['id', 'ASC']],
                 transaction,
             });
             return CoinTransaction.create(
@@ -230,6 +299,8 @@ async function getHistory(userId, { limit = 50, before } = {}) {
 module.exports = {
     KIND,
     DEFAULT_COINS_BY_PRIORITY,
+    STREAK_BONUSES,
+    streakMilestoneCrossed,
     coinsForTask,
     earnsPerCheckIn,
     syncTaskCompletion,

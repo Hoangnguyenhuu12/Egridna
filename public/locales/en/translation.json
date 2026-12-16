@@ -3960,7 +3960,9 @@
       "checkin": "Check-in",
       "checkin_undone": "Check-in removed",
       "reward_redeemed": "Reward",
-      "adjustment": "Adjustment"
-    }
+      "adjustment": "Adjustment",
+      "streak_bonus": "Streak bonus"
+    },
+    "streakHint": "Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row."
   }
 }

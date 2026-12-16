@@ -175,6 +175,10 @@ const Rewards: React.FC = () => {
                         'rewards.howToEarn',
                         'Finishing a task earns {{low}} coins for low priority, {{medium}} for medium and {{high}} for high. You can set a different amount on any task.',
                         wallet.defaults
+                    )}{' '}
+                    {t(
+                        'rewards.streakHint',
+                        'Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.'
                     )}
                 </p>
             )}

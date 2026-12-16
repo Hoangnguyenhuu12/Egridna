@@ -3514,7 +3514,9 @@
       "checkin": "Điểm danh thói quen",
       "checkin_undone": "Bỏ điểm danh",
       "reward_redeemed": "Đổi thưởng",
-      "adjustment": "Điều chỉnh"
-    }
+      "adjustment": "Điều chỉnh",
+      "streak_bonus": "Thưởng chuỗi ngày"
+    },
+    "streakHint": "Thói quen còn được thưởng thêm khi giữ chuỗi 3, 7, 14, 30, 60, 100 hoặc 365 lần liên tiếp."
   }
 }
