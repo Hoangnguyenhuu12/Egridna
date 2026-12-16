@@ -1,0 +1,180 @@
+'use strict';
+
+const { Op } = require('sequelize');
+const { sequelize, Reward, CoinTransaction } = require('../../models');
+const { NotFoundError, ValidationError } = require('../../shared/errors');
+const coins = require('./coins');
+const {
+    getSafeTimezone,
+    getTodayBoundsInUTC,
+} = require('../../utils/timezone-utils');
+
+function serializeReward(reward) {
+    return {
+        uid: reward.uid,
+        name: reward.name,
+        description: reward.description,
+        cost: reward.cost,
+        icon: reward.icon,
+        archived: Boolean(reward.archived_at),
+        created_at: reward.created_at,
+        updated_at: reward.updated_at,
+    };
+}
+
+function parseCost(value) {
+    const cost = Number(value);
+    if (!Number.isInteger(cost) || cost < 1 || cost > 100000) {
+        throw new ValidationError(
+            'cost must be a whole number between 1 and 100000'
+        );
+    }
+    return cost;
+}
+
+function parseName(value) {
+    const name = typeof value === 'string' ? value.trim() : '';
+    if (!name || name.length > 120) {
+        throw new ValidationError('name must be 1 to 120 characters');
+    }
+    return name;
+}
+
+function parseIcon(value) {
+    if (value === undefined || value === null || value === '') return null;
+    const icon = String(value).trim();
+    if (icon.length > 16) throw new ValidationError('icon is too long');
+    return icon;
+}
+
+async function findOwned(userId, uid, transaction) {
+    const reward = await Reward.findOne({
+        where: { uid, user_id: userId },
+        transaction,
+    });
+    if (!reward) throw new NotFoundError('Reward not found');
+    return reward;
+}
+
+const rewardsService = {
+    async getWallet(userId, timezone) {
+        const { start: startOfDay } = getTodayBoundsInUTC(
+            getSafeTimezone(timezone)
+        );
+        const [balance, today, lifetimeEarned] = await Promise.all([
+            coins.getBalance(userId),
+            coins.getSummarySince(userId, startOfDay),
+            coins.getLifetimeEarned(userId),
+        ]);
+        return {
+            balance,
+            today,
+            lifetime_earned: lifetimeEarned,
+            level: coins.levelFor(Math.max(0, lifetimeEarned)),
+            defaults: {
+                low: coins.DEFAULT_COINS_BY_PRIORITY[0],
+                medium: coins.DEFAULT_COINS_BY_PRIORITY[1],
+                high: coins.DEFAULT_COINS_BY_PRIORITY[2],
+            },
+        };
+    },
+
+    async getHistory(userId, query = {}) {
+        return coins.getHistory(userId, {
+            limit: query.limit,
+            before: query.before ? Number(query.before) : undefined,
+        });
+    },
+
+    async list(userId, { includeArchived = false } = {}) {
+        const where = { user_id: userId };
+        if (!includeArchived) where.archived_at = { [Op.is]: null };
+        const rewards = await Reward.findAll({
+            where,
+            order: [
+                ['cost', 'ASC'],
+                ['id', 'ASC'],
+            ],
+        });
+        return rewards.map(serializeReward);
+    },
+
+    async create(userId, data = {}) {
+        const reward = await Reward.create({
+            user_id: userId,
+            name: parseName(data.name),
+            description: data.description || null,
+            cost: parseCost(data.cost),
+            icon: parseIcon(data.icon),
+        });
+        return serializeReward(reward);
+    },
+
+    async update(userId, uid, data = {}) {
+        const reward = await findOwned(userId, uid);
+        const updates = {};
+        if (data.name !== undefined) updates.name = parseName(data.name);
+        if (data.description !== undefined)
+            updates.description = data.description || null;
+        if (data.cost !== undefined) updates.cost = parseCost(data.cost);
+        if (data.icon !== undefined) updates.icon = parseIcon(data.icon);
+        if (data.archived !== undefined)
+            updates.archived_at = data.archived ? new Date() : null;
+        await reward.update(updates);
+        return serializeReward(reward);
+    },
+
+    // Rewards that were bought stay in history, so delete archives them.
+    async remove(userId, uid) {
+        const reward = await findOwned(userId, uid);
+        const bought = await CoinTransaction.count({
+            where: { reward_id: reward.id },
+        });
+        if (bought > 0) {
+            await reward.update({ archived_at: new Date() });
+            return { archived: true };
+        }
+        await reward.destroy();
+        return { deleted: true };
+    },
+
+    async redeem(userId, uid) {
+        return sequelize.transaction(async (transaction) => {
+            const reward = await findOwned(userId, uid, transaction);
+            if (reward.archived_at) {
+                throw new ValidationError('This reward is archived');
+            }
+            // Serialize redemptions per user so two quick taps can't both
+            // spend the same coins.
+            await sequelize.query(
+                'SELECT pg_advisory_xact_lock(:key1, :key2)',
+                {
+                    replacements: { key1: 4729, key2: userId },
+                    transaction,
+                }
+            );
+            const balance = await coins.getBalance(userId, { transaction });
+            if (balance < reward.cost) {
+                throw new ValidationError(
+                    `Not enough coins: ${balance} of ${reward.cost}`
+                );
+            }
+            await CoinTransaction.create(
+                {
+                    user_id: userId,
+                    reward_id: reward.id,
+                    kind: coins.KIND.REWARD_REDEEMED,
+                    amount: -reward.cost,
+                    label: reward.name,
+                },
+                { transaction }
+            );
+            return {
+                reward: serializeReward(reward),
+                balance: balance - reward.cost,
+            };
+        });
+    },
+};
+
+module.exports = rewardsService;

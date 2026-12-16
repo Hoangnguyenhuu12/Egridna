@@ -8,6 +8,7 @@ import {
 import { getApiPath } from '../config/paths';
 import { isTaskDone, TASK_STATUS } from '../constants/taskStatus';
 import { refreshTagCountsIfTagsChanged } from './tagsService';
+import { notifyCoinsChanged } from './rewardsService';
 
 export interface GroupedTasks {
     [groupName: string]: Task[];
@@ -88,6 +89,7 @@ export const createTask = async (taskData: Task): Promise<Task> => {
     await handleAuthResponse(response, 'Failed to create task.');
     const created = await response.json();
     refreshTagCountsIfTagsChanged(taskData);
+    notifyCoinsChanged();
     return created;
 };
 
@@ -115,6 +117,7 @@ export const updateTask = async (
     await handleAuthResponse(response, 'Failed to update task.');
     const updated = await response.json();
     refreshTagCountsIfTagsChanged(taskData);
+    if (taskData.status !== undefined) notifyCoinsChanged();
     return updated;
 };
 

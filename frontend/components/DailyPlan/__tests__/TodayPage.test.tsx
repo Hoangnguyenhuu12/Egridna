@@ -79,6 +79,12 @@ jest.mock('../../../store/useStore', () => ({
 }));
 
 const mockShowUndoToast = jest.fn();
+// Egridna: the coin strip has its own data and is not part of these tests.
+jest.mock('../../Rewards/TodayCoinStrip', () => ({
+    __esModule: true,
+    default: () => null,
+}));
+
 jest.mock('../../Shared/ToastContext', () => ({
     useToast: () => ({
         showErrorToast: jest.fn(),

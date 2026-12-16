@@ -14,3 +14,4 @@ export { default as TaskAssignedToCard } from './TaskAssignedToCard';
 export { default as TaskGoalCard } from './TaskGoalCard';
 export { default as TaskEstimateCard } from './TaskEstimateCard';
 export { default as TaskStartDateCard } from './TaskStartDateCard';
+export { default as TaskCoinsCard } from './TaskCoinsCard';

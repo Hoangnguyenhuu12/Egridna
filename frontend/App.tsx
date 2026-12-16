@@ -54,6 +54,7 @@ import LoadingScreen from './components/Shared/LoadingScreen';
 import InboxItems from './components/Inbox/InboxItems';
 import Habits from './components/Habits/Habits';
 import HabitDetails from './components/Habits/HabitDetails';
+import Rewards from './components/Rewards/Rewards';
 import EisenhowerMatrix from './components/Eisenhower/EisenhowerMatrix';
 import KanbanBoard from './components/Kanban/KanbanBoard';
 import ProductivityPage from './components/Insights/ProductivityPage';
@@ -575,6 +576,7 @@ const App: React.FC = () => {
                             />
                             <Route path="/inbox" element={<InboxItems />} />
                             <Route path="/habits" element={<Habits />} />
+                            <Route path="/rewards" element={<Rewards />} />
                             <Route
                                 path="/habit/new"
                                 element={<Navigate to="/habits" replace />}

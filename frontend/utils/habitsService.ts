@@ -1,6 +1,7 @@
 import { getApiPath } from '../config/paths';
 import { Task } from '../entities/Task';
 import { getCsrfToken } from './csrfService';
+import { notifyCoinsChanged } from './rewardsService';
 
 export interface HabitCompletion {
     id: number;
@@ -41,6 +42,8 @@ async function send(path: string, method: string, body?: unknown) {
             await errorMessage(response, `Failed: ${method} ${path}`)
         );
     }
+    // Check-ins earn coins and deleting one takes them back.
+    if (/\/(complete|completions)/.test(path)) notifyCoinsChanged();
     return response.json();
 }
 

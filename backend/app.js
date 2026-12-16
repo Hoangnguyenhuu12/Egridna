@@ -462,6 +462,7 @@ const appriseModule = require('./modules/apprise');
 const webhooksModule = require('./modules/webhooks');
 const spreadsheetsModule = require('./modules/spreadsheets');
 const mfaModule = require('./modules/mfa');
+const rewardsModule = require('./modules/rewards');
 
 // Swagger documentation - enabled by default, protected by authentication
 // Mounted on /api-docs to avoid conflicts with API routes
@@ -584,6 +585,7 @@ const registerApiRoutes = (basePath) => {
     app.use(basePath, billingModule.routes);
     app.use(basePath, searchModule.routes);
     app.use(basePath, viewsModule.routes);
+    app.use(basePath, rewardsModule.routes);
     app.use(basePath, notificationsModule.routes);
     app.use(basePath, mcpModule.routes);
     // Mounted on its own prefix: Express then skips it for every other path

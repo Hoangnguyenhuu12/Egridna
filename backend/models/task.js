@@ -78,6 +78,17 @@ module.exports = (sequelize) => {
                     max: 2,
                 },
             },
+            // Egridna: coins earned when the task is done. Null means the
+            // default for its priority (see modules/rewards/coins.js).
+            reward_coins: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                defaultValue: null,
+                validate: {
+                    min: 0,
+                    max: 1000,
+                },
+            },
             status: {
                 type: DataTypes.INTEGER,
                 allowNull: false,

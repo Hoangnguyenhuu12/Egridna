@@ -4,6 +4,7 @@ const {
     parsePriority,
     parseStatus,
     parseEstimatedMinutes,
+    parseRewardCoins,
 } = require('./parsers');
 const {
     processDueDateForStorage,
@@ -269,6 +270,10 @@ function buildTaskAttributes(body, userId, timezone, isUpdate = false) {
         attrs.estimated_minutes = parseEstimatedMinutes(body.estimated_minutes);
     }
 
+    if (body.reward_coins !== undefined) {
+        attrs.reward_coins = parseRewardCoins(body.reward_coins);
+    }
+
     if (body.assigned_to !== undefined) {
         attrs.assigned_to = body.assigned_to || null;
     }
@@ -373,6 +378,10 @@ function buildUpdateAttributes(body, task, timezone) {
 
     if (body.estimated_minutes !== undefined) {
         attrs.estimated_minutes = parseEstimatedMinutes(body.estimated_minutes);
+    }
+
+    if (body.reward_coins !== undefined) {
+        attrs.reward_coins = parseRewardCoins(body.reward_coins);
     }
 
     if (body.assigned_to !== undefined) {

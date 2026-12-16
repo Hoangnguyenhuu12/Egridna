@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "tududi",
-  "short_name": "tududi",
-  "description": "A simple and effective task management application",
+  "name": "Egridna",
+  "short_name": "Egridna",
+  "description": "Quản lý công việc và đời sống, tự thưởng khi xong việc",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#4a5568",
   "background_color": "#ffffff",
-  "lang": "en",
+  "lang": "vi",
   "orientation": "portrait-primary",
   "share_target": {
     "action": "/inbox",

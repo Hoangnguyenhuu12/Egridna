@@ -10,6 +10,7 @@ import {
     ClockIcon,
     FireIcon,
     FlagIcon,
+    GiftIcon,
     FolderIcon,
     InboxIcon,
     LightBulbIcon,
@@ -263,6 +264,15 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
                 title: t('sidebar.reports', 'Reports'),
                 Icon: ChartBarIcon,
                 gradient: 'from-emerald-400 to-teal-600',
+            },
+            {
+                id: 'rewards',
+                group: 'bottom',
+                orderKey: 'rewards',
+                path: '/rewards',
+                title: t('rewards.title', 'Rewards'),
+                Icon: GiftIcon,
+                gradient: 'from-amber-300 to-orange-500',
             },
             templatesEnabled && {
                 id: 'templates',
