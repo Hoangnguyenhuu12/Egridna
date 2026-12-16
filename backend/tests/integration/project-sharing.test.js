@@ -554,7 +554,10 @@ describe('Project Sharing Integration Tests', () => {
         test('shared user with RW access can download attachments from shared project task', async () => {
             const path = require('path');
             const fs = require('fs').promises;
-            const uploadPath = path.join(process.env.TUDUDI_UPLOAD_PATH, 'tasks');
+            const uploadPath = path.join(
+                process.env.TUDUDI_UPLOAD_PATH,
+                'tasks'
+            );
 
             // Create upload directory
             await fs.mkdir(uploadPath, { recursive: true });
@@ -645,7 +648,10 @@ describe('Project Sharing Integration Tests', () => {
 
             const path = require('path');
             const fs = require('fs').promises;
-            const uploadPath = path.join(process.env.TUDUDI_UPLOAD_PATH, 'tasks');
+            const uploadPath = path.join(
+                process.env.TUDUDI_UPLOAD_PATH,
+                'tasks'
+            );
             await fs.mkdir(uploadPath, { recursive: true });
 
             const testFilePath = path.join(uploadPath, 'task-ro-download.pdf');
