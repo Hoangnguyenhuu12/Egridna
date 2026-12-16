@@ -8,7 +8,8 @@
 // - favicon-16/32/48.png, favicon.png, apple-touch-icon.png, icon-logo.png
 // - favicon.ico, favicon-light.ico, favicon-dark.ico
 // - wide-logo-dark.png (for light pages) and wide-logo-light.png (for dark
-//   pages, the mark inverted): the mark with the name "Egridna".
+//   pages, the mark inverted): the mark with the name "Egridna", then
+//   redrawn by make-wordmark.js with the name in Archivo Black.
 // Renders with the installed Microsoft Edge through playwright-core.
 const fs = require('fs');
 const path = require('path');
@@ -98,7 +99,10 @@ function ico(images) {
             }
             // Outside pixels go transparent; the grey fringe next to them
             // becomes black with its darkness as alpha, so edges stay smooth.
-            let x0 = W, y0 = H, x1 = 0, y1 = 0;
+            let x0 = W,
+                y0 = H,
+                x1 = 0,
+                y1 = 0;
             for (let y = 0; y < H; y++) {
                 for (let x = 0; x < W; x++) {
                     const k = y * W + x;
@@ -139,7 +143,17 @@ function ico(images) {
                 octx.imageSmoothingQuality = 'high';
                 if (invert) octx.filter = 'invert(1)';
                 const src = side * (1 + pad * 2);
-                octx.drawImage(c, cx - src / 2, cy - src / 2, src, src, 0, 0, size, size);
+                octx.drawImage(
+                    c,
+                    cx - src / 2,
+                    cy - src / 2,
+                    src,
+                    src,
+                    0,
+                    0,
+                    size,
+                    size
+                );
                 return o;
             };
             const b64 = (canvas) => canvas.toDataURL('image/png').split(',')[1];
@@ -157,7 +171,8 @@ function ico(images) {
                 const octx = o.getContext('2d');
                 octx.drawImage(crop(369, 0, dark), 20, 30);
                 octx.fillStyle = dark ? '#ffffff' : '#0a0a0a';
-                octx.font = "600 250px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+                octx.font =
+                    "600 250px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
                 octx.textBaseline = 'alphabetic';
                 octx.fillText('Egridna', 450, 305);
                 return o;
@@ -181,8 +196,18 @@ function ico(images) {
         { size: 32, data: png['favicon-32.png'] },
         { size: 48, data: png['favicon-48.png'] },
     ]);
-    for (const name of ['favicon.ico', 'favicon-light.ico', 'favicon-dark.ico']) {
+    for (const name of [
+        'favicon.ico',
+        'favicon-light.ico',
+        'favicon-dark.ico',
+    ]) {
         fs.writeFileSync(path.join(publicDir, name), icoFile);
     }
     console.log('wrote', Object.keys(png).length, 'png and 3 ico');
+    // Egridna: the wide logos are redrawn with the name in Archivo Black.
+    require('child_process').execFileSync(
+        process.execPath,
+        [path.join(__dirname, 'make-wordmark.js')],
+        { stdio: 'inherit' }
+    );
 })();

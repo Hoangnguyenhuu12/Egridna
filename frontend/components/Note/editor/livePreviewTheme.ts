@@ -1,6 +1,8 @@
 import { EditorView } from '@codemirror/view';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+// Egridna: JetBrains Mono (public/fonts) is the one code font.
+const MONO =
+    "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
 export const livePreviewTheme = EditorView.baseTheme({
     '.cm-md-h1': { fontSize: '1.8em', fontWeight: '700', lineHeight: '1.3' },

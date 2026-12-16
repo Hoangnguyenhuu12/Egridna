@@ -1,5 +1,5 @@
 import React from 'react';
-import { format, addHours, isToday } from 'date-fns';
+import { format, addHours, isToday, Locale } from 'date-fns';
 
 interface CalendarEvent {
     id: string;
@@ -16,6 +16,7 @@ interface CalendarDayViewProps {
     onEventClick?: (event: CalendarEvent) => void;
     onTimeSlotClick?: (date: Date, hour: number) => void;
     onEventDrop?: (eventId: string, newDate: Date, newHour: number) => void;
+    locale?: Locale; // Egridna: month and day names in the user's language
 }
 
 const HOUR_HEIGHT = 48;
@@ -26,13 +27,17 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
     onEventClick,
     onTimeSlotClick,
     onEventDrop,
+    locale,
 }) => {
     const hours = Array.from({ length: 24 }, (_, i) => i);
-    const [draggedEventId, setDraggedEventId] = React.useState<string | null>(null);
+    const [draggedEventId, setDraggedEventId] = React.useState<string | null>(
+        null
+    );
 
     const dayEvents = events.filter(
         (event) =>
-            format(event.start, 'yyyy-MM-dd') === format(currentDate, 'yyyy-MM-dd') &&
+            format(event.start, 'yyyy-MM-dd') ===
+                format(currentDate, 'yyyy-MM-dd') &&
             event.end.getTime() - event.start.getTime() < 24 * 60 * 60 * 1000
     );
 
@@ -45,14 +50,18 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
             .sort((a, b) => a.start.getTime() - b.start.getTime());
         const index = group.findIndex((e) => e.id === event.id);
         const count = group.length;
-        const startMinutes = event.start.getHours() * 60 + event.start.getMinutes();
+        const startMinutes =
+            event.start.getHours() * 60 + event.start.getMinutes();
         const endMinutes =
             event.end.getHours() === 0 && event.end.getMinutes() === 0
                 ? 24 * 60
                 : event.end.getHours() * 60 + event.end.getMinutes();
         return {
             top: (startMinutes / 60) * HOUR_HEIGHT,
-            height: Math.max(((endMinutes - startMinutes) / 60) * HOUR_HEIGHT, 24),
+            height: Math.max(
+                ((endMinutes - startMinutes) / 60) * HOUR_HEIGHT,
+                24
+            ),
             left: `calc(0.5rem + ${(100 / count) * index}%)`,
             width: `${count > 1 ? 100 / count - 2 : 100}%`,
         };
@@ -80,13 +89,17 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
     return (
         <div className="h-full bg-white dark:bg-gray-700 rounded-xl shadow-sm overflow-hidden flex flex-col border border-gray-200 dark:border-gray-600">
             {/* Day header */}
-            <div className={`p-5 border-b border-gray-200 dark:border-gray-600 text-center ${todayClass ? 'bg-blue-50 dark:bg-blue-900/15' : 'bg-gray-50 dark:bg-gray-800'}`}>
+            <div
+                className={`p-5 border-b border-gray-200 dark:border-gray-600 text-center ${todayClass ? 'bg-blue-50 dark:bg-blue-900/15' : 'bg-gray-50 dark:bg-gray-800'}`}
+            >
                 <div
                     className={`text-xs font-semibold tracking-widest uppercase mb-2 ${
-                        todayClass ? 'text-blue-500 dark:text-blue-400' : 'text-gray-400 dark:text-gray-500'
+                        todayClass
+                            ? 'text-blue-500 dark:text-blue-400'
+                            : 'text-gray-400 dark:text-gray-500'
                     }`}
                 >
-                    {format(currentDate, 'EEEE')}
+                    {format(currentDate, 'EEEE', { locale })}
                 </div>
                 <div>
                     {todayClass ? (
@@ -100,7 +113,7 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                     )}
                 </div>
                 <div className="text-sm text-gray-400 dark:text-gray-500 mt-1">
-                    {format(currentDate, 'MMMM yyyy')}
+                    {format(currentDate, 'MMMM yyyy', { locale })}
                 </div>
             </div>
 
@@ -109,7 +122,9 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                 const eventDay = format(event.start, 'yyyy-MM-dd');
                 const currentDay = format(currentDate, 'yyyy-MM-dd');
                 const duration = event.end.getTime() - event.start.getTime();
-                return eventDay === currentDay && duration >= 24 * 60 * 60 * 1000;
+                return (
+                    eventDay === currentDay && duration >= 24 * 60 * 60 * 1000
+                );
             }).length > 0 && (
                 <div className="px-4 py-2 border-b border-gray-100 dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
                     <div className="text-xs font-semibold tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-2">
@@ -118,10 +133,20 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                     <div className="space-y-1">
                         {events
                             .filter((event) => {
-                                const eventDay = format(event.start, 'yyyy-MM-dd');
-                                const currentDay = format(currentDate, 'yyyy-MM-dd');
-                                const duration = event.end.getTime() - event.start.getTime();
-                                return eventDay === currentDay && duration >= 24 * 60 * 60 * 1000;
+                                const eventDay = format(
+                                    event.start,
+                                    'yyyy-MM-dd'
+                                );
+                                const currentDay = format(
+                                    currentDate,
+                                    'yyyy-MM-dd'
+                                );
+                                const duration =
+                                    event.end.getTime() - event.start.getTime();
+                                return (
+                                    eventDay === currentDay &&
+                                    duration >= 24 * 60 * 60 * 1000
+                                );
                             })
                             .map((event) => (
                                 <div
@@ -131,7 +156,10 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                                         onEventClick?.(event);
                                     }}
                                     className="text-xs px-2.5 py-1.5 rounded-lg text-white cursor-pointer hover:opacity-90 transition-opacity font-medium"
-                                    style={{ backgroundColor: event.color || '#404040' }}
+                                    style={{
+                                        backgroundColor:
+                                            event.color || '#404040',
+                                    }}
                                     title={event.title}
                                 >
                                     {event.title}
@@ -150,11 +178,22 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                             className="flex h-[48px] border-b border-gray-100 dark:border-gray-600"
                         >
                             <div className="w-20 py-3 px-2 text-xs font-medium text-gray-400 dark:text-gray-500 text-center border-r border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 shrink-0">
-                                {format(addHours(new Date().setHours(hour, 0, 0, 0), 0), 'HH:mm')}
+                                {format(
+                                    addHours(
+                                        new Date().setHours(hour, 0, 0, 0),
+                                        0
+                                    ),
+                                    'HH:mm'
+                                )}
                             </div>
                             <div
-                                onClick={() => onTimeSlotClick?.(currentDate, hour)}
-                                onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
+                                onClick={() =>
+                                    onTimeSlotClick?.(currentDate, hour)
+                                }
+                                onDragOver={(e) => {
+                                    e.preventDefault();
+                                    e.dataTransfer.dropEffect = 'move';
+                                }}
                                 onDrop={(e) => handleDrop(hour, e)}
                                 className="flex-1 cursor-pointer hover:bg-blue-50/30 dark:hover:bg-blue-900/10 relative transition-colors"
                             />
@@ -167,17 +206,22 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                                 <div
                                     key={event.id}
                                     draggable={event.type === 'task'}
-                                    onDragStart={(e) => handleDragStart(event, e)}
+                                    onDragStart={(e) =>
+                                        handleDragStart(event, e)
+                                    }
                                     onDragEnd={handleDragEnd}
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         onEventClick?.(event);
                                     }}
                                     className={`absolute text-xs px-2.5 py-1.5 rounded-lg text-white z-10 font-medium overflow-hidden cursor-pointer hover:opacity-90 transition-opacity pointer-events-auto ${
-                                        event.type === 'task' ? 'cursor-move' : ''
+                                        event.type === 'task'
+                                            ? 'cursor-move'
+                                            : ''
                                     } ${draggedEventId === event.id ? 'opacity-40' : ''}`}
                                     style={{
-                                        backgroundColor: event.color || '#404040',
+                                        backgroundColor:
+                                            event.color || '#404040',
                                         top: layout.top,
                                         height: layout.height,
                                         left: layout.left,
@@ -185,9 +229,12 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
                                     }}
                                     title={`${event.title} - ${format(event.start, 'HH:mm')} – ${format(event.end, 'HH:mm')}`}
                                 >
-                                    <div className="font-semibold truncate">{event.title}</div>
+                                    <div className="font-semibold truncate">
+                                        {event.title}
+                                    </div>
                                     <div className="text-[10px] opacity-75 mt-0.5">
-                                        {format(event.start, 'HH:mm')} – {format(event.end, 'HH:mm')}
+                                        {format(event.start, 'HH:mm')} –{' '}
+                                        {format(event.end, 'HH:mm')}
                                     </div>
                                 </div>
                             );

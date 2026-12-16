@@ -192,6 +192,8 @@ class AuthService {
                     'sidebar_settings',
                     'onboarded_at',
                     'onboarding_starter',
+                    'email_verified',
+                    'is_guest',
                 ],
             });
             if (user) {
@@ -246,6 +248,9 @@ class AuthService {
                         has_collaborators: hasCollaborators,
                         onboarded_at: user.onboarded_at || null,
                         onboarding_starter: user.onboarding_starter || null,
+                        // Egridna: drives the avatar ring colour.
+                        email_verified: !!user.email_verified,
+                        is_guest: !!user.is_guest,
                     },
                 };
             }
@@ -346,6 +351,9 @@ class AuthService {
                 avatar_image: user.avatar_image,
                 is_admin: admin,
                 ...(await getRoleInfo(user.uid)),
+                // Egridna: drives the avatar ring colour.
+                email_verified: !!user.email_verified,
+                is_guest: !!user.is_guest,
             },
         };
     }

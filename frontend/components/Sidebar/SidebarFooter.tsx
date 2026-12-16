@@ -37,6 +37,7 @@ interface SidebarFooterProps {
         is_admin?: boolean;
         role?: string;
         avatar_image?: string;
+        is_guest?: boolean; // Egridna: guests get no feedback button
     };
     isDarkMode: boolean;
     toggleDarkMode: () => void;
@@ -302,18 +303,18 @@ const SidebarFooter: React.FC<SidebarFooterProps> = ({
                             />
                         </div>
                     )}
-                    <button
-                        onClick={() => setIsFeedbackOpen(true)}
-                        className="flex items-center justify-center w-[22px] h-[22px] max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
-                        aria-label={t('feedback.title', 'Send feedback')}
-                        title={t('feedback.title', 'Send feedback')}
-                        data-testid="feedback-button"
-                    >
-                        <BugAntIcon className="h-4 w-4" />
-                    </button>
-                    <LanguageToggle
-                        className="flex items-center justify-center w-[22px] h-[22px] max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
-                    />
+                    {!currentUser?.is_guest && (
+                        <button
+                            onClick={() => setIsFeedbackOpen(true)}
+                            className="flex items-center justify-center w-[22px] h-[22px] max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
+                            aria-label={t('feedback.title', 'Send feedback')}
+                            title={t('feedback.title', 'Send feedback')}
+                            data-testid="feedback-button"
+                        >
+                            <BugAntIcon className="h-4 w-4" />
+                        </button>
+                    )}
+                    <LanguageToggle className="flex items-center justify-center w-[22px] h-[22px] max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150" />
                     <button
                         onClick={toggleDarkMode}
                         className="flex items-center justify-center w-[22px] h-[22px] max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"

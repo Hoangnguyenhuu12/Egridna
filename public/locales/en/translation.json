@@ -236,7 +236,11 @@
     "assignedTo": "Assigned to",
     "subtasks": "Subtasks",
     "openFullPage": "Open full view",
-    "openPanel": "Open in side panel"
+    "openPanel": "Open in side panel",
+    "hideInfo": "Hide info",
+    "aboutTasks": "About tasks",
+    "hideSearch": "Hide search",
+    "searchTasks": "Search tasks"
   },
   "comments": {
     "count": "{{count}} comments",
@@ -783,7 +787,7 @@
     "aiProfilePlaceholder": "e.g. Academic researcher. My work revolves around grant deadlines, paper reviews, and teaching cycles, not sprints or deploys.",
     "systemMode": "System",
     "contentBackground": "Background",
-    "contentBackgroundDescription": "Show a photo behind the main content area. Photos come from Unsplash and are credited to their photographers.",
+    "contentBackgroundDescription": "Show a picture behind the main content area. Pick a photo from Unsplash or upload your own.",
     "contentBackgroundNone": "None",
     "photoBy": "Photo by",
     "photoOn": "on",
@@ -894,7 +898,23 @@
     "telegramRequiredForSummaries": "Telegram integration must be set up to use task summaries.",
     "sendSummaryFailed": "Failed to send the summary.",
     "switchToVietnamese": "Switch to Vietnamese",
-    "switchToEnglish": "Switch to English"
+    "switchToEnglish": "Switch to English",
+    "backgroundCategory": {
+      "yours": "Yours",
+      "nature": "Nature",
+      "city": "Cities & Vietnam",
+      "minimal": "Minimal black & white",
+      "abstract": "Abstract & space"
+    },
+    "backgroundUploadHint": "Upload up to 5 pictures from your computer, 5MB each. Only you can see them.",
+    "backgroundUpload": "Upload a picture",
+    "backgroundUploading": "Uploading…",
+    "backgroundUseYours": "Use this picture",
+    "backgroundDelete": "Delete this picture",
+    "backgroundTooBig": "The picture is larger than 5MB. Pick a smaller one.",
+    "backgroundUploadFailed": "Upload failed",
+    "backgroundDeleteFailed": "Delete failed",
+    "backgroundTooSmall": "This picture is only {{width}}px wide, so it will look blurry. For a sharp background use one at least {{min}}px wide."
   },
   "productivity": {
     "nothingYet": "Nothing to review yet.",
@@ -2164,9 +2184,10 @@
     "viewOnGitHub": "View on GitHub",
     "license": "Licensed for personal use",
     "builtBy": "Built by",
-    "egridnaDescription": "Plan your tasks and habits, earn coins when you finish them, and spend the coins on rewards you set for yourself.",
+    "egridnaDescription": "Egridna is a personal task manager that rewards you: plan your tasks and habits, earn coins when you finish them, and spend the coins on rewards you set for yourself.",
     "basedOn": "Egridna is built on",
-    "basedOnAuthor": "by Chris Veleris (MIT license)."
+    "basedOnAuthor": "by Chris Veleris (MIT license).",
+    "madeBy": "Made by"
   },
   "admin": {
     "billing": {
@@ -2419,7 +2440,7 @@
     "blog": {
       "title": "Blog",
       "description": "Pick one of your notes as the front page. The public notes it links with [[Title]] become the posts. Share the front page and each post publicly for them to show.",
-      "placeholder": "Note link or ID, e.g. https://app.tududi.com/notes/abc123",
+      "placeholder": "Note link or ID, e.g. https://egridna.example.com/notes/abc123",
       "inputLabel": "Front page note",
       "turnOff": "Turn off",
       "shared": "Public",
@@ -3973,5 +3994,36 @@
     "level": "Level {{level}}",
     "levelProgress": "Progress to the next level",
     "streaks": "Streaks"
+  },
+  "insights": {
+    "burndown": {
+      "title": "4-week burndown",
+      "weeksAgo": "{{count}}w ago",
+      "lastWeek": "Last week",
+      "today": "Today",
+      "createdOnly": "Tasks created (completion tracking coming soon)",
+      "loading": "Loading…",
+      "noData": "No tasks yet"
+    }
+  },
+  "guest": {
+    "tryButton": "Try without an account",
+    "tryHint": "Look around with sample tasks. Nothing to fill in; your data is deleted after 24 hours without use.",
+    "opening": "Opening…",
+    "keepData": "Keep my data",
+    "menuTitle": "You are trying Egridna as a guest",
+    "menuHint": "Your data is deleted after 24 hours without use. Create an account to keep it.",
+    "ringGuest": "Guest: deleted after 24 hours without use",
+    "ringUnverified": "Email not verified yet",
+    "ringVerified": "Email verified",
+    "convertTitle": "Keep your data",
+    "convertIntro": "Add an email and a password. Everything you made as a guest stays, and we send you a link to verify the email.",
+    "passwordTooShort": "The password needs at least 8 characters.",
+    "converting": "Creating…",
+    "convertButton": "Create my account",
+    "convertDoneTitle": "Your account is ready",
+    "convertDoneEmail": "We sent a link to {{email}}. Open it to verify the email; until then the ring around your picture stays yellow.",
+    "convertDoneNoEmail": "Your data is saved. This server cannot send email yet, so ask the admin to verify your address; until then the ring around your picture stays yellow.",
+    "convertDoneClose": "Got it"
   }
 }

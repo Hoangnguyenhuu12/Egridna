@@ -273,7 +273,7 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
 
     return createPortal(
         <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
             onClick={onClose}
             data-testid="app-launcher-backdrop"
         >
@@ -307,37 +307,28 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
                             data-testid={`app-launcher-group-${group[0].group}`}
                             className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-6 gap-x-3 gap-y-7"
                         >
-                            {group.map(
-                                (
-                                    { id, path, title, Icon },
-                                    index
-                                ) => (
-                                    <li key={id}>
-                                        <button
-                                            type="button"
-                                            ref={
-                                                groupIndex === 0 && index === 0
-                                                    ? firstTileRef
-                                                    : undefined
-                                            }
-                                            onClick={() =>
-                                                onSelect(path, title)
-                                            }
-                                            data-testid={`app-launcher-${id}`}
-                                            className="group w-full flex flex-col items-center gap-2 rounded-xl p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                                        >
-                                            <span
-                                                className="flex items-center justify-center h-16 w-16 rounded-[22px] bg-gradient-to-br from-gray-500 to-gray-950 dark:from-gray-600 dark:to-black text-white shadow-md ring-1 ring-inset ring-white/20 transition duration-150 group-hover:scale-105 group-hover:shadow-lg group-active:scale-95"
-                                            >
-                                                <Icon className="h-8 w-8 drop-shadow-sm" />
-                                            </span>
-                                            <span className="text-[13px] font-medium text-center text-gray-700 dark:text-gray-200 leading-tight line-clamp-2">
-                                                {title}
-                                            </span>
-                                        </button>
-                                    </li>
-                                )
-                            )}
+                            {group.map(({ id, path, title, Icon }, index) => (
+                                <li key={id}>
+                                    <button
+                                        type="button"
+                                        ref={
+                                            groupIndex === 0 && index === 0
+                                                ? firstTileRef
+                                                : undefined
+                                        }
+                                        onClick={() => onSelect(path, title)}
+                                        data-testid={`app-launcher-${id}`}
+                                        className="group w-full flex flex-col items-center gap-2 rounded-xl p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                    >
+                                        <span className="flex items-center justify-center h-16 w-16 rounded-[22px] bg-gradient-to-br from-gray-500 to-gray-950 dark:from-gray-600 dark:to-black text-white transition duration-150 group-hover:scale-105 group-active:scale-95">
+                                            <Icon className="h-8 w-8" />
+                                        </span>
+                                        <span className="text-[13px] font-medium text-center text-gray-700 dark:text-gray-200 leading-tight line-clamp-2">
+                                            {title}
+                                        </span>
+                                    </button>
+                                </li>
+                            ))}
                         </ul>
                     ))}
                 </div>

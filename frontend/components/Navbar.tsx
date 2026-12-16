@@ -33,6 +33,8 @@ import { notifySwClearCache } from '../utils/swUtils';
 import { detachPushForLogout } from '../utils/pushService';
 import { resetSessionState } from '../utils/sessionReset';
 import { toggleCapture, useCaptureUi } from '../utils/captureUi';
+import { avatarRingClass } from '../utils/guestService';
+import GuestConvertModal from './Guest/GuestConvertModal';
 
 interface NavbarProps {
     isDarkMode: boolean;
@@ -41,6 +43,9 @@ interface NavbarProps {
         email: string;
         avatar_image?: string;
         is_admin?: boolean;
+        // Egridna: the avatar ring colour (see utils/guestService.ts)
+        is_guest?: boolean;
+        email_verified?: boolean;
     };
     setCurrentUser: React.Dispatch<React.SetStateAction<any>>;
     isSidebarOpen: boolean;
@@ -59,6 +64,8 @@ const Navbar: React.FC<NavbarProps> = ({
 }) => {
     const { t } = useTranslation();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [isConvertOpen, setIsConvertOpen] = useState(false);
+    const ringClass = avatarRingClass(currentUser);
     const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
     const [pomodoroEnabled, setPomodoroEnabled] = useState(false); // Off until turned on in Settings
     const [featureFlags, setFeatureFlags] = useState<FeatureFlags>({
@@ -198,7 +205,7 @@ const Navbar: React.FC<NavbarProps> = ({
         <nav
             className={`relative z-30 has-[[data-testid=universal-search][data-state=open]]:z-50 flex-shrink-0 text-gray-900 dark:text-white ${
                 transparent
-                    ? 'bg-gray-100/40 dark:bg-gray-800/40 backdrop-blur-md'
+                    ? 'bg-gray-100/90 dark:bg-gray-900/90'
                     : 'bg-gray-100 dark:bg-gray-800'
             }`}
         >
@@ -271,35 +278,101 @@ const Navbar: React.FC<NavbarProps> = ({
 
                     <NotificationsDropdown isDarkMode={isDarkMode} />
 
+                    {currentUser?.is_guest && (
+                        <button
+                            type="button"
+                            onClick={() => setIsConvertOpen(true)}
+                            className="hidden sm:inline-flex items-center rounded-full bg-gray-900 dark:bg-white px-3 py-1 text-xs font-medium text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200"
+                            data-testid="guest-keep-data"
+                        >
+                            {t('guest.keepData', 'Keep my data')}
+                        </button>
+                    )}
                     <div className="relative" ref={dropdownRef}>
                         <button
                             onClick={toggleDropdown}
                             className="flex items-center justify-center max-md:h-11 max-md:w-11 focus:outline-none"
                             aria-label={t('navigation.userMenu')}
+                            title={
+                                currentUser?.is_guest
+                                    ? t(
+                                          'guest.ringGuest',
+                                          'Guest: deleted after 24 hours without use'
+                                      )
+                                    : currentUser?.email_verified === false
+                                      ? t(
+                                            'guest.ringUnverified',
+                                            'Email not verified yet'
+                                        )
+                                      : t(
+                                            'guest.ringVerified',
+                                            'Email verified'
+                                        )
+                            }
+                            data-ring={ringClass}
                         >
-                            {currentUser?.avatar_image ? (
-                                <img
-                                    src={getApiPath(currentUser.avatar_image)}
-                                    alt="User Avatar"
-                                    className="h-8 w-8 rounded-full object-cover border-2 border-green-500"
-                                />
-                            ) : (
-                                <div className="h-8 w-8 rounded-full border-2 border-green-500 bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
-                                    <UserIcon className="h-6 w-6 text-gray-500 dark:text-gray-300" />
-                                </div>
-                            )}
+                            {/* Egridna: the ring sits 2px outside the picture,
+                                and a transparent picture gets a white base so
+                                a dark logo stays visible in dark mode. */}
+                            <span
+                                className={`flex h-9 w-9 items-center justify-center rounded-full border-2 p-[2px] ${ringClass}`}
+                            >
+                                {currentUser?.avatar_image ? (
+                                    <img
+                                        src={getApiPath(
+                                            currentUser.avatar_image
+                                        )}
+                                        alt="User Avatar"
+                                        className="h-full w-full rounded-full object-cover bg-white"
+                                    />
+                                ) : (
+                                    <span className="flex h-full w-full items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700">
+                                        <UserIcon className="h-5 w-5 text-gray-500 dark:text-gray-300" />
+                                    </span>
+                                )}
+                            </span>
                         </button>
                         {isDropdownOpen && (
                             <div
                                 ref={dropdownRef}
                                 className="absolute right-0 top-full mt-2 min-w-48 w-max max-md:max-w-[calc(100vw-24px)] bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 border border-gray-200 dark:border-gray-700"
                             >
-                                {currentUser?.email && (
-                                    <div className="px-4 py-2 max-md:min-h-12 max-md:text-[17px] max-md:break-words text-sm text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-gray-600 flex items-center">
-                                        <EnvelopeIcon className="h-4 w-4 max-md:h-5 max-md:w-5 mr-2" />
-                                        {currentUser.email}
+                                {currentUser?.is_guest && (
+                                    <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-600 max-w-xs">
+                                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                            {t(
+                                                'guest.menuTitle',
+                                                'You are trying Egridna as a guest'
+                                            )}
+                                        </p>
+                                        <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400 whitespace-normal">
+                                            {t(
+                                                'guest.menuHint',
+                                                'Your data is deleted after 24 hours without use. Create an account to keep it.'
+                                            )}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setIsDropdownOpen(false);
+                                                setIsConvertOpen(true);
+                                            }}
+                                            className="mt-2 w-full rounded-md bg-gray-900 dark:bg-white px-3 py-1.5 text-xs font-medium text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200"
+                                        >
+                                            {t(
+                                                'guest.keepData',
+                                                'Keep my data'
+                                            )}
+                                        </button>
                                     </div>
                                 )}
+                                {currentUser?.email &&
+                                    !currentUser.is_guest && (
+                                        <div className="px-4 py-2 max-md:min-h-12 max-md:text-[17px] max-md:break-words text-sm text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-gray-600 flex items-center">
+                                            <EnvelopeIcon className="h-4 w-4 max-md:h-5 max-md:w-5 mr-2" />
+                                            {currentUser.email}
+                                        </div>
+                                    )}
                                 {featureFlags.hosted && <PlanBadge />}
                                 {currentUser?.is_admin && (
                                     <Link
@@ -384,6 +457,14 @@ const Navbar: React.FC<NavbarProps> = ({
             >
                 <UniversalSearch />
             </div>
+            {isConvertOpen && (
+                <GuestConvertModal
+                    onClose={() => setIsConvertOpen(false)}
+                    onConverted={(user) =>
+                        setCurrentUser((prev: any) => ({ ...prev, ...user }))
+                    }
+                />
+            )}
         </nav>
     );
 };

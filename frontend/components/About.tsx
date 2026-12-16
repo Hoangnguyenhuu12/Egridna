@@ -67,6 +67,12 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
 
                 <div className="border-t border-gray-200 dark:border-gray-800 pt-6 text-sm text-gray-500 dark:text-gray-400 space-y-2">
                     <p>
+                        {t('about.madeBy', 'Made by')}{' '}
+                        <span className="font-medium text-gray-900 dark:text-white">
+                            Huu Hoang
+                        </span>
+                    </p>
+                    <p>
                         {t('about.basedOn', 'Egridna is built on')}{' '}
                         <a
                             href="https://github.com/chrisvel/tududi"
@@ -76,7 +82,10 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
                         >
                             tududi
                         </a>{' '}
-                        {t('about.basedOnAuthor', 'by Chris Veleris (MIT license).')}
+                        {t(
+                            'about.basedOnAuthor',
+                            'by Chris Veleris (MIT license).'
+                        )}
                     </p>
                     <p>
                         <a

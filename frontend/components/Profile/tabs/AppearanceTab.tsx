@@ -11,9 +11,20 @@ import {
 import { CheckCircleIcon } from '@heroicons/react/24/solid';
 import type { ProfileFormData } from '../types';
 import {
+    BACKGROUND_CATEGORIES,
+    BackgroundCategory,
     CONTENT_BACKGROUNDS,
     contentBackgroundUrl,
 } from '../../../constants/contentBackgrounds';
+import UploadedBackgroundsRow from './UploadedBackgroundsRow';
+
+// Egridna: English fallbacks for the theme headings.
+const CATEGORY_FALLBACK: Record<BackgroundCategory, string> = {
+    nature: 'Nature',
+    city: 'Cities & Vietnam',
+    minimal: 'Minimal black & white',
+    abstract: 'Abstract & space',
+};
 
 interface AppearanceTabProps {
     isActive: boolean;
@@ -151,24 +162,52 @@ const AppearanceTab: React.FC<AppearanceTabProps> = ({
                         'Show a photo behind the main content area. Photos come from Unsplash and are credited to their photographers.'
                     )}
                 </p>
-                <div
-                    className="grid grid-cols-3 sm:grid-cols-4 gap-3"
-                    data-testid="content-background-cards"
-                >
-                    <BackgroundCard
-                        label={t('profile.contentBackgroundNone', 'None')}
-                        selected={!contentBackground}
-                        onSelect={() => onContentBackgroundChange(null)}
-                    />
-                    {CONTENT_BACKGROUNDS.map((bg) => (
+                <UploadedBackgroundsRow
+                    contentBackground={contentBackground}
+                    onContentBackgroundChange={onContentBackgroundChange}
+                />
+
+                <div data-testid="content-background-cards">
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-5">
                         <BackgroundCard
-                            key={bg.id}
-                            label={bg.name}
-                            caption={bg.photographer}
-                            imageUrl={contentBackgroundUrl(bg, 'thumb')}
-                            selected={contentBackground === bg.id}
-                            onSelect={() => onContentBackgroundChange(bg.id)}
+                            label={t('profile.contentBackgroundNone', 'None')}
+                            selected={!contentBackground}
+                            onSelect={() => onContentBackgroundChange(null)}
                         />
+                    </div>
+
+                    {BACKGROUND_CATEGORIES.map((category) => (
+                        <div
+                            key={category}
+                            className="mb-5"
+                            data-testid={`content-background-category-${category}`}
+                        >
+                            <h5 className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {t(
+                                    `profile.backgroundCategory.${category}`,
+                                    CATEGORY_FALLBACK[category]
+                                )}
+                            </h5>
+                            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                                {CONTENT_BACKGROUNDS.filter(
+                                    (bg) => bg.category === category
+                                ).map((bg) => (
+                                    <BackgroundCard
+                                        key={bg.id}
+                                        label={bg.name}
+                                        caption={bg.photographer}
+                                        imageUrl={contentBackgroundUrl(
+                                            bg,
+                                            'thumb'
+                                        )}
+                                        selected={contentBackground === bg.id}
+                                        onSelect={() =>
+                                            onContentBackgroundChange(bg.id)
+                                        }
+                                    />
+                                ))}
+                            </div>
+                        </div>
                     ))}
                 </div>
             </div>

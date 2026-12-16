@@ -30,10 +30,13 @@ jest.mock('../../../contexts/TelegramStatusContext', () => ({
 
 const noop = jest.fn();
 
-const renderFooter = async (setIsSidebarOpen = jest.fn()) => {
+const renderFooter = async (
+    setIsSidebarOpen = jest.fn(),
+    user: { email: string; is_guest?: boolean } = { email: 'test@example.com' }
+) => {
     render(
         <SidebarFooter
-            currentUser={{ email: 'test@example.com' }}
+            currentUser={user}
             isDarkMode={false}
             toggleDarkMode={noop}
             isSidebarOpen
@@ -122,5 +125,14 @@ describe('SidebarFooter feedback button', () => {
         fireEvent.click(screen.getByTestId('feedback-button'));
 
         expect(screen.getByTestId('feedback-modal')).toBeInTheDocument();
+    });
+
+    // Egridna: feedback is for signed-up people, guests do not get it.
+    it('is not shown to a guest', async () => {
+        await renderFooter(jest.fn(), {
+            email: 'guest-1@guest.egridna.invalid',
+            is_guest: true,
+        });
+        expect(screen.queryByTestId('feedback-button')).toBeNull();
     });
 });

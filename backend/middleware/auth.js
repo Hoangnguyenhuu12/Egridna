@@ -60,6 +60,12 @@ const requireAuth = async (req, res, next) => {
                 return res.status(401).json({ error: 'User not found' });
             }
             req.currentUser = user;
+            // Egridna: keeps an active guest account from being cleared.
+            if (user.is_guest) {
+                require('../modules/guest/service')
+                    .touchGuest(user)
+                    .catch(() => {});
+            }
             return next();
         }
 

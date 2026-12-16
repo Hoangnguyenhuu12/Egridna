@@ -45,7 +45,22 @@
     "hideSearch": "Thu gọn tìm kiếm",
     "showSearch": "Hiện tìm kiếm",
     "beta": "thử nghiệm",
-    "comingSoon": "Sắp ra mắt"
+    "comingSoon": "Sắp ra mắt",
+    "actions": "Thao tác",
+    "breadcrumb": "Đường dẫn",
+    "createCalendar": "Tạo lịch",
+    "creating": "Đang tạo...",
+    "due": "Hạn",
+    "goToToday": "Về hôm nay",
+    "goal": "Mục tiêu",
+    "loadMore": "Tải thêm",
+    "priority": "Ưu tiên",
+    "resolving": "Đang xử lý...",
+    "showAll": "Hiện tất cả",
+    "showLess": "Thu gọn",
+    "tags": "Thẻ",
+    "undo": "Hoàn tác",
+    "untitled": "Chưa đặt tên"
   },
   "sidebar": {
     "dashboard": "Bảng điều khiển",
@@ -81,10 +96,10 @@
     "kanban": "Bảng Kanban",
     "addHabitAriaLabel": "Thêm Thói quen",
     "addHabitTitle": "Thêm Thói quen",
-    "toggleDarkMode": "Chuyển đổi Chế độ Tối",
-    "insights": "Thông tin chi tiết",
+    "toggleDarkMode": "Bật/tắt chế độ tối",
+    "insights": "Thống kê",
     "boards": "Bảng",
-    "bookmarks": "Đánh dấu",
+    "bookmarks": "Yêu thích",
     "reports": "Báo cáo",
     "productivityAssistant": "Trợ lý Năng suất",
     "assignedToMe": "Được giao cho tôi",
@@ -118,7 +133,11 @@
     "search": "Tìm kiếm",
     "admin": "Quản trị viên",
     "adminBadge": "Quản trị viên",
-    "templates": "Mẫu"
+    "templates": "Mẫu",
+    "inbox": "Hộp thư đến",
+    "notes": "Ghi chú",
+    "projects": "Dự án",
+    "today": "Hôm nay"
   },
   "settings": {
     "todayPageSettings": "Cài đặt Trang Hôm nay",
@@ -127,8 +146,8 @@
     "showProductivity": "Hiển thị Thông tin Năng suất",
     "showIntelligence": "Hiển thị Gợi ý Thông minh",
     "showSuggestions": "Hiển thị Gợi ý",
-    "showDueToday": "Hiển thị Nhiệm vụ Đến hạn Hôm nay",
-    "showCompleted": "Hiển thị Nhiệm vụ Đã hoàn thành"
+    "showDueToday": "Hiển thị Công việc Đến hạn Hôm nay",
+    "showCompleted": "Hiển thị Công việc Đã hoàn thành"
   },
   "dashboard": {
     "overview": "Tổng quan",
@@ -148,11 +167,11 @@
     "showIntelligence": "Hiển thị Gợi ý Trí tuệ",
     "hideIntelligence": "Ẩn Gợi ý Trí tuệ",
     "completed": "Đã hoàn thành",
-    "showCompleted": "Hiển thị Nhiệm vụ Đã hoàn thành",
-    "hideCompleted": "Ẩn Nhiệm vụ Đã hoàn thành"
+    "showCompleted": "Hiển thị Công việc Đã hoàn thành",
+    "hideCompleted": "Ẩn Công việc Đã hoàn thành"
   },
   "tasks": {
-    "title": "Nhiệm vụ",
+    "title": "Công việc",
     "today": "Hôm nay",
     "total": "Tổng",
     "backlog": "Danh sách chờ",
@@ -180,7 +199,7 @@
     "hideSubtasks": "Ẩn các công việc con",
     "edit": "Chỉnh sửa công việc",
     "delete": "Xóa công việc",
-    "sortTasks": "Sắp xếp nhiệm vụ",
+    "sortTasks": "Sắp xếp công việc",
     "sortBy": "Sắp xếp theo",
     "direction": "Hướng",
     "ascending": "Tăng dần",
@@ -197,13 +216,13 @@
     "notCompleted": "Chưa hoàn thành",
     "noProject": "Không có dự án",
     "unknownProject": "Dự án không xác định",
-    "tasks": "nhiệm vụ",
-    "showingItems": "Hiển thị {{current}} trong số {{total}} nhiệm vụ",
+    "tasks": "công việc",
+    "showingItems": "Hiển thị {{current}} trong số {{total}} công việc",
     "overdue": "Quá hạn",
     "planned": "Đã lên kế hoạch",
     "open": "Mở",
     "completed": "Đã hoàn thành",
-    "noCompletedTasksToday": "Không có nhiệm vụ hoàn thành hôm nay.",
+    "noCompletedTasksToday": "Không có công việc hoàn thành hôm nay.",
     "markAsDone": "Đánh dấu xong",
     "notStarted": "Chưa bắt đầu",
     "done": "Đã hoàn thành",
@@ -221,7 +240,7 @@
       "important": "Quan trọng",
       "notImportant": "Không quan trọng",
       "dropHere": "Thả vào đây",
-      "urgentHint": "Gán nhãn cho các nhiệm vụ với 'khẩn cấp' để đánh dấu chúng là khẩn cấp"
+      "urgentHint": "Gán nhãn cho các công việc với 'khẩn cấp' để đánh dấu chúng là khẩn cấp"
     },
     "kanban": {
       "title": "Bảng Kanban",
@@ -229,7 +248,9 @@
       "inProgress": "Đang tiến hành",
       "waiting": "Đang chờ",
       "done": "Đã hoàn thành",
-      "dropHere": "Thả ở đây"
+      "dropHere": "Thả ở đây",
+      "columns": "Cột",
+      "customizeColumns": "Tuỳ chỉnh cột"
     },
     "chaseUp": "Theo dõi",
     "habit": "Thói quen",
@@ -237,7 +258,19 @@
     "subtasks": "Công việc con",
     "openFullPage": "Mở chế độ xem đầy đủ",
     "openPanel": "Mở trong bảng bên",
-    "reorderError": "Không lưu được thứ tự việc"
+    "reorderError": "Không lưu được thứ tự việc",
+    "deleteConfirmTitle": "Xoá công việc",
+    "dueSoon": "sắp đến hạn",
+    "noDue": "Không có hạn",
+    "priority": "Ưu tiên",
+    "progress": "Tiến độ",
+    "startNow": "Bắt đầu ngay",
+    "startedSuccessfully": "Đã bắt đầu công việc!",
+    "todayPlan": "Kế hoạch hôm nay",
+    "hideInfo": "Ẩn giới thiệu",
+    "aboutTasks": "Giới thiệu trang Công việc",
+    "hideSearch": "Ẩn ô tìm kiếm",
+    "searchTasks": "Tìm công việc"
   },
   "timeline": {
     "activityTimeline": "Dòng Thời Gian Hoạt Động",
@@ -246,7 +279,7 @@
     "hideTimeline": "Ẩn Dòng Thời Gian",
     "failedToLoad": "Không thể tải dòng thời gian",
     "events": {
-      "taskCreated": "Nhiệm vụ đã được tạo",
+      "taskCreated": "Công việc đã được tạo",
       "statusChanged": "Trạng thái đã thay đổi",
       "priorityChanged": "Độ ưu tiên đã thay đổi",
       "dueDateChanged": "Ngày đến hạn đã thay đổi",
@@ -256,7 +289,7 @@
       "noteUpdated": "Ghi chú đã được cập nhật",
       "projectChanged": "Dự án đã thay đổi",
       "tagsUpdated": "Thẻ đã được cập nhật",
-      "taskArchived": "Nhiệm vụ đã được lưu trữ",
+      "taskArchived": "Công việc đã được lưu trữ",
       "todayFlagChanged": "Cờ hôm nay đã thay đổi",
       "status": "Trạng thái",
       "priority": "Độ ưu tiên",
@@ -354,12 +387,12 @@
     "testMessageSent": "Tin nhắn kiểm tra đã được gửi thành công!",
     "testMessageFailed": "Gửi tin nhắn kiểm tra không thành công.",
     "testMessageError": "Lỗi khi gửi tin nhắn kiểm tra.",
-    "taskSummaryNotifications": "Thông báo Tóm tắt Nhiệm vụ",
-    "taskSummaryDescription": "Nhận tóm tắt thường xuyên về các nhiệm vụ của bạn qua Telegram. Tính năng này yêu cầu phải thiết lập tích hợp Telegram.",
-    "enableTaskSummaries": "Bật Tóm tắt Nhiệm vụ",
-    "enableTaskSummary": "Bật Tóm tắt Nhiệm vụ",
+    "taskSummaryNotifications": "Thông báo Tóm tắt Công việc",
+    "taskSummaryDescription": "Nhận tóm tắt thường xuyên về các công việc của bạn qua Telegram. Tính năng này yêu cầu phải thiết lập tích hợp Telegram.",
+    "enableTaskSummaries": "Bật Tóm tắt Công việc",
+    "enableTaskSummary": "Bật Tóm tắt Công việc",
     "summaryFrequency": "Tần suất tóm tắt",
-    "summaryFrequencyDescription": "Chọn tần suất bạn muốn nhận tóm tắt nhiệm vụ",
+    "summaryFrequencyDescription": "Chọn tần suất bạn muốn nhận tóm tắt công việc",
     "sendTestSummary": "Gửi tóm tắt kiểm tra",
     "frequency": {
       "1h": "1 giờ",
@@ -370,17 +403,17 @@
       "daily": "1 ngày",
       "weekly": "1 tuần"
     },
-    "frequencyHelp": "Chọn tần suất bạn muốn nhận tóm tắt nhiệm vụ",
-    "taskIntelligence": "Trí tuệ Nhiệm vụ",
-    "enableTaskIntelligence": "Bật Trợ lý Trí tuệ Nhiệm vụ",
+    "frequencyHelp": "Chọn tần suất bạn muốn nhận tóm tắt công việc",
+    "taskIntelligence": "Trí tuệ Công việc",
+    "enableTaskIntelligence": "Bật Trợ lý Trí tuệ Công việc",
     "autoSuggestNextActions": "Gợi ý Tự động Hành động Tiếp theo",
     "enableAutoSuggestNextActions": "Bật Gợi ý Hành động Tiếp theo",
     "pomodoroDescription": "Bật bộ đếm thời gian Pomodoro trong thanh điều hướng cho các phiên làm việc tập trung.",
     "enablePomodoro": "Bật Bộ đếm Thời gian Pomodoro",
     "productivityAssistant": "Trợ lý Năng suất",
     "enableProductivityAssistant": "Bật Thông tin Năng suất",
-    "nextTaskSuggestion": "Gợi ý Nhiệm vụ Tiếp theo",
-    "enableNextTaskSuggestion": "Bật Gợi ý Nhiệm vụ Tiếp theo",
+    "nextTaskSuggestion": "Gợi ý Công việc Tiếp theo",
+    "enableNextTaskSuggestion": "Bật Gợi ý Công việc Tiếp theo",
     "tabs": {
       "general": "Chung",
       "security": "Bảo mật",
@@ -462,7 +495,7 @@
       "info": "Phím tắt giúp bạn điều hướng nhanh chóng. Thay đổi sẽ được lưu khi bạn nhấp vào \"Lưu thay đổi\" ở cuối trang. Phím tắt sẽ bị vô hiệu hóa khi gõ trong các trường văn bản.",
       "actions": {
         "inbox": "Tạo mục Hộp thư đến mới",
-        "task": "Tạo tác vụ mới",
+        "task": "Tạo công việc mới",
         "project": "Tạo dự án mới",
         "note": "Tạo ghi chú mới",
         "area": "Tạo khu vực mới",
@@ -494,7 +527,7 @@
       "interval": "Khoảng thời gian",
       "minutes": "phút",
       "direction": "Hướng",
-      "tasks": "Nhiệm vụ",
+      "tasks": "Công việc",
       "bidirectional": "Hai chiều",
       "pullOnly": "Chỉ kéo",
       "pushOnly": "Chỉ đẩy",
@@ -519,7 +552,7 @@
     },
     "caldavWizard": {
       "calendarName": "Tên lịch",
-      "calendarNamePlaceholder": "ví dụ: Nhiệm vụ Công việc",
+      "calendarNamePlaceholder": "ví dụ: Công việc Công việc",
       "calendarNameRequired": "Tên lịch là bắt buộc",
       "description": "Mô tả",
       "descriptionPlaceholder": "Mô tả tùy chọn",
@@ -556,7 +589,9 @@
       "setupSuccess": "Lịch đã được cấu hình thành công!",
       "setupFailed": "Tạo lịch không thành công",
       "serverUrlPlaceholder": "https://caldav.example.com",
-      "calendarPathPlaceholder": "/calendars/user/tasks"
+      "calendarPathPlaceholder": "/calendars/user/tasks",
+      "fillServerDetails": "Hãy điền đủ thông tin kết nối máy chủ trước",
+      "validationError": "Hãy điền đủ các ô bắt buộc và thử kết nối"
     },
     "conflictResolver": {
       "title": "Giải quyết Xung đột Đồng bộ",
@@ -583,7 +618,8 @@
       "resolveSuccess": "Tất cả xung đột đã được giải quyết thành công",
       "resolveError": "Giải quyết xung đột thất bại",
       "nextConflict": "Tiếp theo",
-      "prevConflict": "Trước đó"
+      "prevConflict": "Trước đó",
+      "mixedResolutionError": "Với mỗi xung đột, hãy chọn \"Dùng hết bản trên máy\" hoặc \"Dùng hết bản trên máy chủ\". Chưa hỗ trợ chọn lẫn từng ô."
     },
     "editCalendar": {
       "title": "Chỉnh sửa Lịch",
@@ -870,24 +906,40 @@
     "templatesDescription": "Bật Mẫu dự án để lưu và dùng lại cấu trúc dự án.",
     "aiApiKeyPlaceholder": "sk-...",
     "contentBackground": "Hình nền",
-    "contentBackgroundDescription": "Hiện một bức ảnh phía sau vùng nội dung. Ảnh lấy từ Unsplash và ghi tên tác giả.",
+    "contentBackgroundDescription": "Hiện một bức ảnh phía sau vùng nội dung. Chọn ảnh từ Unsplash hoặc tải ảnh của bạn lên.",
     "contentBackgroundNone": "Không dùng",
     "photoBy": "Ảnh của",
     "photoOn": "trên",
     "switchToVietnamese": "Chuyển sang tiếng Việt",
-    "switchToEnglish": "Chuyển sang tiếng Anh"
+    "switchToEnglish": "Chuyển sang tiếng Anh",
+    "backgroundCategory": {
+      "yours": "Của bạn",
+      "nature": "Thiên nhiên",
+      "city": "Thành phố & Việt Nam",
+      "minimal": "Tối giản trắng đen",
+      "abstract": "Trừu tượng & vũ trụ"
+    },
+    "backgroundUploadHint": "Tải lên tối đa 5 ảnh từ máy, mỗi ảnh tối đa 5MB. Chỉ mình bạn thấy được.",
+    "backgroundUpload": "Tải ảnh lên",
+    "backgroundUploading": "Đang tải lên…",
+    "backgroundUseYours": "Dùng ảnh này",
+    "backgroundDelete": "Xoá ảnh này",
+    "backgroundTooBig": "Ảnh lớn hơn 5MB. Hãy chọn ảnh nhỏ hơn.",
+    "backgroundUploadFailed": "Tải ảnh lên không được",
+    "backgroundDeleteFailed": "Xoá ảnh không được",
+    "backgroundTooSmall": "Ảnh này chỉ rộng {{width}}px nên sẽ bị mờ, vỡ hình. Để nền sắc nét, hãy dùng ảnh rộng ít nhất {{min}}px."
   },
   "productivity": {
     "stalledProjects": "Dự án Đang Tạm Dừng",
-    "stalledProjectsDesc": "Những dự án này không có nhiệm vụ hoặc hành động nào",
+    "stalledProjectsDesc": "Những dự án này không có công việc hoặc hành động nào",
     "needsNextAction": "Dự án Cần Hành Động Tiếp Theo",
-    "needsNextActionDesc": "Những dự án này đã hoàn thành nhiệm vụ nhưng không có hành động tiếp theo",
-    "tasksAreProjects": "Nhiệm vụ Trông Giống Dự Án",
-    "tasksAreProjectsDesc": "Những nhiệm vụ này có thể cần được chia nhỏ",
-    "vagueTasks": "Nhiệm vụ Không Có Hành Động Rõ Ràng",
-    "vagueTasksDesc": "Những nhiệm vụ này cần có động từ hành động rõ ràng hơn",
-    "staleTasks": "Nhiệm vụ Cũ",
-    "staleTasksDesc": "Nhiệm vụ không được cập nhật trong {{days}} ngày",
+    "needsNextActionDesc": "Những dự án này đã hoàn thành công việc nhưng không có hành động tiếp theo",
+    "tasksAreProjects": "Công việc Trông Giống Dự Án",
+    "tasksAreProjectsDesc": "Những công việc này có thể cần được chia nhỏ",
+    "vagueTasks": "Công việc Không Có Hành Động Rõ Ràng",
+    "vagueTasksDesc": "Những công việc này cần có động từ hành động rõ ràng hơn",
+    "staleTasks": "Công việc Cũ",
+    "staleTasksDesc": "Công việc không được cập nhật trong {{days}} ngày",
     "stuckProjects": "Dự án Bị Kẹt",
     "stuckProjectsDesc": "Dự án không được cập nhật gần đây",
     "reviewItems": "Nhấn để xem xét và cải thiện quy trình làm việc của bạn",
@@ -900,7 +952,8 @@
     "allClearHint": "Hiện không có công việc mơ hồ, việc bị bỏ dở hay dự án bị kẹt. Đây là lúc tốt để lên kế hoạch cho bước tiếp theo.",
     "goToTasks": "Đến công việc",
     "goToProjects": "Đến dự án",
-    "planDay": "Lên kế hoạch cho ngày"
+    "planDay": "Lên kế hoạch cho ngày",
+    "andMore": "... và {{count}} mục nữa"
   },
   "modals": {
     "confirmDelete": "Bạn có chắc chắn muốn xóa không?",
@@ -908,7 +961,7 @@
     "taskEdit": "Chỉnh Sửa Nhiệm Vụ",
     "deleteTask": {
       "title": "Xóa Nhiệm Vụ",
-      "confirmation": "Bạn có chắc chắn muốn xóa nhiệm vụ này không? Hành động này không thể hoàn tác."
+      "confirmation": "Bạn có chắc chắn muốn xóa công việc này không? Hành động này không thể hoàn tác."
     },
     "noteCreation": "Tạo Ghi Chú Mới",
     "noteEdit": "Chỉnh Sửa Ghi Chú",
@@ -944,7 +997,12 @@
       "message": "Bạn có chắc muốn xóa mục tiêu \"{{title}}\" không?"
     },
     "createGoal": "Tạo mục tiêu",
-    "updateGoal": "Cập nhật mục tiêu"
+    "updateGoal": "Cập nhật mục tiêu",
+    "saveAsTemplate": {
+      "message": "Lưu \"{{name}}\" thành mẫu? Một mẫu dùng lại được sẽ được tạo từ dự án này.",
+      "title": "Lưu thành mẫu"
+    },
+    "updateTask": "Cập nhật công việc"
   },
   "forms": {
     "title": "Tiêu đề",
@@ -959,7 +1017,7 @@
     "required": "Trường này là bắt buộc",
     "optional": "Tùy chọn",
     "task": {
-      "namePlaceholder": "Thêm tên nhiệm vụ",
+      "namePlaceholder": "Thêm tên công việc",
       "statusAndOptions": "Trạng thái & Tùy chọn",
       "recurrence": "Tái diễn",
       "labels": {
@@ -977,14 +1035,16 @@
         "weekOfMonth": "Tuần trong tháng",
         "recurrenceEndDate": "Ngày kết thúc (tùy chọn)",
         "completionBased": "Lặp lại sau khi hoàn thành",
-        "repeatOn": "Lặp lại vào"
+        "repeatOn": "Lặp lại vào",
+        "attachments": "Tệp đính kèm",
+        "recurrence": "Lặp lại"
       },
       "projectSearchPlaceholder": "Tìm kiếm hoặc tạo một dự án...",
       "noMatchingProjects": "Không có dự án nào phù hợp",
       "creatingProject": "Đang tạo...",
       "createProject": "+ Tạo",
       "recurrenceSettings": "Cài đặt lặp lại",
-      "completionBasedHelp": "Nếu được chọn, nhiệm vụ tiếp theo sẽ được tạo dựa trên ngày hoàn thành thay vì ngày đến hạn",
+      "completionBasedHelp": "Nếu được chọn, công việc tiếp theo sẽ được tạo dựa trên ngày hoàn thành thay vì ngày đến hạn",
       "dueDatePlaceholder": "Chọn ngày đến hạn",
       "endDatePlaceholder": "Chọn ngày kết thúc",
       "nameHelper": {
@@ -1027,7 +1087,11 @@
     "color": "Màu",
     "goalArea": "Khu vực",
     "noArea": "Không có khu vực",
-    "startDate": "Bắt đầu"
+    "startDate": "Bắt đầu",
+    "goalTitle": "Kết quả mong muốn",
+    "name": "Tên",
+    "project": "Dự án",
+    "taskName": "Tên"
   },
   "auth": {
     "login": "Đăng Nhập",
@@ -1068,7 +1132,26 @@
     },
     "captcha_required": "Vui lòng hoàn tất xác minh và thử lại.",
     "registration_successful": "Xác minh địa chỉ email của bạn",
-    "registration_email_sent": "Xác minh địa chỉ email của bạn để kích hoạt tài khoản. Chúng tôi đã gửi một liên kết, hãy kiểm tra hộp thư."
+    "registration_email_sent": "Xác minh địa chỉ email của bạn để kích hoạt tài khoản. Chúng tôi đã gửi một liên kết, hãy kiểm tra hộp thư.",
+    "already_have_account": "Đã có tài khoản?",
+    "already_verified": "Email của bạn đã được xác minh. Bạn có thể đăng nhập.",
+    "back_to_login": "Quay lại đăng nhập",
+    "confirm_password": "Nhập lại mật khẩu",
+    "email_not_verified": "Hãy xác minh email trước khi đăng nhập.",
+    "email_verified": "Email đã được xác minh! Giờ bạn có thể đăng nhập.",
+    "error_occurred": "Có lỗi xảy ra. Hãy thử lại.",
+    "no_account": "Chưa có tài khoản?",
+    "no_auth_methods": "Chưa có cách đăng nhập nào. Hãy liên hệ quản trị viên.",
+    "password_registration_disabled": "Đã tắt đăng ký bằng mật khẩu",
+    "password_registration_disabled_message": "Không thể đăng ký bằng mật khẩu. Hãy đăng nhập bằng SSO.",
+    "passwords_not_match": "Hai mật khẩu không khớp",
+    "registration_closed_message": "Hiện chưa mở đăng ký tài khoản mới. Hãy liên hệ quản trị viên.",
+    "registration_closed_title": "Đã đóng đăng ký",
+    "registration_failed": "Đăng ký không được. Hãy thử lại.",
+    "sign_in_unavailable": "Không tải được các cách đăng nhập. Kiểm tra kết nối rồi thử lại.",
+    "sign_up": "Đăng ký",
+    "verification_expired": "Liên kết xác minh đã hết hạn. Hãy đăng ký lại.",
+    "verification_failed": "Xác minh email không được. Hãy thử lại."
   },
   "dropdown": {
     "createNew": "Tạo mới",
@@ -1085,7 +1168,8 @@
     "priority": "Độ ưu tiên",
     "status": "Trạng thái",
     "created_at": "Ngày tạo",
-    "custom": "Tùy chỉnh"
+    "custom": "Tùy chỉnh",
+    "completed_at": "Ngày hoàn thành"
   },
   "priority": {
     "low": "Thấp",
@@ -1184,7 +1268,15 @@
     "allFiles": "Tất cả tệp",
     "dropToUpload": "Thả để tải lên",
     "fewerFiles": "Thu gọn",
-    "completedWithTasks_one": "Đã hoàn thành dự án, {{count}} việc được đánh dấu xong"
+    "completedWithTasks_one": "Đã hoàn thành dự án, {{count}} việc được đánh dấu xong",
+    "completedWithTasks": "Dự án đã hoàn thành, {{count}} công việc được đánh dấu xong",
+    "daysOverdue": "Trễ {{count}} ngày",
+    "daysToDue": "Còn {{count}} ngày đến hạn",
+    "fileCount": "{{count}} tệp",
+    "memberCount": "{{count}} thành viên",
+    "noCompletedTasks": "Chưa có công việc đã xong.",
+    "noTasks": "Chưa có công việc.",
+    "noteCount": "{{count}} ghi chú"
   },
   "errors": {
     "required": "Trường này là bắt buộc",
@@ -1196,11 +1288,11 @@
     "serverError": "Lỗi máy chủ, vui lòng thử lại sau",
     "networkError": "Lỗi mạng, vui lòng kiểm tra kết nối của bạn",
     "somethingWentWrong": "Có điều gì đó không đúng, vui lòng thử lại",
-    "taskFetch": "Lấy danh sách nhiệm vụ không thành công.",
+    "taskFetch": "Lấy danh sách công việc không thành công.",
     "projectFetch": "Không thể lấy dự án.",
-    "taskCreate": "Không thể tạo nhiệm vụ.",
-    "taskUpdate": "Không thể cập nhật nhiệm vụ.",
-    "taskDelete": "Không thể xóa nhiệm vụ.",
+    "taskCreate": "Không thể tạo công việc.",
+    "taskUpdate": "Không thể cập nhật công việc.",
+    "taskDelete": "Không thể xóa công việc.",
     "noteTitleRequired": "Tiêu đề ghi chú là bắt buộc.",
     "failedToLoadTags": "Không thể tải các thẻ có sẵn.",
     "failedToSaveNote": "Không thể lưu ghi chú.",
@@ -1223,13 +1315,19 @@
     "failedToDeleteGoal": "Không thể xóa mục tiêu.",
     "failedToDeleteNote": "Không thể xóa ghi chú.",
     "failedToDeleteTag": "Không thể xóa thẻ.",
-    "projectStatusUpdateFailed": "Không thể cập nhật trạng thái dự án"
+    "projectStatusUpdateFailed": "Không thể cập nhật trạng thái dự án",
+    "failedToDeleteArea": "Không xoá được khu vực.",
+    "failedToDeleteProject": "Không xoá được dự án.",
+    "failedToSaveProject": "Không lưu được dự án.",
+    "failedToSaveTask": "Không lưu được công việc.",
+    "failedToUpdateGoal": "Không cập nhật được mục tiêu.",
+    "permissionDenied": "Bạn không có quyền"
   },
   "inbox": {
     "title": "Hộp thư đến",
     "empty": "Hộp thư đến của bạn trống",
     "emptyDescription": "Ghi lại suy nghĩ và ý tưởng nhanh chóng bằng cách sử dụng biểu tượng ⚡ ở thanh điều hướng trên cùng hoặc nút + ở thanh bên",
-    "description": "Hộp thư đến là nơi tất cả các nhiệm vụ chưa được phân loại nằm. Các nhiệm vụ chưa được gán cho một dự án hoặc không có ngày hết hạn sẽ xuất hiện ở đây. Đây là khu vực 'đổ não' của bạn, nơi bạn có thể nhanh chóng ghi lại nhiệm vụ và sắp xếp chúng sau.",
+    "description": "Hộp thư đến là nơi tất cả các công việc chưa được phân loại nằm. Các công việc chưa được gán cho một dự án hoặc không có ngày hết hạn sẽ xuất hiện ở đây. Đây là khu vực 'đổ não' của bạn, nơi bạn có thể nhanh chóng ghi lại công việc và sắp xếp chúng sau.",
     "captureThought": "Ghi lại suy nghĩ của bạn...",
     "saveToInbox": "Lưu vào Hộp thư đến",
     "itemAdded": "Mục đã được thêm vào hộp thư đến",
@@ -1245,7 +1343,7 @@
     "deleteError": "Không thể xóa mục trong hộp thư đến",
     "updateError": "Không thể cập nhật mục trong hộp thư đến",
     "contentRequired": "Nội dung không được để trống",
-    "createTask": "Tạo nhiệm vụ",
+    "createTask": "Tạo công việc",
     "createProject": "Tạo dự án",
     "createNote": "Tạo ghi chú",
     "convertTo": "Chuyển đổi thành",
@@ -1306,17 +1404,17 @@
   },
   "taskViews": {
     "project": {
-      "withName": "Bạn đang xem tất cả các nhiệm vụ liên quan đến dự án \"{{projectName}}\". Bạn có thể tổ chức các nhiệm vụ trong dự án này, đặt mức độ ưu tiên và theo dõi tiến độ hoàn thành của chúng. Sử dụng không gian này để tập trung vào các nhiệm vụ thuộc về dự án cụ thể này.",
-      "noName": "Bạn đang xem các nhiệm vụ cho một dự án cụ thể. Sử dụng không gian này để quản lý và theo dõi các nhiệm vụ liên quan đến dự án này."
+      "withName": "Bạn đang xem tất cả các công việc liên quan đến dự án \"{{projectName}}\". Bạn có thể tổ chức các công việc trong dự án này, đặt mức độ ưu tiên và theo dõi tiến độ hoàn thành của chúng. Sử dụng không gian này để tập trung vào các công việc thuộc về dự án cụ thể này.",
+      "noName": "Bạn đang xem các công việc cho một dự án cụ thể. Sử dụng không gian này để quản lý và theo dõi các công việc liên quan đến dự án này."
     },
-    "today": "Đây là các nhiệm vụ đến hạn hôm nay hoặc các nhiệm vụ bạn đã lên lịch để chú ý ngay lập tức. Sử dụng chế độ xem này để tập trung vào những gì cần hoàn thành hôm nay. Đánh dấu các nhiệm vụ là đã hoàn thành, cập nhật trạng thái của chúng, hoặc điều chỉnh ngày đến hạn nếu cần.",
+    "today": "Đây là các công việc đến hạn hôm nay hoặc các công việc bạn đã lên lịch để chú ý ngay lập tức. Sử dụng chế độ xem này để tập trung vào những gì cần hoàn thành hôm nay. Đánh dấu các công việc là đã hoàn thành, cập nhật trạng thái của chúng, hoặc điều chỉnh ngày đến hạn nếu cần.",
     "total": "Total",
-    "inbox": "Hộp thư đến là nơi chứa tất cả các nhiệm vụ chưa được phân loại. Các nhiệm vụ chưa được gán cho một dự án hoặc chưa có ngày đến hạn sẽ xuất hiện ở đây. Đây là khu vực \"đổ não\" của bạn, nơi bạn có thể nhanh chóng ghi lại các nhiệm vụ và tổ chức chúng sau.",
-    "next": "Chế độ xem này hiển thị tất cả các nhiệm vụ có thể thực hiện trong tương lai gần. Những nhiệm vụ này sẵn sàng để làm tiếp theo và không có thời hạn dài hạn. Đây là nơi tốt để tập trung khi bạn muốn tiến bộ nhanh chóng trong các nhiệm vụ.",
-    "upcoming": "Chế độ xem này nổi bật các nhiệm vụ đã được lên lịch cho tuần tới. Nó giúp bạn chuẩn bị và đi trước thời hạn bằng cách cung cấp cái nhìn tổng quan về công việc bạn cần giải quyết trong tương lai gần. Các nhiệm vụ có ngày đến hạn trong vòng 7 ngày tới sẽ xuất hiện ở đây.",
-    "someday": "Chế độ xem \"Một ngày nào đó\" dành cho các nhiệm vụ không khẩn cấp và không có ngày đến hạn cụ thể. Đây là những nhiệm vụ bạn có thể muốn thực hiện vào một thời điểm nào đó, nhưng chúng không phải là ưu tiên ngay bây giờ. Sử dụng phần này để theo dõi các ý tưởng hoặc mục tiêu dài hạn.",
-    "completed": "Tại đây bạn có thể xem tất cả các nhiệm vụ bạn đã hoàn thành. Đây là cách tuyệt vời để xem lại những thành tựu của bạn và suy ngẫm về công việc bạn đã hoàn thành. Bạn cũng có thể tìm thấy các nhiệm vụ có thể cần được khôi phục hoặc tham khảo trong tương lai.",
-    "allTasks": "Bạn đang xem tất cả các nhiệm vụ. Điều này bao gồm các nhiệm vụ từ các dự án khác nhau, các nhiệm vụ không có ngày đến hạn cụ thể và các nhiệm vụ với các mức độ ưu tiên khác nhau. Sử dụng chế độ xem này để có cái nhìn tổng thể về mọi thứ trong danh sách việc cần làm của bạn."
+    "inbox": "Hộp thư đến là nơi chứa tất cả các công việc chưa được phân loại. Các công việc chưa được gán cho một dự án hoặc chưa có ngày đến hạn sẽ xuất hiện ở đây. Đây là khu vực \"đổ não\" của bạn, nơi bạn có thể nhanh chóng ghi lại các công việc và tổ chức chúng sau.",
+    "next": "Chế độ xem này hiển thị tất cả các công việc có thể thực hiện trong tương lai gần. Những công việc này sẵn sàng để làm tiếp theo và không có thời hạn dài hạn. Đây là nơi tốt để tập trung khi bạn muốn tiến bộ nhanh chóng trong các công việc.",
+    "upcoming": "Chế độ xem này nổi bật các công việc đã được lên lịch cho tuần tới. Nó giúp bạn chuẩn bị và đi trước thời hạn bằng cách cung cấp cái nhìn tổng quan về công việc bạn cần giải quyết trong tương lai gần. Các công việc có ngày đến hạn trong vòng 7 ngày tới sẽ xuất hiện ở đây.",
+    "someday": "Chế độ xem \"Một ngày nào đó\" dành cho các công việc không khẩn cấp và không có ngày đến hạn cụ thể. Đây là những công việc bạn có thể muốn thực hiện vào một thời điểm nào đó, nhưng chúng không phải là ưu tiên ngay bây giờ. Sử dụng phần này để theo dõi các ý tưởng hoặc mục tiêu dài hạn.",
+    "completed": "Tại đây bạn có thể xem tất cả các công việc bạn đã hoàn thành. Đây là cách tuyệt vời để xem lại những thành tựu của bạn và suy ngẫm về công việc bạn đã hoàn thành. Bạn cũng có thể tìm thấy các công việc có thể cần được khôi phục hoặc tham khảo trong tương lai.",
+    "allTasks": "Bạn đang xem tất cả các công việc. Điều này bao gồm các công việc từ các dự án khác nhau, các công việc không có ngày đến hạn cụ thể và các công việc với các mức độ ưu tiên khác nhau. Sử dụng chế độ xem này để có cái nhìn tổng thể về mọi thứ trong danh sách việc cần làm của bạn."
   },
   "success": {
     "noteUpdated": "Ghi chú đã được cập nhật thành công!",
@@ -1328,15 +1426,16 @@
     "projectCreated": "Dự án đã được tạo thành công!",
     "projectDeleted": "Dự án đã được xóa thành công!",
     "nextActionAdded": "Hành động tiếp theo đã được thêm thành công!",
-    "taskCreated": "Nhiệm vụ đã được tạo thành công!",
-    "taskUpdated": "Nhiệm vụ đã được cập nhật thành công!",
-    "taskDeleted": "Nhiệm vụ đã được xóa thành công!",
+    "taskCreated": "Công việc đã được tạo thành công!",
+    "taskUpdated": "Công việc đã được cập nhật thành công!",
+    "taskDeleted": "Công việc đã được xóa thành công!",
     "noteDeleted": "Ghi chú đã được xóa thành công!",
     "bannerUpdated": "Biểu ngữ đã được cập nhật thành công!",
     "goalCreated": "Đã tạo mục tiêu!",
     "goalUpdated": "Đã cập nhật mục tiêu!",
     "goalDeleted": "Đã xóa mục tiêu!",
-    "tagDeleted": "Đã xóa thẻ!"
+    "tagDeleted": "Đã xóa thẻ!",
+    "areaDeleted": "Đã xoá khu vực!"
   },
   "note": {
     "title": "Tiêu đề",
@@ -1358,28 +1457,28 @@
       "note": "Ghi chú"
     },
     "create": "Tạo",
-    "addTaskName": "Thêm tên nhiệm vụ",
-    "createSuccess": "Nhiệm vụ đã được tạo thành công",
-    "createError": "Tạo nhiệm vụ thất bại",
-    "saveAsTask": "Lưu dưới dạng Nhiệm vụ",
-    "updateSuccess": "Nhiệm vụ đã được cập nhật thành công",
-    "updateError": "Cập nhật nhiệm vụ thất bại",
-    "deleteSuccess": "Nhiệm vụ đã được xóa thành công",
-    "deleteError": "Xóa nhiệm vụ thất bại",
-    "created": "Nhiệm vụ",
+    "addTaskName": "Thêm tên công việc",
+    "createSuccess": "Công việc đã được tạo thành công",
+    "createError": "Tạo công việc thất bại",
+    "saveAsTask": "Lưu dưới dạng Công việc",
+    "updateSuccess": "Công việc đã được cập nhật thành công",
+    "updateError": "Cập nhật công việc thất bại",
+    "deleteSuccess": "Công việc đã được xóa thành công",
+    "deleteError": "Xóa công việc thất bại",
+    "created": "Công việc",
     "createdSuccessfully": "đã được tạo thành công!",
-    "updated": "Nhiệm vụ",
+    "updated": "Công việc",
     "updatedSuccessfully": "đã được cập nhật thành công!",
-    "deleted": "Nhiệm vụ",
+    "deleted": "Công việc",
     "deletedSuccessfully": "đã được xóa thành công!",
     "suggestions": {
       "short": "Cố gắng cụ thể hơn về những gì cần làm",
       "noVerb": "Bạn cần thực hiện hành động cụ thể nào? Hãy thử bắt đầu bằng một động từ.",
       "vague": "Hãy bắt đầu với một động từ hành động như \"Gọi\", \"Viết\", \"Lên lịch\", hoặc \"Nghiên cứu\""
     },
-    "overdueAlert": "Nhiệm vụ này đã có trong kế hoạch của bạn hôm qua và chưa được hoàn thành.",
-    "overdueYesterday": "Hãy xem xét ưu tiên nhiệm vụ này hoặc chia nhỏ nó thành các bước nhỏ hơn.",
-    "overdueMultipleDays": "Nhiệm vụ này đã bị hoãn lại {{count}} lần.",
+    "overdueAlert": "Công việc này đã có trong kế hoạch của bạn hôm qua và chưa được hoàn thành.",
+    "overdueYesterday": "Hãy xem xét ưu tiên công việc này hoặc chia nhỏ nó thành các bước nhỏ hơn.",
+    "overdueMultipleDays": "Công việc này đã bị hoãn lại {{count}} lần.",
     "content": "Nội dung",
     "noNotes": "Chưa có nội dung nào được thêm vào",
     "subtasks": "Công việc con",
@@ -1427,12 +1526,12 @@
     "recurrenceUpdateError": "Cập nhật chu kỳ thất bại",
     "dueDateUpdated": "Cập nhật ngày đến hạn thành công",
     "dueDateUpdateError": "Cập nhật ngày đến hạn thất bại",
-    "titleUpdated": "Cập nhật tiêu đề nhiệm vụ thành công",
-    "titleUpdateError": "Cập nhật tiêu đề nhiệm vụ thất bại",
-    "contentUpdated": "Cập nhật nội dung nhiệm vụ thành công",
-    "contentUpdateError": "Cập nhật nội dung nhiệm vụ thất bại",
-    "subtasksUpdated": "Cập nhật nhiệm vụ con thành công",
-    "subtasksUpdateError": "Cập nhật nhiệm vụ con thất bại",
+    "titleUpdated": "Cập nhật tiêu đề công việc thành công",
+    "titleUpdateError": "Cập nhật tiêu đề công việc thất bại",
+    "contentUpdated": "Cập nhật nội dung công việc thành công",
+    "contentUpdateError": "Cập nhật nội dung công việc thất bại",
+    "subtasksUpdated": "Cập nhật công việc con thành công",
+    "subtasksUpdateError": "Cập nhật công việc con thất bại",
     "projectUpdated": "Cập nhật dự án thành công",
     "projectUpdateError": "Cập nhật dự án thất bại",
     "projectCleared": "Dự án đã được xóa thành công",
@@ -1451,8 +1550,8 @@
       "cancelled": "Đã hủy"
     },
     "noDueDate": "Không có ngày hết hạn",
-    "instanceOf": "Đây là một phiên bản của một nhiệm vụ định kỳ",
-    "parentTask": "Nhiệm vụ Cha",
+    "instanceOf": "Đây là một phiên bản của một công việc định kỳ",
+    "parentTask": "công việc gốc",
     "includingToday": "bao gồm hôm nay",
     "has": "có",
     "fromProject": "từ dự án",
@@ -1490,7 +1589,30 @@
     "occurrenceSkipped": "Đã bỏ qua lần này",
     "comments": "Bình luận",
     "skipOccurrence": "Bỏ qua lần này",
-    "skipOccurrenceError": "Không bỏ qua được lần này"
+    "skipOccurrenceError": "Không bỏ qua được lần này",
+    "areaClearError": "Không bỏ được khu vực",
+    "areaCleared": "Đã bỏ khu vực",
+    "areaUpdateError": "Không cập nhật được khu vực",
+    "areaUpdated": "Đã cập nhật khu vực",
+    "deferAfterDueError": "Ngày hoãn đến không được sau hạn chót",
+    "dueDateBeforeDeferError": "Hạn chót không được trước ngày hoãn đến",
+    "editDetails": "Sửa chi tiết",
+    "goalClearError": "Không bỏ được mục tiêu",
+    "goalCleared": "Đã bỏ mục tiêu",
+    "goalUpdateError": "Không cập nhật được mục tiêu",
+    "goalUpdated": "Đã cập nhật mục tiêu",
+    "hoursAgo": "{{count}} giờ trước",
+    "inHours": "{{count}} giờ nữa",
+    "inMinutes": "{{count}} phút nữa",
+    "minutesAgo": "{{count}} phút trước",
+    "nameRequired": "Cần nhập tên công việc",
+    "noArea": "Gán vào một khu vực",
+    "noUpcomingOccurrences": "Chưa có lần lặp sắp tới.",
+    "notFound": "Không tìm thấy công việc",
+    "notFoundDescription": "Công việc bạn tìm không tồn tại hoặc đã bị xoá.",
+    "pastDue": "Quá hạn",
+    "title": "Công việc",
+    "untitled": "Công việc chưa đặt tên"
   },
   "projects": {
     "loading": "Đang tải dự án...",
@@ -1536,8 +1658,8 @@
     "showMetrics": "Hiển thị số liệu",
     "hideMetrics": "Ẩn số liệu",
     "progress": "Tiến độ",
-    "taskMomentum": "Đà nhiệm vụ",
-    "activeTasks": "Nhiệm vụ đang hoạt động",
+    "taskMomentum": "Đà công việc",
+    "activeTasks": "Công việc đang hoạt động",
     "dueSchedule": "Lịch hạn",
     "next14Days": "14 ngày tới",
     "noUpcomingDue": "Không có hạn trong 14 ngày tới.",
@@ -1553,9 +1675,9 @@
     "monthlyCompletion": "Hoàn thành trong 30 ngày",
     "last30Days": "30 ngày qua",
     "nextUp": "Hành động tốt nhất tiếp theo",
-    "focusTask": "Nhiệm vụ có tác động lớn nhất",
-    "focusHint": "Chuyển nhiệm vụ này sang đang thực hiện và hôm nay",
-    "noNextAction": "Tất cả rõ ràng-không có nhiệm vụ nào chưa hoàn thành.",
+    "focusTask": "Công việc có tác động lớn nhất",
+    "focusHint": "Chuyển công việc này sang đang thực hiện và hôm nay",
+    "noNextAction": "Tất cả rõ ràng-không có công việc nào chưa hoàn thành.",
     "selectDueDatePlaceholder": "Chọn ngày hết hạn",
     "goalTitle": "Mục tiêu",
     "addProject": "Thêm Dự án",
@@ -1606,7 +1728,16 @@
       "saveError": "Không lưu được cài đặt dự án"
     },
     "reorderError": "Không lưu được thứ tự dự án",
-    "historyDuration_one": "mất {{count}} ngày"
+    "historyDuration_one": "mất {{count}} ngày",
+    "deleteError": "Không xoá được dự án",
+    "fromTemplate": "Từ mẫu",
+    "historyDuration": "mất {{count}} ngày",
+    "saveAsTemplateError": "Không lưu được dự án thành mẫu.",
+    "savedAsTemplate": "Đã lưu \"{{name}}\" thành mẫu.",
+    "shared": "Được chia sẻ",
+    "sortTasks": "Sắp xếp công việc",
+    "status": "Trạng thái dự án",
+    "upcomingProjects": "Dự án sắp tới"
   },
   "projectItem": {
     "edit": "Chỉnh sửa",
@@ -1627,7 +1758,8 @@
     "moreSharedUsers": "+{{count}} người dùng khác",
     "saveAsTemplate": "Lưu dưới dạng Mẫu",
     "pinToSidebar": "Ghim vào thanh bên",
-    "unpinFromSidebar": "Bỏ ghim khỏi thanh bên"
+    "unpinFromSidebar": "Bỏ ghim khỏi thanh bên",
+    "changeStatus": "Đổi trạng thái"
   },
   "areas": {
     "title": "Khu vực",
@@ -1659,7 +1791,27 @@
     "presetHome": "Nhà cửa",
     "presetWork": "Công việc",
     "presetHealth": "Sức khoẻ",
-    "presetFamily": "Gia đình"
+    "presetFamily": "Gia đình",
+    "delete": "Xoá",
+    "edit": "Sửa",
+    "goals": "mục tiêu",
+    "noProjects": "Khu vực này chưa có dự án.",
+    "noTasks": "Chưa có công việc nào nằm trực tiếp trong khu vực này",
+    "progressSummary": "Tiến độ khu vực · xong {{done}} trên {{total}} công việc",
+    "projects": "dự án",
+    "reorderError": "Không lưu được thứ tự khu vực",
+    "singular": "Khu vực",
+    "sort": {
+      "custom": "Thứ tự tự chọn",
+      "goals": "Nhiều mục tiêu nhất",
+      "label": "Sắp xếp khu vực",
+      "nameAsc": "Tên A đến Z",
+      "nameDesc": "Tên Z đến A",
+      "projects": "Nhiều dự án nhất",
+      "tasks": "Nhiều công việc nhất"
+    },
+    "tasks": "công việc",
+    "tasksInArea": "Công việc"
   },
   "notes": {
     "loading": "Đang tải ghi chú...",
@@ -1740,7 +1892,13 @@
     "sidebar": {
       "recent": "Gần đây",
       "tags": "Thẻ"
-    }
+    },
+    "delete": "Xoá",
+    "edit": "Sửa",
+    "fileUploadError": "Không tải lên được {{name}}",
+    "saveBeforeFiles": "Hãy đặt tiêu đề hoặc viết vài chữ trước, rồi mới thêm tệp.",
+    "slashFile": "Ảnh hoặc tệp",
+    "slashFileHint": "Tải lên và đặt vào đây"
   },
   "tags": {
     "loading": "Đang tải thẻ...",
@@ -1758,13 +1916,13 @@
     "status": "Trạng thái",
     "active": "Đang hoạt động",
     "inactive": "Không hoạt động",
-    "viewTasksWithTag": "Xem các nhiệm vụ với thẻ này",
+    "viewTasksWithTag": "Xem các công việc với thẻ này",
     "typeToAdd": "Nhập để thêm thẻ",
     "noItemsWithTag": "Không tìm thấy mục nào với thẻ này",
     "systemTag": "Thẻ hệ thống",
     "systemTagDescription": "Được tạo tự động bởi ứng dụng. Chúng cung cấp các tính năng tích hợp sẵn và không thể được đổi tên hoặc xóa.",
     "userTag": "Thẻ người dùng",
-    "userTagDescription": "Các thẻ của riêng bạn để tổ chức nhiệm vụ, ghi chú và dự án.",
+    "userTagDescription": "Các thẻ của riêng bạn để tổ chức công việc, ghi chú và dự án.",
     "systemTags": "Thẻ Hệ Thống",
     "systemTagsDescription": "Quản lý tự động · Không thể xóa hoặc đổi tên",
     "system": "Hệ Thống",
@@ -1790,7 +1948,8 @@
     "pinnedTag": "Thẻ đã ghim",
     "frequentlyUsed": "Thường dùng",
     "createTag": "+ Tạo \"{{name}}\"",
-    "pinTag": "Ghim để truy cập nhanh"
+    "pinTag": "Ghim để truy cập nhanh",
+    "progressSummary": "Tiến độ thẻ · xong {{done}} trên {{total}} công việc"
   },
   "recurrence": {
     "none": "Không có",
@@ -1805,16 +1964,22 @@
     "fourthWeek": "Tuần thứ tư",
     "lastWeek": "Tuần cuối cùng",
     "days": "ngày",
-    "loadingParentSettings": "Đang tải cài đặt lặp lại của tác vụ cha...",
-    "recurringTaskInstance": "Phiên bản Tác vụ Lặp lại",
-    "inheritedSettingsMessage": "Tác vụ này được tạo ra từ một tác vụ lặp lại. Các cài đặt lặp lại bên dưới được kế thừa từ tác vụ gốc và không thể chỉnh sửa ở đây.",
+    "loadingParentSettings": "Đang tải cài đặt lặp lại của công việc gốc...",
+    "recurringTaskInstance": "Lần lặp của công việc",
+    "inheritedSettingsMessage": "Công việc này được tạo ra từ một công việc lặp lại. Các cài đặt lặp lại bên dưới được kế thừa từ công việc gốc và không thể chỉnh sửa ở đây.",
     "cancelEdit": "Hủy chỉnh sửa",
-    "editParentRecurrence": "Chỉnh sửa Lặp lại của Tác vụ Cha",
-    "parentEditWarning": "⚠️ Bạn đang chỉnh sửa cài đặt lặp lại của tác vụ cha. Những thay đổi sẽ ảnh hưởng đến tất cả các phiên bản tương lai của tác vụ lặp lại này.",
+    "editParentRecurrence": "Chỉnh sửa Lặp lại của công việc gốc",
+    "parentEditWarning": "⚠️ Bạn đang chỉnh sửa cài đặt lặp lại của công việc gốc. Những thay đổi sẽ ảnh hưởng đến tất cả các phiên bản tương lai của công việc lặp lại này.",
     "every": "Mỗi",
     "weeks": "tuần",
     "months": "tháng",
-    "advancedHint": "Đối với các ngày trong tuần cụ thể hoặc một ngày kết thúc, hãy mở nhiệm vụ đầy đủ."
+    "advancedHint": "Đối với các ngày trong tuần cụ thể hoặc một ngày kết thúc, hãy mở công việc đầy đủ.",
+    "completionBased": "Sau khi hoàn thành",
+    "instance": "Lần lặp",
+    "monthDayPlaceholder": "Chọn ngày trong tháng",
+    "onDay": "Vào ngày",
+    "recurring": "Lặp lại",
+    "until": "Đến"
   },
   "weekdays": {
     "sunday": "CN",
@@ -1843,11 +2008,11 @@
     "addEvent": "Thêm Sự Kiện",
     "weekView": "Chế độ xem Tuần",
     "dayView": "Chế độ xem Ngày",
-    "loadingTasks": "Đang tải nhiệm vụ...",
+    "loadingTasks": "Đang tải công việc...",
     "noEvents": "Không có sự kiện cho ngày này",
     "moreEvents": "thêm",
     "googleIntegration": "Tích hợp Google Calendar",
-    "googleDescription": "Kết nối Google Calendar của bạn để đồng bộ sự kiện và xem chúng cùng với nhiệm vụ của bạn.",
+    "googleDescription": "Kết nối Google Calendar của bạn để đồng bộ sự kiện và xem chúng cùng với công việc của bạn.",
     "googleStatus": "Trạng thái",
     "notConnected": "Chưa kết nối",
     "connected": "Đã kết nối",
@@ -1856,9 +2021,9 @@
     "connecting": "Đang kết nối...",
     "connectionError": "Không thể kết nối với Lịch Google. Vui lòng thử lại.",
     "disconnectionError": "Không thể ngắt kết nối với Lịch Google. Vui lòng thử lại.",
-    "taskDetails": "Chi tiết nhiệm vụ",
-    "editTask": "Chỉnh sửa nhiệm vụ",
-    "goToTasks": "Đi đến Nhiệm vụ",
+    "taskDetails": "Chi tiết công việc",
+    "editTask": "Chỉnh sửa công việc",
+    "goToTasks": "Đi đến Công việc",
     "close": "Đóng",
     "title": "Tiêu đề",
     "status": "Trạng thái",
@@ -1880,7 +2045,8 @@
     "manageDescription": "Kết nối lịch chỉ đọc và chọn lịch nào hiện ở đây. Egridna không bao giờ sửa chúng.",
     "hideCalendar": "Ẩn {{name}}",
     "showCalendar": "Hiện {{name}}",
-    "feedError": "Không tải được: {{names}}"
+    "feedError": "Không tải được: {{names}}",
+    "task": "Công việc"
   },
   "pages": {
     "notFound": {
@@ -1901,16 +2067,16 @@
   "searchPlaceholders": {
     "searchProjects": "Tìm kiếm dự án...",
     "searchTags": "Tìm kiếm thẻ...",
-    "searchTasks": "Tìm kiếm nhiệm vụ..."
+    "searchTasks": "Tìm kiếm công việc..."
   },
   "ariaLabels": {
     "hideInfo": "Ẩn thông tin",
-    "aboutTasks": "Về Nhiệm vụ",
+    "aboutTasks": "Về Công việc",
     "hideSearch": "Ẩn tìm kiếm",
-    "searchTasks": "Tìm kiếm Nhiệm vụ",
+    "searchTasks": "Tìm kiếm Công việc",
     "aboutInbox": "Về Hộp thư đến",
     "collapseInfoPanel": "Thu gọn bảng thông tin",
-    "showTasksInformation": "Hiển thị thông tin nhiệm vụ",
+    "showTasksInformation": "Hiển thị thông tin công việc",
     "collapseSearchPanel": "Thu gọn bảng tìm kiếm",
     "showSearchInput": "Hiển thị ô tìm kiếm",
     "showInboxInformation": "Hiển thị thông tin hộp thư đến"
@@ -1934,13 +2100,13 @@
       "problemDeletingInboxItem": "Đã có vấn đề khi xóa mục trong hộp thư đến.",
       "problemProcessingInboxItem": "Đã có vấn đề khi xử lý mục trong hộp thư đến.",
       "invalidOrderColumn": "Cột thứ tự chỉ định không hợp lệ.",
-      "taskNotFound": "Không tìm thấy nhiệm vụ.",
-      "taskNameRequired": "Tên nhiệm vụ là bắt buộc.",
+      "taskNotFound": "Không tìm thấy công việc.",
+      "taskNameRequired": "Tên công việc là bắt buộc.",
       "invalidProject": "Dự án không hợp lệ.",
-      "unableToUpdateTask": "Không thể cập nhật nhiệm vụ",
-      "taskDeleted": "Nhiệm vụ đã được xóa thành công",
-      "failedToGenerateRecurringTasks": "Không thể tạo nhiệm vụ lặp lại",
-      "failedToUpdateTodayFlag": "Không thể cập nhật cờ nhiệm vụ hôm nay",
+      "unableToUpdateTask": "Không thể cập nhật công việc",
+      "taskDeleted": "Công việc đã được xóa thành công",
+      "failedToGenerateRecurringTasks": "Không thể tạo công việc lặp lại",
+      "failedToUpdateTodayFlag": "Không thể cập nhật cờ công việc hôm nay",
       "noImageProvided": "Không có tệp hình ảnh nào được cung cấp",
       "failedToUploadImage": "Không thể tải lên hình ảnh",
       "projectNotFound": "Không tìm thấy dự án",
@@ -1954,7 +2120,7 @@
       "failedToUpdateProfile": "Cập nhật hồ sơ không thành công.",
       "passwordChangeRequired": "Mật khẩu hiện tại và mật khẩu mới là bắt buộc",
       "passwordChangedSuccessfully": "Mật khẩu đã được thay đổi thành công",
-      "failedToUpdateTaskSummary": "Cập nhật cài đặt tóm tắt nhiệm vụ không thành công.",
+      "failedToUpdateTaskSummary": "Cập nhật cài đặt tóm tắt công việc không thành công.",
       "frequencyRequired": "Tần suất là bắt buộc.",
       "invalidFrequency": "Giá trị tần suất không hợp lệ.",
       "failedToStartTelegramPolling": "Khởi động việc lấy dữ liệu Telegram không thành công.",
@@ -1982,7 +2148,7 @@
     }
   },
   "telegram": {
-    "welcomeMessage": "🎉 Chào mừng bạn đến với Egridna!\n\nBot quản lý tác vụ cá nhân của bạn hiện đã được kết nối và sẵn sàng giúp đỡ!\n\n📝 Chỉ cần gửi cho tôi bất kỳ tin nhắn nào và tôi sẽ thêm nó vào hộp thư Egridna của bạn như một mục.\n\n✨ Lệnh:\n• /help - Hiển thị thông tin trợ giúp\n• /start - Hiển thị tin nhắn chào mừng\n• Chỉ cần gõ bất kỳ văn bản nào - Thêm nó như một mục trong hộp thư\n\nHãy cùng tổ chức nào! 🚀",
+    "welcomeMessage": "🎉 Chào mừng bạn đến với Egridna!\n\nBot quản lý công việc cá nhân của bạn hiện đã được kết nối và sẵn sàng giúp đỡ!\n\n📝 Chỉ cần gửi cho tôi bất kỳ tin nhắn nào và tôi sẽ thêm nó vào hộp thư Egridna của bạn như một mục.\n\n✨ Lệnh:\n• /help - Hiển thị thông tin trợ giúp\n• /start - Hiển thị tin nhắn chào mừng\n• Chỉ cần gõ bất kỳ văn bản nào - Thêm nó như một mục trong hộp thư\n\nHãy cùng tổ chức nào! 🚀",
     "helpMessage": "📋 Trợ giúp Bot Egridna\n\nGửi cho tôi bất kỳ tin nhắn văn bản nào và tôi sẽ thêm nó vào hộp thư Egridna của bạn như một mục trong hộp thư.\n\nCác lệnh:\n/start - Tin nhắn chào mừng\n/help - Hiển thị tin nhắn trợ giúp này\n\nChỉ cần gõ mục của bạn và tôi sẽ lo phần còn lại!",
     "commandProcessed": "Lệnh đã được xử lý thành công",
     "messageProcessed": "Tin nhắn đã được xử lý thành công",
@@ -1991,17 +2157,18 @@
   "about": {
     "title": "Giới thiệu",
     "version": "Phiên bản",
-    "description": "Quản lý tác vụ tự lưu trữ với tổ chức phân cấp và hỗ trợ đa ngôn ngữ. Được xây dựng với tình yêu dành cho những người đam mê năng suất.",
+    "description": "Quản lý công việc cá nhân, tự lưu trữ, có xu và phần thưởng.",
     "madeWithLove": "Được làm với tình yêu",
-    "appreciation": "Cảm ơn bạn đã sử dụng Egridna! Sự hỗ trợ của bạn giúp giữ cho dự án này sống động và phát triển. Nếu bạn thấy nó hữu ích, hãy xem xét hỗ trợ phát triển.",
+    "appreciation": "Cảm ơn bạn đã dùng Egridna! Nếu có góp ý, hãy bấm biểu tượng con bọ ở góc dưới thanh bên.",
     "supportDevelopment": "Hỗ trợ phát triển",
     "community": "Cộng đồng",
     "viewOnGitHub": "Xem trên GitHub",
     "license": "Cấp phép cho sử dụng cá nhân",
     "builtBy": "Được xây dựng bởi",
-    "egridnaDescription": "Lên kế hoạch việc và thói quen, nhận xu khi hoàn thành, rồi dùng xu đổi lấy phần thưởng bạn tự đặt.",
+    "egridnaDescription": "Egridna là ứng dụng quản lý công việc cá nhân có thưởng: lên kế hoạch việc và thói quen, nhận xu khi hoàn thành, rồi dùng xu đổi lấy phần thưởng bạn tự đặt.",
     "basedOn": "Egridna được xây dựng trên",
-    "basedOnAuthor": "của Chris Veleris (giấy phép MIT)."
+    "basedOnAuthor": "của Chris Veleris (giấy phép MIT).",
+    "madeBy": "Tác giả:"
   },
   "weekdaysFull": {
     "sunday": "Chủ nhật",
@@ -2103,7 +2270,7 @@
       "selfHosted": "tự lưu trữ",
       "waitlist": "Danh sách chờ",
       "waitlistHint": "{{n}} trong 7 ngày",
-      "content": "Nhiệm vụ",
+      "content": "Công việc",
       "contentHint": "{{projects}} dự án · {{notes}} ghi chú",
       "regOpen": "Đăng ký mở",
       "regClosed": "Đăng ký đóng",
@@ -2117,7 +2284,15 @@
       "emptyAccountsHint": "{{pct}} người dùng chưa từng tạo gì",
       "tasks": "Việc",
       "payingShare": "{{pct}} người dùng",
-      "gated": "bị khoá"
+      "gated": "bị khoá",
+      "activation": "Kích hoạt, {{days}} ngày",
+      "activationHint": "{{n}} trên {{total}} lượt đăng ký",
+      "selfHostedUsers": "tự lưu trữ · {{n}} mới hôm nay",
+      "signups": "Đăng ký, 7 ngày",
+      "subtitleTotals": "{{users}} người dùng · {{tasks}} công việc · {{waitlist}} trong danh sách chờ · Egridna {{version}} · {{env}}",
+      "visitors": "Khách truy cập, 7 ngày",
+      "weeklyUsers": "Người dùng trong tuần",
+      "weeklyUsersHint": "đã tạo gì đó"
     },
     "waitlist": {
       "title": "Danh sách chờ",
@@ -2130,7 +2305,12 @@
       "joined": "Đã tham gia",
       "empty": "Chưa có ai đăng ký",
       "noMatches": "Không có địa chỉ nào khớp với tìm kiếm đó",
-      "showing": "{{from}}-{{to}} của {{total}}"
+      "showing": "{{from}}-{{to}} của {{total}}",
+      "confirmRemove": "Xoá {{email}} khỏi danh sách chờ? Không thể hoàn tác.",
+      "ipAddress": "Địa chỉ IP",
+      "removeFailed": "Không xoá được",
+      "removeTitle": "Xoá địa chỉ",
+      "removed": "Đã xoá khỏi danh sách chờ"
     },
     "passwordInviteHint": "Để trống để gửi email mời",
     "invitationSent": "Email mời đã được gửi đến {{email}}",
@@ -2167,7 +2347,7 @@
       "failedToLoadList": "Không thể tải các nhóm",
       "failedToRemoveMember": "Không thể xóa thành viên",
       "failedToSave": "Không thể lưu nhóm",
-      "intro": "Nhóm cho phép chia sẻ một dự án, khu vực, mục tiêu, ghi chú hoặc nhiệm vụ với nhiều người dùng cùng lúc. Thành viên được mời vào mọi thứ được chia sẻ với nhóm.",
+      "intro": "Nhóm cho phép chia sẻ một dự án, khu vực, mục tiêu, ghi chú hoặc công việc với nhiều người dùng cùng lúc. Thành viên được mời vào mọi thứ được chia sẻ với nhóm.",
       "loading": "Đang tải nhóm...",
       "manageMembers": "Quản lý thành viên",
       "memberAdded": "Đã thêm {{name}} vào nhóm",
@@ -2226,11 +2406,12 @@
         "inviteMembers": "Tạo tài khoản, gửi lời mời hoặc đăng ký người",
         "createProjects": "Bắt đầu dự án, khu vực và mục tiêu mới"
       },
-      "permissionsFromRole": "Những gì vai trò này cho phép."
+      "permissionsFromRole": "Những gì vai trò này cho phép.",
+      "memberCount": "{{count}} tài khoản"
     },
     "emailOptional": "tùy chọn",
     "noEmail": "Không có email",
-    "noEmailHint": "Không có email, thành viên này không có mật khẩu nhưng vẫn có thể ở trong nhóm và được giao nhiệm vụ. Bạn có thể đưa cho họ một liên kết đăng nhập hoặc thêm email sau.",
+    "noEmailHint": "Không có email, thành viên này không có mật khẩu nhưng vẫn có thể ở trong nhóm và được giao công việc. Bạn có thể đưa cho họ một liên kết đăng nhập hoặc thêm email sau.",
     "noEmailHintEdit": "Thành viên này không có email. Hãy thêm một email để mời họ, hoặc đưa cho họ một liên kết đăng nhập.",
     "nameRequiredWithoutEmail": "Nhập tên khi không có email",
     "status": {
@@ -2239,11 +2420,11 @@
     },
     "turnContactIntoAccount": "Biến một liên hệ của bạn thành tài khoản này (tùy chọn)",
     "noContact": "(không có)",
-    "turnContactNote": "Liên hệ giữ nguyên lịch sử, nên các nhiệm vụ được giao cho họ vẫn được giao. Ghi chú riêng của bạn về họ không được chuyển sang.",
+    "turnContactNote": "Liên hệ giữ nguyên lịch sử, nên các công việc được giao cho họ vẫn được giao. Ghi chú riêng của bạn về họ không được chuyển sang.",
     "blog": {
       "title": "Blog",
       "description": "Chọn một ghi chú của bạn làm trang chủ. Các ghi chú công khai mà nó liên kết bằng [[Tiêu đề]] sẽ trở thành bài viết. Chia sẻ công khai trang chủ và từng bài viết để chúng hiển thị.",
-      "placeholder": "Liên kết hoặc ID ghi chú, ví dụ https://app.tududi.com/notes/abc123",
+      "placeholder": "Liên kết hoặc ID ghi chú, ví dụ https://egridna.example.com/notes/abc123",
       "inputLabel": "Ghi chú trang chủ",
       "turnOff": "Tắt",
       "shared": "Công khai",
@@ -2403,7 +2584,28 @@
       "usage": "Mức sử dụng",
       "createdSomething": "Đã tạo nội dung",
       "ofNewUsers": "{{n}}/{{total}} người dùng mới",
-      "trialsAndChurn": "Dùng thử và rời bỏ"
+      "trialsAndChurn": "Dùng thử và rời bỏ",
+      "appUsers": "Người dùng ứng dụng",
+      "appUsersMonthHint": "{{month}} trong 30 ngày",
+      "blog": "Người đọc blog",
+      "canceled": "Đã huỷ",
+      "change": "Thay đổi",
+      "createdAnything": "Đã tạo gì đó",
+      "creators": "Đã tạo gì đó",
+      "creatorsHint": "người dùng, mọi loại mục",
+      "failed": "Thanh toán lỗi",
+      "firstPlanShort": "3+ công việc",
+      "fortnight": "14 ngày",
+      "lastWeek": "Tuần trước",
+      "newUsersGroup": "Đăng ký tuần này",
+      "reach": "Tiếp cận",
+      "signupsRow": "Đăng ký",
+      "thisWeek": "Tuần này",
+      "threeDaysShort": "đăng ký tuần trước, 3 ngày trong tuần đầu",
+      "today": "Hôm nay",
+      "views": "Lượt xem trang",
+      "visitors": "Khách truy cập",
+      "visitorsHint": "trang giới thiệu và blog"
     },
     "visits": {
       "title": "Lượt truy cập, 7 ngày qua",
@@ -2435,8 +2637,31 @@
       "paid": "Trả phí",
       "paidHint": "đã kích hoạt và từng có gói trả phí",
       "maturity": "Người mới đăng ký có thể vẫn đang dùng thử, nên bước trả phí sẽ thấp hơn các bước khác.",
-      "paidWithoutActivating": "Thêm {{n}} người trả phí mà chưa kích hoạt."
-    }
+      "paidWithoutActivating": "Thêm {{n}} người trả phí mà chưa kích hoạt.",
+      "before": "trước là {{n}}",
+      "noRate": "Khách truy cập ít hơn số đăng ký",
+      "pts": "{{diff}} điểm",
+      "stepActivated": "kích hoạt",
+      "stepPaid": "trả phí",
+      "stepSignups": "đăng ký",
+      "stepVisitors": "truy cập"
+    },
+    "aiUsage": {
+      "empty": "Chưa có người dùng",
+      "limit": "Giới hạn",
+      "plan": "Gói",
+      "remaining": "Còn lại",
+      "searchPlaceholder": "Tìm theo email",
+      "title": "Mức dùng AI",
+      "totalCredits": "Lượt dùng tháng này (mọi người dùng)",
+      "used": "Đã dùng",
+      "user": "Người dùng",
+      "users": "Người dùng"
+    },
+    "insights": {
+      "title": "Điều đáng chú ý"
+    },
+    "userDeletedSuccessfully": "Đã xoá người dùng"
   },
   "shares": {
     "shareProject": "Chia sẻ dự án",
@@ -2466,7 +2691,7 @@
     "shareArea": "Khu vực chia sẻ",
     "shareGoal": "Mục tiêu chia sẻ",
     "shareNote": "Ghi chú chia sẻ",
-    "shareTask": "Nhiệm vụ chia sẻ",
+    "shareTask": "Công việc chia sẻ",
     "selectGroupError": "Chọn một nhóm",
     "groupInvitationsSent": "Đã gửi lời mời tới các thành viên trong nhóm.",
     "targetUserTab": "Người dùng",
@@ -2526,10 +2751,14 @@
     "blankSlateNew": "Tìm kiếm để tạo chế độ xem",
     "noViewsMatch": "Không tìm thấy chế độ xem",
     "blankSlateFilteredHint": "Hãy thử tìm kiếm khác.",
-    "blankSlateClearSearch": "Xóa tìm kiếm"
+    "blankSlateClearSearch": "Xóa tìm kiếm",
+    "filters": "bộ lọc",
+    "progressSummary": "Tiến độ chế độ xem · xong {{done}} trên {{total}} công việc",
+    "sortTasks": "Sắp xếp công việc",
+    "view": "Chế độ xem"
   },
   "search": {
-    "placeholder": "Tìm kiếm nhiệm vụ, dự án, ghi chú...",
+    "placeholder": "Tìm kiếm công việc, dự án, ghi chú...",
     "searchingFor": "Bạn đang tìm kiếm",
     "allItems": "tất cả các mục",
     "containingText": ", chứa văn bản",
@@ -2587,7 +2816,8 @@
     }
   },
   "subtasks": {
-    "placeholder": "Thêm một công việc phụ..."
+    "placeholder": "Thêm một công việc phụ...",
+    "title": "Công việc con"
   },
   "backup": {
     "title": "Sao lưu & Khôi phục",
@@ -2614,7 +2844,7 @@
     "downloadError": "Tải xuống sao lưu thất bại",
     "confirmRestore": "Khôi phục Sao lưu",
     "confirmRestoreMessage": "Bạn có chắc chắn muốn khôi phục sao lưu này không? Điều này sẽ hợp nhất dữ liệu đã sao lưu với dữ liệu hiện tại của bạn.",
-    "restoreSuccess": "Sao lưu đã được khôi phục thành công! Đã tạo: {{tasks}} nhiệm vụ, {{projects}} dự án, {{notes}} ghi chú",
+    "restoreSuccess": "Sao lưu đã được khôi phục thành công! Đã tạo: {{tasks}} công việc, {{projects}} dự án, {{notes}} ghi chú",
     "restoreError": "Khôi phục sao lưu thất bại",
     "confirmDelete": "Xóa Sao lưu",
     "confirmDeleteMessage": "Bạn có chắc chắn muốn xóa sao lưu này không? Hành động này không thể hoàn tác.",
@@ -2628,7 +2858,7 @@
     "clickToUpload": "Nhấp để duyệt tệp",
     "restoreBackup": "Khôi phục Sao lưu",
     "importing": "Đang nhập...",
-    "importSuccess": "Nhập bản sao lưu thành công! Đã tạo: {{tasks}} nhiệm vụ, {{projects}} dự án, {{notes}} ghi chú",
+    "importSuccess": "Nhập bản sao lưu thành công! Đã tạo: {{tasks}} công việc, {{projects}} dự án, {{notes}} ghi chú",
     "importError": "Không thể nhập bản sao lưu",
     "backupContents": "Nội dung bản sao lưu:",
     "validationError": "Tệp được chọn không phải là bản sao lưu hợp lệ",
@@ -2638,7 +2868,9 @@
     "restoreButton": "Khôi phục",
     "adminInstanceNote": "Là quản trị viên, bản sao lưu của bạn chứa mọi tài khoản trên phiên bản này, kèm dữ liệu và mã băm mật khẩu. Khôi phục nó trên bản cài mới sẽ đưa mọi người trở lại. Hãy giữ tệp này cẩn thận như cơ sở dữ liệu.",
     "accountsCount_one": "{{count}} tài khoản khác",
-    "accountsCount_other": "{{count}} tài khoản khác"
+    "accountsCount_other": "{{count}} tài khoản khác",
+    "accountsCount": "{{count}} tài khoản khác",
+    "delete": "Xoá"
   },
   "notifications": {
     "table": {
@@ -2648,7 +2880,8 @@
       "inApp": "Trong Ứng Dụng",
       "email": "Email",
       "push": "Thông Báo Đẩy",
-      "telegram": "Telegram"
+      "telegram": "Telegram",
+      "apprise": "Apprise"
     },
     "types": {
       "dueTasks": "Công Việc Đến Hạn",
@@ -2656,7 +2889,7 @@
       "deferUntil": "Hoãn Đến",
       "dueProjects": "Dự Án Đến Hạn",
       "overdueProjects": "Dự Án Quá Hạn",
-      "taskAssigned": "Nhiệm vụ đã được giao",
+      "taskAssigned": "Công việc đã được giao",
       "habitReminders": "Nhắc nhở thói quen",
       "comments": "Bình luận và nhắc tên"
     },
@@ -2666,7 +2899,7 @@
       "deferUntil": "Công việc hiện có sẵn để làm",
       "dueProjects": "Dự án đến hạn trong vòng 24 giờ",
       "overdueProjects": "Dự án đã qua hạn",
-      "taskAssigned": "Một nhiệm vụ đã được giao cho bạn bởi người khác",
+      "taskAssigned": "Một công việc đã được giao cho bạn bởi người khác",
       "habitReminders": "Vào giờ nhắc đặt cho thói quen, khi thói quen đó vẫn còn mở",
       "comments": "Trả lời, bình luận trong việc của bạn và lượt @nhắc tên"
     },
@@ -2761,7 +2994,31 @@
       "enable": "Bật",
       "disable": "Tắt",
       "failed": "Có lỗi xảy ra. Vui lòng thử lại."
-    }
+    },
+    "apprise": {
+      "connected": "Đang gửi qua {{host}}.",
+      "description": "Gửi thông báo qua máy chủ Apprise của bạn tới Pushover, ntfy, Discord, Matrix và nhiều nơi khác.",
+      "help": "Tạo một cấu hình trong máy chủ Apprise rồi dán khoá của nó vào đây.",
+      "keyLabel": "Khoá cấu hình",
+      "keyPlaceholder": "Khoá cấu hình",
+      "remove": "Gỡ",
+      "save": "Lưu",
+      "saved": "Đã lưu máy chủ Apprise.",
+      "serverLabel": "Địa chỉ máy chủ Apprise",
+      "tagsLabel": "Thẻ",
+      "tagsPlaceholder": "Thẻ (không bắt buộc, ví dụ all)",
+      "title": "Apprise"
+    },
+    "daysAgo": "{{count}} ngày trước",
+    "delete": "Xoá",
+    "hoursAgo": "{{count}} giờ trước",
+    "justNow": "Vừa xong",
+    "loading": "Đang tải...",
+    "markAllRead": "Đánh dấu đã đọc hết",
+    "markAsRead": "Đánh dấu đã đọc",
+    "minutesAgo": "{{count}} phút trước",
+    "noNotifications": "Chưa có thông báo",
+    "title": "Thông báo"
   },
   "projectStatus": {
     "not_started": "Chưa bắt đầu",
@@ -2911,7 +3168,8 @@
     "presetsLabel": "Hoặc bắt đầu với",
     "presetWalk": "Đi bộ buổi sáng",
     "presetRead": "Đọc sách 20 phút",
-    "presetReview": "Xem lại tuần"
+    "presetReview": "Xem lại tuần",
+    "newHabit": "Thói quen mới"
   },
   "aiAssistant": {
     "title": "Trợ Lý AI",
@@ -2923,7 +3181,7 @@
     "priorityActions": "Hành động ưu tiên",
     "taskInsightsTitle": "Thông Tin AI",
     "projectInsightsTitle": "Thông Tin AI",
-    "taskInsight": "Về nhiệm vụ này",
+    "taskInsight": "Về công việc này",
     "taskNextStep": "Bước tiếp theo",
     "taskBreakdown": "Cách tiếp cận",
     "projectInsight": "Về dự án này",
@@ -2942,7 +3200,7 @@
     "statDone": "Đã hoàn thành",
     "statActive": "Đang hoạt động",
     "statOverdue": "Quá hạn",
-    "pastBriefWarning": "Bản tóm tắt này từ {{date}} và có thể không còn phản ánh các nhiệm vụ hôm nay. Nhấn Regenerate để có một bản tóm tắt mới."
+    "pastBriefWarning": "Bản tóm tắt này từ {{date}} và có thể không còn phản ánh các công việc hôm nay. Nhấn Regenerate để có một bản tóm tắt mới."
   },
   "reports": {
     "weeklyReview": "Đánh giá Hàng tuần",
@@ -2954,9 +3212,9 @@
     "allProjectsHaveActions": "Tất cả các dự án đang hoạt động đều có ít nhất một hành động tiếp theo.",
     "projectsWithNoNextAction": "dự án không có hành động tiếp theo",
     "completionTrends": "Xu hướng hoàn thành",
-    "noCompletions": "Không có nhiệm vụ nào đã hoàn thành trong 8 tuần qua.",
+    "noCompletions": "Không có công việc nào đã hoàn thành trong 8 tuần qua.",
     "areaBalance": "Cân bằng khu vực",
-    "noAreaData": "Không có dữ liệu khu vực nào. Gán nhiệm vụ cho các khu vực để xem cân bằng.",
+    "noAreaData": "Không có dữ liệu khu vực nào. Gán công việc cho các khu vực để xem cân bằng.",
     "completed": "Đã hoàn thành (30 ngày)",
     "open": "Mở",
     "streaks": "Chuỗi",
@@ -3064,7 +3322,7 @@
     "priceYearly": "{{price}} mỗi năm",
     "subscribeMonthly": "Đăng ký hàng tháng",
     "subscribeYearly": "Đăng ký hàng năm",
-    "perkUnlimited": "Nhiều nhiệm vụ, dự án và ghi chú không giới hạn",
+    "perkUnlimited": "Nhiều công việc, dự án và ghi chú không giới hạn",
     "perkStorage": "Tệp đính kèm và tải lên tệp",
     "perkFeatures": "Trợ lý AI, MCP và đồng bộ CalDAV",
     "perkBackups": "Sao lưu hàng ngày và cập nhật được quản lý",
@@ -3148,18 +3406,19 @@
     "linkedAccount": "Liên kết với tài khoản người dùng",
     "archivedBadge": "đã lưu trữ",
     "deletePerson": "Xóa người",
-    "deleteConfirm": "Bạn có chắc muốn xóa \"{{name}}\" không? Không thể hoàn tác."
+    "deleteConfirm": "Bạn có chắc muốn xóa \"{{name}}\" không? Không thể hoàn tác.",
+    "contact": "Liên hệ"
   },
   "members": {
     "addTitle": "Thêm thành viên",
     "giveAccountTitle": "Cấp tài khoản cho {{name}}",
-    "convertNote": "Liên hệ này trở thành thành viên và giữ nguyên lịch sử, nên các nhiệm vụ được giao cho họ vẫn được giao. Ghi chú riêng của bạn về liên hệ này không được chuyển sang.",
+    "convertNote": "Liên hệ này trở thành thành viên và giữ nguyên lịch sử, nên các công việc được giao cho họ vẫn được giao. Ghi chú riêng của bạn về liên hệ này không được chuyển sang.",
     "name": "Tên",
     "surname": "Họ",
     "email": "Email",
     "optional": "tùy chọn",
     "emailHint": "Để trống mật khẩu để gửi lời mời qua email.",
-    "noEmailHint": "Không có email, thành viên này không có mật khẩu nhưng vẫn có thể ở trong nhóm và được giao nhiệm vụ. Bạn có thể đưa cho họ một liên kết đăng nhập hoặc thêm email sau.",
+    "noEmailHint": "Không có email, thành viên này không có mật khẩu nhưng vẫn có thể ở trong nhóm và được giao công việc. Bạn có thể đưa cho họ một liên kết đăng nhập hoặc thêm email sau.",
     "password": "Mật khẩu",
     "generate": "Tạo",
     "role": "Vai trò",
@@ -3182,7 +3441,8 @@
     "handTo": "Giao công việc của họ cho",
     "handToYou": "{{name}} (bạn)",
     "leaveUnassigned": "Không ai, để chưa giao",
-    "handToHint": "Người đó nhận một thông báo kèm số lượng công việc. Công việc đã xong giữ nguyên."
+    "handToHint": "Người đó nhận một thông báo kèm số lượng công việc. Công việc đã xong giữ nguyên.",
+    "title": "Thành viên"
   },
   "signInLink": {
     "action": "Liên kết đăng nhập",
@@ -3410,10 +3670,33 @@
     },
     "addTitle": "Thêm vào Hộp thư đến, Việc, Ghi chú hoặc Dự án",
     "close": "Đóng",
-    "filesAttached_one": "Đã đính kèm {{count}} tệp."
+    "filesAttached_one": "Đã đính kèm {{count}} tệp.",
+    "filesAttached": "Đã đính kèm {{count}} tệp.",
+    "slash": {
+      "area": "Khu vực",
+      "create": "Tạo {{token}}",
+      "date": "Hạn chót",
+      "everyDay": "Mỗi ngày",
+      "everyMonth": "Mỗi tháng",
+      "everyWeek": "Mỗi tuần",
+      "everyWeekday": "Mỗi ngày trong tuần",
+      "inAWeek": "Một tuần nữa",
+      "nextMonday": "Thứ Hai tới",
+      "person": "Người",
+      "project": "Dự án",
+      "repeat": "Lặp lại",
+      "tag": "Thẻ",
+      "today": "Hôm nay",
+      "tomorrow": "Ngày mai"
+    }
   },
   "area": {
-    "loadError": "Không thể tải khu vực"
+    "loadError": "Không thể tải khu vực",
+    "clearArea": "Bỏ khu vực",
+    "noAreasFound": "Không tìm thấy khu vực",
+    "searchAreas": "Tìm khu vực…",
+    "viaProject": "qua dự án",
+    "viewArea": "Mở khu vực"
   },
   "goals": {
     "newGoal": "Mục tiêu mới",
@@ -3447,7 +3730,26 @@
     "clearGoal": "Bỏ mục tiêu",
     "noGoalsFound": "Không tìm thấy mục tiêu",
     "inactive": "Không hoạt động",
-    "viewGoal": "Đến mục tiêu"
+    "viewGoal": "Đến mục tiêu",
+    "maintenance": "Duy trì",
+    "noAvailableGoals": "Không có mục tiêu nào",
+    "noGoalsInArea": "Khu vực này chưa gắn mục tiêu nào.",
+    "noGoalsSelected": "Chưa chọn mục tiêu",
+    "progressHint": "Thanh: công việc đã xong. Vạch: thời gian đã qua từ lúc tạo đến ngày đích.",
+    "progressSummary": "Tiến độ mục tiêu · xong {{done}} trên {{total}} công việc",
+    "removeFromArea": "Bỏ khỏi khu vực",
+    "reorderError": "Không lưu được thứ tự mục tiêu",
+    "sort": {
+      "area": "Khu vực",
+      "custom": "Thứ tự tự chọn",
+      "horizon": "Thời hạn",
+      "label": "Sắp xếp mục tiêu",
+      "projects": "Nhiều dự án nhất",
+      "status": "Trạng thái",
+      "tasks": "Nhiều công việc nhất",
+      "titleAsc": "Tên A đến Z",
+      "titleDesc": "Tên Z đến A"
+    }
   },
   "templates": {
     "new": "Mẫu mới",
@@ -3791,7 +4093,7 @@
       "invalid_tag": "Thẻ “{{value}}” có ký tự mà thẻ không thể dùng, bị bỏ qua.",
       "parent_not_found": "Không tìm thấy việc cha “{{value}}”, nên đây là công việc cấp cao nhất.",
       "flattened": "Công việc con chỉ sâu một cấp, nên dòng này nằm dưới công việc trên cùng.",
-      "moved_to_parent_project": "Được đưa vào dự án của công việc cha."
+      "moved_to_parent_project": "Được đưa vào dự án của công việc gốc."
     },
     "tab": {
       "title": "Nhập và xuất",
@@ -3943,7 +4245,9 @@
   "sortable": {
     "move": "Di chuyển",
     "project": "dự án có thể kéo thả",
-    "task": "việc có thể kéo thả"
+    "task": "việc có thể kéo thả",
+    "area": "khu vực kéo thả được",
+    "goal": "mục tiêu kéo thả được"
   },
   "groupPage": {
     "title": "Nhóm",
@@ -4010,5 +4314,58 @@
     "deny": "Huỷ",
     "unknownApp": "Một ứng dụng",
     "expired": "Link này đã hết hạn hoặc đã được dùng. Hãy bắt đầu lại từ ứng dụng bạn đang kết nối."
+  },
+  "colors": {
+    "label": "Màu",
+    "none": "Không màu"
+  },
+  "loading": {
+    "subtasks": "Đang tải công việc con...",
+    "tasks": "Đang tải công việc…"
+  },
+  "notFound": {
+    "description": "Không tìm thấy trang bạn cần. Có thể trang đã bị chuyển, bị xoá, hoặc địa chỉ bị gõ sai.",
+    "goBack": "Quay lại",
+    "goHome": "Về Hôm nay",
+    "inboxDescription": "Xem các mục trong hộp thư",
+    "notesDescription": "Xem ghi chú của bạn",
+    "projectsDescription": "Xem dự án của bạn",
+    "quickActions": "Đi nhanh",
+    "title": "Không tìm thấy trang",
+    "todayDescription": "Xem công việc hôm nay"
+  },
+  "tag": {
+    "viewTag": "Mở thẻ"
+  },
+  "insights": {
+    "burndown": {
+      "title": "Biểu đồ 4 tuần",
+      "weeksAgo": "{{count}} tuần trước",
+      "lastWeek": "Tuần trước",
+      "today": "Hôm nay",
+      "createdOnly": "Công việc đã tạo (sắp có theo dõi hoàn thành)",
+      "loading": "Đang tải…",
+      "noData": "Chưa có công việc"
+    }
+  },
+  "guest": {
+    "tryButton": "Dùng thử không cần tài khoản",
+    "tryHint": "Xem thử với các công việc mẫu. Không cần điền gì; dữ liệu sẽ bị xoá sau 24 giờ không dùng.",
+    "opening": "Đang mở…",
+    "keepData": "Lưu dữ liệu",
+    "menuTitle": "Bạn đang dùng thử với tư cách khách",
+    "menuHint": "Dữ liệu sẽ bị xoá sau 24 giờ không dùng. Tạo tài khoản để giữ lại.",
+    "ringGuest": "Khách: bị xoá sau 24 giờ không dùng",
+    "ringUnverified": "Email chưa được xác minh",
+    "ringVerified": "Email đã xác minh",
+    "convertTitle": "Giữ lại dữ liệu",
+    "convertIntro": "Nhập email và mật khẩu. Mọi thứ bạn đã làm khi dùng thử vẫn được giữ, và chúng tôi sẽ gửi liên kết để xác minh email.",
+    "passwordTooShort": "Mật khẩu cần ít nhất 8 ký tự.",
+    "converting": "Đang tạo…",
+    "convertButton": "Tạo tài khoản",
+    "convertDoneTitle": "Tài khoản đã sẵn sàng",
+    "convertDoneEmail": "Đã gửi liên kết tới {{email}}. Mở liên kết để xác minh email; trước đó viền quanh ảnh đại diện sẽ có màu vàng.",
+    "convertDoneNoEmail": "Dữ liệu đã được lưu. Máy chủ này chưa gửi được email, hãy nhờ quản trị viên xác minh địa chỉ của bạn; trước đó viền quanh ảnh đại diện sẽ có màu vàng.",
+    "convertDoneClose": "Đã hiểu"
   }
 }

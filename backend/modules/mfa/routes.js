@@ -4,7 +4,7 @@ const express = require('express');
 const controller = require('./controller');
 const { requireRecentAuth } = require('./session');
 const { loginLimiter, mfaLimiter } = require('../../middleware/rateLimiter');
-const { blockDemoUser } = require('../../middleware/demo');
+const { blockDemoUser, blockGuestUser } = require('../../middleware/demo');
 
 // Before requireAuth: the session is only half signed in at this point.
 const publicRoutes = express.Router();
@@ -21,12 +21,14 @@ routes.post(
     '/profile/mfa/setup',
     mfaLimiter,
     blockDemoUser,
+    blockGuestUser,
     controller.startSetup
 );
 routes.post(
     '/profile/mfa/enable',
     mfaLimiter,
     blockDemoUser,
+    blockGuestUser,
     controller.enable
 );
 routes.post('/profile/mfa/disable', mfaLimiter, controller.disable);

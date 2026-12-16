@@ -514,13 +514,7 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
                     <>
                         <div className="px-4 pt-4 pb-3 flex items-center gap-3">
                             <InformationCircleIcon className="h-6 w-6 text-black/30 dark:text-white/30 flex-shrink-0" />
-                            <p
-                                className="text-xl text-black/40 dark:text-white/40 flex-1"
-                                style={{
-                                    fontFamily: "'Lora', Georgia, serif",
-                                    fontStyle: 'italic',
-                                }}
-                            >
+                            <p className="text-lg text-black/50 dark:text-white/50 flex-1">
                                 {searchDescription}
                             </p>
                         </div>

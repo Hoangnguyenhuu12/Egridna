@@ -22,3 +22,30 @@ const blockDemoUser = async (req, res, next) => {
 };
 
 module.exports = { blockDemoUser };
+
+// Egridna: guest accounts (modules/guest) try the app without signing up.
+// They have no password to change and no email to keep tokens or second
+// factors under, so the same doors stay closed; adding an email and password
+// through POST /api/guest/convert opens them.
+const blockGuestUser = async (req, res, next) => {
+    try {
+        let isGuest = req.currentUser?.is_guest;
+        if (isGuest === undefined && req.session?.userId) {
+            const { User } = require('../models');
+            const user = await User.findByPk(req.session.userId, {
+                attributes: ['is_guest'],
+            });
+            isGuest = !!user?.is_guest;
+        }
+        if (isGuest) {
+            throw new ForbiddenError(
+                'Create an account to use this. Your guest data comes with you.'
+            );
+        }
+        next();
+    } catch (error) {
+        next(error);
+    }
+};
+
+module.exports.blockGuestUser = blockGuestUser;

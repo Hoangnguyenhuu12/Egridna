@@ -16,6 +16,9 @@ export interface User {
     timezone: string;
     avatarUrl?: string;
     is_admin?: boolean;
+    // Egridna: avatar ring colour; red guest, yellow unverified, green verified
+    is_guest?: boolean;
+    email_verified?: boolean;
     // Hosted superadmin without 2FA: the admin panel stays closed.
     admin_mfa_required?: boolean;
     role?: RoleId;

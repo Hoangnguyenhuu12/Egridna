@@ -8,7 +8,7 @@ const { getConfig } = require('../../config/config');
 const config = getConfig();
 const router = express.Router();
 const { requireRecentAuth } = require('../mfa/session');
-const { blockDemoUser } = require('../../middleware/demo');
+const { blockDemoUser, blockGuestUser } = require('../../middleware/demo');
 const {
     imageFileFilter,
     randomUploadName,
@@ -71,6 +71,7 @@ router.delete(
 router.post(
     '/profile/avatar',
     createResourceLimiter,
+    blockGuestUser,
     upload.single('avatar'),
     usersController.uploadAvatar
 );
@@ -80,11 +81,28 @@ router.delete(
     usersController.deleteAvatar
 );
 
+// Egridna: page backgrounds uploaded from the user's computer.
+const backgrounds = require('./backgrounds');
+router.get('/profile/backgrounds', backgrounds.list);
+router.post(
+    '/profile/backgrounds',
+    createResourceLimiter,
+    blockDemoUser,
+    blockGuestUser,
+    backgrounds.create
+);
+router.delete(
+    '/profile/backgrounds/:filename',
+    createResourceLimiter,
+    backgrounds.remove
+);
+
 // Password change
 router.post(
     '/profile/change-password',
     passwordConfirmLimiter,
     blockDemoUser,
+    blockGuestUser,
     usersController.changePassword
 );
 
@@ -102,6 +120,7 @@ router.post(
     '/profile/api-keys',
     apiKeyManagementLimiter,
     blockDemoUser,
+    blockGuestUser,
     requireRecentAuth,
     usersController.createApiKey
 );
