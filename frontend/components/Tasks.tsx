@@ -24,12 +24,14 @@ import {
     InformationCircleIcon,
     MagnifyingGlassIcon,
     CheckIcon,
+    PlusIcon,
 } from '@heroicons/react/24/outline';
 import { getApiPath } from '../config/paths';
 import { getCsrfToken } from '../utils/csrfService';
 import { isQueuedOfflineResponse } from '../utils/authUtils';
 import { isTaskActive } from '../constants/taskStatus';
 import { openTaskPanel } from '../store/taskPanelStore';
+import { openCapture } from '../utils/captureUi';
 
 const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
@@ -1153,6 +1155,19 @@ const Tasks: React.FC = () => {
                                             'Start by creating a new task or changing your filters.'
                                         )}
                                     </p>
+                                    {/* Egridna: one clear next step */}
+                                    <button
+                                        type="button"
+                                        onClick={() => openCapture('task')}
+                                        className="mt-6 inline-flex items-center gap-2 rounded-full bg-gray-900 px-5 py-2 text-sm font-medium text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200"
+                                        data-testid="tasks-empty-create"
+                                    >
+                                        <PlusIcon className="h-4 w-4" />
+                                        {t(
+                                            'tasks.createFirst',
+                                            'Create a task'
+                                        )}
+                                    </button>
                                     <FocusEmptyHint className="mt-6" />
                                 </div>
                             </div>

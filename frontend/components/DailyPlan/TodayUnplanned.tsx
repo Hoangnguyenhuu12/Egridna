@@ -50,6 +50,14 @@ const TodayUnplanned: React.FC<TodayUnplannedProps> = ({
     hasDraft,
 }) => {
     const { t } = useTranslation();
+    // Egridna: the greeting follows the clock instead of always "morning".
+    const hour = new Date().getHours();
+    const greeting =
+        hour < 12
+            ? t('dailyPlan.morningKicker', 'Good morning')
+            : hour < 18
+              ? t('dailyPlan.afternoonKicker', 'Good afternoon')
+              : t('dailyPlan.eveningKicker', 'Good evening');
     const timedEvents = events.filter((e) => !e.all_day);
     const allDay = events.filter((e) => e.all_day);
 
@@ -62,7 +70,7 @@ const TodayUnplanned: React.FC<TodayUnplannedProps> = ({
                 <p className="text-xs font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
                     {hasDraft
                         ? t('dailyPlan.draftKicker', 'Almost there')
-                        : t('dailyPlan.morningKicker', 'Good morning')}
+                        : greeting}
                 </p>
                 <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
                     {hasDraft

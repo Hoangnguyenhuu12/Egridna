@@ -225,9 +225,11 @@ const Navbar: React.FC<NavbarProps> = ({
                             >
                                 <SidebarPanelIcon className="h-7 w-7" />
                             </button>
+                            {/* Egridna: the logo shows from 400px up; below that
+                                it pushed the account menu off the screen. */}
                             <Link
                                 to="/"
-                                className="sm:hidden flex items-center justify-center h-11 w-11"
+                                className="hidden min-[400px]:max-sm:flex items-center justify-center h-11 w-11"
                                 aria-label="Egridna"
                                 data-testid="navbar-logo"
                             >
@@ -247,7 +249,7 @@ const Navbar: React.FC<NavbarProps> = ({
                 </div>
 
                 {/* Right section - Actions and user menu */}
-                <div className="flex items-center justify-end space-x-2 sm:space-x-4 max-md:px-2 px-4 sm:px-6 lg:px-8 flex-shrink-0">
+                <div className="flex items-center justify-end space-x-1.5 sm:space-x-4 max-md:px-2 px-4 sm:px-6 lg:px-8 flex-shrink-0">
                     {/* Mobile search toggle button */}
                     <button
                         onClick={() =>

@@ -9,6 +9,17 @@ import {
     useLocation,
 } from 'react-router-dom';
 
+// Egridna: a page whose feature is switched off in Profile > Features goes
+// back to Today instead of opening from a bookmark or typed address.
+type FeatureFlag = 'calendarEnabled' | 'kanbanEnabled' | 'eisenhowerEnabled';
+const FeatureRoute: React.FC<{
+    flag: FeatureFlag;
+    children: React.ReactElement;
+}> = ({ flag, children }) => {
+    const enabled = useStore((state) => state.userSettingsStore[flag]);
+    return enabled ? children : <Navigate to="/today" replace />;
+};
+
 const NoteRedirect: React.FC = () => {
     const { uidSlug } = useParams<{ uidSlug: string }>();
     const uid = uidSlug?.split('-')[0] || '';
@@ -572,11 +583,19 @@ const App: React.FC = () => {
                                 />
                                 <Route
                                     path="/boards/eisenhower"
-                                    element={<EisenhowerMatrix />}
+                                    element={
+                                        <FeatureRoute flag="eisenhowerEnabled">
+                                            <EisenhowerMatrix />
+                                        </FeatureRoute>
+                                    }
                                 />
                                 <Route
                                     path="/boards/kanban"
-                                    element={<KanbanBoard />}
+                                    element={
+                                        <FeatureRoute flag="kanbanEnabled">
+                                            <KanbanBoard />
+                                        </FeatureRoute>
+                                    }
                                 />
                                 <Route
                                     path="/insights/daily-brief"
@@ -649,7 +668,11 @@ const App: React.FC = () => {
                                 />
                                 <Route
                                     path="/calendar"
-                                    element={<Calendar />}
+                                    element={
+                                        <FeatureRoute flag="calendarEnabled">
+                                            <Calendar />
+                                        </FeatureRoute>
+                                    }
                                 />
                                 <Route
                                     path="/profile"

@@ -183,14 +183,14 @@
     "weeklyCompletions": "Tiến độ hàng tuần",
     "taskCompleted": "công việc đã hoàn thành",
     "tasksCompleted": "các công việc đã hoàn thành",
-    "noTasksAvailable": "Không có công việc nào khả dụng.",
+    "noTasksAvailable": "Chưa có công việc nào.",
     "searchPlaceholder": "Tìm kiếm công việc...",
     "addNewTask": "Thêm Công Việc Mới",
     "metrics": "Chỉ số",
     "myPlanToday": "Kế Hoạch Của Tôi Cho Hôm Nay",
     "noPlanToday": "Chưa có công việc nào được lên kế hoạch cho hôm nay",
     "addToPlanHint": "Nhấp vào biểu tượng 🗓 'thêm vào kế hoạch hôm nay' bên phải bất kỳ công việc nào để thêm vào đây",
-    "blankSlateHint": "Bắt đầu bằng cách tạo một công việc mới hoặc thay đổi bộ lọc của bạn.",
+    "blankSlateHint": "Tạo công việc đầu tiên, hoặc đổi bộ lọc nếu bạn đang lọc.",
     "addToToday": "Thêm vào kế hoạch hôm nay",
     "removeFromToday": "Gỡ bỏ khỏi kế hoạch hôm nay",
     "setInProgress": "Đặt thành đang tiến hành",
@@ -270,7 +270,8 @@
     "hideInfo": "Ẩn giới thiệu",
     "aboutTasks": "Giới thiệu trang Công việc",
     "hideSearch": "Ẩn ô tìm kiếm",
-    "searchTasks": "Tìm công việc"
+    "searchTasks": "Tìm công việc",
+    "createFirst": "Tạo công việc"
   },
   "timeline": {
     "activityTimeline": "Dòng Thời Gian Hoạt Động",
@@ -3601,7 +3602,9 @@
     "movedOffPlan": "'{{name}}' không còn đến hạn hôm nay nên đã rời khỏi kế hoạch hôm nay.",
     "refreshCalendar": "Làm mới lịch",
     "refreshCalendarError": "Không làm mới được lịch.",
-    "refreshingCalendar": "Đang làm mới lịch…"
+    "refreshingCalendar": "Đang làm mới lịch…",
+    "afternoonKicker": "Chào buổi chiều",
+    "eveningKicker": "Chào buổi tối"
   },
   "capture": {
     "add": "Thêm",

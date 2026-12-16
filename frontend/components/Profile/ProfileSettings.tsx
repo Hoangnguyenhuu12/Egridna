@@ -110,7 +110,8 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     // Get initial tab from URL query parameter (e.g., /profile?section=notifications)
     const getTabFromQuery = useCallback(() => {
         const params = new URLSearchParams(location.search);
-        const section = params.get('section');
+        // Egridna: ?tab= works as well as ?section=.
+        const section = params.get('section') || params.get('tab');
         const validTabs = [
             'general',
             'appearance',
@@ -1502,7 +1503,15 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             if (!tab.featureFlag) return true;
             return featureFlags[tab.featureFlag as keyof FeatureFlags];
         })
-        .sort((a, b) => a.name.localeCompare(b.name));
+        // Egridna: General first (it holds name, language and picture),
+        // the rest alphabetically.
+        .sort((a, b) =>
+            a.id === 'general'
+                ? -1
+                : b.id === 'general'
+                  ? 1
+                  : a.name.localeCompare(b.name)
+        );
 
     return (
         <>
