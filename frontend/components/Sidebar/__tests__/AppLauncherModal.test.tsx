@@ -63,7 +63,6 @@ describe('AppLauncherModal', () => {
             'goals',
             'notes',
             'tags',
-            'people',
             'habits',
             'views',
         ]) {
@@ -115,12 +114,16 @@ describe('AppLauncherModal', () => {
         }
     });
 
-    it('shows Everyone only when the account has collaborators', () => {
+    // Egridna is for one person: no team or admin tiles, even for an admin
+    // whose account has collaborators.
+    it('never shows Assigned to me, Everyone, People or Access', () => {
         setSettings({ hasCollaborators: true });
 
-        renderModal();
+        renderModal({ isAdmin: true });
 
-        expect(screen.getByTestId('app-launcher-everyone')).toBeInTheDocument();
+        for (const id of ['assigned-to-me', 'everyone', 'people', 'access']) {
+            expect(screen.queryByTestId(`app-launcher-${id}`)).toBeNull();
+        }
     });
 
     describe('groups', () => {
@@ -143,8 +146,6 @@ describe('AppLauncherModal', () => {
                 'upcoming',
                 'calendar',
                 'tasks',
-                'assigned-to-me',
-                'everyone',
                 'roadmap',
             ]);
             expect(idsIn('sections')).toEqual([
@@ -153,7 +154,6 @@ describe('AppLauncherModal', () => {
                 'goals',
                 'notes',
                 'tags',
-                'people',
                 'habits',
                 'views',
                 'eisenhower',
@@ -161,7 +161,7 @@ describe('AppLauncherModal', () => {
                 'productivity',
                 'reports',
             ]);
-            expect(idsIn('bottom')).toEqual(['rewards', 'templates', 'access']);
+            expect(idsIn('bottom')).toEqual(['rewards', 'templates']);
         });
 
         it('follows the saved sidebar order inside each group', () => {
@@ -205,24 +205,6 @@ describe('AppLauncherModal', () => {
             expect(html).not.toMatch(/<hr|border-t|border-b|divide-/);
             expect(screen.getAllByRole('heading')).toHaveLength(1);
         });
-    });
-
-    it('shows Access only to admins', () => {
-        const { unmount } = render(
-            <AppLauncherModal isOpen onClose={jest.fn()} onSelect={jest.fn()} />
-        );
-        expect(screen.queryByTestId('app-launcher-access')).toBeNull();
-        unmount();
-
-        render(
-            <AppLauncherModal
-                isOpen
-                isAdmin
-                onClose={jest.fn()}
-                onSelect={jest.fn()}
-            />
-        );
-        expect(screen.getByTestId('app-launcher-access')).toBeInTheDocument();
     });
 
     it('reports the chosen path and title', () => {

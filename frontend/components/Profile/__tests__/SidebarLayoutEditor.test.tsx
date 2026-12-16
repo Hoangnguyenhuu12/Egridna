@@ -82,9 +82,11 @@ describe('SidebarLayoutEditor', () => {
     it('previews the whole sidebar in its default order', () => {
         renderEditor();
 
+        // Egridna: the team rows are not offered.
+        const team = ['assignedToMe', 'everyone', 'people'];
         expect(renderedIds()).toEqual([
-            ...DEFAULT_LINK_ORDER,
-            ...DEFAULT_SECTION_ORDER,
+            ...DEFAULT_LINK_ORDER.filter((id) => !team.includes(id)),
+            ...DEFAULT_SECTION_ORDER.filter((id) => !team.includes(id)),
             'templates',
         ]);
     });
@@ -112,7 +114,7 @@ describe('SidebarLayoutEditor', () => {
 
         const ids = renderedIds();
         expect(ids.slice(0, 2)).toEqual(['today', 'inbox']);
-        expect(ids.slice(8, 10)).toEqual(['notes', 'projects']);
+        expect(ids.slice(6, 8)).toEqual(['notes', 'projects']);
     });
 
     it('has a switch on every row that reflects what is visible', () => {
@@ -127,7 +129,7 @@ describe('SidebarLayoutEditor', () => {
         expect(
             screen.getByRole('switch', { name: 'Show Notes' })
         ).toHaveAttribute('aria-checked', 'true');
-        expect(screen.getAllByRole('switch')).toHaveLength(20);
+        expect(screen.getAllByRole('switch')).toHaveLength(17);
     });
 
     it('reports the item when a switch is clicked', () => {
@@ -157,24 +159,14 @@ describe('SidebarLayoutEditor', () => {
         ).toBeNull();
     });
 
-    it('shows Access only to admins', () => {
-        const { unmount } = render(
-            <SidebarLayoutEditor
-                visibleSections={{}}
-                linkOrder={[...DEFAULT_LINK_ORDER]}
-                sectionOrder={[...DEFAULT_SECTION_ORDER]}
-                isAdmin={false}
-                onToggleSection={jest.fn()}
-                onReorder={jest.fn()}
-            />
-        );
-        expect(screen.queryByTestId('sidebar-preview-row-access')).toBeNull();
-        unmount();
-
+    it('never offers Access, People, Everyone or Assigned to me', () => {
         renderEditor({ isAdmin: true });
-        expect(
-            screen.getByTestId('sidebar-preview-row-access')
-        ).toBeInTheDocument();
+
+        for (const id of ['access', 'people', 'everyone', 'assignedToMe']) {
+            expect(
+                screen.queryByTestId(`sidebar-preview-row-${id}`)
+            ).toBeNull();
+        }
     });
 
     it('marks rows whose feature is off', () => {
@@ -190,7 +182,6 @@ describe('SidebarLayoutEditor', () => {
         renderEditor();
 
         expect(screen.getAllByText('Off in Features')).toHaveLength(4);
-        expect(screen.getByText('No collaborators')).toBeInTheDocument();
     });
 
     it('does not mark Boards when only one board is on', () => {

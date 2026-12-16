@@ -308,7 +308,7 @@
     "settings": "Profile Settings",
     "sidebarSectionDescription": "Show the {{name}} section in the sidebar.",
     "sidebarLayoutDescription": "This is a preview of your sidebar. Use the switches to choose what appears, and drag the handles to change the order.",
-    "sidebarLayoutHint": "Templates and Access stay at the bottom. Items marked as off in Features stay hidden until you turn the feature on.",
+    "sidebarLayoutHint": "Rewards and Templates stay where they are. Items marked as off in Features stay hidden until you turn the feature on.",
     "sidebarShowItem": "Show {{name}}",
     "sidebarMoveItem": "Move {{name}}",
     "sidebarFeatureOff": "Off in Features",
@@ -892,7 +892,9 @@
       "botName": "Bot Name:"
     },
     "telegramRequiredForSummaries": "Telegram integration must be set up to use task summaries.",
-    "sendSummaryFailed": "Failed to send the summary."
+    "sendSummaryFailed": "Failed to send the summary.",
+    "switchToVietnamese": "Switch to Vietnamese",
+    "switchToEnglish": "Switch to English"
   },
   "productivity": {
     "nothingYet": "Nothing to review yet.",

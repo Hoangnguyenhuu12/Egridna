@@ -50,7 +50,7 @@ const SidebarTab: React.FC<SidebarTabProps> = ({
             <p className="mt-4 text-xs text-gray-500 dark:text-gray-400">
                 {t(
                     'profile.sidebarLayoutHint',
-                    'Templates and Access stay at the bottom. Items marked as off in Features stay hidden until you turn the feature on.'
+                    'Rewards and Templates stay where they are. Items marked as off in Features stay hidden until you turn the feature on.'
                 )}
             </p>
         </div>

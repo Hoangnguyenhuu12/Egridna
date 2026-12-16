@@ -14,6 +14,7 @@ import {
 } from '@heroicons/react/24/outline';
 import TelegramIcon from '../Shared/Icons/TelegramIcon';
 import AppsGridIcon from '../Shared/Icons/AppsGridIcon';
+import LanguageToggle from '../Shared/LanguageToggle';
 import AppLauncherModal from './AppLauncherModal';
 import FeedbackModal from '../Feedback/FeedbackModal';
 import { useTranslation } from 'react-i18next';
@@ -310,13 +311,16 @@ const SidebarFooter: React.FC<SidebarFooterProps> = ({
                     >
                         <BugAntIcon className="h-4 w-4" />
                     </button>
+                    <LanguageToggle
+                        className="flex items-center justify-center w-[22px] h-[22px] max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
+                    />
                     <button
                         onClick={toggleDarkMode}
                         className="flex items-center justify-center w-[22px] h-[22px] max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
                         aria-label={t('sidebar.toggleDarkMode')}
                     >
                         {isDarkMode ? (
-                            <SunIcon className="h-4 w-4 text-yellow-500" />
+                            <SunIcon className="h-4 w-4" />
                         ) : (
                             <MoonIcon className="h-4 w-4" />
                         )}

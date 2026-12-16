@@ -44,7 +44,7 @@
     "optional": "không bắt buộc",
     "hideSearch": "Thu gọn tìm kiếm",
     "showSearch": "Hiện tìm kiếm",
-    "beta": "beta",
+    "beta": "thử nghiệm",
     "comingSoon": "Sắp ra mắt"
   },
   "sidebar": {
@@ -154,7 +154,7 @@
   "tasks": {
     "title": "Nhiệm vụ",
     "today": "Hôm nay",
-    "total": "Total",
+    "total": "Tổng",
     "backlog": "Danh sách chờ",
     "inProgress": "Đang tiến hành",
     "dueToday": "Hạn chót hôm nay",
@@ -204,7 +204,7 @@
     "open": "Mở",
     "completed": "Đã hoàn thành",
     "noCompletedTasksToday": "Không có nhiệm vụ hoàn thành hôm nay.",
-    "markAsDone": "Mark as done",
+    "markAsDone": "Đánh dấu xong",
     "notStarted": "Chưa bắt đầu",
     "done": "Đã hoàn thành",
     "eisenhower": {
@@ -236,7 +236,8 @@
     "assignedTo": "Giao cho",
     "subtasks": "Công việc con",
     "openFullPage": "Mở chế độ xem đầy đủ",
-    "openPanel": "Mở trong bảng bên"
+    "openPanel": "Mở trong bảng bên",
+    "reorderError": "Không lưu được thứ tự việc"
   },
   "timeline": {
     "activityTimeline": "Dòng Thời Gian Hoạt Động",
@@ -249,7 +250,7 @@
       "statusChanged": "Trạng thái đã thay đổi",
       "priorityChanged": "Độ ưu tiên đã thay đổi",
       "dueDateChanged": "Ngày đến hạn đã thay đổi",
-      "deferUntilChanged": "Defer date changed",
+      "deferUntilChanged": "Đã đổi ngày hoãn",
       "nameUpdated": "Tên đã được cập nhật",
       "descriptionUpdated": "Mô tả đã được cập nhật",
       "noteUpdated": "Ghi chú đã được cập nhật",
@@ -260,7 +261,7 @@
       "status": "Trạng thái",
       "priority": "Độ ưu tiên",
       "dueDate": "Ngày đến hạn",
-      "deferUntil": "Defer until",
+      "deferUntil": "Hoãn đến",
       "none": "Không có",
       "recurrenceEndDateChanged": "Ngày kết thúc chu kỳ đã thay đổi",
       "recurrenceEndDate": "Ngày kết thúc chu kỳ",
@@ -687,7 +688,9 @@
       "hoursLoadError": "Không thể tải giờ trong ngày của bạn",
       "hoursSaveError": "Không thể lưu giờ trong ngày của bạn",
       "hoursTitle": "Ngày của bạn",
-      "hoursTo": "đến"
+      "hoursTo": "đến",
+      "taggedToday": "Gắn thẻ #today",
+      "taggedTodayDetail": "Các việc đang mở bạn gắn thẻ #today, bất kể ngày nào."
     },
     "aiApiKey": "Khóa API",
     "aiApiKeyClear": "Xóa",
@@ -704,7 +707,7 @@
     "aiKeyMissingHint": "Đặt khóa API ở trên để bật các tính năng AI.",
     "aiModel": "Mô hình",
     "aiModelPlaceholder": "gpt-4o-mini (mặc định)",
-    "aiProfileDescription": "Ngữ cảnh tùy chọn gửi cho AI: vai trò, lĩnh vực của bạn hoặc bất cứ điều gì giúp cá nhân hóa bản tóm tắt và thông tin chi tiết (vd: \"Nhà nghiên cứu, tập trung vào hạn nộp tài trợ và kỳ chấm điểm\").",
+    "aiProfileDescription": "Ngữ cảnh tùy chọn gửi cho AI: vai trò, khu vực của bạn hoặc bất cứ điều gì giúp cá nhân hóa bản tóm tắt và thông tin chi tiết (vd: \"Nhà nghiên cứu, tập trung vào hạn nộp tài trợ và kỳ chấm điểm\").",
     "aiProfileLabel": "Về bạn",
     "aiProfilePlaceholder": "vd: Nhà nghiên cứu. Công việc của tôi xoay quanh hạn nộp tài trợ, phản biện bài báo và học kỳ giảng dạy, không phải sprint hay triển khai.",
     "aiProviderDescription": "Dùng khóa API của riêng bạn cho bất kỳ nhà cung cấp nào tương thích OpenAI. Để trống để dùng mặc định của máy chủ, nếu có.",
@@ -809,6 +812,19 @@
         "server": "Máy chủ Egridna đang chạy và truy cập được",
         "title": "Khắc phục sự cố",
         "token": "Token API của bạn hợp lệ và chưa hết hạn"
+      },
+      "oauth": {
+        "title": "Kết nối bằng cách đăng nhập",
+        "description": "Ứng dụng hỗ trợ OAuth, như Claude (web, máy tính, điện thoại) và ChatGPT, chỉ cần địa chỉ này. Thêm nó làm connector tuỳ chỉnh, đăng nhập Egridna và cho phép truy cập. Không cần API key.",
+        "copied": "Đã sao chép địa chỉ máy chủ",
+        "connectedTitle": "Ứng dụng đã kết nối",
+        "none": "Chưa có ứng dụng nào kết nối.",
+        "unnamed": "Ứng dụng chưa đặt tên",
+        "connectedOn": "Kết nối ngày {{date}}",
+        "lastUsed": "dùng lần cuối {{date}}",
+        "disconnect": "Ngắt kết nối",
+        "disconnected": "Đã ngắt kết nối ứng dụng",
+        "apiKeyNote": "Với ứng dụng không có OAuth, dùng API key như hướng dẫn bên dưới."
       }
     },
     "oidcAddProvider": "Thêm nhà cung cấp",
@@ -839,7 +855,7 @@
     "setPasswordInfo": "Bạn chưa đặt mật khẩu. Có mật khẩu, bạn có thể đăng nhập trực tiếp và dùng CalDAV.",
     "sidebarFeatureOff": "Đã tắt trong Tính năng",
     "sidebarLayoutDescription": "Đây là bản xem trước thanh bên. Dùng các công tắc để chọn mục hiển thị, và kéo tay cầm để đổi thứ tự.",
-    "sidebarLayoutHint": "Mẫu và Truy cập luôn ở dưới cùng. Các mục đã tắt trong Tính năng sẽ ẩn cho đến khi bạn bật tính năng đó.",
+    "sidebarLayoutHint": "Phần thưởng và Mẫu luôn giữ nguyên vị trí. Mục nào đang tắt trong Tính năng sẽ ẩn cho đến khi bạn bật lại.",
     "sidebarMoveItem": "Di chuyển {{name}}",
     "sidebarNoCollaborators": "Không có cộng tác viên",
     "sidebarSectionDescription": "Hiển thị mục {{name}} trên thanh bên.",
@@ -852,7 +868,14 @@
     "telegramAllowedUsersDescription": "Kiểm soát ai có thể nhắn tin cho bot của bạn. Để trống để cho phép tất cả.",
     "telegramRequiredForSummaries": "Cần thiết lập tích hợp Telegram để dùng bản tóm tắt công việc.",
     "templatesDescription": "Bật Mẫu dự án để lưu và dùng lại cấu trúc dự án.",
-    "aiApiKeyPlaceholder": "sk-..."
+    "aiApiKeyPlaceholder": "sk-...",
+    "contentBackground": "Hình nền",
+    "contentBackgroundDescription": "Hiện một bức ảnh phía sau vùng nội dung. Ảnh lấy từ Unsplash và ghi tên tác giả.",
+    "contentBackgroundNone": "Không dùng",
+    "photoBy": "Ảnh của",
+    "photoOn": "trên",
+    "switchToVietnamese": "Chuyển sang tiếng Việt",
+    "switchToEnglish": "Chuyển sang tiếng Anh"
   },
   "productivity": {
     "stalledProjects": "Dự án Đang Tạm Dừng",
@@ -1105,7 +1128,63 @@
     "completeOpenTasks": "Dự án này vẫn còn công việc chưa xong. Đánh dấu chúng là xong luôn, hay để mở? Công việc lặp lại vẫn giữ lịch của chúng trong cả hai trường hợp.",
     "leaveTasksOpen": "Để mở",
     "completeTasksToo": "Đánh dấu xong luôn",
-    "startsOn": "Bắt đầu {{date}}"
+    "startsOn": "Bắt đầu {{date}}",
+    "attachments": "Tệp đính kèm",
+    "overview": "Tổng quan",
+    "people": "Thành viên",
+    "info": "Thông tin dự án",
+    "clickToEdit": "Bấm để sửa",
+    "addDescription": "Thêm mô tả",
+    "changeArea": "Đổi khu vực",
+    "setArea": "Chọn khu vực",
+    "changeGoal": "Đổi mục tiêu",
+    "setGoal": "Chọn mục tiêu",
+    "changePriority": "Đổi mức ưu tiên",
+    "setPriority": "Chọn mức ưu tiên",
+    "changeDue": "Đổi hạn chót",
+    "changeTags": "Đổi thẻ",
+    "addTags": "Thêm thẻ",
+    "changeColor": "Đổi màu",
+    "setColor": "Chọn màu",
+    "moreOptions": "Thêm tuỳ chọn",
+    "pin": "Ghim",
+    "pinned": "Đã ghim",
+    "started": "Bắt đầu",
+    "startedOn": "Bắt đầu {{date}}",
+    "daysToDue_one": "Còn {{count}} ngày đến hạn",
+    "daysToDue_other": "Còn {{count}} ngày đến hạn",
+    "daysOverdue_one": "Trễ {{count}} ngày",
+    "daysOverdue_other": "Trễ {{count}} ngày",
+    "progressSummary": "Tiến độ dự án · xong {{done}}/{{total}} việc",
+    "timeUsed": "Đã dùng {{percent}}% thời gian",
+    "progressHint": "Thanh: số việc đã xong. Vạch: thời gian đã trôi qua từ ngày bắt đầu đến hạn chót.",
+    "openTasks": "Việc đang mở",
+    "overdueTasks": "Quá hạn",
+    "doneThisWeek": "Xong tuần này",
+    "untilDate": "Đến {{date}}",
+    "pastDate": "Đã qua {{date}}",
+    "memberCount_one": "{{count}} thành viên",
+    "memberCount_other": "{{count}} thành viên",
+    "noteCount_one": "{{count}} ghi chú",
+    "noteCount_other": "{{count}} ghi chú",
+    "roleOwner": "Chủ sở hữu",
+    "rolePending": "Đã mời",
+    "roleEdit": "Được sửa",
+    "roleView": "Chỉ xem",
+    "notShared": "Chỉ bạn thấy dự án này.",
+    "addNote": "Thêm ghi chú",
+    "noNotesYet": "Chưa có ghi chú.",
+    "allNotes": "Tất cả ghi chú",
+    "fewerNotes": "Thu gọn",
+    "fileCount_one": "{{count}} tệp",
+    "fileCount_other": "{{count}} tệp",
+    "addFile": "Thêm tệp",
+    "uploading": "Đang tải lên...",
+    "noFilesYet": "Chưa có tệp. Kéo thả tệp vào đây hoặc bấm +.",
+    "allFiles": "Tất cả tệp",
+    "dropToUpload": "Thả để tải lên",
+    "fewerFiles": "Thu gọn",
+    "completedWithTasks_one": "Đã hoàn thành dự án, {{count}} việc được đánh dấu xong"
   },
   "errors": {
     "required": "Trường này là bắt buộc",
@@ -1205,7 +1284,8 @@
     "aboutInbox": "Giới thiệu Hộp thư đến",
     "shortcutTag": "để gắn thẻ",
     "shortcutProject": "để gán vào dự án",
-    "attachments": "Tệp đính kèm"
+    "attachments": "Tệp đính kèm",
+    "removeArea": "Bỏ khu vực"
   },
   "dateFormats": {
     "long": "EEEE, d tháng MMMM, yyyy",
@@ -1401,7 +1481,16 @@
     "noStartDate": "Không có ngày bắt đầu",
     "startDateUpdated": "Đã cập nhật ngày bắt đầu",
     "startDateUpdateError": "Không thể cập nhật ngày bắt đầu",
-    "startAfterDueError": "Ngày bắt đầu không thể sau hạn chót"
+    "startAfterDueError": "Ngày bắt đầu không thể sau hạn chót",
+    "recurringHistory": "Lịch sử",
+    "recurringHistoryFailed": "Không tải được lịch sử.",
+    "recurringHistoryMore": "Xem thêm",
+    "recurringHistorySummary": "{{completed}} lần xong, {{skipped}} lần bỏ qua",
+    "occurrenceCompletedOn": "Xong ngày {{date}}",
+    "occurrenceSkipped": "Đã bỏ qua lần này",
+    "comments": "Bình luận",
+    "skipOccurrence": "Bỏ qua lần này",
+    "skipOccurrenceError": "Không bỏ qua được lần này"
   },
   "projects": {
     "loading": "Đang tải dự án...",
@@ -1425,7 +1514,8 @@
       "systemTagCannotBeDeleted": "Những nhãn hệ thống không thể bị xóa",
       "systemTagCannotBeRenamed": "Những nhãn hệ thống không thể bị đổi tên",
       "somedayHide": "Ẩn",
-      "somedayShow": "Hiện"
+      "somedayShow": "Hiện",
+      "shared": "Được chia sẻ"
     },
     "selectState": "Chọn Trạng Thái",
     "state": "Trạng Thái Dự Án",
@@ -1499,7 +1589,24 @@
       "failedTitle": "Không thể tải chi tiết dự án.",
       "failedHint": "Kiểm tra kết nối và tải lại trang.",
       "backToProjects": "Quay lại Dự án"
-    }
+    },
+    "table": {
+      "name": "Tên",
+      "status": "Trạng thái",
+      "summary": "Tóm tắt",
+      "members": "Thành viên",
+      "due": "Hạn",
+      "progress": "Tiến độ"
+    },
+    "listSettings": {
+      "title": "Cài đặt danh sách dự án",
+      "showSomeday": "Hiện dự án để sau",
+      "showSomedayHint": "Các dự án gắn thẻ #someday.",
+      "showCompleted": "Hiện dự án đã xong",
+      "saveError": "Không lưu được cài đặt dự án"
+    },
+    "reorderError": "Không lưu được thứ tự dự án",
+    "historyDuration_one": "mất {{count}} ngày"
   },
   "projectItem": {
     "edit": "Chỉnh sửa",
@@ -1547,7 +1654,12 @@
     "blankSlateHint": "Khu vực là những phần của cuộc sống mà bạn chăm lo lâu dài, như Công việc, Sức khỏe hoặc Nhà. Đặt dự án và mục tiêu vào đó để xem từng phần ở cùng một nơi.",
     "blankSlateNew": "Tạo khu vực đầu tiên",
     "blankSlateProjects": "Đến dự án",
-    "finishedProjects": "Đã xong ({{count}})"
+    "finishedProjects": "Đã xong ({{count}})",
+    "presetsLabel": "Hầu hết mọi người bắt đầu với",
+    "presetHome": "Nhà cửa",
+    "presetWork": "Công việc",
+    "presetHealth": "Sức khoẻ",
+    "presetFamily": "Gia đình"
   },
   "notes": {
     "loading": "Đang tải ghi chú...",
@@ -1623,6 +1735,11 @@
       "columns": "Cột",
       "showMore": "Xem thêm",
       "resizeColumn": "Đổi độ rộng cột {{column}}. Alt và phím mũi tên để di chuyển cột."
+    },
+    "openInNotes": "Mở trong Ghi chú",
+    "sidebar": {
+      "recent": "Gần đây",
+      "tags": "Thẻ"
     }
   },
   "tags": {
@@ -1758,7 +1875,12 @@
     "medium": "Trung bình",
     "low": "Thấp",
     "time": "Thời gian",
-    "allDay": "Cả ngày"
+    "allDay": "Cả ngày",
+    "manageCalendars": "Lịch",
+    "manageDescription": "Kết nối lịch chỉ đọc và chọn lịch nào hiện ở đây. Egridna không bao giờ sửa chúng.",
+    "hideCalendar": "Ẩn {{name}}",
+    "showCalendar": "Hiện {{name}}",
+    "feedError": "Không tải được: {{names}}"
   },
   "pages": {
     "notFound": {
@@ -1945,7 +2067,32 @@
       "reason": "Lý do (tùy chọn)",
       "overrideSaved": "Đã lưu ngoại lệ",
       "overrideCleared": "Đã gỡ ngoại lệ",
-      "synced": "Đã đồng bộ từ nhà cung cấp thanh toán"
+      "synced": "Đã đồng bộ từ nhà cung cấp thanh toán",
+      "onTrial": "Đang dùng thử",
+      "trialsOnly": "Chỉ tài khoản dùng thử",
+      "trial": "Dùng thử",
+      "trialDaysLeft_one": "Còn {{count}} ngày",
+      "trialDaysLeft_other": "Còn {{count}} ngày",
+      "trialEnded": "Hết hạn dùng thử",
+      "readOnlyUntil": "Chỉ đọc, sẽ xoá ngày {{date}}",
+      "allAccounts": "Tất cả tài khoản",
+      "subscriptions": {
+        "title": "Khách hàng trả phí",
+        "summary": "{{count}} người trả phí",
+        "perMonth": "{{amount}} mỗi tháng",
+        "perYear": "{{amount}} mỗi năm",
+        "showEnded": "Hiện gói đã huỷ ({{count}})",
+        "refresh": "Làm mới",
+        "customer": "Khách hàng",
+        "billing": "Chu kỳ",
+        "price": "Giá",
+        "since": "Từ",
+        "nextBill": "Lần thu tiếp",
+        "monthly": "Hằng tháng",
+        "yearly": "Hằng năm",
+        "endsOn": "Kết thúc {{date}}",
+        "empty": "Chưa có khách trả phí"
+      }
     },
     "dashboard": {
       "title": "Quản trị viên",
@@ -1965,7 +2112,12 @@
       "email": "Email",
       "source": "Nguồn",
       "joined": "Đã tham gia",
-      "waitlistAll": "Xem tất cả"
+      "waitlistAll": "Xem tất cả",
+      "emptyAccounts": "Chưa tạo gì",
+      "emptyAccountsHint": "{{pct}} người dùng chưa từng tạo gì",
+      "tasks": "Việc",
+      "payingShare": "{{pct}} người dùng",
+      "gated": "bị khoá"
     },
     "waitlist": {
       "title": "Danh sách chờ",
@@ -2015,7 +2167,7 @@
       "failedToLoadList": "Không thể tải các nhóm",
       "failedToRemoveMember": "Không thể xóa thành viên",
       "failedToSave": "Không thể lưu nhóm",
-      "intro": "Nhóm cho phép chia sẻ một dự án, lĩnh vực, mục tiêu, ghi chú hoặc nhiệm vụ với nhiều người dùng cùng lúc. Thành viên được mời vào mọi thứ được chia sẻ với nhóm.",
+      "intro": "Nhóm cho phép chia sẻ một dự án, khu vực, mục tiêu, ghi chú hoặc nhiệm vụ với nhiều người dùng cùng lúc. Thành viên được mời vào mọi thứ được chia sẻ với nhóm.",
       "loading": "Đang tải nhóm...",
       "manageMembers": "Quản lý thành viên",
       "memberAdded": "Đã thêm {{name}} vào nhóm",
@@ -2067,12 +2219,12 @@
       "capabilities": {
         "createPeople": "Thêm người",
         "inviteMembers": "Mời thành viên",
-        "createProjects": "Tạo dự án, lĩnh vực và mục tiêu"
+        "createProjects": "Tạo dự án, khu vực và mục tiêu"
       },
       "capabilityHints": {
         "createPeople": "Thêm liên hệ và thành viên vào danh sách người",
         "inviteMembers": "Tạo tài khoản, gửi lời mời hoặc đăng ký người",
-        "createProjects": "Bắt đầu dự án, lĩnh vực và mục tiêu mới"
+        "createProjects": "Bắt đầu dự án, khu vực và mục tiêu mới"
       },
       "permissionsFromRole": "Những gì vai trò này cho phép."
     },
@@ -2105,7 +2257,186 @@
     "mfaResetConfirm": "Tắt xác minh hai bước cho {{email}}? Chỉ làm vậy khi bạn chắc chắn đó đúng là họ. Họ sẽ bị đăng xuất ở mọi nơi và nhận được email thông báo.",
     "mfaResetAction": "Đặt lại",
     "mfaResetDone": "Đã đặt lại xác minh hai bước. Họ có thể đăng nhập bằng mật khẩu.",
-    "mfaResetFailed": "Không thể đặt lại 2FA"
+    "mfaResetFailed": "Không thể đặt lại 2FA",
+    "verified": "Đã xác minh",
+    "verifiedYes": "Đã xác minh",
+    "verifiedNo": "Chưa xác minh",
+    "feedback": {
+      "title": "Góp ý",
+      "open": "Đang mở ({{count}})",
+      "resolved": "Đã xử lý",
+      "all": "Tất cả",
+      "emptyOpen": "Không còn góp ý nào cần xử lý.",
+      "empty": "Chưa có góp ý.",
+      "markResolved": "Đánh dấu đã xử lý",
+      "reopen": "Mở lại",
+      "updateFailed": "Không cập nhật được",
+      "deleted": "Đã xoá góp ý",
+      "deleteFailed": "Không xoá được",
+      "deleteTitle": "Xoá góp ý",
+      "confirmDelete": "Xoá góp ý này? Không thể hoàn tác.",
+      "statusOpen": "Đang mở",
+      "statusResolved": "Đã xử lý"
+    },
+    "userStatus": {
+      "title": "Người dùng",
+      "user": "Người dùng",
+      "signedUp": "Đăng ký",
+      "verified": "Đã xác minh",
+      "status": "Trạng thái",
+      "daysLeft": "Số ngày dùng thử còn lại",
+      "paid": "Trả phí",
+      "trial": "Dùng thử",
+      "subscribed": "Đã đăng ký gói",
+      "pastDue": "Quá hạn thanh toán",
+      "comped": "Được tặng",
+      "admin": "Quản trị",
+      "member": "Thành viên",
+      "trialEnded": "Hết hạn dùng thử",
+      "free": "Chưa có gói",
+      "addedBy": "Được thêm bởi {{email}}",
+      "signedUpWith": "Qua {{provider}}",
+      "signedUpWithEmail": "Qua email",
+      "deletedOn": "Đã xoá ngày {{date}}",
+      "paidByOwner": "Có, do chủ trả",
+      "paidYes": "Có",
+      "paidBefore": "Hiện không, từng trả",
+      "paidNo": "Không",
+      "items": "Mục",
+      "itemsCreated_one": "{{count}} mục",
+      "itemsCreated_other": "{{count}} mục",
+      "lastCreated": "Lần cuối {{date}}",
+      "nothingCreated": "Chưa có gì",
+      "emails": "Email",
+      "emailsSent_one": "Đã gửi {{count}}",
+      "emailsSent_other": "Đã gửi {{count}}",
+      "emailsNone": "Chưa gửi",
+      "kinds": {
+        "tasks": "Việc",
+        "habits": "Thói quen",
+        "projects": "Dự án",
+        "notes": "Ghi chú",
+        "areas": "Khu vực",
+        "goals": "Mục tiêu",
+        "tags": "Thẻ",
+        "people": "Mọi người",
+        "views": "Bộ lọc",
+        "inbox": "Hộp thư đến"
+      }
+    },
+    "userEmails": {
+      "title": "Email",
+      "language": "Ngôn ngữ: {{language}}",
+      "to": "Đến",
+      "subject": "Tiêu đề",
+      "confirmTitle": "Gửi \"{{name}}\"?",
+      "sendNow": "Gửi email",
+      "sending": "Đang gửi...",
+      "send": "Gửi",
+      "sendAgain": "Gửi lại",
+      "sentOn": "Đã gửi {{date}}",
+      "sentBeforeLog": "Đã gửi (trước khi có nhật ký)",
+      "sentOnBeforeLog": "Đã gửi {{date}} (trước khi có nhật ký)",
+      "failed": "Thất bại",
+      "sent": "Đã gửi",
+      "notSent": "Chưa gửi",
+      "history": "Lịch sử",
+      "noHistory": "Chưa có gì.",
+      "sentBy": "bởi {{email}}",
+      "automatic": "tự động",
+      "sentNotice": "Đã gửi {{name}} đến {{to}}.",
+      "failedNotice": "Chưa gửi: {{error}}",
+      "linkNote": "Đường link được tạo lúc gửi, nên email thật sẽ có link dùng được ở chỗ này.",
+      "names": {
+        "verification": "Xác minh email",
+        "verificationReminder": "Nhắc xác minh",
+        "memberInvite": "Mời thành viên",
+        "passwordReset": "Đặt lại mật khẩu",
+        "trialReminder": "Sắp hết hạn dùng thử",
+        "emptyAccount": "Tài khoản còn trống",
+        "comeBack": "Mời quay lại sau thời gian vắng",
+        "deletionWarning": "Tài khoản sắp bị xoá"
+      }
+    },
+    "userFilter": {
+      "filter": "Lọc",
+      "clear": "Xoá bộ lọc",
+      "showing": "{{shown}}/{{total}}",
+      "empty": "Không có người dùng nào khớp bộ lọc.",
+      "source": "Cách tham gia",
+      "signedUp": "Tự đăng ký",
+      "member": "Được thêm làm thành viên",
+      "invited": "Đang chờ nhận lời mời",
+      "verification": "Email",
+      "verified": "Đã xác minh",
+      "unverified": "Chưa xác minh",
+      "activity": "Hoạt động",
+      "created": "Đã tạo nội dung",
+      "nothingCreated": "Chưa tạo gì",
+      "plan": "Gói",
+      "trial": "Đang dùng thử",
+      "trialEnded": "Hết hạn dùng thử",
+      "paid": "Đang trả phí",
+      "paidBefore": "Từng trả phí",
+      "neverPaid": "Chưa từng trả phí"
+    },
+    "trends": {
+      "title": "7 ngày qua",
+      "signups": "lượt đăng ký",
+      "vsLastWeek": "{{diff}} so với tuần trước",
+      "chartLabel": "Lượt đăng ký mỗi ngày",
+      "barTitle": "{{date}}: {{n}} lượt đăng ký ({{prev}} tuần trước)",
+      "active": "Người dùng hoạt động",
+      "activeHint": "đã tạo nội dung tuần này",
+      "waitlist": "Lượt vào danh sách chờ",
+      "trialsStarted": "Lượt bắt đầu dùng thử",
+      "trialsEnding": "Hết hạn dùng thử trong 7 ngày",
+      "churn": "Huỷ gói · thanh toán lỗi",
+      "firstPlan": "Đã lên kế hoạch ngày đầu",
+      "firstPlanHint": "{{n}}/{{total}} người mới lên kế hoạch từ 3 việc",
+      "threeDays": "Lên kế hoạch đều đặn",
+      "threeDaysHint": "{{n}}/{{total}} người đăng ký tuần trước lên kế hoạch 3 ngày",
+      "tasksCreated": "Việc đã tạo",
+      "tasksCompleted": "Việc đã xong",
+      "verified": "Đã xác minh email",
+      "newUsers": "Người dùng mới",
+      "usage": "Mức sử dụng",
+      "createdSomething": "Đã tạo nội dung",
+      "ofNewUsers": "{{n}}/{{total}} người dùng mới",
+      "trialsAndChurn": "Dùng thử và rời bỏ"
+    },
+    "visits": {
+      "title": "Lượt truy cập, 7 ngày qua",
+      "visitors": "khách",
+      "chartLabel": "Khách mỗi ngày",
+      "barTitle": "{{date}}: {{n}} khách ({{prev}} tuần trước)",
+      "views": "Lượt xem trang",
+      "blog": "Người đọc blog",
+      "appOpens": "Lượt mở app",
+      "appUsers": "Người dùng app",
+      "appUsersHint": "{{day}} hôm nay · {{month}} trong 30 ngày",
+      "topPages": "Trang xem nhiều",
+      "noPages": "Chưa có lượt xem",
+      "topReferrers": "Nguồn truy cập nhiều",
+      "noReferrers": "Chưa có nguồn truy cập"
+    },
+    "funnel": {
+      "title": "Phễu dùng thử, {{days}} ngày qua",
+      "titleNoTrial": "Phễu đăng ký, {{days}} ngày qua",
+      "overall": "Từ đầu đến cuối: {{pct}}",
+      "vsBefore": "{{diff}} điểm so với {{days}} ngày trước đó",
+      "visitors": "Khách truy cập",
+      "visitorsHint": "trang giới thiệu và blog, đếm theo ngày",
+      "trialSignups": "Đăng ký dùng thử",
+      "signups": "Đăng ký",
+      "signupsHint": "tự tạo tài khoản, không tính thành viên được thêm",
+      "activated": "Đã kích hoạt",
+      "activatedHint": "từ {{n}} việc hoặc đã dùng trình lập kế hoạch",
+      "paid": "Trả phí",
+      "paidHint": "đã kích hoạt và từng có gói trả phí",
+      "maturity": "Người mới đăng ký có thể vẫn đang dùng thử, nên bước trả phí sẽ thấp hơn các bước khác.",
+      "paidWithoutActivating": "Thêm {{n}} người trả phí mà chưa kích hoạt."
+    }
   },
   "shares": {
     "shareProject": "Chia sẻ dự án",
@@ -2149,12 +2480,18 @@
     "leave": {
       "action": "Rời khỏi",
       "projectTitle": "Rời khỏi dự án",
-      "areaTitle": "Rời khỏi lĩnh vực",
+      "areaTitle": "Rời khỏi khu vực",
       "projectMessage": "Bạn sẽ không còn thấy \"{{name}}\" hay các công việc của nó, và các công việc đang mở của bạn ở đó sẽ không còn được giao cho bạn. Người đã chia sẻ sẽ được thông báo.",
       "areaMessage": "Bạn sẽ không còn thấy \"{{name}}\" hay các dự án được chia sẻ cùng nó, và các công việc đang mở của bạn ở đó sẽ không còn được giao cho bạn. Người đã chia sẻ sẽ được thông báo.",
       "left": "Bạn đã rời khỏi \"{{name}}\"",
       "failed": "Không thể rời khỏi. Vui lòng thử lại."
-    }
+    },
+    "shareWith": "Chia sẻ với",
+    "selectPerson": "Chọn một người",
+    "selectPersonError": "Hãy chọn một người",
+    "alreadyHasAccess": "đã có quyền truy cập",
+    "someoneElseByEmail": "Người khác, qua email",
+    "you": "bạn"
   },
   "views": {
     "title": "Chế độ xem thông minh",
@@ -2320,7 +2657,8 @@
       "dueProjects": "Dự Án Đến Hạn",
       "overdueProjects": "Dự Án Quá Hạn",
       "taskAssigned": "Nhiệm vụ đã được giao",
-      "habitReminders": "Nhắc nhở thói quen"
+      "habitReminders": "Nhắc nhở thói quen",
+      "comments": "Bình luận và nhắc tên"
     },
     "descriptions": {
       "dueTasks": "Công việc đến hạn trong vòng 24 giờ",
@@ -2329,7 +2667,8 @@
       "dueProjects": "Dự án đến hạn trong vòng 24 giờ",
       "overdueProjects": "Dự án đã qua hạn",
       "taskAssigned": "Một nhiệm vụ đã được giao cho bạn bởi người khác",
-      "habitReminders": "Vào giờ nhắc đặt cho thói quen, khi thói quen đó vẫn còn mở"
+      "habitReminders": "Vào giờ nhắc đặt cho thói quen, khi thói quen đó vẫn còn mở",
+      "comments": "Trả lời, bình luận trong việc của bạn và lượt @nhắc tên"
     },
     "telegram": {
       "notConfigured": {
@@ -2341,7 +2680,12 @@
       "title": "Thông Báo Kiểm Tra",
       "description": "Gửi một thông báo thử nghiệm để xem nó xuất hiện trong ứng dụng và trên các kênh đã bật (Telegram, v.v.)",
       "send": "Gửi Thử",
-      "sending": "Đang gửi..."
+      "sending": "Đang gửi...",
+      "rowLabel": "Gửi thông báo thử",
+      "button": "Thử",
+      "sendVia": "Gửi thử qua {{channel}}",
+      "sent": "Đã gửi thử qua {{channel}}.",
+      "failed": "Không gửi thử được."
     },
     "info": {
       "title": "Lưu ý:",
@@ -2406,6 +2750,17 @@
       "history": "Lịch sử",
       "confirmDelete": "Xóa nó?",
       "delete": "Xóa"
+    },
+    "push": {
+      "title": "Thông báo đẩy trên thiết bị này",
+      "prompt": "Nhận thông báo trên thiết bị này kể cả khi đã đóng Egridna.",
+      "subscribed": "Thiết bị này đang nhận thông báo đẩy. Chọn loại thông báo ở cột Đẩy bên dưới.",
+      "needsInstall": "Để nhận thông báo trên iPhone hoặc iPad, hãy thêm Egridna vào Màn hình chính trước: bấm Chia sẻ, chọn Thêm vào MH chính, rồi mở app từ đó.",
+      "unsupported": "Trình duyệt này không hỗ trợ thông báo đẩy.",
+      "denied": "Egridna đang bị chặn thông báo. Hãy cho phép trong cài đặt trình duyệt hoặc hệ thống rồi quay lại đây.",
+      "enable": "Bật",
+      "disable": "Tắt",
+      "failed": "Có lỗi xảy ra. Vui lòng thử lại."
     }
   },
   "projectStatus": {
@@ -2552,7 +2907,11 @@
     "perDay": "mỗi ngày",
     "weekdays": "Ngày thường",
     "weekends": "Cuối tuần",
-    "quitTarget": "Tránh"
+    "quitTarget": "Tránh",
+    "presetsLabel": "Hoặc bắt đầu với",
+    "presetWalk": "Đi bộ buổi sáng",
+    "presetRead": "Đọc sách 20 phút",
+    "presetReview": "Xem lại tuần"
   },
   "aiAssistant": {
     "title": "Trợ Lý AI",
@@ -2621,7 +2980,8 @@
     "bestWeek": "tốt nhất ({{week}})",
     "areaBalance30": "Cân bằng khu vực, 30 ngày qua",
     "completionRateLegend": "% = tỷ lệ hoàn thành",
-    "itemsToProcess_one": "{{count}} mục cần xử lý"
+    "itemsToProcess_one": "{{count}} mục cần xử lý",
+    "overview": "Tổng quan"
   },
   "billing": {
     "title": "Gói & Thanh toán",
@@ -2724,13 +3084,18 @@
     "backToApp": "Quay lại Egridna",
     "trialBanner": "Dùng thử miễn phí, số ngày còn lại: {{count}}",
     "trialLock": {
-      "webhooks": "Webhook không có trong bản dùng thử miễn phí. Hãy đăng ký để gửi sự kiện đến các dịch vụ của riêng bạn."
+      "webhooks": "Webhook không có trong bản dùng thử miễn phí. Hãy đăng ký để gửi sự kiện đến các dịch vụ của riêng bạn.",
+      "ai": "Trợ lý AI không có trong bản dùng thử. Đăng ký gói để bật.",
+      "publicNotes": "Link ghi chú công khai không có trong bản dùng thử. Đăng ký gói để chia sẻ ghi chú với mọi người.",
+      "members": "Thêm thành viên không có trong bản dùng thử. Đăng ký gói để thêm người nhà hoặc đồng đội."
     },
     "lockedWebhooks": "Webhook thuộc gói trả phí.",
     "whoFor": "Dành cho ai?",
     "justMe": "Chỉ mình tôi (Pro)",
     "teamOf": "Nhóm tối đa {{seats}} người",
-    "perSeat": "{{price}} mỗi người mỗi tháng, {{seats}} chỗ tính cả bạn"
+    "perSeat": "{{price}} mỗi người mỗi tháng, {{seats}} chỗ tính cả bạn",
+    "trialBanner_one": "Bạn đang dùng thử miễn phí, còn {{count}} ngày",
+    "trialBanner_other": "Bạn đang dùng thử miễn phí, còn {{count}} ngày"
   },
   "demo": {
     "opening": "Đang mở bản demo...",
@@ -2751,7 +3116,9 @@
     "nothing": "Hiện tại không có gì",
     "empty": "Không có gì được chia sẻ hiện tại. Chia sẻ một khu vực, dự án hoặc mục tiêu, hoặc giao cho ai đó một công việc, để thấy nó ở đây.",
     "sortableColumn": "cột có thể sắp xếp",
-    "reorderFailed": "Không thể lưu thứ tự cột."
+    "reorderFailed": "Không thể lưu thứ tự cột.",
+    "dropHere": "Thả để giao việc",
+    "reassignFailed": "Không giao được việc này."
   },
   "people": {
     "addMember": "Thêm thành viên",
@@ -2945,7 +3312,9 @@
       "gapFit": "Rảnh {{gap}} lúc {{time}}, vừa cho {{name}} ({{duration}})",
       "place": "Xếp vào",
       "noBreak": "Không nghỉ từ {{start}} đến {{end}}",
-      "next": "Mẹo tiếp theo"
+      "next": "Mẹo tiếp theo",
+      "missed_one": "{{count}} khung giờ đã lên kế hoạch đã trôi qua",
+      "missed_other": "{{count}} khung giờ đã lên kế hoạch đã trôi qua"
     },
     "more": "Tùy chọn khác",
     "switchToList": "Chuyển sang danh sách",
@@ -2959,11 +3328,20 @@
       "overdue": "{{count}} quá hạn",
       "due_today": "{{count}} đến hạn hôm nay",
       "in_progress": "{{count}} đang làm",
-      "suggested": "{{count}} gợi ý"
+      "suggested": "{{count}} gợi ý",
+      "tagged_today": "{{count}} việc gắn #today"
     },
     "durationMinutes": "{{minutes}} phút",
     "durationHours": "{{hours}} giờ",
-    "durationHoursMinutes": "{{hours}} giờ {{minutes}} phút"
+    "durationHoursMinutes": "{{hours}} giờ {{minutes}} phút",
+    "addTask": "Thêm việc",
+    "taggedToday": "Gắn thẻ #today",
+    "doneForToday": "Xong cho hôm nay",
+    "nextOccurrence": "Lần tới: {{date}}",
+    "movedOffPlan": "'{{name}}' không còn đến hạn hôm nay nên đã rời khỏi kế hoạch hôm nay.",
+    "refreshCalendar": "Làm mới lịch",
+    "refreshCalendarError": "Không làm mới được lịch.",
+    "refreshingCalendar": "Đang làm mới lịch…"
   },
   "capture": {
     "add": "Thêm",
@@ -2993,7 +3371,7 @@
     "saveError": "Không thể lưu. Văn bản của bạn vẫn còn ở đây.",
     "hintTouchSave": "Return để lưu.",
     "hintTouchNewline": "Return để xuống dòng.",
-    "hintSlash": "Gõ / để thêm dự án, lĩnh vực, ngày hoặc thẻ.",
+    "hintSlash": "Gõ / để thêm dự án, khu vực, ngày hoặc thẻ.",
     "hintSave": "Enter để lưu. Shift+Enter để xuống dòng.",
     "hintNewline": "Enter để xuống dòng. Ctrl+Enter để lưu.",
     "nounInbox": "mục Hộp thư đến",
@@ -3029,7 +3407,10 @@
       "oneItemPerLineHelp": "Tắt: mọi thứ bạn gõ trở thành một mục, dòng đầu là tiêu đề và các dòng còn lại là ghi chú. Bật: mỗi dòng trở thành một mục riêng.",
       "save": "Lưu",
       "title": "Thêm mục"
-    }
+    },
+    "addTitle": "Thêm vào Hộp thư đến, Việc, Ghi chú hoặc Dự án",
+    "close": "Đóng",
+    "filesAttached_one": "Đã đính kèm {{count}} tệp."
   },
   "area": {
     "loadError": "Không thể tải khu vực"
@@ -3133,7 +3514,17 @@
     "confirmDeleteMessage": "Xóa \"{{name}}\"? Các dự án đã tạo từ mẫu này không bị ảnh hưởng."
   },
   "publicNote": {
-    "linkedNoteNotShared": "Ghi chú này không được chia sẻ công khai."
+    "linkedNoteNotShared": "Ghi chú này không được chia sẻ công khai.",
+    "toggleTheme": "Bật/tắt chế độ tối",
+    "openApp": "Mở Egridna",
+    "updated": "Cập nhật lần cuối {{date}}",
+    "unavailableTitle": "Ghi chú này không có sẵn",
+    "unavailableBody": "Link có thể sai, hoặc chủ ghi chú đã ngừng chia sẻ. Hãy xin họ link mới.",
+    "failedTitle": "Không tải được ghi chú này",
+    "failedBody": "Có lỗi từ phía chúng tôi. Thử lại sau giây lát.",
+    "ctaTitle": "Bạn muốn chia sẻ ghi chú của mình?",
+    "ctaBody": "Viết ghi chú, sắp xếp cùng việc và dự án, và chia sẻ bất kỳ ghi chú nào bằng một đường link.",
+    "ctaButton": "Đăng ký ngay"
   },
   "blog": {
     "nav": "Blog",
@@ -3162,8 +3553,8 @@
     "chip": "Tập trung",
     "title": "Tập trung vào",
     "activeTitle": "Tập trung: {{label}}",
-    "area": "Lĩnh vực",
-    "anyArea": "Mọi lĩnh vực",
+    "area": "Khu vực",
+    "anyArea": "Mọi khu vực",
     "project": "Dự án",
     "anyProject": "Mọi dự án",
     "tags": "Thẻ",
@@ -3464,7 +3855,8 @@
     "reverifyPassword": "Nhập mật khẩu để tiếp tục.",
     "adminRequiredTitle": "Hãy bật xác minh hai bước trước",
     "adminRequiredBody": "Tài khoản này xem được mọi khách hàng, nên bảng quản trị chỉ mở khi xác minh hai bước đã bật.",
-    "adminRequiredAction": "Thiết lập"
+    "adminRequiredAction": "Thiết lập",
+    "codesLeft_one": "Còn {{count}} mã khôi phục."
   },
   "roadmap": {
     "title": "Lộ trình",
@@ -3525,5 +3917,98 @@
     "level": "Cấp {{level}}",
     "levelProgress": "Tiến độ lên cấp tiếp theo",
     "streaks": "Chuỗi ngày"
+  },
+  "comments": {
+    "count": "{{count}} bình luận",
+    "loading": "Đang tải bình luận...",
+    "failedToLoad": "Không tải được bình luận",
+    "empty": "Chưa có bình luận",
+    "placeholder": "Viết bình luận... gõ @ để nhắc tên ai đó",
+    "replyPlaceholder": "Viết trả lời...",
+    "submit": "Bình luận",
+    "reply": "Trả lời",
+    "unknownAuthor": "Không rõ",
+    "delete": "Xoá bình luận",
+    "deleteConfirmTitle": "Xoá bình luận",
+    "deleteConfirmMessage": "Bạn chắc chắn muốn xoá bình luận này? Không thể hoàn tác.",
+    "deletedPlaceholder": "Bình luận đã bị xoá",
+    "failedToPost": "Không gửi được bình luận",
+    "failedToDelete": "Không xoá được bình luận",
+    "like": "Thích",
+    "dislike": "Không thích",
+    "failedToReact": "Không cập nhật được cảm xúc",
+    "uploadingImage": "Đang tải ảnh lên...",
+    "imageUploadFailed": "Không tải được ảnh lên"
+  },
+  "sortable": {
+    "move": "Di chuyển",
+    "project": "dự án có thể kéo thả",
+    "task": "việc có thể kéo thả"
+  },
+  "groupPage": {
+    "title": "Nhóm",
+    "subtitle": "Mỗi thành viên đang làm gì",
+    "empty": "Chưa có việc nào giao cho nhóm này. Giao việc cho một thành viên để thấy ở đây.",
+    "yourGroups": "Nhóm của bạn"
+  },
+  "relations": {
+    "title": "Liên kết",
+    "add": "Thêm liên kết",
+    "remove": "Bỏ liên kết",
+    "searchPlaceholder": "Tìm một việc...",
+    "addFailed": "Không thêm được liên kết.",
+    "removeFailed": "Không bỏ được liên kết.",
+    "blocked": "Bị chặn",
+    "blockedTooltip": "Bị chặn bởi {{count}} việc chưa xong",
+    "completeBlockedTitle": "Việc đang bị chặn",
+    "completeBlockedMessage": "Việc này đang bị chặn bởi {{count}} việc chưa xong. Vẫn đánh dấu xong?",
+    "completeAnyway": "Vẫn đánh dấu xong",
+    "types": {
+      "blocks": "Chặn",
+      "blocked_by": "Bị chặn bởi",
+      "related_to": "Liên quan đến",
+      "duplicates": "Trùng với",
+      "duplicated_by": "Bị trùng bởi"
+    }
+  },
+  "attachments": {
+    "limitReached": "Tối đa 20 tệp đính kèm",
+    "addTitle": "Thêm tiêu đề",
+    "title": "Tiêu đề",
+    "download": "Tải xuống",
+    "noPreview": "Không xem trước được loại tệp này.",
+    "previous": "Tệp trước",
+    "next": "Tệp sau",
+    "renameError": "Không lưu được tiêu đề",
+    "confirmDelete": "Xoá tệp?"
+  },
+  "feedback": {
+    "title": "Gửi góp ý",
+    "subtitle": "Gặp lỗi hay có ý tưởng? Hãy cho chúng tôi biết.",
+    "placeholder": "Chuyện gì đã xảy ra, hoặc điều gì sẽ làm Egridna tốt hơn?",
+    "contextNote": "Trang bạn đang mở và phiên bản app được gửi kèm tin nhắn.",
+    "send": "Gửi",
+    "sending": "Đang gửi...",
+    "sent": "Cảm ơn bạn! Đã gửi góp ý.",
+    "failed": "Không gửi được góp ý"
+  },
+  "onboarding": {
+    "starter": {
+      "kicker": "Chào mừng đến với Egridna",
+      "welcomeTitle": "Xem nhanh trong một phút bạn có thể làm gì với Egridna",
+      "videoTitle": "Một phút làm quen với Egridna",
+      "letsStart": "Xem xong rồi, bắt đầu thôi",
+      "settingUp": "Đang chuẩn bị..."
+    }
+  },
+  "oauthConsent": {
+    "title": "{{app}} muốn dùng Egridna của bạn",
+    "returnsTo": "Bạn sẽ được đưa về {{host}}",
+    "access": "Ứng dụng sẽ đọc và sửa được việc, dự án, ghi chú, khu vực, thói quen và hộp thư đến của bạn qua MCP, với tư cách là bạn.",
+    "revoke": "Bạn có thể ngắt kết nối bất cứ lúc nào trong Hồ sơ, mục MCP.",
+    "allow": "Cho phép",
+    "deny": "Huỷ",
+    "unknownApp": "Một ứng dụng",
+    "expired": "Link này đã hết hạn hoặc đã được dùng. Hãy bắt đầu lại từ ứng dụng bạn đang kết nối."
   }
 }
