@@ -131,6 +131,7 @@ jest.mock('../TaskDetails/', () => ({
     TaskStartDateCard: () => null,
     TaskDeferUntilCard: () => null,
     TaskEstimateCard: () => null,
+    TaskCoinsCard: () => null,
     TaskAttachmentsCard: () => null,
     TaskAreaCard: () => null,
     TaskAssignedToCard: () => null,

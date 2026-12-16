@@ -48,6 +48,8 @@ export interface Task {
     defer_until?: string;
     reminder_at?: string;
     estimated_minutes?: number | null;
+    // Egridna: coins earned on completion; null means the default by priority
+    reward_coins?: number | null;
     note?: string;
     tags?: Tag[];
     project_id?: number;

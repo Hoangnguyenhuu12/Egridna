@@ -44,7 +44,10 @@ describe('Egridna coins and rewards', () => {
     });
 
     it('credits a finished task once and takes it back when reopened', async () => {
-        const task = await createTask({ name: 'Viết báo cáo', priority: 'high' });
+        const task = await createTask({
+            name: 'Viết báo cáo',
+            priority: 'high',
+        });
         expect(await balance()).toBe(0);
 
         await setStatus(task.uid, 'done');
@@ -87,9 +90,7 @@ describe('Egridna coins and rewards', () => {
     });
 
     it('credits each habit check-in and reverses a deleted one', async () => {
-        const res = await agent
-            .post('/api/habits')
-            .send({ name: 'Tập piano' });
+        const res = await agent.post('/api/habits').send({ name: 'Tập piano' });
         expect(res.status).toBe(201);
         const habit = res.body.habit;
         // Habits are created at low priority, worth 5 coins a check-in.

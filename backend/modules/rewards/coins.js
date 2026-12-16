@@ -111,46 +111,42 @@ async function syncTaskCompletion(task, options = {}) {
 async function onCheckInCreated(completion, options = {}) {
     if (!completion || completion.skipped) return null;
 
-    return safely(
-        options,
-        `check-in ${completion.id}`,
-        async (transaction) => {
-            const task = await Task.findByPk(completion.task_id, {
-                attributes: [
-                    'id',
-                    'user_id',
-                    'name',
-                    'priority',
-                    'reward_coins',
-                    'habit_mode',
-                    'habit_polarity',
-                ],
-                transaction,
-            });
-            // A check-in on a quit habit records a slip, which earns nothing.
-            if (!task || task.habit_polarity === 'quit') return null;
+    return safely(options, `check-in ${completion.id}`, async (transaction) => {
+        const task = await Task.findByPk(completion.task_id, {
+            attributes: [
+                'id',
+                'user_id',
+                'name',
+                'priority',
+                'reward_coins',
+                'habit_mode',
+                'habit_polarity',
+            ],
+            transaction,
+        });
+        // A check-in on a quit habit records a slip, which earns nothing.
+        if (!task || task.habit_polarity === 'quit') return null;
 
-            const already = await netFor(
-                { completion_id: completion.id },
-                transaction
-            );
-            if (already !== 0) return null;
+        const already = await netFor(
+            { completion_id: completion.id },
+            transaction
+        );
+        if (already !== 0) return null;
 
-            const amount = coinsForTask(task);
-            if (amount === 0) return null;
-            return CoinTransaction.create(
-                {
-                    user_id: task.user_id,
-                    task_id: task.id,
-                    completion_id: completion.id,
-                    kind: KIND.CHECKIN,
-                    amount,
-                    label: task.name,
-                },
-                { transaction }
-            );
-        }
-    );
+        const amount = coinsForTask(task);
+        if (amount === 0) return null;
+        return CoinTransaction.create(
+            {
+                user_id: task.user_id,
+                task_id: task.id,
+                completion_id: completion.id,
+                kind: KIND.CHECKIN,
+                amount,
+                label: task.name,
+            },
+            { transaction }
+        );
+    });
 }
 
 async function onCheckInDestroyed(completion, options = {}) {

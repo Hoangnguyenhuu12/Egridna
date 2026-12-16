@@ -3928,5 +3928,39 @@
     "deny": "Cancel",
     "unknownApp": "An app",
     "expired": "This link has expired or was already used. Start again from the app you are connecting."
+  },
+  "rewards": {
+    "title": "Rewards",
+    "new": "New reward",
+    "coinsTitle": "Your coins",
+    "coinsLabel": "{{count}} coins",
+    "balance": "Coins",
+    "earnedToday": "Earned today",
+    "spentToday": "Spent today",
+    "howToEarn": "Finishing a task earns {{low}} coins for low priority, {{medium}} for medium and {{high}} for high. You can set a different amount on any task.",
+    "redeemed": "Enjoy it: {{name}}",
+    "confirmDelete": "Remove \"{{name}}\"?",
+    "icon": "Icon",
+    "name": "Name",
+    "namePlaceholder": "Bubble tea, a movie, sleeping in...",
+    "cost": "Cost",
+    "description": "Note",
+    "descriptionPlaceholder": "Note (optional)",
+    "empty": "Add something you would enjoy, give it a price in coins, and buy it once you have earned it.",
+    "needMore": "You need {{count}} more coins",
+    "redeem": "Buy",
+    "history": "History",
+    "noHistory": "Finish a task to earn your first coins.",
+    "taskCoins": "Coins",
+    "taskCoinsHint": "Earned when you finish it. Leave empty for the default by priority.",
+    "taskCoinsError": "Failed to update the coins",
+    "kind": {
+      "task_done": "Task finished",
+      "task_undone": "Task reopened",
+      "checkin": "Check-in",
+      "checkin_undone": "Check-in removed",
+      "reward_redeemed": "Reward",
+      "adjustment": "Adjustment"
+    }
   }
 }

@@ -16,6 +16,7 @@ import UniversalSearch from './UniversalSearch/UniversalSearch';
 import SidebarPanelIcon from './Sidebar/SidebarPanelIcon';
 import NotificationsDropdown from './Notifications/NotificationsDropdown';
 import FocusChip from './Focus/FocusChip';
+import CoinBadge from './Rewards/CoinBadge';
 import { getApiPath, getAssetPath } from '../config/paths';
 import { getFeatureFlags, FeatureFlags } from '../utils/featureFlags';
 import PlanBadge from './Billing/PlanBadge';
@@ -265,6 +266,7 @@ const Navbar: React.FC<NavbarProps> = ({
                         <BoltIcon className="h-4 w-4 text-white" />
                         <InboxIcon className="hidden md:inline-block ml-1.5 h-4 w-4 text-blue-200" />
                     </button>
+                    <CoinBadge />
                     {pomodoroEnabled && <PomodoroTimer />}
 
                     <NotificationsDropdown isDarkMode={isDarkMode} />

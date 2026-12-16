@@ -139,7 +139,11 @@ CoinTransaction.belongsTo(Task, {
     as: 'Task',
     onDelete: 'SET NULL',
 });
-User.hasMany(Reward, { foreignKey: 'user_id', as: 'Rewards', onDelete: 'CASCADE' });
+User.hasMany(Reward, {
+    foreignKey: 'user_id',
+    as: 'Rewards',
+    onDelete: 'CASCADE',
+});
 Reward.belongsTo(User, { foreignKey: 'user_id' });
 CoinTransaction.belongsTo(Reward, {
     foreignKey: 'reward_id',

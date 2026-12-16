@@ -293,3 +293,16 @@ html.sidebar-resizing * {
     transition: none;
   }
 }
+
+/* Egridna: the "+N coins" burst on the coin badge */
+@keyframes egridna-coin-burst {
+    0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+    15% { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
+    100% { opacity: 0; transform: translate(-50%, -32px) scale(1); }
+}
+.egridna-coin-burst {
+    animation: egridna-coin-burst 1.5s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+    .egridna-coin-burst { animation-duration: 0.01s; }
+}

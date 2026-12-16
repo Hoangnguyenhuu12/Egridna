@@ -3482,5 +3482,39 @@
     "legendGoal": "Ngày mục tiêu",
     "legendArea": "Tóm tắt khu vực",
     "legendProject": "Tóm tắt dự án"
+  },
+  "rewards": {
+    "title": "Phần thưởng",
+    "new": "Thêm phần thưởng",
+    "coinsTitle": "Xu của bạn",
+    "coinsLabel": "{{count}} xu",
+    "balance": "Xu",
+    "earnedToday": "Kiếm hôm nay",
+    "spentToday": "Tiêu hôm nay",
+    "howToEarn": "Xong một task được {{low}} xu nếu ưu tiên thấp, {{medium}} xu nếu trung bình và {{high}} xu nếu cao. Bạn đổi được số xu cho từng task.",
+    "redeemed": "Tận hưởng nhé: {{name}}",
+    "confirmDelete": "Xoá \"{{name}}\"?",
+    "icon": "Biểu tượng",
+    "name": "Tên",
+    "namePlaceholder": "Trà sữa, xem phim, ngủ nướng...",
+    "cost": "Giá",
+    "description": "Ghi chú",
+    "descriptionPlaceholder": "Ghi chú (không bắt buộc)",
+    "empty": "Thêm thứ bạn thích, đặt giá bằng xu, kiếm đủ xu thì đổi.",
+    "needMore": "Cần thêm {{count}} xu",
+    "redeem": "Đổi",
+    "history": "Lịch sử",
+    "noHistory": "Xong một task để kiếm những đồng xu đầu tiên.",
+    "taskCoins": "Xu thưởng",
+    "taskCoinsHint": "Nhận khi xong task. Để trống thì lấy mức mặc định theo độ ưu tiên.",
+    "taskCoinsError": "Không cập nhật được số xu",
+    "kind": {
+      "task_done": "Xong task",
+      "task_undone": "Mở lại task",
+      "checkin": "Điểm danh thói quen",
+      "checkin_undone": "Bỏ điểm danh",
+      "reward_redeemed": "Đổi thưởng",
+      "adjustment": "Điều chỉnh"
+    }
   }
 }

@@ -12,10 +12,12 @@ const handle = (fn) => async (req, res, next) => {
 
 module.exports = {
     wallet: handle(async (req, res) => {
-        res.json(await rewardsService.getWallet(
+        res.json(
+            await rewardsService.getWallet(
                 req.currentUser.id,
                 req.currentUser.timezone
-            ));
+            )
+        );
     }),
 
     history: handle(async (req, res) => {
@@ -52,10 +54,14 @@ module.exports = {
     }),
 
     remove: handle(async (req, res) => {
-        res.json(await rewardsService.remove(req.currentUser.id, req.params.uid));
+        res.json(
+            await rewardsService.remove(req.currentUser.id, req.params.uid)
+        );
     }),
 
     redeem: handle(async (req, res) => {
-        res.json(await rewardsService.redeem(req.currentUser.id, req.params.uid));
+        res.json(
+            await rewardsService.redeem(req.currentUser.id, req.params.uid)
+        );
     }),
 };

@@ -161,7 +161,7 @@ describe('AppLauncherModal', () => {
                 'productivity',
                 'reports',
             ]);
-            expect(idsIn('bottom')).toEqual(['templates', 'access']);
+            expect(idsIn('bottom')).toEqual(['rewards', 'templates', 'access']);
         });
 
         it('follows the saved sidebar order inside each group', () => {
@@ -188,14 +188,14 @@ describe('AppLauncherModal', () => {
             });
         });
 
-        it('leaves out a group with nothing in it', () => {
+        // Egridna: Rewards always sits in the bottom group, so it is never
+        // empty; with templates off it holds Rewards alone.
+        it('keeps Rewards in the bottom group when the rest is off', () => {
             setSettings({ templatesEnabled: false });
 
             renderModal();
 
-            expect(
-                screen.queryByTestId('app-launcher-group-bottom')
-            ).toBeNull();
+            expect(idsIn('bottom')).toEqual(['rewards']);
         });
 
         it('separates the groups with space only, no lines or headings', () => {

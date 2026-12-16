@@ -1,0 +1,123 @@
+import { getApiPath } from '../config/paths';
+import { getCsrfToken } from './csrfService';
+
+// Egridna: coins earned from tasks and the rewards they buy.
+
+export interface CoinWallet {
+    balance: number;
+    today: { earned: number; spent: number };
+    defaults: { low: number; medium: number; high: number };
+}
+
+export interface CoinTransaction {
+    uid: string;
+    amount: number;
+    kind: string;
+    label: string | null;
+    task_uid: string | null;
+    created_at: string;
+}
+
+export interface Reward {
+    uid: string;
+    name: string;
+    description: string | null;
+    cost: number;
+    icon: string | null;
+    archived: boolean;
+}
+
+export interface RewardInput {
+    name?: string;
+    description?: string | null;
+    cost?: number;
+    icon?: string | null;
+    archived?: boolean;
+}
+
+// Fired after anything that can change the balance, so the coin badge
+// refreshes without every page knowing about it.
+export const COINS_CHANGED_EVENT = 'egridna:coins-changed';
+
+export function notifyCoinsChanged() {
+    window.dispatchEvent(new CustomEvent(COINS_CHANGED_EVENT));
+}
+
+async function errorMessage(response: Response, fallback: string) {
+    try {
+        const data = await response.json();
+        return data.error || data.message || fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+async function request<T>(path: string, method = 'GET', body?: unknown) {
+    const headers: Record<string, string> = {};
+    if (method !== 'GET') {
+        headers['Content-Type'] = 'application/json';
+        headers['x-csrf-token'] = await getCsrfToken();
+    }
+    const response = await fetch(getApiPath(path), {
+        method,
+        credentials: 'include',
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    if (!response.ok) {
+        throw new Error(
+            await errorMessage(response, `Failed: ${method} ${path}`)
+        );
+    }
+    return (await response.json()) as T;
+}
+
+export const fetchWallet = () => request<CoinWallet>('coins');
+
+export async function fetchCoinHistory(limit = 50): Promise<CoinTransaction[]> {
+    const data = await request<{ transactions: CoinTransaction[] }>(
+        `coins/history?limit=${limit}`
+    );
+    return data.transactions;
+}
+
+export async function fetchRewards(archived = false): Promise<Reward[]> {
+    const data = await request<{ rewards: Reward[] }>(
+        archived ? 'rewards?archived=true' : 'rewards'
+    );
+    return data.rewards;
+}
+
+export async function createReward(input: RewardInput): Promise<Reward> {
+    const data = await request<{ reward: Reward }>('rewards', 'POST', input);
+    return data.reward;
+}
+
+export async function updateReward(
+    uid: string,
+    input: RewardInput
+): Promise<Reward> {
+    const data = await request<{ reward: Reward }>(
+        `rewards/${uid}`,
+        'PATCH',
+        input
+    );
+    return data.reward;
+}
+
+export const deleteReward = (uid: string) =>
+    request<{ deleted?: boolean; archived?: boolean }>(
+        `rewards/${uid}`,
+        'DELETE'
+    );
+
+export async function redeemReward(
+    uid: string
+): Promise<{ reward: Reward; balance: number }> {
+    const result = await request<{ reward: Reward; balance: number }>(
+        `rewards/${uid}/redeem`,
+        'POST'
+    );
+    notifyCoinsChanged();
+    return result;
+}

@@ -37,6 +37,7 @@ import {
     TaskStartDateCard,
     TaskDeferUntilCard,
     TaskEstimateCard,
+    TaskCoinsCard,
     TaskAttachmentsCard,
     TaskAssignedToCard,
     TaskGoalCard,
@@ -1513,6 +1514,23 @@ const TaskDetails: React.FC = () => {
         }
     };
 
+    const handleCoinsChange = async (coins: number | null) => {
+        if (!task?.uid) return;
+        try {
+            taskModifiedRef.current = true;
+            await updateTask(task.uid, { reward_coins: coins });
+            if (uid) {
+                const updatedTask = await fetchTaskByUid(uid);
+                tasksStore.updateTaskInStore(updatedTask);
+            }
+        } catch (error) {
+            console.error('Error updating coins:', error);
+            showErrorToast(
+                t('rewards.taskCoinsError', 'Failed to update the coins')
+            );
+        }
+    };
+
     const handleAssignPerson = async (personUid: string | null) => {
         if (!task?.uid) return;
         try {
@@ -1813,6 +1831,11 @@ const TaskDetails: React.FC = () => {
                                 <TaskEstimateCard
                                     task={task}
                                     onChange={handleEstimateChange}
+                                />
+
+                                <TaskCoinsCard
+                                    task={task}
+                                    onChange={handleCoinsChange}
                                 />
                             </div>
                         </div>
