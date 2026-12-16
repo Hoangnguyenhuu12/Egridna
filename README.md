@@ -1,30 +1,28 @@
 <div align="center">
-  <img src="public/wide-logo-dark.png" alt="Egridna" width="400">
+  <img src="public/wide-logo-readme.png" alt="Egridna" width="400">
 </div>
 
 # Egridna
 
-**Egridna** là ứng dụng quản lý công việc cá nhân, tự lưu trữ, có xu và phần thưởng: bạn lên kế hoạch việc và thói quen, nhận xu khi hoàn thành, rồi dùng xu đổi lấy phần thưởng do chính mình đặt.
+**Egridna** is a personal, self-hosted task manager that rewards you: plan your tasks and habits, earn coins when you finish them, and spend the coins on rewards you set for yourself.
 
-*Egridna is a personal, self-hosted task manager that rewards you: plan tasks and habits, earn coins when you finish them, and spend them on rewards you set for yourself.*
+Made by **Huu Hoang**. Egridna is built on [tududi](https://github.com/chrisvel/tududi) by Chris Veleris (MIT licence).
 
-Tác giả: **Huu Hoang**. Egridna được xây dựng trên [tududi](https://github.com/chrisvel/tududi) của Chris Veleris (giấy phép MIT).
+## Features
 
-## Tính năng
+- **Layered planning**: Areas → Goals → Projects → Tasks → Subtasks, with tags, notes and an Inbox for quick capture.
+- **Today and Upcoming**: plan your day, repeating tasks, due dates and "defer until".
+- **Habits**: streaks, counts and a schedule for each habit.
+- **Coins and rewards** (Egridna's own part): finishing a task earns coins and fills your level bar; create your own rewards and trade coins for them.
+- **Try it without an account**: a guest gets a temporary account with sample tasks, removed after 24 hours without use; add an email and password to keep the data.
+- **Avatar ring by account state**: red for a guest, yellow for an unverified email, green for a verified one.
+- **Make it yours**: light and dark mode, Unsplash backgrounds in four themes, or up to 5 pictures of your own (with a sharpness check before upload).
+- **English and Vietnamese**, switched with the EN/VI button next to the light/dark button.
+- Installable as an app (PWA), Excel import and export, CalDAV calendar sync, Telegram and notifications.
 
-- **Công việc theo tầng**: Khu vực → Mục tiêu → Dự án → Công việc → Việc con, cùng thẻ, ghi chú và hộp thư đến để ghi nhanh.
-- **Hôm nay và Sắp tới**: lên kế hoạch trong ngày, việc lặp lại, hạn chót và "hoãn đến".
-- **Thói quen**: theo dõi chuỗi ngày, số lần, lịch riêng cho từng thói quen.
-- **Xu và phần thưởng** (phần riêng của Egridna): xong việc thì được xu, tự tạo phần thưởng và đổi xu lấy chúng.
-- **Dùng thử không cần tài khoản**: khách được một tài khoản tạm có sẵn việc mẫu, tự xoá sau 24 giờ không dùng; muốn giữ dữ liệu thì thêm email và mật khẩu.
-- **Viền ảnh đại diện theo trạng thái**: đỏ là khách, vàng là chưa xác minh email, xanh là đã xác minh.
-- **Cá nhân hoá giao diện**: chế độ sáng/tối, ảnh nền Unsplash theo 4 chủ đề hoặc tối đa 5 ảnh của riêng bạn.
-- **Tiếng Việt và tiếng Anh**, đổi nhanh bằng nút VI/EN cạnh nút sáng/tối.
-- Cài như ứng dụng (PWA), xuất/nhập Excel, đồng bộ lịch CalDAV, Telegram và thông báo.
+## Run it locally
 
-## Chạy trên máy
-
-Cần **Node.js** (bản LTS mới), **Docker** (để chạy PostgreSQL) và **Git**.
+You need **Node.js** (a recent LTS), **Docker** (for PostgreSQL) and **Git**.
 
 ```bash
 git clone https://github.com/Hoangnguyenhuu12/Egridna.git
@@ -33,13 +31,13 @@ npm install
 docker compose -f docker-compose.dev.yml up -d db
 ```
 
-Tạo file `backend/.env` với địa chỉ cơ sở dữ liệu, ví dụ:
+Create `backend/.env` with the database address, for example:
 
 ```
 DATABASE_URL=postgres://tududi:tududi@localhost:5432/tududi_dev
 ```
 
-Rồi khởi tạo cơ sở dữ liệu, tạo tài khoản và chạy:
+Then set up the database, create an account and start:
 
 ```bash
 npm run db:init
@@ -47,27 +45,38 @@ npm run user:create
 npm start
 ```
 
-Mở http://localhost:8080 (giao diện) — API chạy ở cổng 3002.
+Open http://localhost:8080 for the app; the API runs on port 3002.
 
-### Lưu ý trên Windows
+### On Windows
 
-Một số lệnh npm viết theo cú pháp Linux nên không chạy trong PowerShell/cmd:
+A few npm scripts use Linux shell syntax and do not run in PowerShell or cmd:
 
-- `npm run db:migrate`: thay bằng `cd backend`, `$env:NODE_ENV='development'`, `node scripts/db-migrate.js`.
-- `npm run lint`: gọi thẳng `npx eslint "frontend/**/*.{js,jsx,ts,tsx}"` và `cd backend; npx eslint .`.
+- `npm run db:migrate`: run `cd backend`, `$env:NODE_ENV='development'`, `node scripts/db-migrate.js` instead.
+- `npm run lint`: call `npx eslint "frontend/**/*.{js,jsx,ts,tsx}"` and `cd backend; npx eslint .` directly.
 
-## Cấu trúc mã
+## Deploying
 
-- `frontend/`: React 18 + TypeScript, Tailwind CSS.
-- `backend/`: Express + Sequelize trên PostgreSQL, chia theo module trong `backend/modules/`.
-- Mọi phần riêng của Egridna đều có chú thích `Egridna:`; tìm bằng `grep -rn "Egridna:"`.
-- Tài liệu kỹ thuật chi tiết (của tududi gốc) nằm trong `docs/`, hướng dẫn cho người và AI đọc mã nằm trong `CLAUDE.md`.
+See [docs/deploy.md](docs/deploy.md). Egridna is one Node server plus PostgreSQL, so it runs on any host that runs Docker or Node (Render, Railway, Fly.io, a VPS).
 
-## Phông chữ và hình ảnh
+## Repository layout
 
-- Chữ: [Inter](https://fonts.google.com/specimen/Inter) cho toàn bộ giao diện, [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) cho đoạn mã, [Archivo Black](https://fonts.google.com/specimen/Archivo+Black) cho chữ "Egridna" trong logo. Tất cả là Google Fonts (giấy phép SIL OFL), lưu sẵn trong `public/fonts` nên không gọi tới máy chủ Google.
-- Ảnh nền: từ [Unsplash](https://unsplash.com), ghi tên tác giả ngay trên trang khi dùng.
+| Path | What is in it |
+|------|---------------|
+| `frontend/` | React 18 + TypeScript app, Tailwind CSS |
+| `backend/` | Express + Sequelize API on PostgreSQL, one folder per feature in `backend/modules/` |
+| `public/` | Static files: logos, fonts, backgrounds, translations (`public/locales`) |
+| `scripts/` | Build helpers (logos, favicons, release scripts) |
+| `e2e/` | Playwright end-to-end tests |
+| `docs/` | Technical docs; `docs/deploy.md` for hosting; `docs/tududi/` keeps upstream blog posts and screenshots |
+| `.github/` | CI workflows, contributing guide, security policy, code of conduct |
 
-## Giấy phép
+Every Egridna change is marked with an `Egridna:` comment; find them with `grep -rn "Egridna:"`. `CLAUDE.md` is the guide for people and AI tools reading the code.
 
-MIT. Xem [LICENSE](LICENSE): giữ nguyên ghi công của nhóm phát triển tududi cùng phần thay đổi của Huu Hoang.
+## Fonts and pictures
+
+- Text: [Inter](https://fonts.google.com/specimen/Inter) for the whole interface, [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) for code, [Archivo Black](https://fonts.google.com/specimen/Archivo+Black) for the "Egridna" name in the logo. All are Google Fonts (SIL OFL), stored in `public/fonts`, so no request goes to Google's servers.
+- Backgrounds: from [Unsplash](https://unsplash.com), with the photographer credited on the page.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE): it keeps the credit for the tududi team alongside Huu Hoang's changes.
