@@ -1,6 +1,7 @@
 'use strict';
 
-const { Marked } = require('marked');
+// Egridna: marked is an ES module; see shared/esm.js.
+const { load: loadModule } = require('../../shared/esm');
 
 const escapeHtml = (value) =>
     String(value)
@@ -23,29 +24,34 @@ const safeUrl = (href) => {
 // Markdown to HTML for crawlers and readers without scripts. The browser app
 // replaces it on load, so it only has to carry the text and links. Raw HTML
 // in a note is shown as text, as the app's Markdown view does.
-const marked = new Marked({
-    gfm: true,
-    renderer: {
-        html({ text }) {
-            return escapeHtml(text);
+// Made on first use, so marked is only loaded when a blog page is shown.
+let marked = null;
+const createMarked = () => {
+    const { Marked } = loadModule('marked');
+    return new Marked({
+        gfm: true,
+        renderer: {
+            html({ text }) {
+                return escapeHtml(text);
+            },
+            link({ href, title, tokens }) {
+                const text = this.parser.parseInline(tokens);
+                const url = safeUrl(href);
+                if (!url) return text;
+                const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
+                return `<a href="${escapeHtml(url)}"${titleAttr}>${text}</a>`;
+            },
+            image({ href, text }) {
+                const url = safeUrl(href);
+                if (!url) return escapeHtml(text);
+                if (VIDEO_URL.test(url)) {
+                    return `<video src="${escapeHtml(url)}" controls></video>`;
+                }
+                return `<img src="${escapeHtml(url)}" alt="${escapeHtml(text)}">`;
+            },
         },
-        link({ href, title, tokens }) {
-            const text = this.parser.parseInline(tokens);
-            const url = safeUrl(href);
-            if (!url) return text;
-            const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
-            return `<a href="${escapeHtml(url)}"${titleAttr}>${text}</a>`;
-        },
-        image({ href, text }) {
-            const url = safeUrl(href);
-            if (!url) return escapeHtml(text);
-            if (VIDEO_URL.test(url)) {
-                return `<video src="${escapeHtml(url)}" controls></video>`;
-            }
-            return `<img src="${escapeHtml(url)}" alt="${escapeHtml(text)}">`;
-        },
-    },
-});
+    });
+};
 
 // [[Title]] becomes a link to the post with that title, or plain text when
 // the blog has no such post.
@@ -55,6 +61,7 @@ function renderMarkdown(content, pathFor) {
         const label = title.replace(/[[\]\\]/g, '\\$&');
         return path ? `[${label}](${path})` : label;
     });
+    marked = marked || createMarked();
     return marked.parse(linked);
 }
 

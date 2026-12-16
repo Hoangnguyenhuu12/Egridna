@@ -1,5 +1,6 @@
 const { Issuer, generators } = require('openid-client');
-const { createRemoteJWKSet, jwtVerify } = require('jose');
+// Egridna: jose is an ES module; see shared/esm.js.
+const { load: loadModule } = require('../../shared/esm');
 const providerConfig = require('./providerConfig');
 const stateManager = require('./stateManager');
 const { OidcUserError } = require('./errors');
@@ -205,6 +206,7 @@ async function validateAccessToken(token) {
         throw new Error('OIDC_ISSUER_URL is not configured');
     }
 
+    const { createRemoteJWKSet, jwtVerify } = loadModule('jose');
     if (!jwksCache) {
         const issuer = await Issuer.discover(issuerUrl);
         jwksCache = createRemoteJWKSet(new URL(issuer.jwks_uri));

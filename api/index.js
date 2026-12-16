@@ -28,7 +28,11 @@ module.exports = async (req, res) => {
         });
     }
     try {
-        app = app || require('../backend/app');
+        if (!app) {
+            // ES-module-only packages, imported before the app requires them.
+            await require('../backend/shared/esm').preload(['jose', 'marked']);
+            app = require('../backend/app');
+        }
         await app.prepareForServerless();
     } catch (error) {
         console.error('Egridna could not start:', error);
