@@ -274,6 +274,25 @@ async function getSummarySince(userId, since) {
     return { earned, spent };
 }
 
+// Coins earned over all time, before spending: what the level is based on.
+async function getLifetimeEarned(userId) {
+    return netFor({
+        user_id: userId,
+        kind: { [Op.ne]: KIND.REWARD_REDEEMED },
+    });
+}
+
+// Level n needs 100 more coins than level n - 1: 0, 100, 300, 600, ...
+function levelFor(earned) {
+    let level = 1;
+    let floor = 0;
+    while (earned >= floor + level * 100) {
+        floor += level * 100;
+        level += 1;
+    }
+    return { level, current: earned - floor, needed: level * 100 };
+}
+
 async function getHistory(userId, { limit = 50, before } = {}) {
     const where = { user_id: userId };
     if (before) where.id = { [Op.lt]: before };
@@ -308,5 +327,7 @@ module.exports = {
     onCheckInDestroyed,
     getBalance,
     getSummarySince,
+    getLifetimeEarned,
+    levelFor,
     getHistory,
 };

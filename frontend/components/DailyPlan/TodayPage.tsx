@@ -33,6 +33,7 @@ import { useToast } from '../Shared/ToastContext';
 import { useDailyPlanProgress } from '../../store/dailyPlanStore';
 import { useStore } from '../../store/useStore';
 import TodayUnplanned from './TodayUnplanned';
+import TodayCoinStrip from '../Rewards/TodayCoinStrip';
 import TodayPlanned from './TodayPlanned';
 import { mergeVisibleOrder } from '../Shared/sortableList';
 import { buildTips, rescheduleMissed } from './tips';
@@ -479,6 +480,8 @@ const TodayPage: React.FC = () => {
                         </div>
                     )}
                 </div>
+
+                <TodayCoinStrip />
 
                 <div className="flex flex-col gap-2">
                     {started && (

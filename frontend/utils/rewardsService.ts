@@ -7,6 +7,8 @@ export interface CoinWallet {
     balance: number;
     today: { earned: number; spent: number };
     defaults: { low: number; medium: number; high: number };
+    lifetime_earned: number;
+    level: { level: number; current: number; needed: number };
 }
 
 export interface CoinTransaction {

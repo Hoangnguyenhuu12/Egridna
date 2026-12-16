@@ -61,13 +61,16 @@ const rewardsService = {
         const { start: startOfDay } = getTodayBoundsInUTC(
             getSafeTimezone(timezone)
         );
-        const [balance, today] = await Promise.all([
+        const [balance, today, lifetimeEarned] = await Promise.all([
             coins.getBalance(userId),
             coins.getSummarySince(userId, startOfDay),
+            coins.getLifetimeEarned(userId),
         ]);
         return {
             balance,
             today,
+            lifetime_earned: lifetimeEarned,
+            level: coins.levelFor(Math.max(0, lifetimeEarned)),
             defaults: {
                 low: coins.DEFAULT_COINS_BY_PRIORITY[0],
                 medium: coins.DEFAULT_COINS_BY_PRIORITY[1],

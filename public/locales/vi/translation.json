@@ -3517,6 +3517,10 @@
       "adjustment": "Điều chỉnh",
       "streak_bonus": "Thưởng chuỗi ngày"
     },
-    "streakHint": "Thói quen còn được thưởng thêm khi giữ chuỗi 3, 7, 14, 30, 60, 100 hoặc 365 lần liên tiếp."
+    "streakHint": "Thói quen còn được thưởng thêm khi giữ chuỗi 3, 7, 14, 30, 60, 100 hoặc 365 lần liên tiếp.",
+    "todayEarned": "+{{count}} hôm nay",
+    "level": "Cấp {{level}}",
+    "levelProgress": "Tiến độ lên cấp tiếp theo",
+    "streaks": "Chuỗi ngày"
   }
 }

@@ -151,6 +151,43 @@ describe('Egridna coins and rewards', () => {
         expect(await balance()).toBe(10);
     });
 
+    it('levels up every 100 more coins than the last level', () => {
+        expect(coins.levelFor(0)).toEqual({
+            level: 1,
+            current: 0,
+            needed: 100,
+        });
+        expect(coins.levelFor(99).level).toBe(1);
+        expect(coins.levelFor(100)).toEqual({
+            level: 2,
+            current: 0,
+            needed: 200,
+        });
+        expect(coins.levelFor(350)).toEqual({
+            level: 3,
+            current: 50,
+            needed: 300,
+        });
+    });
+
+    it('keeps the level when coins are spent', async () => {
+        const reward = await agent
+            .post('/api/rewards')
+            .send({ name: 'Kem', cost: 10 });
+        const task = await createTask({ name: 'Task', priority: 'high' });
+        await setStatus(task.uid, 'done');
+        await settle();
+        await agent.post(`/api/rewards/${reward.body.reward.uid}/redeem`);
+        const wallet = await agent.get('/api/coins');
+        expect(wallet.body.balance).toBe(10);
+        expect(wallet.body.lifetime_earned).toBe(20);
+        expect(wallet.body.level).toEqual({
+            level: 1,
+            current: 20,
+            needed: 100,
+        });
+    });
+
     it('picks the highest streak milestone crossed', () => {
         expect(coins.streakMilestoneCrossed(2, 3)).toEqual({
             days: 3,

@@ -3963,6 +3963,10 @@
       "adjustment": "Adjustment",
       "streak_bonus": "Streak bonus"
     },
-    "streakHint": "Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row."
+    "streakHint": "Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.",
+    "todayEarned": "+{{count}} today",
+    "level": "Level {{level}}",
+    "levelProgress": "Progress to the next level",
+    "streaks": "Streaks"
   }
 }
