@@ -58,6 +58,9 @@ const RateLimit = require('./rate_limit')(sequelize);
 const BillingAccount = require('./billing_account')(sequelize);
 const BillingEvent = require('./billing_event')(sequelize);
 const WaitlistSubscriber = require('./waitlist_subscriber')(sequelize);
+// Egridna: coins and rewards
+const CoinTransaction = require('./coin_transaction')(sequelize);
+const Reward = require('./reward')(sequelize);
 const SiteVisit = require('./site_visit')(sequelize);
 const EmailDelivery = require('./email_delivery')(sequelize);
 const UsageCounter = require('./usage_counter')(sequelize);
@@ -123,6 +126,26 @@ Area.hasMany(Project, { foreignKey: 'area_id' });
 Project.belongsTo(Goal, { foreignKey: 'goal_id', allowNull: true, as: 'Goal' });
 
 User.hasMany(Task, { foreignKey: 'user_id' });
+
+// Egridna: coins and rewards
+User.hasMany(CoinTransaction, {
+    foreignKey: 'user_id',
+    as: 'CoinTransactions',
+    onDelete: 'CASCADE',
+});
+CoinTransaction.belongsTo(User, { foreignKey: 'user_id' });
+CoinTransaction.belongsTo(Task, {
+    foreignKey: 'task_id',
+    as: 'Task',
+    onDelete: 'SET NULL',
+});
+User.hasMany(Reward, { foreignKey: 'user_id', as: 'Rewards', onDelete: 'CASCADE' });
+Reward.belongsTo(User, { foreignKey: 'user_id' });
+CoinTransaction.belongsTo(Reward, {
+    foreignKey: 'reward_id',
+    as: 'Reward',
+    onDelete: 'SET NULL',
+});
 Task.belongsTo(User, { foreignKey: 'user_id' });
 Task.belongsTo(Project, { foreignKey: 'project_id', allowNull: true });
 Project.hasMany(Task, { foreignKey: 'project_id' });
@@ -697,4 +720,6 @@ module.exports = {
     OAuthClient,
     OAuthAuthorizationCode,
     OAuthGrant,
+    CoinTransaction,
+    Reward,
 };

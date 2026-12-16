@@ -25,8 +25,22 @@ function parseEstimatedMinutes(value) {
     return minutes;
 }
 
+// Egridna: coins earned on completion; empty values fall back to the default
+// for the task's priority.
+function parseRewardCoins(value) {
+    if (value === null || value === '') return null;
+    const coins = Number(value);
+    if (!Number.isInteger(coins) || coins < 0 || coins > 1000) {
+        throw new ValidationError(
+            'reward_coins must be a whole number between 0 and 1000'
+        );
+    }
+    return coins;
+}
+
 module.exports = {
     parsePriority,
     parseStatus,
     parseEstimatedMinutes,
+    parseRewardCoins,
 };
