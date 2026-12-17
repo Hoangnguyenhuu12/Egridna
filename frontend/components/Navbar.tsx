@@ -6,7 +6,6 @@ import {
     MagnifyingGlassIcon,
     Cog6ToothIcon,
     ShieldCheckIcon,
-    CircleStackIcon,
     InformationCircleIcon,
     ArrowRightStartOnRectangleIcon,
 } from '@heroicons/react/24/outline';
@@ -437,17 +436,8 @@ const Navbar: React.FC<NavbarProps> = ({
                                         'Profile Settings'
                                     )}
                                 </Link>
-                                <Link
-                                    to="/backup"
-                                    className="flex items-center px-4 py-2 max-md:min-h-12 max-md:text-[17px] text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                                    onClick={() => setIsDropdownOpen(false)}
-                                >
-                                    <CircleStackIcon className="h-4 w-4 max-md:h-5 max-md:w-5 mr-2 shrink-0" />
-                                    {t(
-                                        'navigation.backupRestore',
-                                        'Backup & Restore'
-                                    )}
-                                </Link>
+                                {/* Egridna: Backup & Restore moved into
+                                    Profile Settings as a tab */}
                                 {!featureFlags.hosted && (
                                     <Link
                                         to="/about"

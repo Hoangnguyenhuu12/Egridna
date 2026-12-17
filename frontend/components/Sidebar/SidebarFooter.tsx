@@ -1,15 +1,9 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     SunIcon,
     MoonIcon,
-    PlusIcon,
-    CheckIcon,
-    FolderIcon,
-    BookOpenIcon,
-    Squares2X2Icon,
-    TagIcon,
-    InboxIcon,
+    SparklesIcon,
     BugAntIcon,
 } from '@heroicons/react/24/outline';
 import TelegramIcon from '../Shared/Icons/TelegramIcon';
@@ -17,6 +11,7 @@ import AppsGridIcon from '../Shared/Icons/AppsGridIcon';
 import LanguageToggle from '../Shared/LanguageToggle';
 import AppLauncherModal from './AppLauncherModal';
 import FeedbackModal from '../Feedback/FeedbackModal';
+import AIChatPanel from '../AI/AIChatPanel';
 import { useTranslation } from 'react-i18next';
 import { canOpenAccess } from '../../entities/Role';
 import { Area } from '../../entities/Area';
@@ -25,10 +20,7 @@ import { getApiPath } from '../../config/paths';
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
 import {
     KeyboardShortcutsConfig,
-    ShortcutAction,
-    formatShortcutDisplay,
     getDefaultShortcuts,
-    getShortcutByAction,
 } from '../../utils/keyboardShortcutsService';
 
 interface SidebarFooterProps {
@@ -66,11 +58,12 @@ const SidebarFooter: React.FC<SidebarFooterProps> = ({
     keyboardShortcuts,
 }) => {
     const { t } = useTranslation();
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    // Egridna: the "+" create menu became the AI chat button; the create
+    // keyboard shortcuts below still work.
+    const [isAIChatOpen, setIsAIChatOpen] = useState(false);
     const [isLauncherOpen, setIsLauncherOpen] = useState(false);
     const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
     const { status: telegramStatus } = useTelegramStatus();
-    const dropdownRef = useRef<HTMLDivElement>(null);
     const [version, setVersion] = useState<string>('');
     const navigate = useNavigate();
 
@@ -80,30 +73,6 @@ const SidebarFooter: React.FC<SidebarFooterProps> = ({
     }, [keyboardShortcuts]);
 
     const shortcutsEnabled = keyboardShortcuts?.enabled ?? true;
-
-    const toggleDropdown = () => {
-        setIsDropdownOpen(!isDropdownOpen);
-    };
-
-    // Handle click outside to close dropdown
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (
-                dropdownRef.current &&
-                !dropdownRef.current.contains(event.target as Node)
-            ) {
-                setIsDropdownOpen(false);
-            }
-        };
-
-        if (isDropdownOpen) {
-            document.addEventListener('mousedown', handleClickOutside);
-        }
-
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, [isDropdownOpen]);
 
     // Fetch version from API
     useEffect(() => {
@@ -145,7 +114,6 @@ const SidebarFooter: React.FC<SidebarFooterProps> = ({
             default:
                 break;
         }
-        setIsDropdownOpen(false);
     };
 
     const handleLauncherSelect = (path: string, title: string) => {
@@ -170,104 +138,26 @@ const SidebarFooter: React.FC<SidebarFooterProps> = ({
         shortcutsEnabled
     );
 
-    // Helper to get the display string for a shortcut action
-    const getShortcutDisplay = (action: ShortcutAction): string => {
-        const shortcut = getShortcutByAction(shortcuts, action);
-        return shortcut ? formatShortcutDisplay(shortcut) : '';
-    };
-
-    const dropdownItems = [
-        {
-            label: 'Inbox',
-            translationKey: 'dropdown.inbox',
-            icon: <InboxIcon className="h-5 w-5 mr-2" />,
-            action: 'inbox' as ShortcutAction,
-        },
-        {
-            label: 'Task',
-            translationKey: 'dropdown.task',
-            icon: <CheckIcon className="h-5 w-5 mr-2" />,
-            action: 'task' as ShortcutAction,
-        },
-        {
-            label: 'Project',
-            translationKey: 'dropdown.project',
-            icon: <FolderIcon className="h-5 w-5 mr-2" />,
-            action: 'project' as ShortcutAction,
-        },
-        {
-            label: 'Note',
-            translationKey: 'dropdown.note',
-            icon: <BookOpenIcon className="h-5 w-5 mr-2" />,
-            action: 'note' as ShortcutAction,
-        },
-        {
-            label: 'Area',
-            translationKey: 'dropdown.area',
-            icon: <Squares2X2Icon className="h-5 w-5 mr-2" />,
-            action: 'area' as ShortcutAction,
-        },
-        {
-            label: 'Tag',
-            translationKey: 'dropdown.tag',
-            icon: <TagIcon className="h-5 w-5 mr-2" />,
-            action: 'tag' as ShortcutAction,
-        },
-    ];
-
     return (
-        <div className="flex-shrink-0" ref={dropdownRef}>
+        <div className="flex-shrink-0">
             {/* Egridna: the version number is the tududi base version, so it
                 is shown on the About page only, not here. It still goes
                 with feedback reports. */}
             <div className="pt-[10px]" />
 
-            {/* Toolbar row: + create, all entities | dark mode */}
+            {/* Toolbar row: AI chat, all entities | dark mode */}
             <div className="border-t border-gray-100 dark:border-white/10 px-[14px] py-[10px] flex items-center justify-between">
-                {/* Plus / Create dropdown + all entities launcher */}
+                {/* AI chat + all entities launcher */}
                 <div className="relative flex items-center gap-1.5 max-sm:gap-3">
                     <button
-                        onClick={toggleDropdown}
-                        className="flex items-center justify-center w-7 h-7 max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
-                        aria-label={t('sidebar.createNew')}
-                        title={t('sidebar.createNew')}
+                        onClick={() => setIsAIChatOpen(true)}
+                        className="flex items-center justify-center w-7 h-7 max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
+                        aria-label={t('aiChat.open', 'Chat with AI')}
+                        title={t('aiChat.open', 'Chat with AI')}
+                        data-testid="ai-chat-button"
                     >
-                        <PlusIcon className="h-4 w-4" />
+                        <SparklesIcon className="h-4 w-4" />
                     </button>
-
-                    {isDropdownOpen && (
-                        <div className="absolute bottom-full left-0 mb-2 w-60 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-50">
-                            <div className="py-1">
-                                {dropdownItems.map(
-                                    ({
-                                        label,
-                                        translationKey,
-                                        icon,
-                                        action,
-                                    }) => (
-                                        <button
-                                            key={label}
-                                            onClick={() =>
-                                                handleDropdownSelect(label)
-                                            }
-                                            className="w-full text-left px-3 py-2 max-sm:min-h-[44px] text-sm max-sm:text-base text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-between transition-colors duration-150"
-                                        >
-                                            <div className="flex items-center">
-                                                {icon}
-                                                {t(translationKey, label)}
-                                            </div>
-                                            <span
-                                                className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded text-xs font-mono text-gray-500 dark:text-gray-400"
-                                                style={{ fontSize: '10px' }}
-                                            >
-                                                {getShortcutDisplay(action)}
-                                            </span>
-                                        </button>
-                                    )
-                                )}
-                            </div>
-                        </div>
-                    )}
 
                     <button
                         onClick={() => setIsLauncherOpen(true)}
@@ -335,6 +225,10 @@ const SidebarFooter: React.FC<SidebarFooterProps> = ({
                 onClose={() => setIsLauncherOpen(false)}
                 onSelect={handleLauncherSelect}
             />
+
+            {isAIChatOpen && (
+                <AIChatPanel onClose={() => setIsAIChatOpen(false)} />
+            )}
 
             {isFeedbackOpen && (
                 <FeedbackModal

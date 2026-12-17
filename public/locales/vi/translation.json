@@ -4411,5 +4411,17 @@
     "convertDoneEmail": "Đã gửi liên kết tới {{email}}. Mở liên kết để xác minh email; trước đó viền quanh ảnh đại diện sẽ có màu vàng.",
     "convertDoneNoEmail": "Dữ liệu đã được lưu. Máy chủ này chưa gửi được email, hãy nhờ quản trị viên xác minh địa chỉ của bạn; trước đó viền quanh ảnh đại diện sẽ có màu vàng.",
     "convertDoneClose": "Đã hiểu"
+  },
+  "aiChat": {
+    "open": "Trò chuyện với AI",
+    "title": "Trò chuyện với AI",
+    "subtitle": "Nhờ AI thêm, dời hoặc sắp xếp công việc giúp bạn.",
+    "comingSoon": "Sắp có",
+    "comingSoonHint": "Phần trò chuyện với AI chưa sẵn sàng. Khi xong, bạn có thể nhờ những việc như:",
+    "example1": "Thêm “tập piano 30 phút” vào mỗi tối",
+    "example2": "Dời các buổi gym bị trễ sang ngày mai",
+    "example3": "Hôm nay mình nên tập trung vào việc gì?",
+    "placeholder": "Nhắn cho AI…",
+    "send": "Gửi"
   }
 }

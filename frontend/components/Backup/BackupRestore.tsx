@@ -24,6 +24,8 @@ import {
 interface BackupRestoreProps {
     onImportSuccess?: () => void;
     isAdmin?: boolean;
+    // Egridna: shown as a Profile Settings tab, without its own page frame
+    embedded?: boolean;
 }
 
 type TabType = 'export' | 'import';
@@ -39,6 +41,7 @@ interface ConfirmDialogState {
 const BackupRestore: React.FC<BackupRestoreProps> = ({
     onImportSuccess,
     isAdmin = false,
+    embedded = false,
 }) => {
     const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState<TabType>('export');
@@ -272,10 +275,22 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
                     confirmButtonText={confirmDialog.confirmButtonText}
                 />
             )}
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div
+                className={
+                    embedded
+                        ? ''
+                        : 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8'
+                }
+            >
                 {/* Header */}
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                <div className={embedded ? 'mb-6' : 'mb-8'}>
+                    <h1
+                        className={
+                            embedded
+                                ? 'text-xl font-semibold text-gray-900 dark:text-white'
+                                : 'text-3xl font-bold text-gray-900 dark:text-white'
+                        }
+                    >
                         {t('backup.title', 'Backup & Restore')}
                     </h1>
                     <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">

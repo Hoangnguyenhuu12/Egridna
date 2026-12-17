@@ -5,6 +5,8 @@ export interface ProfileSettingsProps {
     isDarkMode?: boolean;
     toggleDarkMode?: () => void;
     setAppearance?: (theme: 'light' | 'dark' | 'system') => void;
+    // Egridna: run after a restore from the Backup & Restore tab
+    onBackupRestored?: () => void;
 }
 
 export interface Features {
