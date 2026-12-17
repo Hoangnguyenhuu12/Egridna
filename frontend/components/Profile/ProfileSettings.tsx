@@ -27,6 +27,7 @@ import {
     ViewColumnsIcon,
     QueueListIcon,
     TableCellsIcon,
+    CircleStackIcon,
 } from '@heroicons/react/24/outline';
 import { Squares2X2Icon } from '@heroicons/react/24/solid';
 import TelegramIcon from '../Shared/Icons/TelegramIcon';
@@ -70,6 +71,7 @@ import AIAssistantTab from './tabs/AIAssistantTab';
 import BillingTab from './tabs/BillingTab';
 import PlanningTab from './tabs/PlanningTab';
 import ImportExportTab from './tabs/ImportExportTab';
+import BackupRestore from '../Backup/BackupRestore';
 import { getDefaultConfig } from '../../utils/keyboardShortcutsService';
 import { PASSWORD_MIN_LENGTH } from '../../utils/passwordPolicy';
 import { getFeatureFlags, type FeatureFlags } from '../../utils/featureFlags';
@@ -100,6 +102,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     isDarkMode,
     toggleDarkMode,
     setAppearance,
+    onBackupRestored,
 }) => {
     const { t, i18n } = useTranslation();
     const { runWithReverify, reverifyModal } = useReverify();
@@ -131,6 +134,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             'billing',
             'sidebar',
             'import-export',
+            'backup',
         ];
         return section &&
             validTabs.includes(section) &&
@@ -1494,6 +1498,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             name: t('profile.tabs.sidebar', 'Sidebar'),
             icon: <ViewColumnsIcon className="w-5 h-5" />,
         },
+        // Egridna: was a separate page in the account menu
+        {
+            id: 'backup',
+            name: t('navigation.backupRestore', 'Backup & Restore'),
+            icon: <CircleStackIcon className="w-5 h-5" />,
+        },
     ];
 
     // Filter tabs based on feature flags, then sort alphabetically by name
@@ -1539,409 +1549,460 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     {/* Main Content */}
                     <div className="flex-1 min-w-0">
                         <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-4 sm:p-6">
-                            <form onSubmit={handleSubmit} className="space-y-8">
-                                <GeneralTab
-                                    isActive={activeTab === 'general'}
-                                    formData={formData}
-                                    onChange={handleChange}
-                                    onLanguageChange={(languageCode) => {
-                                        const localeFirstDay =
-                                            getLocaleFirstDayOfWeek(
-                                                languageCode
-                                            );
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            language: languageCode,
-                                            first_day_of_week: localeFirstDay,
-                                        }));
-                                    }}
-                                    onTimezoneChange={(timezone) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            timezone,
-                                        }))
-                                    }
-                                    onFirstDayChange={(value) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            first_day_of_week: value,
-                                        }))
-                                    }
-                                    avatarPreview={avatarPreview}
-                                    onAvatarSelect={handleAvatarSelect}
-                                    onAvatarRemove={handleAvatarRemove}
-                                    timezonesByRegion={timezonesByRegion}
-                                    getRegionDisplayName={getRegionDisplayName}
-                                />
-
-                                <AppearanceTab
-                                    isActive={activeTab === 'appearance'}
-                                    formData={formData}
-                                    onAppearanceChange={(appearance) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            appearance,
-                                            ui_settings: {
-                                                ...(prev.ui_settings || {}),
-                                                appearance: {
-                                                    ...(prev.ui_settings
-                                                        ?.appearance || {}),
-                                                    theme: appearance,
-                                                },
-                                            },
-                                        }))
-                                    }
-                                    contentBackground={
-                                        formData.ui_settings?.appearance
-                                            ?.contentBackground ?? null
-                                    }
-                                    onContentBackgroundChange={(background) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            ui_settings: {
-                                                ...(prev.ui_settings || {}),
-                                                appearance: {
-                                                    ...(prev.ui_settings
-                                                        ?.appearance || {}),
-                                                    contentBackground:
-                                                        background,
-                                                },
-                                            },
-                                        }))
-                                    }
-                                />
-
-                                <SecurityTab
-                                    isActive={activeTab === 'security'}
-                                    hasPassword={profile?.has_password ?? false}
-                                    formData={formData}
-                                    showCurrentPassword={showCurrentPassword}
-                                    showNewPassword={showNewPassword}
-                                    showConfirmPassword={showConfirmPassword}
-                                    onChange={handleChange}
-                                    onToggleCurrentPassword={() =>
-                                        setShowCurrentPassword((prev) => !prev)
-                                    }
-                                    onToggleNewPassword={() =>
-                                        setShowNewPassword((prev) => !prev)
-                                    }
-                                    onToggleConfirmPassword={() =>
-                                        setShowConfirmPassword((prev) => !prev)
-                                    }
-                                />
-
-                                <OIDCTab
-                                    isActive={activeTab === 'oidc'}
-                                    hasPassword={profile?.has_password ?? false}
+                            {/* Egridna: the backup tab has its own buttons,
+                                so it sits outside the settings form (they
+                                would submit it) and has no Save button. */}
+                            {activeTab === 'backup' ? (
+                                <BackupRestore
+                                    embedded
                                     isAdmin={currentUser?.is_admin === true}
+                                    onImportSuccess={onBackupRestored}
                                 />
+                            ) : (
+                                <form
+                                    onSubmit={handleSubmit}
+                                    className="space-y-8"
+                                >
+                                    <GeneralTab
+                                        isActive={activeTab === 'general'}
+                                        formData={formData}
+                                        onChange={handleChange}
+                                        onLanguageChange={(languageCode) => {
+                                            const localeFirstDay =
+                                                getLocaleFirstDayOfWeek(
+                                                    languageCode
+                                                );
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                language: languageCode,
+                                                first_day_of_week:
+                                                    localeFirstDay,
+                                            }));
+                                        }}
+                                        onTimezoneChange={(timezone) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                timezone,
+                                            }))
+                                        }
+                                        onFirstDayChange={(value) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                first_day_of_week: value,
+                                            }))
+                                        }
+                                        avatarPreview={avatarPreview}
+                                        onAvatarSelect={handleAvatarSelect}
+                                        onAvatarRemove={handleAvatarRemove}
+                                        timezonesByRegion={timezonesByRegion}
+                                        getRegionDisplayName={
+                                            getRegionDisplayName
+                                        }
+                                    />
 
-                                <ApiKeysTab
-                                    isActive={activeTab === 'api-keys'}
-                                    apiKeys={apiKeys}
-                                    apiKeysLoading={apiKeysLoading}
-                                    generatedApiToken={generatedApiToken}
-                                    newApiKeyName={newApiKeyName}
-                                    newApiKeyExpiration={newApiKeyExpiration}
-                                    revokeInFlightId={revokeInFlightId}
-                                    deleteInFlightId={deleteInFlightId}
-                                    pendingDeleteId={apiKeyToDelete?.id ?? null}
-                                    onCreateApiKey={handleCreateApiKey}
-                                    onCopyGeneratedToken={
-                                        handleCopyGeneratedToken
-                                    }
-                                    onRevokeApiKey={handleRevokeApiKey}
-                                    onRequestDelete={(apiKey) =>
-                                        setApiKeyToDelete(apiKey)
-                                    }
-                                    onUpdateNewName={setNewApiKeyName}
-                                    onUpdateNewExpiration={
-                                        setNewApiKeyExpiration
-                                    }
-                                    getApiKeyStatus={getApiKeyStatus}
-                                    formatDateTime={formatDateTime}
-                                    isCreatingApiKey={isCreatingApiKey}
-                                />
+                                    <AppearanceTab
+                                        isActive={activeTab === 'appearance'}
+                                        formData={formData}
+                                        onAppearanceChange={(appearance) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                appearance,
+                                                ui_settings: {
+                                                    ...(prev.ui_settings || {}),
+                                                    appearance: {
+                                                        ...(prev.ui_settings
+                                                            ?.appearance || {}),
+                                                        theme: appearance,
+                                                    },
+                                                },
+                                            }))
+                                        }
+                                        contentBackground={
+                                            formData.ui_settings?.appearance
+                                                ?.contentBackground ?? null
+                                        }
+                                        onContentBackgroundChange={(
+                                            background
+                                        ) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                ui_settings: {
+                                                    ...(prev.ui_settings || {}),
+                                                    appearance: {
+                                                        ...(prev.ui_settings
+                                                            ?.appearance || {}),
+                                                        contentBackground:
+                                                            background,
+                                                    },
+                                                },
+                                            }))
+                                        }
+                                    />
 
-                                <FeaturesTab
-                                    isActive={activeTab === 'features'}
-                                    eisenhowerEnabled={Boolean(
-                                        formData.features?.eisenhower_enabled
-                                    )}
-                                    onToggleEisenhower={() =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            features: {
-                                                ...prev.features,
-                                                eisenhower_enabled:
-                                                    !prev.features
-                                                        ?.eisenhower_enabled,
-                                            },
-                                        }))
-                                    }
-                                    kanbanEnabled={Boolean(
-                                        formData.features?.kanban_enabled
-                                    )}
-                                    onToggleKanban={() =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            features: {
-                                                ...prev.features,
-                                                kanban_enabled:
-                                                    !prev.features
-                                                        ?.kanban_enabled,
-                                            },
-                                        }))
-                                    }
-                                    habitsEnabled={Boolean(
-                                        formData.features?.habits_enabled ??
-                                        true
-                                    )}
-                                    onToggleHabits={() =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            features: {
-                                                ...prev.features,
-                                                habits_enabled:
-                                                    !prev.features
-                                                        ?.habits_enabled,
-                                            },
-                                        }))
-                                    }
-                                    calendarEnabled={Boolean(
-                                        formData.features?.calendar_enabled
-                                    )}
-                                    onToggleCalendar={() =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            features: {
-                                                ...prev.features,
-                                                calendar_enabled:
-                                                    !prev.features
-                                                        ?.calendar_enabled,
-                                            },
-                                        }))
-                                    }
-                                    templatesEnabled={Boolean(
-                                        formData.features?.templates_enabled ??
-                                        true
-                                    )}
-                                    onToggleTemplates={() =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            features: {
-                                                ...prev.features,
-                                                templates_enabled: !(
-                                                    prev.features
-                                                        ?.templates_enabled ??
-                                                    true
-                                                ),
-                                            },
-                                        }))
-                                    }
-                                    pomodoroEnabled={Boolean(
-                                        formData.features?.pomodoro_enabled
-                                    )}
-                                    onTogglePomodoro={() =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            features: {
-                                                ...prev.features,
-                                                pomodoro_enabled:
-                                                    !prev.features
-                                                        ?.pomodoro_enabled,
-                                            },
-                                        }))
-                                    }
-                                />
+                                    <SecurityTab
+                                        isActive={activeTab === 'security'}
+                                        hasPassword={
+                                            profile?.has_password ?? false
+                                        }
+                                        formData={formData}
+                                        showCurrentPassword={
+                                            showCurrentPassword
+                                        }
+                                        showNewPassword={showNewPassword}
+                                        showConfirmPassword={
+                                            showConfirmPassword
+                                        }
+                                        onChange={handleChange}
+                                        onToggleCurrentPassword={() =>
+                                            setShowCurrentPassword(
+                                                (prev) => !prev
+                                            )
+                                        }
+                                        onToggleNewPassword={() =>
+                                            setShowNewPassword((prev) => !prev)
+                                        }
+                                        onToggleConfirmPassword={() =>
+                                            setShowConfirmPassword(
+                                                (prev) => !prev
+                                            )
+                                        }
+                                    />
 
-                                <SidebarTab
-                                    isActive={activeTab === 'sidebar'}
-                                    isAdmin={currentUser?.is_admin === true}
-                                    visibleSections={
-                                        formData.sidebar_settings
-                                            ?.visibleSections || {}
-                                    }
-                                    linkOrder={resolveOrder(
-                                        formData.sidebar_settings?.linkOrder,
-                                        DEFAULT_LINK_ORDER
-                                    )}
-                                    sectionOrder={resolveOrder(
-                                        formData.sidebar_settings?.sectionOrder,
-                                        DEFAULT_SECTION_ORDER
-                                    )}
-                                    onReorder={(group, order) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            sidebar_settings: {
-                                                ...prev.sidebar_settings,
-                                                [group === 'links'
-                                                    ? 'linkOrder'
-                                                    : 'sectionOrder']: order,
-                                            },
-                                        }))
-                                    }
-                                    onToggleSection={(key) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            sidebar_settings: {
-                                                ...prev.sidebar_settings,
-                                                visibleSections: {
-                                                    ...prev.sidebar_settings
-                                                        ?.visibleSections,
-                                                    [key]: !(
-                                                        prev.sidebar_settings
-                                                            ?.visibleSections?.[
-                                                            key
-                                                        ] !== false
+                                    <OIDCTab
+                                        isActive={activeTab === 'oidc'}
+                                        hasPassword={
+                                            profile?.has_password ?? false
+                                        }
+                                        isAdmin={currentUser?.is_admin === true}
+                                    />
+
+                                    <ApiKeysTab
+                                        isActive={activeTab === 'api-keys'}
+                                        apiKeys={apiKeys}
+                                        apiKeysLoading={apiKeysLoading}
+                                        generatedApiToken={generatedApiToken}
+                                        newApiKeyName={newApiKeyName}
+                                        newApiKeyExpiration={
+                                            newApiKeyExpiration
+                                        }
+                                        revokeInFlightId={revokeInFlightId}
+                                        deleteInFlightId={deleteInFlightId}
+                                        pendingDeleteId={
+                                            apiKeyToDelete?.id ?? null
+                                        }
+                                        onCreateApiKey={handleCreateApiKey}
+                                        onCopyGeneratedToken={
+                                            handleCopyGeneratedToken
+                                        }
+                                        onRevokeApiKey={handleRevokeApiKey}
+                                        onRequestDelete={(apiKey) =>
+                                            setApiKeyToDelete(apiKey)
+                                        }
+                                        onUpdateNewName={setNewApiKeyName}
+                                        onUpdateNewExpiration={
+                                            setNewApiKeyExpiration
+                                        }
+                                        getApiKeyStatus={getApiKeyStatus}
+                                        formatDateTime={formatDateTime}
+                                        isCreatingApiKey={isCreatingApiKey}
+                                    />
+
+                                    <FeaturesTab
+                                        isActive={activeTab === 'features'}
+                                        eisenhowerEnabled={Boolean(
+                                            formData.features
+                                                ?.eisenhower_enabled
+                                        )}
+                                        onToggleEisenhower={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                features: {
+                                                    ...prev.features,
+                                                    eisenhower_enabled:
+                                                        !prev.features
+                                                            ?.eisenhower_enabled,
+                                                },
+                                            }))
+                                        }
+                                        kanbanEnabled={Boolean(
+                                            formData.features?.kanban_enabled
+                                        )}
+                                        onToggleKanban={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                features: {
+                                                    ...prev.features,
+                                                    kanban_enabled:
+                                                        !prev.features
+                                                            ?.kanban_enabled,
+                                                },
+                                            }))
+                                        }
+                                        habitsEnabled={Boolean(
+                                            formData.features?.habits_enabled ??
+                                            true
+                                        )}
+                                        onToggleHabits={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                features: {
+                                                    ...prev.features,
+                                                    habits_enabled:
+                                                        !prev.features
+                                                            ?.habits_enabled,
+                                                },
+                                            }))
+                                        }
+                                        calendarEnabled={Boolean(
+                                            formData.features?.calendar_enabled
+                                        )}
+                                        onToggleCalendar={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                features: {
+                                                    ...prev.features,
+                                                    calendar_enabled:
+                                                        !prev.features
+                                                            ?.calendar_enabled,
+                                                },
+                                            }))
+                                        }
+                                        templatesEnabled={Boolean(
+                                            formData.features
+                                                ?.templates_enabled ?? true
+                                        )}
+                                        onToggleTemplates={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                features: {
+                                                    ...prev.features,
+                                                    templates_enabled: !(
+                                                        prev.features
+                                                            ?.templates_enabled ??
+                                                        true
                                                     ),
                                                 },
-                                            },
-                                        }))
-                                    }
-                                />
+                                            }))
+                                        }
+                                        pomodoroEnabled={Boolean(
+                                            formData.features?.pomodoro_enabled
+                                        )}
+                                        onTogglePomodoro={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                features: {
+                                                    ...prev.features,
+                                                    pomodoro_enabled:
+                                                        !prev.features
+                                                            ?.pomodoro_enabled,
+                                                },
+                                            }))
+                                        }
+                                    />
 
-                                <AIAssistantTab
-                                    isActive={activeTab === 'ai-assistant'}
-                                    formData={formData}
-                                    hosted={featureFlags.hosted}
-                                    onToggleAi={(field) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            features: {
-                                                ...prev.features,
-                                                [field]:
-                                                    !prev.features?.[field],
-                                            },
-                                        }))
-                                    }
-                                    onAiProfileChange={(value) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            ai_profile: value,
-                                        }))
-                                    }
-                                    onAiProviderFieldChange={(field, value) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            [field]: value,
-                                        }))
-                                    }
-                                    onClearAiApiKey={() =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            ai_api_key: '',
-                                            ai_api_key_set: false,
-                                            ai_api_key_last4: null,
-                                        }))
-                                    }
-                                    onLoadAiProviderSettings={(settings) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            ai_base_url: settings.ai_base_url,
-                                            ai_model: settings.ai_model,
-                                            ai_api_key_set:
-                                                settings.ai_api_key_set,
-                                            ai_api_key_last4:
-                                                settings.ai_api_key_last4,
-                                        }))
-                                    }
-                                />
+                                    <SidebarTab
+                                        isActive={activeTab === 'sidebar'}
+                                        isAdmin={currentUser?.is_admin === true}
+                                        visibleSections={
+                                            formData.sidebar_settings
+                                                ?.visibleSections || {}
+                                        }
+                                        linkOrder={resolveOrder(
+                                            formData.sidebar_settings
+                                                ?.linkOrder,
+                                            DEFAULT_LINK_ORDER
+                                        )}
+                                        sectionOrder={resolveOrder(
+                                            formData.sidebar_settings
+                                                ?.sectionOrder,
+                                            DEFAULT_SECTION_ORDER
+                                        )}
+                                        onReorder={(group, order) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                sidebar_settings: {
+                                                    ...prev.sidebar_settings,
+                                                    [group === 'links'
+                                                        ? 'linkOrder'
+                                                        : 'sectionOrder']:
+                                                        order,
+                                                },
+                                            }))
+                                        }
+                                        onToggleSection={(key) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                sidebar_settings: {
+                                                    ...prev.sidebar_settings,
+                                                    visibleSections: {
+                                                        ...prev.sidebar_settings
+                                                            ?.visibleSections,
+                                                        [key]: !(
+                                                            prev
+                                                                .sidebar_settings
+                                                                ?.visibleSections?.[
+                                                                key
+                                                            ] !== false
+                                                        ),
+                                                    },
+                                                },
+                                            }))
+                                        }
+                                    />
 
-                                <NotificationsTab
-                                    isActive={activeTab === 'notifications'}
-                                    showTelegram={featureFlags.telegram}
-                                    notificationPreferences={
-                                        formData.notification_preferences
-                                    }
-                                    onChange={(preferences) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            notification_preferences:
-                                                preferences,
-                                        }))
-                                    }
-                                />
+                                    <AIAssistantTab
+                                        isActive={activeTab === 'ai-assistant'}
+                                        formData={formData}
+                                        hosted={featureFlags.hosted}
+                                        onToggleAi={(field) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                features: {
+                                                    ...prev.features,
+                                                    [field]:
+                                                        !prev.features?.[field],
+                                                },
+                                            }))
+                                        }
+                                        onAiProfileChange={(value) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                ai_profile: value,
+                                            }))
+                                        }
+                                        onAiProviderFieldChange={(
+                                            field,
+                                            value
+                                        ) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                [field]: value,
+                                            }))
+                                        }
+                                        onClearAiApiKey={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                ai_api_key: '',
+                                                ai_api_key_set: false,
+                                                ai_api_key_last4: null,
+                                            }))
+                                        }
+                                        onLoadAiProviderSettings={(settings) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                ai_base_url:
+                                                    settings.ai_base_url,
+                                                ai_model: settings.ai_model,
+                                                ai_api_key_set:
+                                                    settings.ai_api_key_set,
+                                                ai_api_key_last4:
+                                                    settings.ai_api_key_last4,
+                                            }))
+                                        }
+                                    />
 
-                                <TelegramTab
-                                    isActive={
-                                        featureFlags.telegram &&
-                                        activeTab === 'telegram'
-                                    }
-                                    formData={formData}
-                                    profile={profile}
-                                    telegramBotInfo={telegramBotInfo}
-                                    isPolling={isPolling}
-                                    telegramSetupStatus={telegramSetupStatus}
-                                    onChange={handleChange}
-                                    onSetup={handleSetupTelegram}
-                                    onStartPolling={handleStartPolling}
-                                    onStopPolling={handleStopPolling}
-                                    onToggleSummary={() =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            task_summary_enabled:
-                                                !prev.task_summary_enabled,
-                                        }))
-                                    }
-                                    onSelectFrequency={(frequency) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            task_summary_frequency: frequency,
-                                        }))
-                                    }
-                                    onSendTestSummary={handleSendTestSummary}
-                                    formatFrequency={formatFrequency}
-                                />
+                                    <NotificationsTab
+                                        isActive={activeTab === 'notifications'}
+                                        showTelegram={featureFlags.telegram}
+                                        notificationPreferences={
+                                            formData.notification_preferences
+                                        }
+                                        onChange={(preferences) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                notification_preferences:
+                                                    preferences,
+                                            }))
+                                        }
+                                    />
 
-                                <KeyboardShortcutsTab
-                                    isActive={
-                                        activeTab === 'keyboard-shortcuts'
-                                    }
-                                    config={formData.keyboard_shortcuts}
-                                    onChange={(config) =>
-                                        setFormData((prev) => ({
-                                            ...prev,
-                                            keyboard_shortcuts: config,
-                                        }))
-                                    }
-                                />
+                                    <TelegramTab
+                                        isActive={
+                                            featureFlags.telegram &&
+                                            activeTab === 'telegram'
+                                        }
+                                        formData={formData}
+                                        profile={profile}
+                                        telegramBotInfo={telegramBotInfo}
+                                        isPolling={isPolling}
+                                        telegramSetupStatus={
+                                            telegramSetupStatus
+                                        }
+                                        onChange={handleChange}
+                                        onSetup={handleSetupTelegram}
+                                        onStartPolling={handleStartPolling}
+                                        onStopPolling={handleStopPolling}
+                                        onToggleSummary={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                task_summary_enabled:
+                                                    !prev.task_summary_enabled,
+                                            }))
+                                        }
+                                        onSelectFrequency={(frequency) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                task_summary_frequency:
+                                                    frequency,
+                                            }))
+                                        }
+                                        onSendTestSummary={
+                                            handleSendTestSummary
+                                        }
+                                        formatFrequency={formatFrequency}
+                                    />
 
-                                <McpTab isActive={activeTab === 'mcp'} />
+                                    <KeyboardShortcutsTab
+                                        isActive={
+                                            activeTab === 'keyboard-shortcuts'
+                                        }
+                                        config={formData.keyboard_shortcuts}
+                                        onChange={(config) =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                keyboard_shortcuts: config,
+                                            }))
+                                        }
+                                    />
 
-                                <CalDAVTab isActive={activeTab === 'caldav'} />
+                                    <McpTab isActive={activeTab === 'mcp'} />
 
-                                <CalendarFeedsTab
-                                    isActive={activeTab === 'calendars'}
-                                />
+                                    <CalDAVTab
+                                        isActive={activeTab === 'caldav'}
+                                    />
 
-                                <PlanningTab
-                                    isActive={activeTab === 'planning'}
-                                />
+                                    <CalendarFeedsTab
+                                        isActive={activeTab === 'calendars'}
+                                    />
 
-                                <BillingTab
-                                    isActive={activeTab === 'billing'}
-                                />
+                                    <PlanningTab
+                                        isActive={activeTab === 'planning'}
+                                    />
 
-                                <ImportExportTab
-                                    isActive={activeTab === 'import-export'}
-                                />
+                                    <BillingTab
+                                        isActive={activeTab === 'billing'}
+                                    />
 
-                                <div className="flex justify-end dark:border-gray-700">
-                                    <button
-                                        type="submit"
-                                        className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors duration-200 flex items-center space-x-2"
-                                    >
-                                        <CheckIcon className="w-5 h-5" />
-                                        <span>
-                                            {t(
-                                                'profile.saveChanges',
-                                                'Save Changes'
-                                            )}
-                                        </span>
-                                    </button>
-                                </div>
-                            </form>
+                                    <ImportExportTab
+                                        isActive={activeTab === 'import-export'}
+                                    />
+
+                                    <div className="flex justify-end dark:border-gray-700">
+                                        <button
+                                            type="submit"
+                                            className="px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 transition-colors duration-200 flex items-center space-x-2"
+                                        >
+                                            <CheckIcon className="w-5 h-5" />
+                                            <span>
+                                                {t(
+                                                    'profile.saveChanges',
+                                                    'Save Changes'
+                                                )}
+                                            </span>
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -83,10 +83,12 @@ const DEFAULT_PREFERENCES: NotificationPreferences = {
     },
 };
 
-// Egridna: email notifications are not built yet, and tasks are never
-// assigned by someone else on a one-person instance, so both stay hidden.
+// Egridna: email notifications are not built yet, and on a one-person
+// instance no one else assigns tasks, comments or mentions you, so those
+// rows stay hidden (backend/modules/notifications/egridnaHidden.js).
 const SHOW_EMAIL_CHANNEL = false;
 const SHOW_TASK_ASSIGNED = false;
+const SHOW_COMMENTS = false;
 
 type Channel = 'inApp' | 'email' | 'push' | 'telegram' | 'apprise';
 
@@ -486,25 +488,27 @@ const NotificationsTab: React.FC<NotificationsTabProps> = ({
                                 appriseConfigured={appriseConfigured}
                             />
                         )}
-                        <NotificationTypeRow
-                            icon={ChatBubbleLeftRightIcon}
-                            label={t(
-                                'notifications.types.comments',
-                                'Comments & Mentions'
-                            )}
-                            description={t(
-                                'notifications.descriptions.comments',
-                                'Replies, comments on your tasks, and @mentions'
-                            )}
-                            preferences={preferences.comments}
-                            onToggle={(channel, value) =>
-                                handleToggle('comments', channel, value)
-                            }
-                            telegramConfigured={telegramConfigured}
-                            showTelegram={showTelegram}
-                            pushAvailable={pushAvailable}
-                            appriseConfigured={appriseConfigured}
-                        />
+                        {SHOW_COMMENTS && (
+                            <NotificationTypeRow
+                                icon={ChatBubbleLeftRightIcon}
+                                label={t(
+                                    'notifications.types.comments',
+                                    'Comments & Mentions'
+                                )}
+                                description={t(
+                                    'notifications.descriptions.comments',
+                                    'Replies, comments on your tasks, and @mentions'
+                                )}
+                                preferences={preferences.comments}
+                                onToggle={(channel, value) =>
+                                    handleToggle('comments', channel, value)
+                                }
+                                telegramConfigured={telegramConfigured}
+                                showTelegram={showTelegram}
+                                pushAvailable={pushAvailable}
+                                appriseConfigured={appriseConfigured}
+                            />
+                        )}
                         <NotificationTypeRow
                             icon={FireIcon}
                             label={t(

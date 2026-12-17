@@ -4073,5 +4073,17 @@
     "convertDoneClose": "Got it",
     "justLooking": "Just looking?",
     "tryLink": "Try a demo"
+  },
+  "aiChat": {
+    "open": "Chat with AI",
+    "title": "Chat with AI",
+    "subtitle": "Ask it to add, move or tidy your tasks for you.",
+    "comingSoon": "Coming soon",
+    "comingSoonHint": "The AI chat is not ready yet. Once it is, you will be able to ask things like:",
+    "example1": "Add “practise piano 30 minutes” every evening",
+    "example2": "Move my overdue gym tasks to tomorrow",
+    "example3": "What should I focus on today?",
+    "placeholder": "Message the AI…",
+    "send": "Send"
   }
 }

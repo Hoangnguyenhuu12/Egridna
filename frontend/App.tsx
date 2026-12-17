@@ -49,7 +49,6 @@ import Notes from './components/Notes';
 import Calendar from './components/Calendar';
 import ProfileSettings from './components/Profile/ProfileSettings';
 import About from './components/About';
-import BackupRestore from './components/Backup/BackupRestore';
 import Layout from './Layout';
 import SubscriptionGate from './components/Billing/SubscriptionGate';
 import DemoEntry from './components/DemoEntry';
@@ -120,6 +119,22 @@ const App: React.FC = () => {
     // until two-factor sign-in is on.
     const adminElement = (element: React.ReactElement) =>
         currentUser?.admin_mfa_required ? <AdminMfaRequired /> : element;
+
+    // Egridna: after a restore in Profile Settings → Backup & Restore
+    const handleBackupRestored = () => {
+        // A restore brings back the profile settings, so reload them (#1776)
+        invalidateProfileCache();
+        fetchCurrentUser();
+        // The sidebar and Tags page load these once, so they would keep
+        // showing the pre-import lists (#2058)
+        const state = useStore.getState();
+        state.tagsStore.loadTags(true);
+        state.areasStore.loadAreas(true);
+        state.goalsStore.loadGoals(true);
+        state.peopleStore.loadPeople(true);
+        state.projectsStore.loadProjects();
+        state.notesStore.loadNotes();
+    };
 
     const fetchCurrentUser = async () => {
         try {
@@ -682,6 +697,9 @@ const App: React.FC = () => {
                                             isDarkMode={isDarkMode}
                                             toggleDarkMode={toggleDarkMode}
                                             setAppearance={setAppearance}
+                                            onBackupRestored={
+                                                handleBackupRestored
+                                            }
                                         />
                                     }
                                 />
@@ -689,37 +707,14 @@ const App: React.FC = () => {
                                     path="/about"
                                     element={<About isDarkMode={isDarkMode} />}
                                 />
+                                {/* Egridna: Backup & Restore is a tab in
+                                    Profile Settings now */}
                                 <Route
                                     path="/backup"
                                     element={
-                                        <BackupRestore
-                                            isAdmin={
-                                                currentUser.is_admin === true
-                                            }
-                                            onImportSuccess={() => {
-                                                // A restore brings back the profile
-                                                // settings, so reload them (#1776)
-                                                invalidateProfileCache();
-                                                fetchCurrentUser();
-                                                // The sidebar and Tags page load
-                                                // these once, so they would keep
-                                                // showing the pre-import lists
-                                                // (#2058)
-                                                const state =
-                                                    useStore.getState();
-                                                state.tagsStore.loadTags(true);
-                                                state.areasStore.loadAreas(
-                                                    true
-                                                );
-                                                state.goalsStore.loadGoals(
-                                                    true
-                                                );
-                                                state.peopleStore.loadPeople(
-                                                    true
-                                                );
-                                                state.projectsStore.loadProjects();
-                                                state.notesStore.loadNotes();
-                                            }}
+                                        <Navigate
+                                            to="/profile?section=backup"
+                                            replace
                                         />
                                     }
                                 />

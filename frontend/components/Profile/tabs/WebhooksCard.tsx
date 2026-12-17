@@ -25,6 +25,16 @@ const primaryButton =
 
 const DEFAULT_EVENTS = ['task.due_soon', 'task.overdue', 'task.reminder'];
 
+// Egridna: events about other people are never sent on a one-person
+// instance (backend/modules/notifications/egridnaHidden.js), so they are
+// not offered either.
+const HIDDEN_EVENTS = [
+    'task.assigned',
+    'comment.added',
+    'comment.mention',
+    'share.invitation',
+];
+
 const eventLabel = (t: TFunction, event: string) =>
     ({
         'task.due_soon': t(
@@ -207,25 +217,27 @@ const WebhookForm: React.FC<WebhookFormProps> = ({
                         {groupLabel(t, group.key)}
                     </legend>
                     <div className="flex flex-wrap gap-2">
-                        {group.events.map((event) => {
-                            const on = form.events.includes(event);
-                            return (
-                                <button
-                                    key={event}
-                                    type="button"
-                                    role="checkbox"
-                                    aria-checked={on}
-                                    onClick={() => toggleEvent(event)}
-                                    className={`px-2.5 py-1 text-xs rounded-full transition-colors ${
-                                        on
-                                            ? 'bg-blue-600 text-white'
-                                            : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600'
-                                    }`}
-                                >
-                                    {eventLabel(t, event)}
-                                </button>
-                            );
-                        })}
+                        {group.events
+                            .filter((event) => !HIDDEN_EVENTS.includes(event))
+                            .map((event) => {
+                                const on = form.events.includes(event);
+                                return (
+                                    <button
+                                        key={event}
+                                        type="button"
+                                        role="checkbox"
+                                        aria-checked={on}
+                                        onClick={() => toggleEvent(event)}
+                                        className={`px-2.5 py-1 text-xs rounded-full transition-colors ${
+                                            on
+                                                ? 'bg-blue-600 text-white'
+                                                : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600'
+                                        }`}
+                                    >
+                                        {eventLabel(t, event)}
+                                    </button>
+                                );
+                            })}
                         {group.key === 'summary' &&
                             form.events.includes('daily_summary') && (
                                 <label className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">

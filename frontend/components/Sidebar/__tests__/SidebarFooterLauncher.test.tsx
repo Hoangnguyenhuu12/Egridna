@@ -55,6 +55,28 @@ const renderFooter = async (
     return { setIsSidebarOpen };
 };
 
+describe('SidebarFooter AI chat button', () => {
+    beforeEach(() => {
+        (global as any).fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({ version: 'v1' }),
+        });
+    });
+
+    // Egridna: it replaced the "+" create menu
+    it('opens the AI chat window and closes it again', async () => {
+        await renderFooter();
+        expect(screen.queryByTestId('ai-chat-panel')).toBeNull();
+
+        fireEvent.click(screen.getByTestId('ai-chat-button'));
+        expect(screen.getByTestId('ai-chat-panel')).toBeInTheDocument();
+        expect(screen.getByText('Coming soon')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByLabelText('Close'));
+        expect(screen.queryByTestId('ai-chat-panel')).toBeNull();
+    });
+});
+
 describe('SidebarFooter all-entities launcher', () => {
     beforeEach(() => {
         mockNavigate.mockClear();
@@ -64,9 +86,9 @@ describe('SidebarFooter all-entities launcher', () => {
         });
     });
 
-    it('sits to the right of the create button and opens the modal', async () => {
+    it('sits to the right of the AI chat button and opens the modal', async () => {
         await renderFooter();
-        const create = screen.getByLabelText('sidebar.createNew');
+        const create = screen.getByTestId('ai-chat-button');
         const launcher = screen.getByTestId('app-launcher-button');
 
         expect(

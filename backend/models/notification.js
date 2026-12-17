@@ -1,5 +1,10 @@
-const { DataTypes } = require('sequelize');
+const { DataTypes, Op } = require('sequelize');
 const { randomUUID } = require('crypto');
+// Egridna: notifications about other people stay out of the bell and channels
+const {
+    isHiddenNotification,
+    visibleNotificationsWhere,
+} = require('../modules/notifications/egridnaHidden');
 
 module.exports = (sequelize) => {
     const Notification = sequelize.define(
@@ -168,6 +173,9 @@ module.exports = (sequelize) => {
             channel_sent_at,
         });
 
+        // Egridna: kept as a row, but sent nowhere (see egridnaHidden.js)
+        if (isHiddenNotification({ type, data })) return notification;
+
         if (sources.includes('email')) {
             await sendEmailNotification(userId, title, message, Notification);
         }
@@ -211,6 +219,8 @@ module.exports = (sequelize) => {
             data = notification.data,
         } = {}
     ) {
+        // Egridna: no webhook for the hidden kinds (see egridnaHidden.js)
+        if (isHiddenNotification(notification)) return;
         const webhookDispatcher = require('../modules/webhooks/dispatcher');
         const { eventForNotification } = require('../modules/webhooks/events');
         const event = eventForNotification(notification);
@@ -441,12 +451,13 @@ module.exports = (sequelize) => {
         const where = {
             user_id: userId,
             dismissed_at: null,
+            ...visibleNotificationsWhere(),
         };
         if (!includeRead) {
             where.read_at = null;
         }
         if (type) {
-            where.type = type;
+            where.type = { ...where.type, [Op.eq]: type };
         }
 
         const result = await Notification.findAndCountAll({
@@ -468,6 +479,7 @@ module.exports = (sequelize) => {
                 user_id: userId,
                 read_at: null,
                 dismissed_at: null,
+                ...visibleNotificationsWhere(),
             },
         });
     };
