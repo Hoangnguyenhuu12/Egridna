@@ -25,6 +25,7 @@ import { Person } from '../../entities/Person';
 import { avatarTint } from '../../utils/avatarTint';
 import { getApiPath } from '../../config/paths';
 import { canManageProjectShares } from '../../utils/projectShareCache';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface ProjectOverviewRailProps {
     project: Project;
@@ -535,7 +536,7 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
                                 }
                                 className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
                             >
-                                #{tag.name}
+                                #{tagLabel(tag.name)}
                             </Link>
                         ))}
                     </EditableRow>

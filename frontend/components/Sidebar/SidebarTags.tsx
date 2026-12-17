@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
 import { createTagUrl } from '../../utils/slugUtils';
 import { useSidebarSectionExpanded } from '../../hooks/useSidebarSectionExpanded';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface SidebarTagsProps {
     handleNavClick: (path: string, title: string, icon: JSX.Element) => void;
@@ -53,7 +54,11 @@ const SidebarTags: React.FC<SidebarTagsProps> = ({
     };
 
     const navigate = (tag: Tag) =>
-        handleNavClick(getTagPath(tag), tag.name, <TagIcon className="h-4 w-4 mr-2" />);
+        handleNavClick(
+            getTagPath(tag),
+            tag.name,
+            <TagIcon className="h-4 w-4 mr-2" />
+        );
 
     return (
         <div className="flex flex-col">
@@ -75,7 +80,11 @@ const SidebarTags: React.FC<SidebarTagsProps> = ({
                     }`}
                     onClick={(e) => {
                         e.stopPropagation();
-                        handleNavClick('/tags', t('sidebar.tags'), <TagIcon className="h-4 w-4 mr-2" />);
+                        handleNavClick(
+                            '/tags',
+                            t('sidebar.tags'),
+                            <TagIcon className="h-4 w-4 mr-2" />
+                        );
                     }}
                 >
                     <TagIcon className="h-[14px] w-[14px]" />
@@ -108,7 +117,11 @@ const SidebarTags: React.FC<SidebarTagsProps> = ({
                             >
                                 <ChevronRightIcon
                                     className="h-3 w-3 transition-transform duration-150"
-                                    style={{ transform: isExpanded ? 'rotate(90deg)' : 'none' }}
+                                    style={{
+                                        transform: isExpanded
+                                            ? 'rotate(90deg)'
+                                            : 'none',
+                                    }}
                                 />
                             </button>
                         </>
@@ -125,7 +138,7 @@ const SidebarTags: React.FC<SidebarTagsProps> = ({
                             onClick={() => navigate(tag)}
                         >
                             <span className="truncate min-w-0">
-                                {tag.name}
+                                {tagLabel(tag.name)}
                             </span>
                         </div>
                     ))}

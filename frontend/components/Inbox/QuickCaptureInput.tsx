@@ -6,6 +6,7 @@ import React, {
     useMemo,
     useImperativeHandle,
 } from 'react';
+import { tagLabel } from '../../utils/tagLabel';
 import { Task } from '../../entities/Task';
 import { Tag } from '../../entities/Tag';
 import { Project } from '../../entities/Project';
@@ -3085,7 +3086,7 @@ const QuickCaptureInput = React.forwardRef<
                         position={dropdownPosition}
                         selectedIndex={selectedSuggestionIndex}
                         onSelect={(tag) => handleTagSelect(tag.name)}
-                        renderLabel={(tag) => <>#{tag.name}</>}
+                        renderLabel={(tag) => <>#{tagLabel(tag.name)}</>}
                     />
                     <SuggestionsDropdown
                         isVisible={
@@ -3280,7 +3281,9 @@ const QuickCaptureInput = React.forwardRef<
                                 position={dropdownPosition}
                                 selectedIndex={selectedSuggestionIndex}
                                 onSelect={(tag) => handleTagSelect(tag.name)}
-                                renderLabel={(tag) => <>#{tag.name}</>}
+                                renderLabel={(tag) => (
+                                    <>#{tagLabel(tag.name)}</>
+                                )}
                             />
 
                             <SuggestionsDropdown

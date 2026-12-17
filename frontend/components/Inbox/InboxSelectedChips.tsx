@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { Tag } from '../../entities/Tag';
 import { Project } from '../../entities/Project';
 import { formatLocalizedDate, parseDateString } from '../../utils/dateUtils';
+import { tagLabel } from '../../utils/tagLabel';
 
 export interface InboxDateChip {
     date: string;
@@ -121,10 +122,10 @@ const InboxSelectedChips: React.FC<InboxSelectedChipsProps> = ({
                             className="hover:underline"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            {tagName}
+                            {tagLabel(tagName)}
                         </Link>
                     ) : (
-                        <span>{tagName}</span>
+                        <span>{tagLabel(tagName)}</span>
                     )}
                     <button
                         onClick={() => onRemoveTag(tagName)}
@@ -144,7 +145,7 @@ const InboxSelectedChips: React.FC<InboxSelectedChipsProps> = ({
                 data-tag-exists="false"
                 className="inline-flex items-center gap-1 px-2 py-1 bg-orange-50 dark:bg-orange-900/20 rounded text-orange-500 dark:text-orange-400"
             >
-                {tagName}
+                {tagLabel(tagName)}
                 <button
                     onClick={() => onRemoveTag(tagName)}
                     className="h-3 w-3 text-orange-400 hover:text-red-500 transition-colors"
@@ -358,7 +359,7 @@ const InboxSelectedChips: React.FC<InboxSelectedChipsProps> = ({
                                             : undefined
                                     }
                                 >
-                                    {tagName}
+                                    {tagLabel(tagName)}
                                     {removeButton(
                                         () => onRemoveTag(tagName),
                                         t('inbox.removeTag')

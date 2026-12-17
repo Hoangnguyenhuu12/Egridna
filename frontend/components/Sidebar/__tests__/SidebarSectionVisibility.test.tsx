@@ -78,7 +78,6 @@ const sections = [
     'areas',
     'goals',
     'notes',
-    'tags',
     'habits',
     'views',
     'boards',
@@ -142,6 +141,13 @@ describe('Sidebar section visibility', () => {
         renderSidebar();
 
         expect(screen.queryByTestId('people')).toBeNull();
+    });
+
+    // Egridna: work is split by project, so the Tags section never shows.
+    it('never shows the Tags section', () => {
+        renderSidebar();
+
+        expect(screen.queryByTestId('tags')).toBeNull();
     });
 
     it.each(sections)('hides %s when it is turned off', (id) => {

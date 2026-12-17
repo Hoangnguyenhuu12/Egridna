@@ -19,6 +19,7 @@ import { COLORS } from '../Shared/ColorPicker';
 import NoteBackgroundPicker from './NoteBackgroundPicker';
 import MarkdownEditor from './MarkdownEditor';
 import { FORM } from '../../constants/formClasses';
+import { tagLabel } from '../../utils/tagLabel';
 
 export const shouldUseLightText = (hexColor: string | undefined): boolean => {
     if (!hexColor) return false;
@@ -203,7 +204,7 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                                         ? note.tags.map((tag, idx) => (
                                               <React.Fragment key={idx}>
                                                   {idx > 0 && ', '}
-                                                  {tag.name}
+                                                  {tagLabel(tag.name)}
                                               </React.Fragment>
                                           ))
                                         : 'Add tags'}

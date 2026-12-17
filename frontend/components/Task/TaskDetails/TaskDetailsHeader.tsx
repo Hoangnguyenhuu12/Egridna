@@ -22,6 +22,7 @@ import { getStatusValue } from '../../../constants/taskStatus';
 import QuickCaptureInput from '../../Inbox/QuickCaptureInput';
 import CopyTaskLinkButton from '../CopyTaskLinkButton';
 import { openTaskPanel } from '../../../store/taskPanelStore';
+import { tagLabel } from '../../../utils/tagLabel';
 
 interface TaskDetailsHeaderProps {
     task: Task;
@@ -587,7 +588,9 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
                                                                         e.stopPropagation()
                                                                     }
                                                                 >
-                                                                    {tag.name}
+                                                                    {tagLabel(
+                                                                        tag.name
+                                                                    )}
                                                                 </Link>
                                                                 {index <
                                                                     task.tags!

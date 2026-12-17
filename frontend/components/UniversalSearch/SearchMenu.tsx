@@ -12,6 +12,7 @@ import SearchResults from './SearchResults';
 import { useToast } from '../Shared/ToastContext';
 import { getApiPath } from '../../config/paths';
 import { getCsrfToken } from '../../utils/csrfService';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface SearchMenuProps {
     searchQuery: string;
@@ -677,7 +678,7 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
                                         {availableTags.map((tag) => (
                                             <FilterBadge
                                                 key={tag.id}
-                                                name={tag.name}
+                                                name={tagLabel(tag.name)}
                                                 color="bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200"
                                                 isSelected={selectedTags.includes(
                                                     tag.name

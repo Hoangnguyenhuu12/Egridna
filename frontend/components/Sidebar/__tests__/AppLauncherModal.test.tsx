@@ -146,7 +146,6 @@ describe('AppLauncherModal', () => {
                 'upcoming',
                 'calendar',
                 'tasks',
-                'roadmap',
             ]);
             expect(idsIn('sections')).toEqual([
                 'projects',

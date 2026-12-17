@@ -13,6 +13,7 @@ import {
     filterNotesByTag,
     getRecentNotes,
 } from '../../utils/notesTreeUtils';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface SidebarNotesTreeProps {
     notes: Note[];
@@ -132,7 +133,7 @@ const SidebarNotesTree: React.FC<SidebarNotesTreeProps> = ({
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white'
                                 }`}
                             >
-                                #{tag.name}
+                                #{tagLabel(tag.name)}
                                 {isSelected && (
                                     <XMarkIcon
                                         className="h-3 w-3"

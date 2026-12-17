@@ -8,6 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { Tag } from '../../entities/Tag';
 import PushPinIcon from '../Shared/Icons/PushPinIcon';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface TagHeroProps {
     tag: Tag;
@@ -93,7 +94,7 @@ const TagHero: React.FC<TagHeroProps> = ({
                             className="line-clamp-2 text-xl font-semibold leading-tight text-gray-900 sm:text-2xl dark:text-gray-100"
                             data-testid="tag-name"
                         >
-                            {tag.name}
+                            {tagLabel(tag.name)}
                         </h1>
                     </div>
 

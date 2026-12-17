@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    Bars3BottomLeftIcon,
     BookOpenIcon,
     CalendarDaysIcon,
     CalendarIcon,
@@ -16,7 +15,6 @@ import {
     RectangleGroupIcon,
     RectangleStackIcon,
     Squares2X2Icon,
-    TagIcon,
 } from '@heroicons/react/24/outline';
 import {
     DndContext,
@@ -331,12 +329,8 @@ const SidebarLayoutEditor: React.FC<SidebarLayoutEditorProps> = ({
             Icon: ListBulletIcon,
         },
         // Egridna: one person, so no Assigned to me, Everyone, People or
-        // Access rows; the sidebar does not show them either.
-        {
-            id: 'roadmap',
-            label: t('sidebar.roadmap', 'Roadmap'),
-            Icon: Bars3BottomLeftIcon,
-        },
+        // Access rows; the sidebar does not show them either. Roadmap is
+        // hidden too.
     ];
 
     const sectionRows: Row[] = [
@@ -361,7 +355,7 @@ const SidebarLayoutEditor: React.FC<SidebarLayoutEditorProps> = ({
             label: t('sidebar.notes', 'Notes'),
             Icon: BookOpenIcon,
         },
-        { id: 'tags', label: t('sidebar.tags', 'Tags'), Icon: TagIcon },
+        // Egridna: no Tags row, the sidebar does not show the section.
         {
             id: 'habits',
             label: t('sidebar.habits', 'Habits'),

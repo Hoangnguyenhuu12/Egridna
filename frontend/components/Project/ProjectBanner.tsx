@@ -16,6 +16,7 @@ import {
     isPresetBanner,
 } from '../../utils/bannersService';
 import { getAssetPath } from '../../config/paths';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface ProjectBannerProps {
     project: Project;
@@ -180,7 +181,7 @@ const ProjectBanner: React.FC<ProjectBannerProps> = ({
                                             }}
                                             className="hover:text-blue-200 transition-colors cursor-pointer"
                                         >
-                                            {tag.name}
+                                            {tagLabel(tag.name)}
                                         </button>
                                         {index <
                                             (project.tags?.length || 0) - 1 && (

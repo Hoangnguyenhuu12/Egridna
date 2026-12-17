@@ -8,6 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import MarkdownRenderer from './MarkdownRenderer';
 import { Note } from '../../entities/Note';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface NoteCardProps {
     note: Note;
@@ -174,7 +175,7 @@ const NoteCard: React.FC<NoteCardProps> = ({
                                                     }}
                                                     className="hover:text-gray-700 dark:hover:text-gray-300 hover:underline transition-colors bg-transparent border-none p-0 cursor-pointer"
                                                 >
-                                                    {tag.name}
+                                                    {tagLabel(tag.name)}
                                                 </button>
                                                 {index < tags.length - 1 && (
                                                     <span className="text-gray-400">
@@ -220,7 +221,15 @@ const NoteCard: React.FC<NoteCardProps> = ({
                                     }}
                                     className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 w-full text-left rounded-t-md"
                                 >
-                                    {note.pin_to_sidebar ? t('notes.unpinFromSidebar', 'Unpin from sidebar') : t('notes.pinToSidebar', 'Pin to sidebar')}
+                                    {note.pin_to_sidebar
+                                        ? t(
+                                              'notes.unpinFromSidebar',
+                                              'Unpin from sidebar'
+                                          )
+                                        : t(
+                                              'notes.pinToSidebar',
+                                              'Pin to sidebar'
+                                          )}
                                 </button>
                             )}
                             {onEdit && (

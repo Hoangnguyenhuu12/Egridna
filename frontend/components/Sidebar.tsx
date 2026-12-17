@@ -27,6 +27,7 @@ import SidebarPanelIcon from './Sidebar/SidebarPanelIcon';
 import SidebarRail from './Sidebar/SidebarRail';
 import { KeyboardShortcutsConfig } from '../utils/keyboardShortcutsService';
 import { useStore } from '../store/useStore';
+import { HIDDEN_SIDEBAR_SECTIONS } from '../constants/egridnaHidden';
 import type { SidebarVisibleSections } from './Profile/types';
 import { sidebarPercentToRem } from '../utils/sidebarWidth';
 import type { SidebarSectionId } from '../utils/sidebarLayout';
@@ -274,8 +275,9 @@ const Sidebar: React.FC<SidebarProps> = ({
                                     return false;
                                 if (id === 'habits' && !habitsEnabled)
                                     return false;
-                                // Egridna is for one person: no People section.
-                                return id !== 'people';
+                                // Egridna: no People (one person) or Tags
+                                // (work is split by project) section.
+                                return !HIDDEN_SIDEBAR_SECTIONS.includes(id);
                             });
                             const render = (id: string) => (
                                 <div key={id} className="mb-[6px]">

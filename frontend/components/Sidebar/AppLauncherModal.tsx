@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
-    Bars3BottomLeftIcon,
     BookOpenIcon,
     CalendarDaysIcon,
     CalendarIcon,
@@ -114,14 +113,6 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
                 path: '/tasks?status=active',
                 title: t('sidebar.allTasks', 'All Tasks'),
                 Icon: ListBulletIcon,
-            },
-            {
-                id: 'roadmap',
-                group: 'links',
-                orderKey: 'roadmap',
-                path: '/roadmap',
-                title: t('sidebar.roadmap', 'Roadmap'),
-                Icon: Bars3BottomLeftIcon,
             },
             {
                 id: 'projects',

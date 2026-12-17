@@ -1825,6 +1825,10 @@
     "title": "Tags",
     "noTagsFound": "No tags found",
     "systemTag": "System Tag",
+    "systemLabel": {
+      "someday": "Long-term goal",
+      "today": "Near-term goal"
+    },
     "systemTags": "System Tags",
     "systemTagDescription": "Created automatically by the app. They power built-in features and cannot be renamed or deleted.",
     "systemTagsDescription": "Automatically managed · Cannot be deleted or renamed",

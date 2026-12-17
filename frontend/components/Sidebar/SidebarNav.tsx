@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { Location } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-    Bars3BottomLeftIcon,
     CalendarDaysIcon,
     InboxIcon,
     ListBulletIcon,
@@ -82,12 +81,6 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
             icon: <ListBulletIcon className="h-[15px] w-[15px]" />,
             query: 'status=active',
         },
-        {
-            id: 'roadmap',
-            path: '/roadmap',
-            title: t('sidebar.roadmap', 'Roadmap'),
-            icon: <Bars3BottomLeftIcon className="h-[15px] w-[15px]" />,
-        },
     ];
 
     const navLinks = sortByOrder(
@@ -118,7 +111,6 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
             path === '/inbox' ||
             path === '/calendar' ||
             path === '/everyone' ||
-            path === '/roadmap' ||
             path === '/rewards'
         ) {
             return location.pathname === path;
