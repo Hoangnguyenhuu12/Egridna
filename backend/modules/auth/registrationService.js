@@ -71,11 +71,10 @@ const checkSignupEmailDomain = async (email) => {
     return null;
 };
 
-// On a hosted instance one mailbox gets one account, so a "+tag" or Gmail
-// dots cannot open a second trial. A self-hosted instance may well want
-// alias accounts (for testing, or one per role), so it is not checked there.
+// One mailbox gets one account, so a "+tag" or Gmail dots cannot open a
+// second one. Egridna: checked on every instance, not only hosted ones; the
+// app is public, and alias accounts would get around the per-email rules.
 const isTakenMailbox = async (email, transaction = null) => {
-    if (getConfig().hosted?.enabled !== true) return false;
     const canonical = canonicalEmail(email);
     if (!canonical) return false;
     const existing = await User.findOne({
