@@ -107,10 +107,13 @@ async function convertGuest(userId, { email, password } = {}) {
         attributes: ['id'],
     });
     if (taken || (await registration.isTakenMailbox(cleanEmail))) {
-        throw new ValidationError(
+        const error = new ValidationError(
             'This email already has an account. Sign in with it instead.',
             'email'
         );
+        // Egridna: the guest dialog offers its Sign in tab for this one.
+        error.email_taken = true;
+        throw error;
     }
 
     const token = registration.generateVerificationToken();

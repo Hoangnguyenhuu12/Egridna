@@ -2,12 +2,24 @@
 import { getApiPath } from '../config/paths';
 import { getCsrfToken } from './csrfService';
 
+export class GuestAuthError extends Error {
+    // 'email' | 'password' from POST /login, or emailTaken from convert.
+    field?: 'email' | 'password';
+    emailTaken?: boolean;
+}
+
 const errorFrom = async (response: Response, fallback: string) => {
     try {
         const body = await response.json();
-        return new Error(body.error || fallback);
+        const error = new GuestAuthError(
+            body.error || body.errors?.[0] || fallback
+        );
+        if (body.field === 'email' || body.field === 'password')
+            error.field = body.field;
+        if (body.email_taken) error.emailTaken = true;
+        return error;
     } catch {
-        return new Error(fallback);
+        return new GuestAuthError(fallback);
     }
 };
 
@@ -40,6 +52,27 @@ export const convertGuest = async (
     });
     if (!response.ok) {
         throw await errorFrom(response, 'Could not create the account');
+    }
+    return response.json();
+};
+
+// A guest signs in to an account they already have. The server starts a new
+// session; the guest's sample data stays behind and is deleted when idle.
+export const signInFromGuest = async (
+    email: string,
+    password: string
+): Promise<{ user?: any; mfa_required?: boolean }> => {
+    const response = await fetch(getApiPath('login'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-csrf-token': await getCsrfToken(),
+        },
+        body: JSON.stringify({ email, password }),
+    });
+    if (!response.ok) {
+        throw await errorFrom(response, 'Could not sign in');
     }
     return response.json();
 };

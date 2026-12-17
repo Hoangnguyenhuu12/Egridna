@@ -49,6 +49,11 @@ router.post('/guest/convert', authLimiter, async (req, res, next) => {
         const result = await authService.buildLoginResult(user);
         res.json({ ...result, email_sent: emailSent });
     } catch (error) {
+        if (error.email_taken) {
+            return res
+                .status(400)
+                .json({ error: error.message, email_taken: true });
+        }
         next(error);
     }
 });
