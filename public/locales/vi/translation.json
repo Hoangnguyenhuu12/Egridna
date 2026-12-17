@@ -1107,6 +1107,10 @@
     "taskName": "Tên"
   },
   "auth": {
+    "login_email_not_found": "Email bạn đã nhập không kết nối với tài khoản nào.",
+    "login_create_account": "Tạo tài khoản mới.",
+    "login_wrong_password": "Mật khẩu bạn đã nhập không chính xác.",
+    "forgotten_password": "Quên mật khẩu?",
     "login": "Đăng Nhập",
     "register": "Đăng Ký",
     "forgotPassword": "Quên Mật Khẩu",

@@ -1081,6 +1081,10 @@
     "startDate": "Start"
   },
   "auth": {
+    "login_email_not_found": "The email address you entered isn't connected to an account.",
+    "login_create_account": "Create a new account.",
+    "login_wrong_password": "The password that you've entered is incorrect.",
+    "forgotten_password": "Forgotten password?",
     "login": "Login",
     "register": "Register",
     "forgotPassword": "Forgot Password",

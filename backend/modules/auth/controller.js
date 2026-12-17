@@ -151,7 +151,10 @@ const authController = {
                     null,
                     'invalid_credentials'
                 );
-                return res.status(401).json({ errors: [error.message] });
+                return res.status(401).json({
+                    errors: [error.message],
+                    ...(error.field ? { field: error.field } : {}),
+                });
             }
             if (error.statusCode === 403) {
                 return res.status(403).json({

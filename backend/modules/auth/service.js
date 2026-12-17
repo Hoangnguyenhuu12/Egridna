@@ -290,7 +290,12 @@ class AuthService {
             where: { email: email.trim().toLowerCase() },
         });
         if (!user) {
-            throw new UnauthorizedError('Invalid credentials');
+            // Egridna: say which field is wrong, like common sign-in forms.
+            const error = new UnauthorizedError(
+                "The email address you entered isn't connected to an account."
+            );
+            error.field = 'email';
+            throw error;
         }
 
         if (!user.password_digest) {
@@ -311,7 +316,11 @@ class AuthService {
             user.password_digest
         );
         if (!isValidPassword) {
-            throw new UnauthorizedError('Invalid credentials');
+            const error = new UnauthorizedError(
+                "The password that you've entered is incorrect."
+            );
+            error.field = 'password';
+            throw error;
         }
 
         if (!user.email_verified) {

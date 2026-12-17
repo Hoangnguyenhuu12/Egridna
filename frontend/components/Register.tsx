@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { getApiPath, getAssetPath } from '../config/paths';
 import { PASSWORD_MIN_LENGTH } from '../utils/passwordPolicy';
 import CaptchaWidget from './Auth/CaptchaWidget';
+import AuthTabs, { backToLoginClass } from './Auth/AuthTabs';
 import OIDCProviderButtons from './Auth/OIDCProviderButtons';
 import { fetchCaptchaConfig, CaptchaConfig } from '../utils/captcha';
 
@@ -185,10 +186,7 @@ const Register: React.FC = () => {
                                 'Password-based registration is not available. Please use SSO to sign in.'
                             )}
                         </p>
-                        <Link
-                            to="/login"
-                            className="text-blue-500 hover:text-blue-600"
-                        >
+                        <Link to="/login" className={backToLoginClass}>
                             {t('auth.back_to_login', 'Back to Login')}
                         </Link>
                     </div>
@@ -216,7 +214,8 @@ const Register: React.FC = () => {
                 </nav>
 
                 <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
-                    <div className="w-full max-w-md text-center">
+                    <div className="w-full max-w-sm sm:w-96 text-center">
+                        <AuthTabs />
                         <h2 className="text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-4">
                             {t(
                                 'auth.registration_closed_title',
@@ -229,10 +228,7 @@ const Register: React.FC = () => {
                                 'New account registration is currently disabled. Contact your administrator for access.'
                             )}
                         </p>
-                        <Link
-                            to="/login"
-                            className="text-blue-500 hover:text-blue-600"
-                        >
+                        <Link to="/login" className={backToLoginClass}>
                             {t('auth.back_to_login', 'Back to Login')}
                         </Link>
                     </div>
@@ -337,9 +333,11 @@ const Register: React.FC = () => {
                 <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
                     {/* Left side - Register Form */}
                     <div className="w-full lg:w-auto flex flex-col items-center">
-                        <div className="p-10 rounded-lg w-full max-w-2xl">
+                        {/* Egridna: same narrow form and tabs as the sign-in page */}
+                        <div className="w-full max-w-sm sm:w-96 px-2 py-10">
+                            <AuthTabs />
                             <h2
-                                className="text-center text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-12"
+                                className="text-center text-2xl font-semibold text-gray-900 dark:text-white mb-8"
                                 data-testid="register-heading"
                             >
                                 {t('auth.sign_up', 'Sign Up')}
@@ -362,7 +360,7 @@ const Register: React.FC = () => {
                                         <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
                                     </div>
                                     <div className="relative flex justify-center text-sm">
-                                        <span className="px-2 bg-gray-100 dark:bg-gray-900 text-gray-500 dark:text-gray-400">
+                                        <span className="px-2 bg-white dark:bg-black text-gray-500 dark:text-gray-400">
                                             {t(
                                                 'auth.or_continue_with_email',
                                                 'Or continue with email'
@@ -375,7 +373,7 @@ const Register: React.FC = () => {
                                 <div className="mb-4">
                                     <label
                                         htmlFor="email"
-                                        className="block text-gray-600 dark:text-gray-300 mb-1"
+                                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                                     >
                                         {t('auth.email', 'Email')}
                                     </label>
@@ -387,7 +385,7 @@ const Register: React.FC = () => {
                                         onChange={(e) =>
                                             setEmail(e.target.value)
                                         }
-                                        className="w-full px-4 py-2 border dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                                        className="block w-full h-11 px-3.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent"
                                         data-testid="register-email"
                                         required
                                     />
@@ -395,7 +393,7 @@ const Register: React.FC = () => {
                                 <div className="mb-4">
                                     <label
                                         htmlFor="password"
-                                        className="block text-gray-600 dark:text-gray-300 mb-1"
+                                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                                     >
                                         {t('auth.password', 'Password')}
                                     </label>
@@ -407,7 +405,7 @@ const Register: React.FC = () => {
                                         onChange={(e) =>
                                             setPassword(e.target.value)
                                         }
-                                        className="w-full px-4 py-2 border dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                                        className="block w-full h-11 px-3.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent"
                                         data-testid="register-password"
                                         required
                                         minLength={6}
@@ -416,7 +414,7 @@ const Register: React.FC = () => {
                                 <div className="mb-4">
                                     <label
                                         htmlFor="confirmPassword"
-                                        className="block text-gray-600 dark:text-gray-300 mb-1"
+                                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                                     >
                                         {t(
                                             'auth.confirm_password',
@@ -431,7 +429,7 @@ const Register: React.FC = () => {
                                         onChange={(e) =>
                                             setConfirmPassword(e.target.value)
                                         }
-                                        className="w-full px-4 py-2 border dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                                        className="block w-full h-11 px-3.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent"
                                         data-testid="register-confirm-password"
                                         required
                                         minLength={6}
@@ -447,7 +445,7 @@ const Register: React.FC = () => {
                                 <button
                                     type="submit"
                                     disabled={!!captcha && !captchaToken}
-                                    className="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-60"
+                                    className="w-full h-11 mt-2 rounded-lg bg-gray-900 text-white font-medium hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 transition-colors disabled:opacity-60"
                                     data-testid="register-submit"
                                 >
                                     {t('auth.sign_up', 'Sign Up')}
@@ -460,7 +458,7 @@ const Register: React.FC = () => {
                                 )}{' '}
                                 <Link
                                     to="/login"
-                                    className="text-blue-500 hover:text-blue-600"
+                                    className="font-medium text-gray-900 dark:text-white hover:underline underline-offset-4"
                                     data-testid="register-login-link"
                                 >
                                     {t('auth.login', 'Login')}
