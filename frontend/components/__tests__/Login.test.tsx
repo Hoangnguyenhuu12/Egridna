@@ -88,6 +88,36 @@ describe('Login', () => {
         }
     );
 
+    it('shows a placeholder, not the bare tabs, while the options load', async () => {
+        let release: () => void = () => {};
+        global.fetch = jest.fn((url: string) => {
+            if (String(url).includes('password-auth-status'))
+                return new Promise((resolve) => {
+                    release = () =>
+                        resolve({
+                            ok: true,
+                            json: () => Promise.resolve({ enabled: true }),
+                        });
+                });
+            if (String(url).includes('oidc/providers'))
+                return okJson({ providers: [] });
+            return okJson({ enabled: true });
+        }) as unknown as typeof fetch;
+
+        render(
+            <MemoryRouter>
+                <Login />
+            </MemoryRouter>
+        );
+        expect(screen.getByTestId('login-loading')).toBeInTheDocument();
+        expect(screen.queryByTestId('auth-tabs')).not.toBeInTheDocument();
+
+        release();
+        expect(await screen.findByTestId('login-email')).toBeInTheDocument();
+        expect(screen.getByTestId('auth-tabs')).toBeInTheDocument();
+        expect(screen.queryByTestId('login-loading')).not.toBeInTheDocument();
+    });
+
     it('asks for the 2FA code after the password, and signs in with it', async () => {
         global.fetch = jest.fn((url: string) => {
             const path = String(url);

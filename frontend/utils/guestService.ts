@@ -23,13 +23,28 @@ const errorFrom = async (response: Response, fallback: string) => {
     }
 };
 
+// Bot checks sent with every guest request: the captcha token (when the
+// server has a captcha) and the hidden honeypot field.
+export interface BotCheck {
+    captcha_token?: string | null;
+    website?: string;
+}
+
+const botFields = (check?: BotCheck) => ({
+    ...(check?.captcha_token ? { captcha_token: check.captcha_token } : {}),
+    ...(check?.website ? { website: check.website } : {}),
+});
+
 // Opens a temporary account and signs this browser into it.
-export const startGuest = async (language: string): Promise<{ user: any }> => {
+export const startGuest = async (
+    language: string,
+    check?: BotCheck
+): Promise<{ user: any }> => {
     const response = await fetch(getApiPath('guest/start'), {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language }),
+        body: JSON.stringify({ language, ...botFields(check) }),
     });
     if (!response.ok) {
         throw await errorFrom(response, 'Could not open a guest account');
@@ -39,7 +54,8 @@ export const startGuest = async (language: string): Promise<{ user: any }> => {
 
 export const convertGuest = async (
     email: string,
-    password: string
+    password: string,
+    check?: BotCheck
 ): Promise<{ user: any; email_sent: boolean }> => {
     const response = await fetch(getApiPath('guest/convert'), {
         method: 'POST',
@@ -48,7 +64,7 @@ export const convertGuest = async (
             'Content-Type': 'application/json',
             'x-csrf-token': await getCsrfToken(),
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, ...botFields(check) }),
     });
     if (!response.ok) {
         throw await errorFrom(response, 'Could not create the account');
@@ -60,7 +76,8 @@ export const convertGuest = async (
 // session; the guest's sample data stays behind and is deleted when idle.
 export const signInFromGuest = async (
     email: string,
-    password: string
+    password: string,
+    check?: BotCheck
 ): Promise<{ user?: any; mfa_required?: boolean }> => {
     const response = await fetch(getApiPath('login'), {
         method: 'POST',
@@ -69,7 +86,7 @@ export const signInFromGuest = async (
             'Content-Type': 'application/json',
             'x-csrf-token': await getCsrfToken(),
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, ...botFields(check) }),
     });
     if (!response.ok) {
         throw await errorFrom(response, 'Could not sign in');

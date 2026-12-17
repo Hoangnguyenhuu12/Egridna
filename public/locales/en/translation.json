@@ -1081,6 +1081,16 @@
     "startDate": "Start"
   },
   "auth": {
+    "sign_up_title": "Create an account",
+    "sign_up_subtitle": "Sign up to start organising your days.",
+    "sign_up_button": "Create account",
+    "signing_up": "Creating account…",
+    "password_hint": "At least {{count}} characters.",
+    "register_email_taken": "This email already has an account.",
+    "register_email_invalid": "Please enter a valid email address.",
+    "register_sign_in_instead": "Sign in instead.",
+    "passwords_not_match": "Passwords do not match",
+    "confirm_password": "Confirm password",
     "login_email_not_found": "The email address you entered isn't connected to an account.",
     "login_create_account": "Create a new account.",
     "login_wrong_password": "The password that you've entered is incorrect.",

@@ -2,7 +2,9 @@
 // cache-first — existing installs need the stale copy evicted to pick it up
 // v3: push notifications
 // Egridna: renamed so browsers drop the cached tududi icons.
-const CACHE_VERSION = 'egridna-v4';
+// egridna-v5: translation files were cached forever, so new texts never
+// reached installs; they are network-first now and the old copies go.
+const CACHE_VERSION = 'egridna-v5';
 const API_CACHE = 'tududi-api-v1';
 const SYNC_QUEUE = 'tududi-sync-queue';
 
@@ -148,6 +150,29 @@ self.addEventListener('fetch', (event) => {
             fetch(request).catch(() =>
                 caches.match('/').then((cached) => cached || fetch(request))
             )
+        );
+        return;
+    }
+
+    // Egridna: translations change with every release but keep their
+    // names, so read them from the network and use the cache only offline.
+    if (url.pathname.startsWith('/locales/')) {
+        event.respondWith(
+            fetch(request)
+                .then((response) => {
+                    if (response.ok) {
+                        const clone = response.clone();
+                        caches
+                            .open(CACHE_VERSION)
+                            .then((cache) => cache.put(request, clone));
+                    }
+                    return response;
+                })
+                .catch(() =>
+                    caches
+                        .match(request)
+                        .then((cached) => cached || Response.error())
+                )
         );
         return;
     }

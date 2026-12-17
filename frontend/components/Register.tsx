@@ -1,18 +1,82 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ExclamationTriangleIcon } from '@heroicons/react/24/solid';
+import { CheckCircleIcon } from '@heroicons/react/24/outline';
 import { getApiPath, getAssetPath } from '../config/paths';
 import { PASSWORD_MIN_LENGTH } from '../utils/passwordPolicy';
 import CaptchaWidget from './Auth/CaptchaWidget';
+import HoneypotField from './Auth/HoneypotField';
 import AuthTabs, { backToLoginClass } from './Auth/AuthTabs';
 import OIDCProviderButtons from './Auth/OIDCProviderButtons';
 import { fetchCaptchaConfig, CaptchaConfig } from '../utils/captcha';
 
+type FieldName = 'email' | 'password' | 'confirm';
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+// Egridna: same field look as the sign-in page; red with a warning icon
+// when that field is wrong.
+const fieldInputClass = (invalid: boolean) =>
+    `block w-full h-11 pl-3.5 ${invalid ? 'pr-10' : 'pr-3.5'} rounded-lg border bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:border-transparent ${
+        invalid
+            ? 'border-red-500 focus:ring-red-500'
+            : 'border-gray-300 dark:border-gray-700 focus:ring-gray-900 dark:focus:ring-white'
+    }`;
+
+const primaryButton =
+    'w-full h-11 rounded-lg bg-gray-900 text-white font-medium hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 transition-colors disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-gray-900 dark:focus-visible:ring-white dark:focus-visible:ring-offset-black';
+
+// Logo bar, narrow column on the left, the mark on wide screens: the same
+// frame as the sign-in page.
+const RegisterFrame: React.FC<{
+    isDarkMode: boolean;
+    children: React.ReactNode;
+}> = ({ isDarkMode, children }) => (
+    <>
+        <nav className="fixed top-0 left-0 right-0 z-50 text-gray-900 dark:text-white">
+            <div className="h-16 flex items-center px-4 sm:px-6 lg:px-8">
+                <a href="/">
+                    <img
+                        src={getAssetPath(
+                            isDarkMode
+                                ? 'wide-logo-light.svg'
+                                : 'wide-logo-dark.svg'
+                        )}
+                        alt="Egridna"
+                        className="h-9 w-auto"
+                    />
+                </a>
+            </div>
+        </nav>
+        <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
+            <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
+                <div className="w-full lg:w-auto flex flex-col items-center">
+                    <div className="w-full max-w-sm sm:w-96 px-2 py-10">
+                        {children}
+                    </div>
+                </div>
+                <div className="hidden lg:flex items-center justify-center">
+                    <img
+                        src={getAssetPath('brand/egridna-mark.svg')}
+                        alt=""
+                        className="max-w-xs w-full h-auto dark:invert"
+                    />
+                </div>
+            </div>
+        </div>
+    </>
+);
+
 const Register: React.FC = () => {
+    const { t, i18n } = useTranslation();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [website, setWebsite] = useState('');
     const [error, setError] = useState<string | null>(null);
+    const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+    const [emailTaken, setEmailTaken] = useState(false);
+    const [busy, setBusy] = useState(false);
     const [success, setSuccess] = useState(false);
     const [passwordAuthEnabled, setPasswordAuthEnabled] = useState(true);
     const [registrationEnabled, setRegistrationEnabled] = useState(true);
@@ -23,6 +87,16 @@ const Register: React.FC = () => {
     const [oidcProviders, setOidcProviders] = useState<
         { slug: string; name: string }[]
     >([]);
+    const [isDarkMode] = useState<boolean>(() => {
+        const storedPreference = localStorage.getItem('isDarkMode');
+        return storedPreference !== null
+            ? storedPreference === 'true'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    });
+
+    useEffect(() => {
+        document.documentElement.classList.toggle('dark', isDarkMode);
+    }, [isDarkMode]);
 
     useEffect(() => {
         fetchCaptchaConfig().then(setCaptcha);
@@ -36,26 +110,15 @@ const Register: React.FC = () => {
                 console.error('Error fetching OIDC providers:', err)
             );
     }, []);
-    const { t, i18n } = useTranslation();
-    const [isDarkMode] = useState<boolean>(() => {
-        const storedPreference = localStorage.getItem('isDarkMode');
-        return storedPreference !== null
-            ? storedPreference === 'true'
-            : window.matchMedia('(prefers-color-scheme: dark)').matches;
-    });
-
-    useEffect(() => {
-        document.documentElement.classList.toggle('dark', isDarkMode);
-    }, [isDarkMode]);
 
     useEffect(() => {
         const checkStatus = async () => {
             try {
                 const [passwordAuthRes, registrationRes] = await Promise.all([
-                    fetch('/api/password-auth-status', {
+                    fetch(getApiPath('password-auth-status'), {
                         credentials: 'include',
                     }),
-                    fetch('/api/registration-status', {
+                    fetch(getApiPath('registration-status'), {
                         credentials: 'include',
                     }),
                 ]);
@@ -76,26 +139,52 @@ const Register: React.FC = () => {
         checkStatus();
     }, []);
 
+    const clearField = (field: FieldName) => {
+        if (fieldErrors[field])
+            setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+        if (field === 'email') setEmailTaken(false);
+    };
+
+    const renewCaptcha = () => {
+        if (!captcha) return;
+        setCaptchaToken(null);
+        setCaptchaReset((k) => k + 1);
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
+        setFieldErrors({});
+        setEmailTaken(false);
 
-        if (password !== confirmPassword) {
-            setError(t('auth.passwords_not_match', 'Passwords do not match'));
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+            setFieldErrors({
+                email: t(
+                    'auth.register_email_invalid',
+                    'Please enter a valid email address.'
+                ),
+            });
             return;
         }
-
         if (password.length < PASSWORD_MIN_LENGTH) {
-            setError(
-                t('auth.password_too_short', {
+            setFieldErrors({
+                password: t('auth.password_too_short', {
                     defaultValue:
                         'Password must be at least {{count}} characters long',
                     count: PASSWORD_MIN_LENGTH,
-                })
-            );
+                }),
+            });
             return;
         }
-
+        if (password !== confirmPassword) {
+            setFieldErrors({
+                confirm: t(
+                    'auth.passwords_not_match',
+                    'Passwords do not match'
+                ),
+            });
+            return;
+        }
         if (captcha && !captchaToken) {
             setError(
                 t(
@@ -106,28 +195,46 @@ const Register: React.FC = () => {
             return;
         }
 
+        setBusy(true);
         try {
-            const response = await fetch('/api/register', {
+            const response = await fetch(getApiPath('register'), {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     email,
                     password,
                     // The first emails go out in the language of this form.
                     language: i18n.language,
                     ...(captchaToken ? { captcha_token: captchaToken } : {}),
+                    ...(website ? { website } : {}),
                 }),
                 credentials: 'include',
             });
-
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (response.ok) {
                 setSuccess(true);
+                return;
+            }
+            renewCaptcha();
+            if (data.email_taken) {
+                setEmailTaken(true);
+                setFieldErrors({
+                    email: t(
+                        'auth.register_email_taken',
+                        'This email already has an account.'
+                    ),
+                });
+            } else if (data.field === 'email') {
+                setFieldErrors({
+                    email: t(
+                        'auth.register_email_invalid',
+                        'Please enter a valid email address.'
+                    ),
+                });
+            } else if (data.field === 'password') {
+                setFieldErrors({ password: data.error });
             } else {
-                setCaptchaReset((k) => k + 1);
                 setError(
                     data.error ||
                         t(
@@ -137,347 +244,293 @@ const Register: React.FC = () => {
                 );
             }
         } catch (err) {
+            renewCaptcha();
             setError(
                 t('auth.error_occurred', 'An error occurred. Please try again.')
             );
             console.error('Error during registration:', err);
+        } finally {
+            setBusy(false);
         }
     };
 
-    if (loading) {
+    const renderField = (
+        field: FieldName,
+        label: string,
+        value: string,
+        onChange: (value: string) => void,
+        autoComplete: string,
+        testId: string,
+        hint?: string
+    ) => {
+        const message = fieldErrors[field];
         return (
-            <div className="bg-white dark:bg-black min-h-screen flex items-center justify-center">
-                <div className="text-gray-600 dark:text-gray-400">
-                    {t('common.loading', 'Loading...')}
+            <div className="mb-4">
+                <label
+                    htmlFor={`register-${field}`}
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
+                >
+                    {label}
+                </label>
+                <div className="relative">
+                    <input
+                        id={`register-${field}`}
+                        type={field === 'email' ? 'email' : 'password'}
+                        name={field}
+                        autoComplete={autoComplete}
+                        value={value}
+                        onChange={(e) => {
+                            onChange(e.target.value);
+                            clearField(field);
+                        }}
+                        aria-invalid={!!message}
+                        aria-describedby={
+                            message
+                                ? `${testId}-error`
+                                : hint
+                                  ? `${testId}-hint`
+                                  : undefined
+                        }
+                        className={fieldInputClass(!!message)}
+                        data-testid={testId}
+                        required
+                        minLength={
+                            field === 'email' ? undefined : PASSWORD_MIN_LENGTH
+                        }
+                    />
+                    {message && (
+                        <ExclamationTriangleIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-red-500 pointer-events-none" />
+                    )}
                 </div>
+                {message ? (
+                    <p
+                        id={`${testId}-error`}
+                        className="mt-1.5 text-sm text-red-600 dark:text-red-400"
+                        data-testid={`${testId}-error`}
+                    >
+                        {message}
+                        {field === 'email' && emailTaken && (
+                            <>
+                                {' '}
+                                <Link
+                                    to="/login"
+                                    className="font-semibold hover:underline underline-offset-4"
+                                >
+                                    {t(
+                                        'auth.register_sign_in_instead',
+                                        'Sign in instead.'
+                                    )}
+                                </Link>
+                            </>
+                        )}
+                    </p>
+                ) : (
+                    hint && (
+                        <p
+                            id={`${testId}-hint`}
+                            className="mt-1.5 text-xs text-gray-500 dark:text-gray-400"
+                        >
+                            {hint}
+                        </p>
+                    )
+                )}
             </div>
         );
-    }
+    };
 
-    if (!passwordAuthEnabled) {
+    if (loading) {
+        // Same shape as the form, so the page does not jump when it loads.
         return (
-            <>
-                {/* Navbar */}
-                <nav className="fixed top-0 left-0 right-0 z-50 text-gray-900 dark:text-white">
-                    <div className="h-16 flex items-center px-4 sm:px-6 lg:px-8">
-                        <img
-                            src={getAssetPath(
-                                isDarkMode
-                                    ? 'wide-logo-light.svg'
-                                    : 'wide-logo-dark.svg'
-                            )}
-                            alt="Egridna"
-                            className="h-9 w-auto"
-                        />
-                    </div>
-                </nav>
-
-                <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
-                    <div className="w-full max-w-2xl text-center">
-                        <h2 className="text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-4">
-                            {t(
-                                'auth.password_registration_disabled',
-                                'Password Registration Disabled'
-                            )}
-                        </h2>
-                        <p className="text-gray-600 dark:text-gray-400 mb-6">
-                            {t(
-                                'auth.password_registration_disabled_message',
-                                'Password-based registration is not available. Please use SSO to sign in.'
-                            )}
-                        </p>
-                        <Link to="/login" className={backToLoginClass}>
-                            {t('auth.back_to_login', 'Back to Login')}
-                        </Link>
-                    </div>
+            <RegisterFrame isDarkMode={isDarkMode}>
+                <div className="animate-pulse" aria-busy="true">
+                    <div className="mb-8 h-11 rounded-lg bg-gray-100 dark:bg-gray-900" />
+                    <div className="mx-auto mb-3 h-7 w-40 rounded bg-gray-100 dark:bg-gray-900" />
+                    <div className="mx-auto mb-8 h-4 w-60 rounded bg-gray-100 dark:bg-gray-900" />
+                    {[0, 1, 2].map((i) => (
+                        <div key={i} className="mb-4">
+                            <div className="mb-2 h-4 w-24 rounded bg-gray-100 dark:bg-gray-900" />
+                            <div className="h-11 rounded-lg bg-gray-100 dark:bg-gray-900" />
+                        </div>
+                    ))}
+                    <div className="mt-6 h-11 rounded-lg bg-gray-100 dark:bg-gray-900" />
                 </div>
-            </>
+            </RegisterFrame>
         );
     }
 
-    if (!registrationEnabled) {
+    if (!passwordAuthEnabled || !registrationEnabled) {
         return (
-            <>
-                {/* Navbar */}
-                <nav className="fixed top-0 left-0 right-0 z-50 text-gray-900 dark:text-white">
-                    <div className="h-16 flex items-center px-4 sm:px-6 lg:px-8">
-                        <img
-                            src={getAssetPath(
-                                isDarkMode
-                                    ? 'wide-logo-light.svg'
-                                    : 'wide-logo-dark.svg'
-                            )}
-                            alt="Egridna"
-                            className="h-9 w-auto"
-                        />
-                    </div>
-                </nav>
-
-                <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
-                    <div className="w-full max-w-sm sm:w-96 text-center">
-                        <AuthTabs />
-                        <h2 className="text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-4">
-                            {t(
-                                'auth.registration_closed_title',
-                                'Registration Closed'
-                            )}
-                        </h2>
-                        <p className="text-gray-600 dark:text-gray-400 mb-6">
-                            {t(
-                                'auth.registration_closed_message',
-                                'New account registration is currently disabled. Contact your administrator for access.'
-                            )}
-                        </p>
-                        <Link to="/login" className={backToLoginClass}>
-                            {t('auth.back_to_login', 'Back to Login')}
-                        </Link>
-                    </div>
+            <RegisterFrame isDarkMode={isDarkMode}>
+                <AuthTabs />
+                <div className="text-center" data-testid="register-closed">
+                    <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
+                        {!passwordAuthEnabled
+                            ? t(
+                                  'auth.password_registration_disabled',
+                                  'Password Registration Disabled'
+                              )
+                            : t(
+                                  'auth.registration_closed_title',
+                                  'Registration Closed'
+                              )}
+                    </h2>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-8">
+                        {!passwordAuthEnabled
+                            ? t(
+                                  'auth.password_registration_disabled_message',
+                                  'Password-based registration is not available. Please use SSO to sign in.'
+                              )
+                            : t(
+                                  'auth.registration_closed_message',
+                                  'New account registration is currently disabled. Contact your administrator for access.'
+                              )}
+                    </p>
+                    <Link to="/login" className={backToLoginClass}>
+                        {t('auth.back_to_login', 'Back to Login')}
+                    </Link>
                 </div>
-            </>
+            </RegisterFrame>
         );
     }
 
     if (success) {
         return (
-            <>
-                {/* Navbar */}
-                <nav className="fixed top-0 left-0 right-0 z-50 text-gray-900 dark:text-white">
-                    <div className="h-16 flex items-center px-4 sm:px-6 lg:px-8">
-                        <img
-                            src={
-                                isDarkMode
-                                    ? '/wide-logo-light.svg'
-                                    : '/wide-logo-dark.svg'
-                            }
-                            alt="Egridna"
-                            className="h-9 w-auto"
-                        />
-                    </div>
-                </nav>
-
-                {/* Main Content */}
-                <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
-                    <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
-                        {/* Left side - Success Message */}
-                        <div className="w-full lg:w-auto flex flex-col items-center">
-                            <div className="p-10 rounded-lg w-full max-w-2xl">
-                                <div className="text-center">
-                                    <div className="mb-4 text-green-600 dark:text-green-400 text-5xl">
-                                        ✓
-                                    </div>
-                                    <h2
-                                        className="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200"
-                                        data-testid="register-success-heading"
-                                    >
-                                        {t(
-                                            'auth.registration_successful',
-                                            'Verify your email address'
-                                        )}
-                                    </h2>
-                                    <p
-                                        className="text-gray-600 dark:text-gray-400 mb-6"
-                                        data-testid="register-success-message"
-                                    >
-                                        {t(
-                                            'auth.registration_email_sent',
-                                            'Verify your email address to activate your account. We have sent you a link, check your inbox.'
-                                        )}
-                                    </p>
-                                    <Link
-                                        to="/login"
-                                        className="text-blue-500 hover:text-blue-600"
-                                        data-testid="register-success-back-link"
-                                    >
-                                        {t(
-                                            'auth.back_to_login',
-                                            'Back to Login'
-                                        )}
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Right side - Graphic */}
-                        <div className="hidden lg:flex items-center justify-center">
-                            <img
-                                src={getAssetPath('brand/egridna-mark.svg')}
-                                alt="Registration illustration"
-                                className="max-w-xs w-full h-auto dark:invert"
-                            />
-                        </div>
-                    </div>
+            <RegisterFrame isDarkMode={isDarkMode}>
+                <div className="text-center">
+                    <CheckCircleIcon className="mx-auto mb-4 h-12 w-12 text-green-500" />
+                    <h2
+                        className="text-2xl font-semibold mb-3 text-gray-900 dark:text-white"
+                        data-testid="register-success-heading"
+                    >
+                        {t(
+                            'auth.registration_successful',
+                            'Verify your email address'
+                        )}
+                    </h2>
+                    <p
+                        className="text-sm text-gray-500 dark:text-gray-400 mb-8"
+                        data-testid="register-success-message"
+                    >
+                        {t(
+                            'auth.registration_email_sent',
+                            'Verify your email address to activate your account. We have sent you a link, check your inbox.'
+                        )}
+                    </p>
+                    <Link
+                        to="/login"
+                        className={backToLoginClass}
+                        data-testid="register-success-back-link"
+                    >
+                        {t('auth.back_to_login', 'Back to Login')}
+                    </Link>
                 </div>
-            </>
+            </RegisterFrame>
         );
     }
 
     return (
-        <>
-            {/* Navbar */}
-            <nav className="fixed top-0 left-0 right-0 z-50 text-gray-900 dark:text-white">
-                <div className="h-16 flex items-center px-4 sm:px-6 lg:px-8">
-                    <img
-                        src={
-                            isDarkMode
-                                ? '/wide-logo-light.svg'
-                                : '/wide-logo-dark.svg'
-                        }
-                        alt="Egridna"
-                        className="h-9 w-auto"
-                    />
+        <RegisterFrame isDarkMode={isDarkMode}>
+            <AuthTabs />
+            <div className="mb-8 text-center">
+                <h2
+                    className="text-2xl font-semibold text-gray-900 dark:text-white"
+                    data-testid="register-heading"
+                >
+                    {t('auth.sign_up_title', 'Create an account')}
+                </h2>
+                <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    {t(
+                        'auth.sign_up_subtitle',
+                        'Sign up to start organising your days.'
+                    )}
+                </p>
+            </div>
+            {error && (
+                <div
+                    className="mb-4 text-center text-sm text-red-600 dark:text-red-400"
+                    role="alert"
+                    data-testid="register-error"
+                >
+                    {error}
                 </div>
-            </nav>
-
-            {/* Main Content */}
-            <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
-                <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
-                    {/* Left side - Register Form */}
-                    <div className="w-full lg:w-auto flex flex-col items-center">
-                        {/* Egridna: same narrow form and tabs as the sign-in page */}
-                        <div className="w-full max-w-sm sm:w-96 px-2 py-10">
-                            <AuthTabs />
-                            <h2
-                                className="text-center text-2xl font-semibold text-gray-900 dark:text-white mb-8"
-                                data-testid="register-heading"
-                            >
-                                {t('auth.sign_up', 'Sign Up')}
-                            </h2>
-                            {error && (
-                                <div
-                                    className="mb-4 text-center text-red-500"
-                                    data-testid="register-error"
-                                >
-                                    {error}
-                                </div>
-                            )}
-                            <OIDCProviderButtons
-                                providers={oidcProviders}
-                                mode="signUp"
-                            />
-                            {oidcProviders.length > 0 && (
-                                <div className="relative mb-6">
-                                    <div className="absolute inset-0 flex items-center">
-                                        <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
-                                    </div>
-                                    <div className="relative flex justify-center text-sm">
-                                        <span className="px-2 bg-white dark:bg-black text-gray-500 dark:text-gray-400">
-                                            {t(
-                                                'auth.or_continue_with_email',
-                                                'Or continue with email'
-                                            )}
-                                        </span>
-                                    </div>
-                                </div>
-                            )}
-                            <form onSubmit={handleSubmit}>
-                                <div className="mb-4">
-                                    <label
-                                        htmlFor="email"
-                                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                                    >
-                                        {t('auth.email', 'Email')}
-                                    </label>
-                                    <input
-                                        type="email"
-                                        id="email"
-                                        name="email"
-                                        value={email}
-                                        onChange={(e) =>
-                                            setEmail(e.target.value)
-                                        }
-                                        className="block w-full h-11 px-3.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent"
-                                        data-testid="register-email"
-                                        required
-                                    />
-                                </div>
-                                <div className="mb-4">
-                                    <label
-                                        htmlFor="password"
-                                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                                    >
-                                        {t('auth.password', 'Password')}
-                                    </label>
-                                    <input
-                                        type="password"
-                                        id="password"
-                                        name="password"
-                                        value={password}
-                                        onChange={(e) =>
-                                            setPassword(e.target.value)
-                                        }
-                                        className="block w-full h-11 px-3.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent"
-                                        data-testid="register-password"
-                                        required
-                                        minLength={6}
-                                    />
-                                </div>
-                                <div className="mb-4">
-                                    <label
-                                        htmlFor="confirmPassword"
-                                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
-                                    >
-                                        {t(
-                                            'auth.confirm_password',
-                                            'Confirm Password'
-                                        )}
-                                    </label>
-                                    <input
-                                        type="password"
-                                        id="confirmPassword"
-                                        name="confirmPassword"
-                                        value={confirmPassword}
-                                        onChange={(e) =>
-                                            setConfirmPassword(e.target.value)
-                                        }
-                                        className="block w-full h-11 px-3.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white focus:border-transparent"
-                                        data-testid="register-confirm-password"
-                                        required
-                                        minLength={6}
-                                    />
-                                </div>
-                                {captcha && (
-                                    <CaptchaWidget
-                                        siteKey={captcha.site_key}
-                                        onToken={setCaptchaToken}
-                                        resetKey={captchaReset}
-                                    />
-                                )}
-                                <button
-                                    type="submit"
-                                    disabled={!!captcha && !captchaToken}
-                                    className="w-full h-11 mt-2 rounded-lg bg-gray-900 text-white font-medium hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 transition-colors disabled:opacity-60"
-                                    data-testid="register-submit"
-                                >
-                                    {t('auth.sign_up', 'Sign Up')}
-                                </button>
-                            </form>
-                            <div className="mt-6 text-center text-gray-600 dark:text-gray-400">
-                                {t(
-                                    'auth.already_have_account',
-                                    'Already have an account?'
-                                )}{' '}
-                                <Link
-                                    to="/login"
-                                    className="font-medium text-gray-900 dark:text-white hover:underline underline-offset-4"
-                                    data-testid="register-login-link"
-                                >
-                                    {t('auth.login', 'Login')}
-                                </Link>
-                            </div>
-                        </div>
+            )}
+            <OIDCProviderButtons providers={oidcProviders} mode="signUp" />
+            {oidcProviders.length > 0 && (
+                <div className="relative mb-6">
+                    <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-gray-300 dark:border-gray-600"></div>
                     </div>
-
-                    {/* Right side - Graphic */}
-                    <div className="hidden lg:flex items-center justify-center">
-                        <img
-                            src={getAssetPath('brand/egridna-mark.svg')}
-                            alt="Registration illustration"
-                            className="max-w-xs w-full h-auto dark:invert"
+                    <div className="relative flex justify-center text-sm">
+                        <span className="px-2 bg-white dark:bg-black text-gray-500 dark:text-gray-400">
+                            {t(
+                                'auth.or_continue_with_email',
+                                'Or continue with email'
+                            )}
+                        </span>
+                    </div>
+                </div>
+            )}
+            <form onSubmit={handleSubmit} noValidate>
+                {renderField(
+                    'email',
+                    t('auth.email', 'Email'),
+                    email,
+                    setEmail,
+                    'email',
+                    'register-email'
+                )}
+                {renderField(
+                    'password',
+                    t('auth.password', 'Password'),
+                    password,
+                    setPassword,
+                    'new-password',
+                    'register-password',
+                    t('auth.password_hint', {
+                        defaultValue: 'At least {{count}} characters.',
+                        count: PASSWORD_MIN_LENGTH,
+                    })
+                )}
+                {renderField(
+                    'confirm',
+                    t('auth.confirm_password', 'Confirm Password'),
+                    confirmPassword,
+                    setConfirmPassword,
+                    'new-password',
+                    'register-confirm-password'
+                )}
+                <HoneypotField value={website} onChange={setWebsite} />
+                {captcha && (
+                    <div className="mb-4 flex justify-center">
+                        <CaptchaWidget
+                            siteKey={captcha.site_key}
+                            onToken={setCaptchaToken}
+                            resetKey={captchaReset}
                         />
                     </div>
-                </div>
+                )}
+                <button
+                    type="submit"
+                    disabled={busy || (!!captcha && !captchaToken)}
+                    className={`${primaryButton} mt-2`}
+                    data-testid="register-submit"
+                >
+                    {busy
+                        ? t('auth.signing_up', 'Creating account…')
+                        : t('auth.sign_up_button', 'Create account')}
+                </button>
+            </form>
+            <div className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+                {t('auth.already_have_account', 'Already have an account?')}{' '}
+                <Link
+                    to="/login"
+                    className="font-medium text-gray-900 dark:text-white hover:underline underline-offset-4"
+                    data-testid="register-login-link"
+                >
+                    {t('auth.sign_in_title', 'Sign in')}
+                </Link>
             </div>
-        </>
+        </RegisterFrame>
     );
 };
 

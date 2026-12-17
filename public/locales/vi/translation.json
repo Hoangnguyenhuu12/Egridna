@@ -1107,6 +1107,14 @@
     "taskName": "Tên"
   },
   "auth": {
+    "sign_up_title": "Tạo tài khoản",
+    "sign_up_subtitle": "Đăng ký để bắt đầu sắp xếp ngày của bạn.",
+    "sign_up_button": "Tạo tài khoản",
+    "signing_up": "Đang tạo tài khoản…",
+    "password_hint": "Ít nhất {{count}} ký tự.",
+    "register_email_taken": "Email này đã có tài khoản.",
+    "register_email_invalid": "Vui lòng nhập địa chỉ email hợp lệ.",
+    "register_sign_in_instead": "Đăng nhập.",
     "sign_in_title": "Đăng nhập",
     "sign_in_subtitle": "Chào mừng trở lại. Đăng nhập để tiếp tục.",
     "sign_in_button": "Đăng nhập",
@@ -1119,7 +1127,7 @@
     "register": "Đăng Ký",
     "forgotPassword": "Quên Mật Khẩu",
     "email": "Email",
-    "password": "Mật Khẩu",
+    "password": "Mật khẩu",
     "confirmPassword": "Xác Nhận Mật Khẩu",
     "username": "Tên Người Dùng",
     "signup": "Đăng Ký",

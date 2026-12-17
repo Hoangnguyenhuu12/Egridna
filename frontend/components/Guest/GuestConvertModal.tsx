@@ -3,7 +3,7 @@
 // (the ring then goes yellow until the email is verified, green after).
 // "Sign in" switches to an account the person already has; the guest's
 // sample data stays behind and is deleted after 24 idle hours.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     XMarkIcon,
@@ -17,6 +17,9 @@ import {
 import { clearCsrfToken } from '../../utils/csrfService';
 import { notifySwClearCache } from '../../utils/swUtils';
 import { getBasePath } from '../../config/paths';
+import CaptchaWidget from '../Auth/CaptchaWidget';
+import HoneypotField from '../Auth/HoneypotField';
+import { fetchCaptchaConfig, CaptchaConfig } from '../../utils/captcha';
 
 export type GuestAuthTab = 'signIn' | 'signUp';
 
@@ -53,6 +56,22 @@ const GuestConvertModal: React.FC<GuestConvertModalProps> = ({
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [done, setDone] = useState<null | { emailSent: boolean }>(null);
+    const [captcha, setCaptcha] = useState<CaptchaConfig | null>(null);
+    const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+    const [captchaReset, setCaptchaReset] = useState(0);
+    const [website, setWebsite] = useState('');
+
+    useEffect(() => {
+        fetchCaptchaConfig().then(setCaptcha);
+    }, []);
+
+    // A captcha token works once; every attempt gets a fresh challenge.
+    const renewCaptcha = () => {
+        if (!captcha) return;
+        setCaptchaToken(null);
+        setCaptchaReset((k) => k + 1);
+    };
+    const botCheck = () => ({ captcha_token: captchaToken, website });
 
     const switchTab = (next: GuestAuthTab) => {
         setTab(next);
@@ -94,7 +113,7 @@ const GuestConvertModal: React.FC<GuestConvertModalProps> = ({
             return;
         }
         try {
-            const result = await convertGuest(email, password);
+            const result = await convertGuest(email, password, botCheck());
             onConverted(result.user, result.email_sent);
             setDone({ emailSent: !!result.email_sent });
         } catch (err) {
@@ -109,12 +128,13 @@ const GuestConvertModal: React.FC<GuestConvertModalProps> = ({
             } else {
                 setError(generalError(err));
             }
+            renewCaptcha();
         }
     };
 
     const submitSignIn = async () => {
         try {
-            const result = await signInFromGuest(email, password);
+            const result = await signInFromGuest(email, password, botCheck());
             clearCsrfToken();
             notifySwClearCache();
             // A full reload drops everything cached from the guest session.
@@ -143,6 +163,7 @@ const GuestConvertModal: React.FC<GuestConvertModalProps> = ({
             } else {
                 setError(generalError(err));
             }
+            renewCaptcha();
             setBusy(false);
         }
     };
@@ -375,6 +396,16 @@ const GuestConvertModal: React.FC<GuestConvertModalProps> = ({
                                 'new-password'
                             )}
 
+                        <HoneypotField value={website} onChange={setWebsite} />
+                        {captcha && (
+                            <div className="mb-4 flex justify-center">
+                                <CaptchaWidget
+                                    siteKey={captcha.site_key}
+                                    onToken={setCaptchaToken}
+                                    resetKey={captchaReset}
+                                />
+                            </div>
+                        )}
                         {error && (
                             <p
                                 className="mb-4 text-sm text-red-600 dark:text-red-400"
@@ -386,7 +417,7 @@ const GuestConvertModal: React.FC<GuestConvertModalProps> = ({
 
                         <button
                             type="submit"
-                            disabled={busy}
+                            disabled={busy || (!!captcha && !captchaToken)}
                             className={`${primaryButton} mt-2`}
                             data-testid="guest-auth-submit"
                         >

@@ -8,6 +8,9 @@ jest.mock('react-i18next', () => ({
         t: (key: string, fallback?: string) => fallback ?? key,
     }),
 }));
+jest.mock('../../../utils/captcha', () => ({
+    fetchCaptchaConfig: () => Promise.resolve(null),
+}));
 jest.mock('../../../utils/csrfService', () => ({
     getCsrfToken: () => Promise.resolve('token'),
     clearCsrfToken: jest.fn(),
