@@ -54,8 +54,10 @@ test.describe.serial('Enabled', () => {
         await page.getByTestId('register-confirm-password').fill('password456');
         await page.getByTestId('register-submit').click();
 
-        await expect(page.getByTestId('register-error')).toBeVisible();
-        await expect(page.getByTestId('register-error')).toContainText(/passwords do not match/i);
+        // Egridna: shown under the confirm field
+        const confirmError = page.getByTestId('register-confirm-password-error');
+        await expect(confirmError).toBeVisible();
+        await expect(confirmError).toContainText(/passwords do not match/i);
     });
 
     test('Password too short', async ({ page }) => {
@@ -70,9 +72,8 @@ test.describe.serial('Enabled', () => {
 
         await expect(page).toHaveURL(/\/register$/);
 
-        const passwordField = page.getByTestId('register-password');
-        const validationMessage = await passwordField.evaluate((el: HTMLInputElement) => el.validationMessage);
-        expect(validationMessage).toBeTruthy();
+        // Egridna: the form explains it under the field, in the page's language
+        await expect(page.getByTestId('register-password-error')).toBeVisible();
     });
 
     test('Register successfully', async ({ page }) => {
@@ -123,7 +124,8 @@ test.describe.serial('Enabled', () => {
 
         await page.getByTestId('register-submit').click();
 
-        await expect(page.getByTestId('register-error')).toBeVisible();
+        // Egridna: shown under the email field, with a link to sign in
+        await expect(page.getByTestId('register-email-error')).toBeVisible();
     });
 });
 

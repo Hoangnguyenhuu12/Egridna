@@ -34,7 +34,7 @@ import { detachPushForLogout } from '../utils/pushService';
 import { resetSessionState } from '../utils/sessionReset';
 import { toggleCapture, useCaptureUi } from '../utils/captureUi';
 import { avatarRingClass } from '../utils/guestService';
-import GuestConvertModal from './Guest/GuestConvertModal';
+import GuestConvertModal, { GuestAuthTab } from './Guest/GuestConvertModal';
 
 interface NavbarProps {
     isDarkMode: boolean;
@@ -64,7 +64,8 @@ const Navbar: React.FC<NavbarProps> = ({
 }) => {
     const { t } = useTranslation();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-    const [isConvertOpen, setIsConvertOpen] = useState(false);
+    // Egridna: which tab the guest's Sign in / Sign up dialog opens on
+    const [guestAuthTab, setGuestAuthTab] = useState<GuestAuthTab | null>(null);
     const ringClass = avatarRingClass(currentUser);
     const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
     const [pomodoroEnabled, setPomodoroEnabled] = useState(false); // Off until turned on in Settings
@@ -284,14 +285,24 @@ const Navbar: React.FC<NavbarProps> = ({
                     <NotificationsDropdown isDarkMode={isDarkMode} />
 
                     {currentUser?.is_guest && (
-                        <button
-                            type="button"
-                            onClick={() => setIsConvertOpen(true)}
-                            className="hidden sm:inline-flex items-center rounded-full bg-gray-900 dark:bg-white px-3 py-1 text-xs font-medium text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200"
-                            data-testid="guest-keep-data"
-                        >
-                            {t('guest.keepData', 'Keep my data')}
-                        </button>
+                        <div className="hidden sm:flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                onClick={() => setGuestAuthTab('signIn')}
+                                className="inline-flex h-8 items-center rounded-lg border border-gray-300 dark:border-gray-600 px-3 text-sm font-medium text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800"
+                                data-testid="guest-sign-in"
+                            >
+                                {t('auth.sign_in_title', 'Sign in')}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setGuestAuthTab('signUp')}
+                                className="inline-flex h-8 items-center rounded-lg bg-gray-900 dark:bg-white px-3 text-sm font-medium text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200"
+                                data-testid="guest-keep-data"
+                            >
+                                {t('auth.sign_up', 'Sign up')}
+                            </button>
+                        </div>
                     )}
                     <div className="relative" ref={dropdownRef}>
                         <button
@@ -356,19 +367,31 @@ const Navbar: React.FC<NavbarProps> = ({
                                                 'Your data is deleted after 24 hours without use. Create an account to keep it.'
                                             )}
                                         </p>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setIsDropdownOpen(false);
-                                                setIsConvertOpen(true);
-                                            }}
-                                            className="mt-2 w-full rounded-md bg-gray-900 dark:bg-white px-3 py-1.5 text-xs font-medium text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200"
-                                        >
-                                            {t(
-                                                'guest.keepData',
-                                                'Keep my data'
-                                            )}
-                                        </button>
+                                        <div className="mt-3 grid grid-cols-2 gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setIsDropdownOpen(false);
+                                                    setGuestAuthTab('signIn');
+                                                }}
+                                                className="h-9 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
+                                            >
+                                                {t(
+                                                    'auth.sign_in_title',
+                                                    'Sign in'
+                                                )}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setIsDropdownOpen(false);
+                                                    setGuestAuthTab('signUp');
+                                                }}
+                                                className="h-9 rounded-lg bg-gray-900 dark:bg-white text-sm font-medium text-white dark:text-gray-900 hover:bg-gray-700 dark:hover:bg-gray-200"
+                                            >
+                                                {t('auth.sign_up', 'Sign up')}
+                                            </button>
+                                        </div>
                                     </div>
                                 )}
                                 {currentUser?.email &&
@@ -462,9 +485,10 @@ const Navbar: React.FC<NavbarProps> = ({
             >
                 <UniversalSearch />
             </div>
-            {isConvertOpen && (
+            {guestAuthTab && (
                 <GuestConvertModal
-                    onClose={() => setIsConvertOpen(false)}
+                    initialTab={guestAuthTab}
+                    onClose={() => setGuestAuthTab(null)}
                     onConverted={(user) =>
                         setCurrentUser((prev: any) => ({ ...prev, ...user }))
                     }

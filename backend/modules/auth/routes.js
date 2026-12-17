@@ -14,6 +14,7 @@ const {
 } = require('../../middleware/rateLimiter');
 const { csrfMiddleware } = require('../../middleware/csrf');
 const { requireCaptcha } = require('../../middleware/captcha');
+const { rejectHoneypot } = require('../../middleware/honeypot');
 
 router.get('/version', authController.getVersion);
 router.get('/config', authController.getPublicConfig);
@@ -28,6 +29,7 @@ router.post(
     '/register',
     authLimiter,
     signupLimiter,
+    rejectHoneypot,
     requireCaptcha,
     authController.register
 );
@@ -40,7 +42,16 @@ router.post(
     authController.resendVerification
 );
 router.get('/current_user', authController.getCurrentUser);
-router.post('/login', loginLimiter, loginEmailLimiter, authController.login);
+// Egridna: the captcha guards sign-in too (admin accounts included); it is
+// a no-op until TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are set.
+router.post(
+    '/login',
+    loginLimiter,
+    loginEmailLimiter,
+    rejectHoneypot,
+    requireCaptcha,
+    authController.login
+);
 router.post(
     '/forgot-password',
     authLimiter,

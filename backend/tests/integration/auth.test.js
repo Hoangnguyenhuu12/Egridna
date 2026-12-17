@@ -69,7 +69,7 @@ describe('Auth Routes', () => {
             });
 
             expect(response.status).toBe(401);
-            expect(response.body.errors).toEqual(['Invalid credentials']);
+            expect(response.body.field).toBe('email');
         });
 
         it('should return 401 for invalid password', async () => {
@@ -79,7 +79,7 @@ describe('Auth Routes', () => {
             });
 
             expect(response.status).toBe(401);
-            expect(response.body.errors).toEqual(['Invalid credentials']);
+            expect(response.body.field).toBe('password');
         });
     });
 

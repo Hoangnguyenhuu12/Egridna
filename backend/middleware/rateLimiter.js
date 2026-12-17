@@ -220,7 +220,9 @@ const signupLimiter = rateLimit({
     max: rateLimitConfig.signup.max,
     standardHeaders: true,
     legacyHeaders: false,
-    skip: (req) => skipInTest(req) || getConfig().hosted?.enabled !== true,
+    // Egridna: the instance is public on the internet, so the daily cap on
+    // new accounts per network applies whether or not "hosted" is on.
+    skip: skipInTest,
     skipFailedRequests: true,
     handler: (req, res) => {
         res.status(429).json({
@@ -491,6 +493,23 @@ const isOAuthRequest = (req) => {
     return path.startsWith('/oauth/') || path.startsWith('/.well-known/oauth-');
 };
 
+// Egridna: guest accounts per IP per day. Each one is a database user, so
+// an open "Try a demo" button must not let a script fill the database.
+const guestStartLimiter = rateLimit({
+    store: createRateLimitStore('guest-start'),
+    windowMs: 24 * 60 * 60 * 1000,
+    max: parseInt(process.env.RATE_LIMIT_GUEST_START_MAX) || 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: skipInTest,
+    skipFailedRequests: true,
+    handler: (req, res) => {
+        res.status(429).json({
+            error: 'Too many demo accounts were opened from this network today. Please try again tomorrow.',
+        });
+    },
+});
+
 const oauthLimiter = rateLimit({
     store: createRateLimitStore('oauth'),
     windowMs: rateLimitConfig.api.windowMs,
@@ -541,6 +560,7 @@ module.exports = {
     loginLimiter,
     loginEmailLimiter,
     signupLimiter,
+    guestStartLimiter,
     bearerFailureLimiter,
     passwordConfirmLimiter,
     mfaLimiter,

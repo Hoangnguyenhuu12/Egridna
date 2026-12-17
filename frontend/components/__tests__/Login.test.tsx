@@ -46,6 +46,78 @@ describe('Login', () => {
         expect(screen.getAllByTestId('login-forgot-link')).toHaveLength(1);
     });
 
+    it.each([
+        ['email', 'login-email-error', "isn't connected to an account"],
+        ['password', 'login-password-error', 'is incorrect'],
+    ])(
+        'shows a wrong %s under that field',
+        async (field, errorTestId, text) => {
+            global.fetch = jest.fn((url: string) => {
+                const path = String(url);
+                if (path.endsWith('/login'))
+                    return Promise.resolve({
+                        ok: false,
+                        status: 401,
+                        json: () => Promise.resolve({ errors: ['x'], field }),
+                    });
+                if (path.includes('oidc/providers'))
+                    return okJson({ providers: [] });
+                return okJson({ enabled: true });
+            }) as unknown as typeof fetch;
+
+            render(
+                <MemoryRouter>
+                    <Login />
+                </MemoryRouter>
+            );
+            fireEvent.change(await screen.findByTestId('login-email'), {
+                target: { value: 'a@example.com' },
+            });
+            fireEvent.change(screen.getByTestId('login-password'), {
+                target: { value: 'wrong' },
+            });
+            fireEvent.click(screen.getByTestId('login-submit'));
+
+            const message = await screen.findByTestId(errorTestId);
+            expect(message).toHaveTextContent(text);
+            expect(screen.getByTestId(`login-${field}`)).toHaveAttribute(
+                'aria-invalid',
+                'true'
+            );
+            expect(screen.queryByText('x')).not.toBeInTheDocument();
+        }
+    );
+
+    it('shows a placeholder, not the bare tabs, while the options load', async () => {
+        let release: () => void = () => {};
+        global.fetch = jest.fn((url: string) => {
+            if (String(url).includes('password-auth-status'))
+                return new Promise((resolve) => {
+                    release = () =>
+                        resolve({
+                            ok: true,
+                            json: () => Promise.resolve({ enabled: true }),
+                        });
+                });
+            if (String(url).includes('oidc/providers'))
+                return okJson({ providers: [] });
+            return okJson({ enabled: true });
+        }) as unknown as typeof fetch;
+
+        render(
+            <MemoryRouter>
+                <Login />
+            </MemoryRouter>
+        );
+        expect(screen.getByTestId('login-loading')).toBeInTheDocument();
+        expect(screen.queryByTestId('auth-tabs')).not.toBeInTheDocument();
+
+        release();
+        expect(await screen.findByTestId('login-email')).toBeInTheDocument();
+        expect(screen.getByTestId('auth-tabs')).toBeInTheDocument();
+        expect(screen.queryByTestId('login-loading')).not.toBeInTheDocument();
+    });
+
     it('asks for the 2FA code after the password, and signs in with it', async () => {
         global.fetch = jest.fn((url: string) => {
             const path = String(url);

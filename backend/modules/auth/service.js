@@ -116,14 +116,23 @@ class AuthService {
                 await transaction.rollback();
             }
 
+            // Egridna: the field tells the sign-up form where to show it.
             if (error.message === 'Email already registered') {
-                throw new ValidationError(error.message);
+                const validation = new ValidationError(error.message);
+                validation.field = 'email';
+                validation.email_taken = true;
+                throw validation;
             }
             if (
                 error.message === 'Invalid email format' ||
                 error.message === MIN_LENGTH_POLICY_MESSAGE
             ) {
-                throw new ValidationError(error.message);
+                const validation = new ValidationError(error.message);
+                validation.field =
+                    error.message === MIN_LENGTH_POLICY_MESSAGE
+                        ? 'password'
+                        : 'email';
+                throw validation;
             }
             throw error;
         }
@@ -290,7 +299,12 @@ class AuthService {
             where: { email: email.trim().toLowerCase() },
         });
         if (!user) {
-            throw new UnauthorizedError('Invalid credentials');
+            // Egridna: say which field is wrong, like common sign-in forms.
+            const error = new UnauthorizedError(
+                "The email address you entered isn't connected to an account."
+            );
+            error.field = 'email';
+            throw error;
         }
 
         if (!user.password_digest) {
@@ -311,7 +325,11 @@ class AuthService {
             user.password_digest
         );
         if (!isValidPassword) {
-            throw new UnauthorizedError('Invalid credentials');
+            const error = new UnauthorizedError(
+                "The password that you've entered is incorrect."
+            );
+            error.field = 'password';
+            throw error;
         }
 
         if (!user.email_verified) {

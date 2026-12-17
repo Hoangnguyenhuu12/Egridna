@@ -39,8 +39,9 @@ const AuthPageShell: React.FC<AuthPageShellProps> = ({ title, children }) => {
             <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
                 <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
                     <div className="w-full lg:w-auto flex flex-col items-center">
-                        <div className="p-10 rounded-lg w-full max-w-2xl">
-                            <h2 className="text-center text-2xl font-semibold text-gray-700 dark:text-gray-200 mb-12">
+                        {/* Egridna: same narrow form as the sign-in page */}
+                        <div className="w-full max-w-sm sm:w-96 px-2 py-10">
+                            <h2 className="text-center text-2xl font-semibold text-gray-900 dark:text-white mb-8">
                                 {title}
                             </h2>
                             {children}

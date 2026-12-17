@@ -92,15 +92,17 @@ describe('Cloud trials', () => {
             ).rejects.toThrow('Email already registered');
         });
 
-        it('allows alias accounts on a self-hosted instance', async () => {
+        // Egridna: aliases are refused on a self-hosted instance too
+        it('refuses alias accounts on a self-hosted instance too', async () => {
             config.hosted.enabled = false;
             const base = `selfhost${Date.now()}`;
             await createTestUser({ email: `${base}@example.com` });
-            const { user } = await createUnverifiedUser(
-                `${base}+second@example.com`,
-                'password123'
-            );
-            expect(user.email_canonical).toBe(`${base}@example.com`);
+            await expect(
+                createUnverifiedUser(
+                    `${base}+second@example.com`,
+                    'password123'
+                )
+            ).rejects.toThrow('Email already registered');
         });
     });
 
