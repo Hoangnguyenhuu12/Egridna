@@ -17,6 +17,7 @@ import { createNoteUrl, createTagUrl } from '../../utils/slugUtils';
 import { Project } from '../../entities/Project';
 import { Note } from '../../entities/Note';
 import { Tag } from '../../entities/Tag';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface SidebarBookmarksProps {
     handleNavClick: (path: string, title: string, icon: JSX.Element) => void;
@@ -122,11 +123,17 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
     const unpinTag = async (tag: Tag, e: React.MouseEvent) => {
         e.stopPropagation();
         if (!tag.uid) return;
-        setTags(tags.map((t) => (t.uid === tag.uid ? { ...t, pinned: false } : t)));
+        setTags(
+            tags.map((t) => (t.uid === tag.uid ? { ...t, pinned: false } : t))
+        );
         try {
             await updateTag(tag.uid, { ...tag, pinned: false });
         } catch {
-            setTags(tags.map((t) => (t.uid === tag.uid ? { ...t, pinned: true } : t)));
+            setTags(
+                tags.map((t) =>
+                    t.uid === tag.uid ? { ...t, pinned: true } : t
+                )
+            );
         }
     };
 
@@ -137,7 +144,10 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                 onClick={() => {
                     const next = !isExpanded;
                     setIsExpanded(next);
-                    localStorage.setItem('bookmarksSidebarCollapsed', String(!next));
+                    localStorage.setItem(
+                        'bookmarksSidebarCollapsed',
+                        String(!next)
+                    );
                 }}
             >
                 <span className="flex items-center gap-[6px] text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase text-gray-400 dark:text-[oklch(58%_0_0)] hover:text-gray-900 dark:hover:text-white">
@@ -148,11 +158,25 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                     <span className="h-3.5 w-3.5" aria-hidden="true" />
                     <button
                         className="text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white focus:outline-none"
-                        aria-label={isExpanded ? t('sidebar.collapseFavorites', 'Collapse favorites') : t('sidebar.expandFavorites', 'Expand favorites')}
+                        aria-label={
+                            isExpanded
+                                ? t(
+                                      'sidebar.collapseFavorites',
+                                      'Collapse favorites'
+                                  )
+                                : t(
+                                      'sidebar.expandFavorites',
+                                      'Expand favorites'
+                                  )
+                        }
                     >
                         <ChevronRightIcon
                             className="h-3 w-3 transition-transform duration-150"
-                            style={{ transform: isExpanded ? 'rotate(90deg)' : 'none' }}
+                            style={{
+                                transform: isExpanded
+                                    ? 'rotate(90deg)'
+                                    : 'none',
+                            }}
                         />
                     </button>
                 </div>
@@ -225,7 +249,7 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                             }
                         >
                             <span className="truncate min-w-0">
-                                {tag.name}
+                                {tagLabel(tag.name)}
                             </span>
                             <button
                                 onClick={(e) => unpinTag(tag, e)}

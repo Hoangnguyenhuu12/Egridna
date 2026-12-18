@@ -107,7 +107,6 @@ describe('SidebarNav link order and visibility', () => {
             'sidebar-nav-upcoming',
             'sidebar-nav-calendar',
             'sidebar-nav-tasks',
-            'sidebar-nav-roadmap',
             'sidebar-nav-rewards',
         ]);
     });

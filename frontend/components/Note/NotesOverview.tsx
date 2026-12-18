@@ -9,6 +9,7 @@ import {
     MagnifyingGlassIcon,
     ViewColumnsIcon,
 } from '@heroicons/react/24/outline';
+import { tagLabel } from '../../utils/tagLabel';
 import { FolderIcon, TagIcon } from '@heroicons/react/24/solid';
 import { Note } from '../../entities/Note';
 import { useStore } from '../../store/useStore';
@@ -404,7 +405,7 @@ const NotesOverview: React.FC<NotesOverviewProps> = ({ onNewNote }) => {
                                 key={tag.name}
                                 className="mr-1 rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-700 dark:bg-gray-700 dark:text-gray-200"
                             >
-                                {tag.name}
+                                {tagLabel(tag.name)}
                             </span>
                         ))}
                         {tags.length > MAX_ROW_TAGS && (

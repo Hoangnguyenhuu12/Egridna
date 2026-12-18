@@ -40,6 +40,7 @@ import { Link } from 'react-router-dom';
 import { parseDateString } from '../utils/dateUtils';
 import { getStatusString, TaskStatusString } from '../constants/taskStatus';
 import { openTaskPanel } from '../store/taskPanelStore';
+import { tagLabel } from '../utils/tagLabel';
 
 const getLocale = (language: string) => {
     switch (language) {
@@ -833,7 +834,7 @@ const TaskEventModal: React.FC<TaskEventModalProps> = ({
                                             key={tag.id || tag.name}
                                             className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-1.5 py-0.5 rounded"
                                         >
-                                            {tag.name}
+                                            {tagLabel(tag.name)}
                                         </span>
                                     ))}
                                 </span>

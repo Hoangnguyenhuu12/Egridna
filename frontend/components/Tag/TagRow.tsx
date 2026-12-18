@@ -10,6 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { Tag } from '../../entities/Tag';
 import PushPinIcon from '../Shared/Icons/PushPinIcon';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface TagRowProps {
     tag: Tag;
@@ -79,7 +80,7 @@ const TagRow: React.FC<TagRowProps> = ({ tag, onEdit, onDelete }) => {
                 className="flex flex-1 min-w-0 items-center gap-2"
             >
                 <h4 className="text-[15px] font-normal tracking-tight text-gray-900 dark:text-gray-100 truncate">
-                    {tag.name}
+                    {tagLabel(tag.name)}
                 </h4>
                 {tag.pinned && !isSystem && (
                     <PushPinIcon

@@ -46,8 +46,36 @@ Code: `frontend/components/Navbar.tsx`
 
 ---
 
-## 2. Sidebar: các trang dùng hằng ngày — chưa đánh giá
-## 3. Các mục tổ chức — chưa đánh giá
+## 2. Sidebar: các trang dùng hằng ngày — đã quyết 2026-12-18
+
+Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.tsx`
+
+- [x] Giữ nguyên: Inbox, Today, Upcoming, All Tasks, Rewards. Calendar để tắt như hiện tại.
+- [x] **Ẩn hẳn Roadmap**: bỏ khỏi sidebar, bảng ứng dụng và Cài đặt → Sidebar; `/roadmap` vào
+  `HIDDEN_PATHS` (`frontend/constants/egridnaHidden.ts`). Trùng tab Timeline của trang Area.
+- [x] **Đổi tên hiển thị 2 tag hệ thống**: `someday` → "Mục tiêu xa", `today` → "Mục tiêu gần".
+  Lưu ý khi sửa:
+  - Tag hệ thống bị chặn đổi tên (`systemTagCannotBeRenamed`), và logic dựa vào **tên** `someday`
+    (`backend/modules/tasks/queries/metrics-queries.js`, `frontend/components/Kanban/KanbanBoard.tsx`,
+    `frontend/components/Projects.tsx`). Nên **giữ tên gốc trong DB**, chỉ đổi **nhãn hiển thị**
+    (map tên → khóa dịch) ở mọi chỗ hiện tên tag: sidebar Yêu thích, trang Tags, TagHero/TagRow,
+    ô nhập tag, chip tag trên task.
+  - "Mục tiêu xa" giữ tác dụng cũ của `someday`: task không hiện ở Today, quá hạn, gợi ý.
+    "Mục tiêu gần" vẫn chỉ là nhãn.
+  - Gõ `#someday`/`#today` khi ghi nhanh vẫn dùng tên gốc.
+  - Đã làm: `frontend/utils/tagLabel.ts` (khóa dịch `tags.systemLabel.*`), dùng ở mọi chỗ hiện tên
+    tag; ô chọn tag tìm được theo cả nhãn mới.
+- [x] Không ghim thêm dự án vào Yêu thích: trùng với mục Projects ngay bên dưới.
+
+## 3. Các mục tổ chức — đang đánh giá
+
+- [x] **Tags** (quyết 2026-12-18): chỉ chia việc theo Project, không dùng tag tự đặt.
+  Ẩn mục Tags khỏi sidebar (section `tags` trong `DEFAULT_SECTION_ORDER`). Giữ 2 tag hệ thống
+  "Mục tiêu gần/xa" ở Yêu thích. Giữ ô chọn tag trên task (cần để gắn 2 tag này) và trang
+  `/tags` (không ẩn route, chỉ bỏ khỏi sidebar).
+  Đã làm: `HIDDEN_SIDEBAR_SECTIONS = ['people', 'tags']` dùng cho sidebar, thanh thu gọn và
+  Cài đặt → Sidebar. Ô Tags vẫn còn trong bảng ứng dụng (nút lưới ở chân sidebar).
+- Còn lại chưa đánh giá: Projects, Areas, Goals, Notes, Habits, …
 ## 4. Bảng, thống kê và mẫu — chưa đánh giá
 ## 5. Xu và Phần thưởng — chưa đánh giá
 ## 6. Cài đặt Hồ sơ — chưa đánh giá

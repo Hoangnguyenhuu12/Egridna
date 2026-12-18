@@ -5,6 +5,7 @@ import { TagIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import TagInput from '../../Tag/TagInput';
 import { Task } from '../../../entities/Task';
 import { Tag } from '../../../entities/Tag';
+import { tagLabel } from '../../../utils/tagLabel';
 
 interface TaskTagsCardProps {
     task: Task;
@@ -111,7 +112,7 @@ const TaskTagsCard: React.FC<TaskTagsCardProps> = ({
                                 >
                                     <TagIcon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
                                     <span className="text-sm text-gray-900 dark:text-gray-100 truncate">
-                                        {tag.name}
+                                        {tagLabel(tag.name)}
                                     </span>
                                 </button>
                                 <Link

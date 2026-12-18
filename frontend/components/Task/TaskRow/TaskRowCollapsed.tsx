@@ -41,6 +41,7 @@ import PriorityBadge, {
     toPriorityLevel,
 } from '../../Shared/PriorityBadge';
 import { openTaskPanel } from '../../../store/taskPanelStore';
+import { tagLabel } from '../../../utils/tagLabel';
 
 interface TaskRowCollapsedProps {
     task: Task;
@@ -484,7 +485,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                                                     : undefined
                                             }
                                         />
-                                        {tag.name}
+                                        {tagLabel(tag.name)}
                                     </Link>
                                 ))}
                             </span>

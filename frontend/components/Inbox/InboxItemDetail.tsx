@@ -29,6 +29,7 @@ import {
     readTokenName,
     tokenizeInboxText,
 } from '../../utils/inboxTokens';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface InboxItemDetailProps {
     item: InboxItem;
@@ -273,7 +274,7 @@ const InboxItemDetail: React.FC<InboxItemDetailProps> = ({
                         key={`tag-${idx}`}
                         className="inline-flex items-center gap-0.5 mx-0.5 align-middle text-[11px] font-semibold leading-none text-blue-700 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-400/10 rounded-full px-2 py-[3px]"
                     >
-                        #{tagName}
+                        #{tagLabel(tagName)}
                         <button
                             type="button"
                             onClick={(e) => {

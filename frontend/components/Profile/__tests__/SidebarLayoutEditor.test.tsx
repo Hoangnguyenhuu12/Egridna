@@ -82,8 +82,8 @@ describe('SidebarLayoutEditor', () => {
     it('previews the whole sidebar in its default order', () => {
         renderEditor();
 
-        // Egridna: the team rows are not offered.
-        const team = ['assignedToMe', 'everyone', 'people'];
+        // Egridna: the team rows, Roadmap and Tags are not offered.
+        const team = ['assignedToMe', 'everyone', 'people', 'roadmap', 'tags'];
         expect(renderedIds()).toEqual([
             ...DEFAULT_LINK_ORDER.filter((id) => !team.includes(id)),
             ...DEFAULT_SECTION_ORDER.filter((id) => !team.includes(id)),
@@ -114,7 +114,7 @@ describe('SidebarLayoutEditor', () => {
 
         const ids = renderedIds();
         expect(ids.slice(0, 2)).toEqual(['today', 'inbox']);
-        expect(ids.slice(6, 8)).toEqual(['notes', 'projects']);
+        expect(ids.slice(5, 7)).toEqual(['notes', 'projects']);
     });
 
     it('has a switch on every row that reflects what is visible', () => {
@@ -129,7 +129,7 @@ describe('SidebarLayoutEditor', () => {
         expect(
             screen.getByRole('switch', { name: 'Show Notes' })
         ).toHaveAttribute('aria-checked', 'true');
-        expect(screen.getAllByRole('switch')).toHaveLength(17);
+        expect(screen.getAllByRole('switch')).toHaveLength(15);
     });
 
     it('reports the item when a switch is clicked', () => {

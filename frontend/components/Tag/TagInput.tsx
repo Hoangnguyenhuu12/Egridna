@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Tag } from '../../entities/Tag';
 import { useTranslation } from 'react-i18next';
+import { tagLabel } from '../../utils/tagLabel';
 
 interface TagInputProps {
     initialTags: string[];
@@ -42,7 +43,12 @@ const TagInput: React.FC<TagInputProps> = ({
 
             const filtered = availableTags.filter(
                 (tag) =>
-                    tag.name.toLowerCase().includes(inputValue.toLowerCase()) &&
+                    (tag.name
+                        .toLowerCase()
+                        .includes(inputValue.toLowerCase()) ||
+                        tagLabel(tag.name)
+                            .toLowerCase()
+                            .includes(inputValue.toLowerCase())) &&
                     !tags.includes(tag.name)
             );
             setFilteredTags(filtered);
@@ -213,7 +219,10 @@ const TagInput: React.FC<TagInputProps> = ({
                             title={
                                 tag.pinned
                                     ? t('tags.pinnedTag', 'Pinned tag')
-                                    : t('tags.frequentlyUsed', 'Frequently used')
+                                    : t(
+                                          'tags.frequentlyUsed',
+                                          'Frequently used'
+                                      )
                             }
                         >
                             {tag.color && (
@@ -222,7 +231,7 @@ const TagInput: React.FC<TagInputProps> = ({
                                     style={{ backgroundColor: tag.color }}
                                 />
                             )}
-                            {tag.name}
+                            {tagLabel(tag.name)}
                         </button>
                     ))}
                 </div>
@@ -232,24 +241,24 @@ const TagInput: React.FC<TagInputProps> = ({
                 ref={containerRef}
                 className="flex flex-wrap items-center gap-2 border border-gray-300 dark:border-gray-900 bg-white dark:bg-gray-900 rounded-md px-2 min-h-[40px] py-2"
             >
-                {tags.length > 0 ? (
-                    tags.map((tag, index) => (
-                        <span
-                            key={index}
-                            className="flex items-center bg-gray-200 text-gray-700 text-xs font-medium px-2.5 py-0.5 rounded"
-                        >
-                            {tag}
-                            <button
-                                type="button"
-                                onClick={() => removeTag(index)}
-                                className="ml-1 text-gray-600 hover:text-gray-800 focus:outline-none"
-                                aria-label={`Remove tag ${tag}`}
-                            >
-                                &times;
-                            </button>
-                        </span>
-                    ))
-                ) : null}
+                {tags.length > 0
+                    ? tags.map((tag, index) => (
+                          <span
+                              key={index}
+                              className="flex items-center bg-gray-200 text-gray-700 text-xs font-medium px-2.5 py-0.5 rounded"
+                          >
+                              {tagLabel(tag)}
+                              <button
+                                  type="button"
+                                  onClick={() => removeTag(index)}
+                                  className="ml-1 text-gray-600 hover:text-gray-800 focus:outline-none"
+                                  aria-label={`Remove tag ${tag}`}
+                              >
+                                  &times;
+                              </button>
+                          </span>
+                      ))
+                    : null}
 
                 <input
                     type="text"
@@ -300,7 +309,9 @@ const TagInput: React.FC<TagInputProps> = ({
                                         style={{ backgroundColor: tag.color }}
                                     />
                                 )}
-                                {highlightedIndex === index ? (
+                                {tagLabel(tag.name) !== tag.name ? (
+                                    tagLabel(tag.name)
+                                ) : highlightedIndex === index ? (
                                     <>
                                         {inputValue.length > 0 && (
                                             <span className="font-semibold">

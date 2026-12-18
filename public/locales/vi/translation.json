@@ -1949,6 +1949,10 @@
     "typeToAdd": "Nhập để thêm thẻ",
     "noItemsWithTag": "Không tìm thấy mục nào với thẻ này",
     "systemTag": "Thẻ hệ thống",
+    "systemLabel": {
+      "someday": "Mục tiêu xa",
+      "today": "Mục tiêu gần"
+    },
     "systemTagDescription": "Được tạo tự động bởi ứng dụng. Chúng cung cấp các tính năng tích hợp sẵn và không thể được đổi tên hoặc xóa.",
     "userTag": "Thẻ người dùng",
     "userTagDescription": "Các thẻ của riêng bạn để tổ chức công việc, ghi chú và dự án.",

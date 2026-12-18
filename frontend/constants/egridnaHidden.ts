@@ -11,11 +11,16 @@ export const HIDDEN_PATHS = [
     '/person',
     '/everyone',
     '/groups',
+    '/roadmap',
     '/admin/billing',
     '/admin/ai-usage',
     '/admin/waitlist',
     '/admin/groups',
 ];
+
+// Sidebar sections left out of the sidebar, its collapsed rail and the
+// sidebar settings. Their pages still open from a link.
+export const HIDDEN_SIDEBAR_SECTIONS = ['people', 'tags'];
 
 // Tabs left out of Profile settings.
 export const HIDDEN_SETTINGS_TABS = ['api-keys', 'mcp', 'oidc'];
