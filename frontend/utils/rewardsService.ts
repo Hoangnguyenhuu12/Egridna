@@ -9,6 +9,7 @@ export interface CoinWallet {
     defaults: { low: number; medium: number; high: number };
     lifetime_earned: number;
     level: { level: number; current: number; needed: number };
+    target: Reward | null;
 }
 
 export interface CoinTransaction {
@@ -17,6 +18,8 @@ export interface CoinTransaction {
     kind: string;
     label: string | null;
     task_uid: string | null;
+    // A purchase recent enough to undo.
+    refundable: boolean;
     created_at: string;
 }
 
@@ -26,6 +29,7 @@ export interface Reward {
     description: string | null;
     cost: number;
     icon: string | null;
+    is_target: boolean;
     archived: boolean;
 }
 
@@ -34,6 +38,7 @@ export interface RewardInput {
     description?: string | null;
     cost?: number;
     icon?: string | null;
+    is_target?: boolean;
     archived?: boolean;
 }
 
@@ -115,11 +120,17 @@ export const deleteReward = (uid: string) =>
 
 export async function redeemReward(
     uid: string
-): Promise<{ reward: Reward; balance: number }> {
-    const result = await request<{ reward: Reward; balance: number }>(
-        `rewards/${uid}/redeem`,
-        'POST'
-    );
+): Promise<{ reward: Reward; balance: number; transaction_uid: string }> {
+    const result = await request<{
+        reward: Reward;
+        balance: number;
+        transaction_uid: string;
+    }>(`rewards/${uid}/redeem`, 'POST');
     notifyCoinsChanged();
     return result;
+}
+
+export async function refundPurchase(transactionUid: string): Promise<void> {
+    await request(`coins/${transactionUid}/refund`, 'POST');
+    notifyCoinsChanged();
 }

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CoinIcon } from '../../Rewards/RewardIcon';
 import { Task } from '../../../entities/Task';
 
 // Egridna: how many coins finishing this task earns. Empty means the
-// default for its priority (low 5, medium 10, high 20).
+// default for its priority (low 1, medium 3, high 5).
 
-const DEFAULTS = [5, 10, 20];
+const DEFAULTS = [1, 3, 5];
+const MAX_COINS = 5;
 const PRIORITY_INDEX: Record<string, number> = { low: 0, medium: 1, high: 2 };
 
 const defaultFor = (priority: Task['priority']) => {
@@ -34,7 +36,7 @@ const TaskCoinsCard: React.FC<TaskCoinsCardProps> = ({ task, onChange }) => {
         const next = trimmed === '' ? null : Number(trimmed);
         if (
             next !== null &&
-            (!Number.isInteger(next) || next < 0 || next > 1000)
+            (!Number.isInteger(next) || next < 0 || next > MAX_COINS)
         ) {
             setDraft(saved === null ? '' : String(saved));
             return;
@@ -48,11 +50,11 @@ const TaskCoinsCard: React.FC<TaskCoinsCardProps> = ({ task, onChange }) => {
                 {t('rewards.taskCoins', 'Coins')}
             </h4>
             <div className="rounded-lg shadow-sm bg-white dark:bg-gray-900 border-2 border-gray-50 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 p-4 transition-colors flex flex-wrap items-center gap-3">
-                <span aria-hidden="true">🪙</span>
+                <CoinIcon className="h-5 w-5 text-amber-600 dark:text-amber-300" />
                 <input
                     type="number"
                     min={0}
-                    max={1000}
+                    max={MAX_COINS}
                     inputMode="numeric"
                     data-testid="task-coins-input"
                     aria-label={t('rewards.taskCoins', 'Coins')}

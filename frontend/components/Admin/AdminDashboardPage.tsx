@@ -130,13 +130,11 @@ const AdminDashboardPage: React.FC = () => {
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
                 {t(
                     'admin.dashboard.subtitleTotals',
-                    '{{users}} users · {{tasks}} tasks · {{waitlist}} on the waitlist · Egridna {{version}} · {{env}}',
+                    '{{users}} users · {{tasks}} tasks · Egridna {{version}}',
                     {
                         users: data.users.total,
                         tasks: data.content.tasks,
-                        waitlist: data.waitlist.total,
                         version: data.instance.version,
-                        env: data.instance.environment,
                     }
                 )}
             </p>

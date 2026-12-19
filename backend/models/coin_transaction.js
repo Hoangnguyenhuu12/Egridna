@@ -30,7 +30,7 @@ module.exports = (sequelize) => {
             },
             // task_done | task_undone | checkin | checkin_undone |
             // streak_bonus | project_done | project_undone | goal_achieved |
-            // goal_reopened | reward_redeemed | adjustment
+            // goal_reopened | reward_redeemed | reward_refunded | adjustment
             kind: {
                 type: DataTypes.STRING(32),
                 allowNull: false,
@@ -50,6 +50,11 @@ module.exports = (sequelize) => {
                 type: DataTypes.INTEGER,
                 allowNull: true,
                 references: { model: 'rewards', key: 'id' },
+            },
+            // On a refund: the purchase it gives back.
+            refund_of_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
             },
             project_id: {
                 type: DataTypes.INTEGER,
@@ -80,6 +85,7 @@ module.exports = (sequelize) => {
                 { fields: ['completion_id'] },
                 { fields: ['project_id'] },
                 { fields: ['goal_id'] },
+                { fields: ['refund_of_id'], unique: true },
             ],
         }
     );

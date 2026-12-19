@@ -1,0 +1,89 @@
+import React from 'react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import Rewards from '../Rewards';
+
+jest.mock('react-i18next', () => {
+    const t = (
+        _key: string,
+        fallback: string,
+        values?: Record<string, unknown>
+    ) =>
+        fallback.replace(/{{(\w+)}}/g, (_m, name) =>
+            String(values?.[name] ?? '')
+        );
+    const i18n = { language: 'en' };
+    return { useTranslation: () => ({ t, i18n }) };
+});
+
+jest.mock('../SuggestionsPanel', () => () => null);
+
+const mockRedeem = jest.fn();
+const mockRefund = jest.fn();
+const mockUpdate = jest.fn();
+jest.mock('../../../utils/rewardsService', () => ({
+    COINS_CHANGED_EVENT: 'egridna:coins-changed',
+    fetchWallet: () =>
+        Promise.resolve({
+            balance: 120,
+            today: { earned: 0, spent: 0 },
+            defaults: {},
+        }),
+    fetchRewards: () =>
+        Promise.resolve([
+            { uid: 'tea', name: 'Tea', cost: 100, is_target: false },
+            { uid: 'film', name: 'Film', cost: 300, is_target: true },
+        ]),
+    fetchCoinHistory: () =>
+        Promise.resolve([
+            {
+                uid: 'p1',
+                amount: 50,
+                kind: 'project_done',
+                label: 'Canon',
+                refundable: false,
+                created_at: '2026-12-19T10:00:00Z',
+            },
+        ]),
+    redeemReward: (uid: string) => mockRedeem(uid),
+    refundPurchase: (uid: string) => mockRefund(uid),
+    updateReward: (...args: unknown[]) => mockUpdate(...args),
+    createReward: jest.fn(),
+    deleteReward: jest.fn(),
+}));
+
+describe('Rewards', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockRedeem.mockResolvedValue({ transaction_uid: 'tx1' });
+        mockRefund.mockResolvedValue(undefined);
+        mockUpdate.mockResolvedValue({});
+    });
+
+    it('offers to undo a purchase right after it', async () => {
+        render(<Rewards />);
+        await screen.findByText('Tea');
+        fireEvent.click(screen.getAllByText('Buy')[0]);
+        fireEvent.click(await screen.findByText('Undo'));
+        await waitFor(() => expect(mockRefund).toHaveBeenCalledWith('tx1'));
+        await waitFor(() =>
+            expect(screen.queryByText('Undo')).not.toBeInTheDocument()
+        );
+    });
+
+    it('shows what is missing, the target and why coins came in', async () => {
+        render(<Rewards />);
+        expect(
+            await screen.findByText(/You need 180 more coins/)
+        ).toBeInTheDocument();
+        expect(screen.getByText('project_done')).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: 'Stop saving up for it' })
+        ).toHaveAttribute('aria-pressed', 'true');
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Save up for this' })
+        );
+        await waitFor(() =>
+            expect(mockUpdate).toHaveBeenCalledWith('tea', { is_target: true })
+        );
+    });
+});

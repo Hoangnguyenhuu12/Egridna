@@ -92,12 +92,76 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
   Trước khi làm: xem dự án có task nào không.
 - [x] **Thưởng xu khi xong dự án / đạt mục tiêu** (hiện chỉ task và thói quen có xu,
   `backend/modules/rewards/coins.js`).
-  Đã làm: dự án 50 xu, mục tiêu 200 xu; mở lại thì trừ lại. Dự án/mục tiêu xong từ trước không được cộng bù.
+  Đã làm: dự án 50 xu, mục tiêu 200 xu (mục 5 đổi còn 10 và 30); mở lại thì trừ lại. Dự án/mục tiêu xong từ trước không được cộng bù.
 - [x] **Nhắc buổi tối**: lượt chạy hằng ngày của Vercel (`vercel.json`) dời từ 14:00 sang 21:00 giờ Việt Nam,
   gói miễn phí có thể trễ tới một tiếng. Chỉ thói quen nhắc lúc 21:00 chắc được gửi khi không mở app.
 
-## 4. Bảng, thống kê và mẫu — chưa đánh giá
-## 5. Xu và Phần thưởng — chưa đánh giá
-## 6. Cài đặt Hồ sơ — chưa đánh giá
-## 7. Khu vực Admin — chưa đánh giá
-## 8. Những trang đang ẩn — chưa đánh giá
+## 4. Bảng, thống kê và mẫu — đã quyết 2026-12-19
+
+- [x] **Kanban**: giữ nguyên.
+- [x] **Eisenhower** (`frontend/components/Eisenhower/EisenhowerMatrix.tsx`): việc quá hạn, đến hạn hôm nay
+  hoặc ngày mai tự tính là khẩn cấp; tag `urgent` vẫn dùng được cho việc không có hạn. Ô "Ủy quyền" → "Làm nhanh",
+  "Loại bỏ" → "Để sau". Kéo việc sắp đến hạn sang cột không khẩn cấp thì báo phải dời hạn trước.
+- [x] **Trợ lý năng suất**: ẩn (`/insights/productivity`, `/insights/daily-brief` trong `HIDDEN_PATHS`). Giữ Báo cáo.
+- [x] **Mẫu**: giữ mẫu của mình, ẩn Marketplace (`HIDE_MARKETPLACE`).
+
+## 5. Xu và Phần thưởng — đã quyết 2026-12-19
+
+- [x] **Hoàn tác khi đổi thưởng**: nút Hoàn tác ngay sau khi đổi và trong Lịch sử, trong vòng 24 giờ, mỗi lần đổi
+  hoàn được một lần (`POST /api/coins/:uid/refund`, cột `refund_of_id`). Hoàn xu không làm tăng cấp.
+- [x] **Phần thưởng đích**: nút cờ trên thẻ phần thưởng, mỗi lúc một cái (`rewards.is_target`); trang Hôm nay hiện
+  "còn thiếu X xu".
+- [x] **Lịch sử** ghi thêm lý do (Xong dự án, Thưởng chuỗi ngày...).
+- [x] **Thang xu 1–5** (chủ trang quyết 2026-12-19, thay mức 5/10/20): việc đơn giản 1, vừa 2–3, khó 5; mỗi task
+  hoặc lần điểm danh tối đa 5. Dự án 10, mục tiêu 30; thưởng chuỗi 3/7/14/30/60/100/365 lần → 1/3/5/10/15/20/50;
+  lên cấp sau mỗi 25 × cấp xu. Xu đã kiếm theo mức cũ giữ nguyên (`backend/modules/rewards/coins.js`).
+- [x] **Giá thưởng**: giải trí nhanh 3–5, ăn uống 10–40, giải trí dài 60–100, mua sắm 200, món lớn 500. Xem phim 80 xu,
+  khoảng 1 tuần làm đủ thói quen (93 xu/tuần).
+- [x] **Gợi ý sẵn** ở trang Phần thưởng: 15 thói quen, 3 việc làm một lần, 11 phần thưởng; bỏ chọn, sửa tên, sửa xu trước khi
+  thêm (`frontend/constants/egridnaSuggestions.ts`, `Rewards/SuggestionsPanel.tsx`). Lịch theo khảo sát: thứ 4 và 7 đi học,
+  thứ 3 và 6 làm bài, chuẩn bị bài. Số xu mỗi lần điểm danh chỉnh được trong cài đặt thói quen.
+- [ ] **Để sau: khảo sát khi tạo tài khoản** (sở thích, thói quen, giờ giấc) ở trang `/welcome` để gợi ý task và phần
+  thưởng riêng cho từng người, dùng lại danh sách gợi ý trên. Danh sách hiện tại theo câu trả lời của chủ trang.
+- [ ] Xem lại mức xu sau khoảng 2 tuần dùng (khoảng 2027-01-02).
+
+## 6. Cài đặt Hồ sơ — đã quyết 2026-12-19
+
+- [x] Gom tab thành 4 nhóm: Cá nhân, Giao diện, Nhắc nhở và lịch, Dữ liệu (`Profile/ProfileSettings.tsx`, `tabs/TabsNav.tsx`).
+- [x] Ẩn CalDAV (`HIDDEN_SETTINGS_TABS`): đồng bộ nền không chạy trên Vercel. Giữ tab Lịch.
+- [x] Ẩn Apprise và Webhook trong Thông báo (`HIDE_ADVANCED_NOTIFICATIONS`).
+- [ ] **Bật nhắc thói quen qua thông báo đẩy** trên điện thoại (chủ trang tự làm): Cài đặt → Thông báo.
+
+## 7. Khu vực Admin — đã quyết 2026-12-19
+
+- [x] Giữ Người dùng và Góp ý; bỏ "danh sách chờ" và tên môi trường khỏi dòng đầu trang.
+- [x] Đăng ký trên trang thật giữ đóng.
+- [ ] **Bật xác thực 2 bước** cho tài khoản admin (chủ trang tự làm): Cài đặt → Bảo mật.
+
+## 8. Những trang đang ẩn — đã quyết 2026-12-19
+
+- [x] Cứ để ẩn, không xóa code: dễ bật lại và dễ cập nhật theo Tududi.
+
+## Lỗi sửa kèm 2026-12-19
+
+- [x] GitHub CI đỏ: lỗi định dạng trong `backend/tests/integration/project-sharing.test.js`.
+- [x] Trình duyệt đặt ngôn ngữ dạng "en-US" thì trang tìm thư mục dịch không có (`frontend/i18n.ts`).
+
+## 9. Rà lại cho người lười — 2026-12-19, đã quyết, chưa sửa
+
+Định hướng: web cho người lười, mở ra là biết làm gì, sửa nhanh, không bị ngợp. Không phải công cụ lập kế hoạch chi tiết.
+
+Đã làm:
+- [x] Icon phần thưởng, xu và chuỗi ngày dùng Material Symbols của Google (`frontend/constants/rewardIcons.ts`).
+- [x] Nút Đổi cùng màu với nút chính; chưa đủ xu thì chỉ còn viền.
+- [x] Tên gợi ý sẵn đổi theo ngôn ngữ (`backend/modules/rewards/renameSuggestions.js`); tên tự đặt giữ nguyên.
+
+Đã quyết, chưa sửa:
+- [ ] **Hôm nay** mở ra là danh sách để tích luôn (thói quen và việc của hôm nay); ẩn phần lên kế hoạch theo giờ.
+- [ ] **Việc trễ**: gom thành một dòng nhẹ nhàng ("3 việc còn lại từ hôm trước"), bấm để chuyển sang hôm nay hoặc bỏ; không tô đỏ.
+- [ ] **Thói quen** chỉ hiện ở Hôm nay và trang Thói quen; bỏ khỏi Tất cả Công việc và Sắp tới.
+- [ ] **Form công việc**: chỉ tên, ngày hạn, số xu, dự án; ô khác sau nút "Thêm tùy chọn". Bỏ "Giao cho". Trang dự án gọn tương tự.
+- [ ] **Trang thói quen**: chuỗi ngày và lịch tháng; cài đặt chỉ còn ngày lặp, giờ nhắc, số xu, phần khác trong "Thêm tùy chọn".
+- [ ] **Sidebar**: ẩn Thống kê/Báo cáo, Chế độ xem, Mẫu. Giữ Bảng, Mục tiêu, Khu vực.
+- [ ] **Cài đặt**: 4 tab chính (Chung, Bảo mật, Giao diện, Thông báo), còn lại gom vào "Nâng cao" đóng sẵn.
+- [ ] **Người dùng khác**: các phần trên ẩn sẵn, tự bật lại được trong Cài đặt.
+- [ ] **Phần thưởng** (mình đề xuất thêm): gom cờ, sửa, xóa vào nút "..."; đoạn giải thích xu thu vào nút "?".

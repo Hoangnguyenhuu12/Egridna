@@ -18,6 +18,7 @@ export type HabitSettingsValues = Pick<
     | 'habit_time_of_day'
     | 'habit_reminder_time'
     | 'habit_color'
+    | 'reward_coins'
 >;
 
 export const settingsFromHabit = (habit: Task): HabitSettingsValues => ({
@@ -31,6 +32,7 @@ export const settingsFromHabit = (habit: Task): HabitSettingsValues => ({
     habit_time_of_day: habit.habit_time_of_day ?? null,
     habit_reminder_time: habit.habit_reminder_time ?? null,
     habit_color: habit.habit_color ?? null,
+    reward_coins: habit.reward_coins ?? null,
 });
 
 interface HabitSettingsProps {
@@ -465,6 +467,39 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                     </button>
                 )}
             </Row>
+
+            {values.habit_polarity !== 'quit' && (
+                <Row
+                    label={t('rewards.taskCoins', 'Coins')}
+                    hint={t(
+                        'rewards.habitCoinsHint',
+                        '0 to 5, earned on every check-in.'
+                    )}
+                >
+                    <select
+                        aria-label={t('rewards.taskCoins', 'Coins')}
+                        value={values.reward_coins ?? ''}
+                        onChange={(e) =>
+                            onChange({
+                                reward_coins:
+                                    e.target.value === ''
+                                        ? null
+                                        : Number(e.target.value),
+                            })
+                        }
+                        className={FORM.select}
+                    >
+                        <option value="">
+                            {t('rewards.defaultCoins', 'Default')}
+                        </option>
+                        {[0, 1, 2, 3, 4, 5].map((coins) => (
+                            <option key={coins} value={coins}>
+                                {coins}
+                            </option>
+                        ))}
+                    </select>
+                </Row>
+            )}
 
             {saving && (
                 <p className="text-xs text-gray-400" aria-live="polite">

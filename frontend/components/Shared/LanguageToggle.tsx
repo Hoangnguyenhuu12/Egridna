@@ -39,7 +39,10 @@ const LanguageToggle: React.FC<LanguageToggleProps> = ({ className = '' }) => {
         await i18n.changeLanguage(next);
         document.documentElement.lang = next;
         try {
-            await updateProfile({ language: next });
+            const profile = await updateProfile({ language: next });
+            // Ready-made habits and rewards got their name in the new
+            // language; every list on the page still shows the old one.
+            if (profile?.renamed_items) window.location.reload();
         } catch (error) {
             console.error('Failed to save language', error);
         }

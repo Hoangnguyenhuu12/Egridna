@@ -5,6 +5,7 @@ const {
     Goal,
     RecurringCompletion,
     Task,
+    sequelize,
 } = require('../../models');
 const coins = require('../../modules/rewards/coins');
 const { createTestUser } = require('../helpers/testUtils');
@@ -47,11 +48,11 @@ describe('Egridna coins and rewards', () => {
             today: { earned: 0, spent: 0 },
         });
         expect(res.body.defaults).toEqual({
-            low: 5,
-            medium: 10,
-            high: 20,
-            project: 50,
-            goal: 200,
+            low: 1,
+            medium: 3,
+            high: 5,
+            project: 10,
+            goal: 30,
         });
     });
 
@@ -63,21 +64,21 @@ describe('Egridna coins and rewards', () => {
         expect(await balance()).toBe(0);
 
         await setStatus(task.uid, 'done');
-        expect(await balance()).toBe(20);
+        expect(await balance()).toBe(5);
 
         // Saving it as done again earns nothing more.
         await setStatus(task.uid, 'done');
-        expect(await balance()).toBe(20);
+        expect(await balance()).toBe(5);
 
         await setStatus(task.uid, 'not_started');
         expect(await balance()).toBe(0);
 
         await setStatus(task.uid, 'done');
-        expect(await balance()).toBe(20);
+        expect(await balance()).toBe(5);
 
         const history = await agent.get('/api/coins/history');
         expect(history.body.transactions.map((t) => t.amount)).toEqual([
-            20, -20, 20,
+            5, -5, 5,
         ]);
         expect(history.body.transactions[0].label).toBe('Viết báo cáo');
     });
@@ -92,17 +93,17 @@ describe('Egridna coins and rewards', () => {
         expect(await balance()).toBe(0);
 
         await setProject('done');
-        expect(await balance()).toBe(50);
+        expect(await balance()).toBe(10);
         await setProject('done');
-        expect(await balance()).toBe(50);
+        expect(await balance()).toBe(10);
         await setProject('in_progress');
         expect(await balance()).toBe(0);
         await setProject('done');
-        expect(await balance()).toBe(50);
+        expect(await balance()).toBe(10);
 
         // The coins stay when the finished project is deleted.
         await agent.delete(`/api/project/${created.body.uid}`);
-        expect(await balance()).toBe(50);
+        expect(await balance()).toBe(10);
     });
 
     it('credits an achieved goal and takes it back when reopened', async () => {
@@ -110,9 +111,9 @@ describe('Egridna coins and rewards', () => {
         const goal = await Goal.create({ user_id, title: 'Giảm 5 kg' });
         expect(await balance()).toBe(0);
         await goal.update({ status: 'achieved' });
-        expect(await balance()).toBe(200);
+        expect(await balance()).toBe(30);
         await goal.update({ title: 'Giảm 6 kg' });
-        expect(await balance()).toBe(200);
+        expect(await balance()).toBe(30);
         await goal.update({ status: 'active' });
         expect(await balance()).toBe(0);
 
@@ -124,21 +125,21 @@ describe('Egridna coins and rewards', () => {
     });
 
     it('uses the coins set on the task over the default', async () => {
-        const task = await createTask({ name: 'Bơi 2km', reward_coins: 35 });
-        expect(task.reward_coins).toBe(35);
+        const task = await createTask({ name: 'Bơi 2km', reward_coins: 4 });
+        expect(task.reward_coins).toBe(4);
         await setStatus(task.uid, 'done');
-        expect(await balance()).toBe(35);
+        expect(await balance()).toBe(4);
     });
 
     it('credits a task created already done', async () => {
         await createTask({ name: 'Đã xong', status: 'done', priority: 'low' });
-        expect(await balance()).toBe(5);
+        expect(await balance()).toBe(1);
     });
 
-    it('rejects coins outside 0 to 1000', async () => {
+    it('rejects coins outside 0 to 5', async () => {
         const res = await agent
             .post('/api/task')
-            .send({ name: 'Quá nhiều', reward_coins: 5000 });
+            .send({ name: 'Quá nhiều', reward_coins: 6 });
         expect(res.status).toBe(400);
     });
 
@@ -146,10 +147,10 @@ describe('Egridna coins and rewards', () => {
         const res = await agent.post('/api/habits').send({ name: 'Tập piano' });
         expect(res.status).toBe(201);
         const habit = res.body.habit;
-        // Habits are created at low priority, worth 5 coins a check-in.
+        // Habits are created at low priority, worth 1 coin a check-in.
 
         await agent.post(`/api/habits/${habit.uid}/complete`).send({});
-        expect(await balance()).toBe(5);
+        expect(await balance()).toBe(1);
 
         const completion = await RecurringCompletion.findOne({
             where: { task_id: habit.id },
@@ -159,6 +160,54 @@ describe('Egridna coins and rewards', () => {
         );
         expect(del.status).toBeLessThan(300);
         expect(await balance()).toBe(0);
+    });
+
+    it('uses the coins set on a habit and caps old task amounts', async () => {
+        const res = await agent
+            .post('/api/habits')
+            .send({ name: 'Gym', reward_coins: 3 });
+        expect(res.body.habit.reward_coins).toBe(3);
+        await agent.post(`/api/habits/${res.body.habit.uid}/complete`).send({});
+        expect(await balance()).toBe(3);
+        const tooMany = await agent
+            .post('/api/habits')
+            .send({ name: 'Bơi', reward_coins: 6 });
+        expect(tooMany.status).toBe(400);
+
+        expect(coins.coinsForTask({ reward_coins: 35 })).toBe(5);
+    });
+
+    it('renames ready-made items when the language changes, not own names', async () => {
+        const tea = await agent
+            .post('/api/rewards')
+            .send({ name: 'Trà sữa', cost: 20 });
+        const own = await agent
+            .post('/api/rewards')
+            .send({ name: 'Trà sữa với Lan', cost: 30 });
+        const task = await createTask({ name: 'Dọn giường' });
+        const names = async () => {
+            const { body } = await agent.get('/api/rewards');
+            return body.rewards.map((r) => r.name);
+        };
+
+        const toEnglish = await agent
+            .patch('/api/profile')
+            .send({ language: 'en' });
+        expect(toEnglish.body.renamed_items).toBe(2);
+        expect(toEnglish.body.language).toBe('en');
+        expect(await names()).toEqual(['Milk tea', 'Trà sữa với Lan']);
+        expect((await Task.findOne({ where: { uid: task.uid } })).name).toBe(
+            'Make the bed'
+        );
+
+        await agent.patch('/api/profile').send({ language: 'vi' });
+        expect(await names()).toEqual(['Trà sữa', 'Trà sữa với Lan']);
+        expect([tea.status, own.status]).toEqual([201, 201]);
+
+        const again = await agent
+            .patch('/api/profile')
+            .send({ language: 'vi' });
+        expect(again.body.renamed_items).toBeUndefined();
     });
 
     it('gives nothing for a slip on a quit habit', async () => {
@@ -185,11 +234,11 @@ describe('Egridna coins and rewards', () => {
                 original_due_date: at,
             });
         }
-        expect(await balance()).toBe(10);
+        expect(await balance()).toBe(2);
 
         await agent.post(`/api/habits/${habit.uid}/complete`).send({});
-        // 5 for the check-in and 5 for reaching a 3-day streak.
-        expect(await balance()).toBe(20);
+        // 1 for the check-in and 1 for reaching a 3-day streak.
+        expect(await balance()).toBe(4);
         const bonus = await CoinTransaction.findOne({
             where: { user_id: user.id, kind: 'streak_bonus' },
         });
@@ -200,59 +249,59 @@ describe('Egridna coins and rewards', () => {
             order: [['completed_at', 'DESC']],
         });
         await agent.delete(`/api/habits/${habit.uid}/completions/${today.id}`);
-        expect(await balance()).toBe(10);
+        expect(await balance()).toBe(2);
     });
 
-    it('levels up every 100 more coins than the last level', () => {
+    it('levels up every 25 more coins than the last level', () => {
         expect(coins.levelFor(0)).toEqual({
             level: 1,
             current: 0,
-            needed: 100,
+            needed: 25,
         });
-        expect(coins.levelFor(99).level).toBe(1);
-        expect(coins.levelFor(100)).toEqual({
+        expect(coins.levelFor(24).level).toBe(1);
+        expect(coins.levelFor(25)).toEqual({
             level: 2,
             current: 0,
-            needed: 200,
+            needed: 50,
         });
-        expect(coins.levelFor(350)).toEqual({
+        expect(coins.levelFor(85)).toEqual({
             level: 3,
-            current: 50,
-            needed: 300,
+            current: 10,
+            needed: 75,
         });
     });
 
     it('keeps the level when coins are spent', async () => {
         const reward = await agent
             .post('/api/rewards')
-            .send({ name: 'Kem', cost: 10 });
+            .send({ name: 'Kem', cost: 2 });
         const task = await createTask({ name: 'Task', priority: 'high' });
         await setStatus(task.uid, 'done');
         await settle();
         await agent.post(`/api/rewards/${reward.body.reward.uid}/redeem`);
         const wallet = await agent.get('/api/coins');
-        expect(wallet.body.balance).toBe(10);
-        expect(wallet.body.lifetime_earned).toBe(20);
+        expect(wallet.body.balance).toBe(3);
+        expect(wallet.body.lifetime_earned).toBe(5);
         expect(wallet.body.level).toEqual({
             level: 1,
-            current: 20,
-            needed: 100,
+            current: 5,
+            needed: 25,
         });
     });
 
     it('picks the highest streak milestone crossed', () => {
         expect(coins.streakMilestoneCrossed(2, 3)).toEqual({
             days: 3,
-            bonus: 5,
+            bonus: 1,
         });
         expect(coins.streakMilestoneCrossed(3, 4)).toBeNull();
         expect(coins.streakMilestoneCrossed(6, 7)).toEqual({
             days: 7,
-            bonus: 15,
+            bonus: 3,
         });
         expect(coins.streakMilestoneCrossed(0, 30)).toEqual({
             days: 30,
-            bonus: 60,
+            bonus: 10,
         });
     });
 
@@ -289,7 +338,7 @@ describe('Egridna coins and rewards', () => {
         });
 
         it('redeems only with enough coins', async () => {
-            const reward = await createReward({ name: 'Trà sữa', cost: 15 });
+            const reward = await createReward({ name: 'Trà sữa', cost: 3 });
             let res = await agent.post(`/api/rewards/${reward.uid}/redeem`);
             expect(res.status).toBe(400);
 
@@ -299,14 +348,105 @@ describe('Egridna coins and rewards', () => {
 
             res = await agent.post(`/api/rewards/${reward.uid}/redeem`);
             expect(res.status).toBe(200);
-            expect(res.body.balance).toBe(5);
+            expect(res.body.balance).toBe(2);
 
             const wallet = await agent.get('/api/coins');
-            expect(wallet.body.today).toEqual({ earned: 20, spent: 15 });
+            expect(wallet.body.today).toEqual({ earned: 5, spent: 3 });
+        });
+
+        it('undoes a purchase once and leaves the level alone', async () => {
+            const reward = await createReward({ name: 'Trà sữa', cost: 3 });
+            const task = await createTask({ name: 'Task', priority: 'high' });
+            await setStatus(task.uid, 'done');
+            await settle();
+            const bought = await agent.post(
+                `/api/rewards/${reward.uid}/redeem`
+            );
+            const uid = bought.body.transaction_uid;
+            let history = await agent.get('/api/coins/history');
+            expect(history.body.transactions[0]).toMatchObject({
+                uid,
+                refundable: true,
+            });
+
+            const undo = await agent.post(`/api/coins/${uid}/refund`);
+            expect(undo.status).toBe(200);
+            expect(undo.body.balance).toBe(5);
+            const wallet = await agent.get('/api/coins');
+            expect(wallet.body.today).toEqual({ earned: 5, spent: 0 });
+            expect(wallet.body.lifetime_earned).toBe(5);
+
+            expect((await agent.post(`/api/coins/${uid}/refund`)).status).toBe(
+                400
+            );
+            history = await agent.get('/api/coins/history');
+            expect(
+                history.body.transactions.some((row) => row.refundable)
+            ).toBe(false);
+        });
+
+        it('refunds only own purchases from the last day', async () => {
+            const reward = await createReward({ name: 'Trà sữa', cost: 5 });
+            const task = await createTask({ name: 'Task', priority: 'high' });
+            await setStatus(task.uid, 'done');
+            await settle();
+            const earned = await CoinTransaction.findOne({
+                where: { user_id: user.id },
+            });
+            expect(
+                (await agent.post(`/api/coins/${earned.uid}/refund`)).status
+            ).toBe(404);
+
+            const bought = await agent.post(
+                `/api/rewards/${reward.uid}/redeem`
+            );
+            const uid = bought.body.transaction_uid;
+            await createTestUser({ email: 'other@example.com' });
+            const other = request.agent(app);
+            await other.post('/api/login').send({
+                email: 'other@example.com',
+                password: 'password123',
+            });
+            expect((await other.post(`/api/coins/${uid}/refund`)).status).toBe(
+                404
+            );
+
+            await sequelize.query(
+                'UPDATE coin_transactions SET created_at = :at WHERE uid = :uid',
+                {
+                    replacements: {
+                        at: new Date(Date.now() - 25 * 60 * 60 * 1000),
+                        uid,
+                    },
+                }
+            );
+            expect((await agent.post(`/api/coins/${uid}/refund`)).status).toBe(
+                400
+            );
+        });
+
+        it('keeps one target reward and drops it when removed', async () => {
+            const tea = await createReward({ name: 'Trà sữa', cost: 100 });
+            const film = await createReward({ name: 'Xem phim', cost: 300 });
+            const pin = (reward, is_target) =>
+                agent.patch(`/api/rewards/${reward.uid}`).send({ is_target });
+            const target = async () =>
+                (await agent.get('/api/coins')).body.target;
+
+            expect(await target()).toBeNull();
+            await pin(tea, true);
+            await pin(film, true);
+            expect(await target()).toMatchObject({ uid: film.uid, cost: 300 });
+            const list = await agent.get('/api/rewards');
+            expect(
+                list.body.rewards.filter((row) => row.is_target)
+            ).toHaveLength(1);
+            await agent.delete(`/api/rewards/${film.uid}`);
+            expect(await target()).toBeNull();
         });
 
         it('archives a redeemed reward instead of deleting it', async () => {
-            const reward = await createReward({ name: 'Ngủ nướng', cost: 5 });
+            const reward = await createReward({ name: 'Ngủ nướng', cost: 1 });
             const task = await createTask({ name: 'Task', priority: 'low' });
             await setStatus(task.uid, 'done');
             await settle();

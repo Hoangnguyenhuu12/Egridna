@@ -7,6 +7,8 @@ import {
     ChevronRightIcon,
 } from '@heroicons/react/24/outline';
 
+import { isHiddenPath } from '../../constants/egridnaHidden';
+
 interface SidebarInsightsProps {
     handleNavClick: (path: string, title: string, icon: JSX.Element) => void;
     location: Location;
@@ -40,7 +42,7 @@ const SidebarInsights: React.FC<SidebarInsightsProps> = ({ handleNavClick, locat
             title: t('sidebar.reports', 'Reports'),
             icon: <ChartBarIcon className="h-4 w-4 flex-shrink-0" />,
         },
-    ];
+    ].filter((link) => !isHiddenPath(link.path));
 
     return (
         <ul className="flex flex-col">

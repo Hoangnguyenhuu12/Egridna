@@ -234,16 +234,17 @@
       "doNowDesc": "Quan trọng & Khẩn cấp",
       "schedule": "Lên lịch",
       "scheduleDesc": "Quan trọng, Không khẩn cấp",
-      "delegate": "Ủy quyền",
+      "delegate": "Làm nhanh",
       "delegateDesc": "Khẩn cấp, Không quan trọng",
-      "eliminate": "Loại bỏ",
+      "eliminate": "Để sau",
       "eliminateDesc": "Không quan trọng, Không khẩn cấp",
       "urgent": "Khẩn cấp",
       "notUrgent": "Không khẩn cấp",
       "important": "Quan trọng",
       "notImportant": "Không quan trọng",
       "dropHere": "Thả vào đây",
-      "urgentHint": "Gán nhãn cho các công việc với 'khẩn cấp' để đánh dấu chúng là khẩn cấp"
+      "urgentHint": "Khẩn cấp: quá hạn, đến hạn hôm nay hoặc ngày mai, hay có tag \"urgent\". Quan trọng: ưu tiên trung bình hoặc cao.",
+      "dueSoonStaysUrgent": "Việc này đến hạn trước hết ngày mai nên vẫn là khẩn cấp. Hãy dời hạn trước."
     },
     "kanban": {
       "title": "Bảng Kanban",
@@ -940,7 +941,13 @@
     "backgroundBlurry": "Mờ",
     "backgroundBlurryHint": "Ảnh này trông bị mờ trên trang. Hãy xoá và tải lên tấm nét hơn hoặc ảnh gốc.",
     "backgroundUploadTip": "Để ảnh nét, hãy dùng ảnh gốc chụp bằng điện thoại hoặc máy ảnh (tốt nhất là ảnh ngang), không dùng ảnh chụp màn hình hay ảnh lưu từ tin nhắn.",
-    "backgroundSharpSoft": "Ảnh này có vẻ bị nhòe sẵn (máy bị rung hoặc chụp mất nét), nên làm hình nền cũng sẽ nhòe. Bạn vẫn dùng được, nhưng nếu có tấm khác nét hơn thì hãy dùng tấm đó."
+    "backgroundSharpSoft": "Ảnh này có vẻ bị nhòe sẵn (máy bị rung hoặc chụp mất nét), nên làm hình nền cũng sẽ nhòe. Bạn vẫn dùng được, nhưng nếu có tấm khác nét hơn thì hãy dùng tấm đó.",
+    "tabGroups": {
+      "personal": "Cá nhân",
+      "look": "Giao diện",
+      "reminders": "Nhắc nhở và lịch",
+      "data": "Dữ liệu"
+    }
   },
   "productivity": {
     "stalledProjects": "Dự án Đang Tạm Dừng",
@@ -2322,7 +2329,7 @@
       "activationHint": "{{n}} trên {{total}} lượt đăng ký",
       "selfHostedUsers": "tự lưu trữ · {{n}} mới hôm nay",
       "signups": "Đăng ký, 7 ngày",
-      "subtitleTotals": "{{users}} người dùng · {{tasks}} công việc · {{waitlist}} trong danh sách chờ · Egridna {{version}} · {{env}}",
+      "subtitleTotals": "{{users}} người dùng · {{tasks}} công việc · Egridna {{version}}",
       "visitors": "Khách truy cập, 7 ngày",
       "weeklyUsers": "Người dùng trong tuần",
       "weeklyUsersHint": "đã tạo gì đó"
@@ -2955,7 +2962,7 @@
     },
     "info": {
       "title": "Lưu ý:",
-      "message": "Thông báo Email và Push sẽ sớm có. Thông báo trong ứng dụng và Telegram hiện đang có sẵn."
+      "message": "Thông báo trong ứng dụng và thông báo đẩy đang dùng được. Email sẽ có sau."
     },
     "webhooks": {
       "events": {
@@ -3790,7 +3797,7 @@
   "templates": {
     "new": "Mẫu mới",
     "noTemplatesYet": "Chưa có mẫu nào.",
-    "blankSlateHint": "Mẫu là một dự án bạn có thể bắt đầu lại nhiều lần với các công việc có sẵn, như danh sách chuẩn bị cho chuyến đi hoặc tiếp nhận khách hàng mới. Tạo mẫu ở đây, lưu một dự án bạn hay lặp lại hoặc chọn một mẫu từ kho mẫu.",
+    "blankSlateHint": "Mẫu là một dự án bạn có thể bắt đầu lại nhiều lần với các công việc có sẵn, như danh sách chuẩn bị cho chuyến đi. Tạo mẫu ở đây hoặc lưu một dự án bạn hay lặp lại.",
     "createFirst": "Tạo mẫu đầu tiên",
     "browseMarketplace": "Duyệt kho mẫu",
     "fromProject": "Lưu dự án thành mẫu",
@@ -4239,7 +4246,7 @@
     "history": "Lịch sử",
     "noHistory": "Xong một task để kiếm những đồng xu đầu tiên.",
     "taskCoins": "Xu thưởng",
-    "taskCoinsHint": "Nhận khi xong task. Để trống thì lấy mức mặc định theo độ ưu tiên.",
+    "taskCoinsHint": "Từ 0 đến 5 xu, nhận khi xong task. Để trống thì lấy mức mặc định theo độ ưu tiên.",
     "taskCoinsError": "Không cập nhật được số xu",
     "kind": {
       "task_done": "Xong task",
@@ -4252,7 +4259,8 @@
       "project_done": "Xong dự án",
       "project_undone": "Mở lại dự án",
       "goal_achieved": "Đạt mục tiêu",
-      "goal_reopened": "Mở lại mục tiêu"
+      "goal_reopened": "Mở lại mục tiêu",
+      "reward_refunded": "Hoàn xu đã đổi"
     },
     "streakHint": "Thói quen còn được thưởng thêm khi giữ chuỗi 3, 7, 14, 30, 60, 100 hoặc 365 lần liên tiếp.",
     "outcomeHint": "Xong một dự án được {{project}} xu, đạt một mục tiêu được {{goal}} xu.",
@@ -4262,7 +4270,27 @@
     "streaks": "Chuỗi ngày",
     "howItWorks": "Xu hoạt động thế nào",
     "openRewards": "Mở Phần thưởng",
-    "howItWorksText": "Hoàn thành công việc để nhận xu: ưu tiên thấp {{low}} xu, vừa {{medium}} xu, cao {{high}} xu. Mỗi xu kiếm được cũng làm đầy thanh cấp độ; đủ {{needed}} là lên cấp. Dùng xu đổi lấy phần thưởng bạn tự đặt ở trang Phần thưởng."
+    "howItWorksText": "Hoàn thành công việc để nhận xu: ưu tiên thấp {{low}} xu, vừa {{medium}} xu, cao {{high}} xu. Mỗi xu kiếm được cũng làm đầy thanh cấp độ; đủ {{needed}} là lên cấp. Dùng xu đổi lấy phần thưởng bạn tự đặt ở trang Phần thưởng.",
+    "undo": "Hoàn tác",
+    "setTarget": "Chọn làm mục tiêu để dành xu",
+    "clearTarget": "Bỏ chọn làm mục tiêu",
+    "targetMissing": "còn thiếu {{count}} xu",
+    "targetReady": "đủ xu, đổi được rồi",
+    "habitCoinsHint": "Từ 0 đến 5, nhận mỗi lần điểm danh.",
+    "defaultCoins": "Mặc định",
+    "suggestions": {
+      "open": "Gợi ý sẵn",
+      "hint": "Chọn mục bạn muốn, sửa tên hoặc số xu rồi thêm. Sau này vẫn sửa hoặc xóa được.",
+      "care": "Vệ sinh và ngủ nghỉ",
+      "study": "Học tập",
+      "training": "Rèn luyện và sở thích",
+      "home": "Việc nhà",
+      "tasks": "Việc làm một lần",
+      "rewards": "Phần thưởng",
+      "added": "Đã có",
+      "weekly": "Làm đủ các thói quen đã chọn được khoảng {{coins}} xu mỗi tuần.",
+      "add": "Thêm {{n}} mục"
+    }
   },
   "comments": {
     "count": "{{count}} bình luận",

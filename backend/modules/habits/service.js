@@ -4,6 +4,7 @@ const habitsRepository = require('./repository');
 const habitService = require('./habitService');
 const { PERIODS } = require('./habitEngine');
 const { NotFoundError, ValidationError } = require('../../shared/errors');
+const { parseRewardCoins } = require('../tasks/core/parsers');
 
 const TIMES_OF_DAY = ['morning', 'afternoon', 'evening'];
 const POLARITIES = ['build', 'quit'];
@@ -36,6 +37,10 @@ function pickHabitFields(data = {}) {
     }
     if ([0, 1, 2].includes(data.priority)) {
         fields.priority = data.priority;
+    }
+    // Egridna: coins per check-in; null falls back to the priority default.
+    if (data.reward_coins !== undefined) {
+        fields.reward_coins = parseRewardCoins(data.reward_coins);
     }
     if (data.habit_polarity !== undefined) {
         if (!POLARITIES.includes(data.habit_polarity)) {

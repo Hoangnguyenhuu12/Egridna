@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { CoinIcon } from './RewardIcon';
 import { COINS_CHANGED_EVENT, fetchWallet } from '../../utils/rewardsService';
 
 // Egridna: the coin balance in the top bar. When the balance goes up it
@@ -66,7 +67,7 @@ const CoinBadge: React.FC = () => {
             })}
             className="relative flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 px-3 py-1.5 max-md:h-11 text-sm font-semibold hover:bg-amber-200 dark:hover:bg-amber-900/70 transition-colors"
         >
-            <span aria-hidden="true">🪙</span>
+            <CoinIcon className="h-[18px] w-[18px]" />
             <span className="tabular-nums">{balance ?? '…'}</span>
             {bursts.map((burst) => (
                 <span

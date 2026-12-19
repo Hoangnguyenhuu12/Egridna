@@ -59,6 +59,12 @@ module.exports = {
         );
     }),
 
+    refund: handle(async (req, res) => {
+        res.json(
+            await rewardsService.refund(req.currentUser.id, req.params.uid)
+        );
+    }),
+
     redeem: handle(async (req, res) => {
         res.json(
             await rewardsService.redeem(req.currentUser.id, req.params.uid)

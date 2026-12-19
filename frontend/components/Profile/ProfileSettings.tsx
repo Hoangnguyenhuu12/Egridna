@@ -1214,6 +1214,13 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             // Avatar removal is now handled immediately by handleAvatarRemove
             // No need to handle it here anymore
 
+            // Egridna: ready-made items now have their name in the new
+            // language; reload so every list shows it.
+            if (updatedProfile.renamed_items) {
+                window.location.reload();
+                return;
+            }
+
             // Update timezone for date formatting
             if (updatedProfile.timezone) {
                 setUserTimezone(updatedProfile.timezone);
@@ -1413,97 +1420,126 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     const tabs: TabConfig[] = [
         {
             id: 'general',
+            group: 'personal',
             name: t('profile.tabs.general', 'General'),
             icon: <UserIcon className="w-5 h-5" />,
         },
         {
             id: 'appearance',
+            group: 'look',
             name: t('profile.tabs.appearance', 'Appearance'),
             icon: <SwatchIcon className="w-5 h-5" />,
         },
         {
             id: 'security',
+            group: 'personal',
             name: t('profile.tabs.security', 'Security'),
             icon: <ShieldCheckIcon className="w-5 h-5" />,
         },
         {
             id: 'oidc',
+            group: 'personal',
             name: t('profile.tabs.oidc', 'OIDC/SSO'),
             icon: <LinkIcon className="w-5 h-5" />,
         },
         {
             id: 'api-keys',
+            group: 'data',
             name: t('profile.tabs.apiKeys', 'API Keys'),
             icon: <KeyIcon className="w-5 h-5" />,
         },
         {
             id: 'notifications',
+            group: 'reminders',
             name: t('profile.tabs.notifications', 'Notifications'),
             icon: <BellIcon className="w-5 h-5" />,
         },
         {
             id: 'telegram',
+            group: 'reminders',
             name: t('profile.tabs.telegram', 'Telegram'),
             icon: <TelegramIcon className="w-5 h-5" />,
             featureFlag: 'telegram',
         },
         {
             id: 'keyboard-shortcuts',
+            group: 'look',
             name: t('profile.tabs.keyboardShortcuts', 'Shortcuts'),
             icon: <CommandLineIcon className="w-5 h-5" />,
         },
         {
             id: 'calendars',
+            group: 'reminders',
             name: t('profile.tabs.calendars', 'Calendars'),
             icon: <CalendarDaysIcon className="w-5 h-5" />,
         },
         {
             id: 'planning',
+            group: 'reminders',
             name: t('profile.tabs.planning', 'Planning'),
             icon: <QueueListIcon className="w-5 h-5" />,
         },
         {
             id: 'caldav',
+            group: 'reminders',
             name: t('profile.tabs.caldav', 'CalDAV Sync'),
             icon: <CalendarIcon className="w-5 h-5" />,
         },
         {
             id: 'mcp',
+            group: 'data',
             name: t('profile.tabs.mcp', 'MCP Integration'),
             icon: <CpuChipIcon className="w-5 h-5" />,
         },
         {
             id: 'ai-assistant',
+            group: 'personal',
             name: t('profile.tabs.aiAssistant', 'AI Assistant'),
             icon: <SparklesIcon className="w-5 h-5" />,
         },
         {
             id: 'billing',
+            group: 'personal',
             name: t('profile.tabs.billing', 'Plan & Billing'),
             icon: <CreditCardIcon className="w-5 h-5" />,
             featureFlag: 'hosted',
         },
         {
             id: 'features',
+            group: 'look',
             name: t('profile.tabs.features', 'Features & Add-ons'),
             icon: <Squares2X2Icon className="w-5 h-5" />,
         },
         {
             id: 'import-export',
+            group: 'data',
             name: t('spreadsheet.tab.title', 'Import & export'),
             icon: <TableCellsIcon className="w-5 h-5" />,
         },
         {
             id: 'sidebar',
+            group: 'look',
             name: t('profile.tabs.sidebar', 'Sidebar'),
             icon: <ViewColumnsIcon className="w-5 h-5" />,
         },
         // Egridna: was a separate page in the account menu
         {
             id: 'backup',
+            group: 'data',
             name: t('navigation.backupRestore', 'Backup & Restore'),
             icon: <CircleStackIcon className="w-5 h-5" />,
         },
+    ];
+
+    // Egridna: four groups instead of one long alphabetical list.
+    const tabGroups = [
+        { id: 'personal', name: t('profile.tabGroups.personal', 'Personal') },
+        { id: 'look', name: t('profile.tabGroups.look', 'Look & layout') },
+        {
+            id: 'reminders',
+            name: t('profile.tabGroups.reminders', 'Reminders & calendar'),
+        },
+        { id: 'data', name: t('profile.tabGroups.data', 'Data') },
     ];
 
     // Filter tabs based on feature flags, then sort alphabetically by name
@@ -1540,6 +1576,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                         <div className="lg:sticky lg:top-6 bg-white dark:bg-gray-900 rounded-lg shadow-md p-4">
                             <TabsNav
                                 tabs={visibleTabs}
+                                groups={tabGroups}
                                 activeTab={activeTab}
                                 onChange={(id) => setActiveTab(id)}
                             />

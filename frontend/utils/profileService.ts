@@ -9,6 +9,8 @@ interface Profile {
     timezone: string;
     first_day_of_week: number;
     avatar_image: string | null;
+    // Egridna: ready-made items renamed by a language change, if any.
+    renamed_items?: number;
     telegram_bot_token: string | null;
     telegram_chat_id: string | null;
     task_summary_enabled: boolean;
