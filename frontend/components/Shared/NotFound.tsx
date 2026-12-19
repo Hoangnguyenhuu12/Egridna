@@ -6,8 +6,8 @@ import {
     FolderIcon,
     DocumentTextIcon,
     InboxIcon,
-    ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
+import Hedgehog from './Hedgehog';
 
 const NotFound: React.FC = () => {
     const { t } = useTranslation();
@@ -64,7 +64,10 @@ const NotFound: React.FC = () => {
                 <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
                     {/* Error Icon */}
                     <div className="mb-8">
-                        <ExclamationTriangleIcon className="h-24 w-24 text-gray-400 dark:text-gray-500 mx-auto" />
+                        <Hedgehog
+                            mood="surprised"
+                            className="h-32 w-32 mx-auto"
+                        />
                     </div>
 
                     {/* Error Message */}

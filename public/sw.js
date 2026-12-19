@@ -4,7 +4,8 @@
 // Egridna: renamed so browsers drop the cached tududi icons.
 // egridna-v5: translation files were cached forever, so new texts never
 // reached installs; they are network-first now and the old copies go.
-const CACHE_VERSION = 'egridna-v5';
+// egridna-v6: the brown logo.
+const CACHE_VERSION = 'egridna-v6';
 const API_CACHE = 'tududi-api-v1';
 const SYNC_QUEUE = 'tududi-sync-queue';
 

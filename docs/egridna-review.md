@@ -183,12 +183,18 @@ Chốt: học trải nghiệm của Duolingo, không dùng hình của họ. Gi�
 - [x] **Mục tiêu ngày** (`Rewards/DailyGoal.tsx`): đủ 3 việc thì mở hộp quà 5 xu, mỗi ngày một lần. Một thói quen chỉ tính một lần mỗi ngày. Số 3 và 5 nằm ở `DAILY_GOAL`, `DAILY_GIFT_COINS` trong `backend/modules/rewards/coins.js`; mở quà qua `POST /api/coins/gift`.
 - [x] **Màn hình chúc mừng** (`Rewards/DailyGiftDialog.tsx`): tự hiện khi vừa đủ mục tiêu.
 - [x] Thanh xu và cấp độ chuyển xuống cuối trang; bỏ dòng "x/13 đã xong".
-- [x] Logo có viền trắng, mặt nhím luôn trắng ở cả nền sáng và tối.
+- [x] Logo một màu nâu, giống nhau ở cả nền sáng và tối.
 
 Một kiểu chung cho toàn web (như nút "Xong"):
 - [x] Mọi nút, card, ô nhập lấy kiểu từ `frontend/styles/chunky.css`: dày, bo tròn, có viền đáy, bấm thì lún xuống. Muốn đổi kiểu thì sửa một file này.
 - [x] Nút chính và công tắc đang bật màu xanh lá, nút xóa màu đỏ, nút phụ màu nền có viền. Danh sách việc là một card chung, không phải mỗi dòng một card.
 - [x] Trang đang mở ở thanh bên có nền và viền xanh lá.
 - Nút cần giữ phẳng: thêm `data-flat`.
+
+Biểu cảm của nhím (`Shared/Hedgehog.tsx`):
+- Bình thường: chưa xong việc nào. Nháy mắt: đã xong một phần mục tiêu. Hào hứng: đủ mục tiêu, chờ mở quà. Vui vẻ: đã mở quà, trang còn trống, đăng nhập.
+- Yêu thích: nhận xu, đổi được phần thưởng. Buồn ngủ: xong hết việc trong ngày. Bối rối: không tải được Hôm nay. Ngạc nhiên: trang 404.
+- Đã vẽ, chưa dùng: buồn, giận dữ, nghi ngờ, khóc.
+- Màu: gai và mắt mũi nâu `#c4834c`, mặt `#ffe8cb`, để trong `Shared/hedgehogShape.ts`. Logo, favicon và icon ứng dụng vẽ từ chính file này: sửa xong chạy `node scripts/make-logo-svg.js` rồi `node scripts/make-favicons.js`.
 
 Chưa làm: đợt 2 là một chuỗi ngày chung và khiên giữ chuỗi; đợt 3 là cửa hàng hai kệ (thưởng thật, khiên).

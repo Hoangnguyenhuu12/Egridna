@@ -60,6 +60,21 @@ describe('DailyGoal', () => {
         expect(screen.getByTestId('daily-gift')).toBeInTheDocument();
     });
 
+    it.each([
+        [0, false, 'normal'],
+        [1, false, 'wink'],
+        [3, false, 'excited'],
+        [3, true, 'happy'],
+    ])('with %i done (gift open: %s) looks %s', (done, claimed, mood) => {
+        const { container } = render(
+            <DailyGoal daily={daily(done, claimed)} />
+        );
+        expect(container.querySelector('[data-mood]')).toHaveAttribute(
+            'data-mood',
+            mood
+        );
+    });
+
     it('says so when the gift cannot be opened', async () => {
         (openDailyGift as jest.Mock).mockRejectedValue(new Error('no'));
         render(<DailyGoal daily={daily(3)} />);

@@ -6,7 +6,7 @@ import {
     CoinWallet,
     fetchWallet,
 } from '../../utils/rewardsService';
-import Hedgehog from '../Shared/Hedgehog';
+import Hedgehog, { HedgehogMood } from '../Shared/Hedgehog';
 import DailyGiftDialog from './DailyGiftDialog';
 import RewardIcon from './RewardIcon';
 
@@ -63,13 +63,21 @@ const DailyGoal: React.FC<{ daily: CoinWallet['daily'] }> = ({ daily }) => {
                 { done: shown, goal }
             );
 
+    const mood: HedgehogMood = claimed
+        ? 'happy'
+        : ready
+          ? 'excited'
+          : shown > 0
+            ? 'wink'
+            : 'normal';
+
     return (
         <section
             data-testid="daily-goal"
             aria-label={t('egridna.goal.title', "Today's goal")}
             className={`${SURFACE.card} flex items-center gap-4 rounded-xl p-4`}
         >
-            <Hedgehog className="h-14 w-14" />
+            <Hedgehog mood={mood} className="h-[4.5rem] w-[4.5rem]" />
             <div className="min-w-0 flex-1">
                 <p className="mb-2 text-sm text-gray-700 dark:text-gray-200">
                     {line}

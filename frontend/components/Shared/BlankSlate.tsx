@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { InformationCircleIcon } from '@heroicons/react/24/outline';
+import Hedgehog from './Hedgehog';
 
 // The empty state for an entity list page: a title, a short hint and a row
 // of actions. The first action is the main one and gets the solid blue
@@ -45,7 +45,7 @@ const BlankSlate: React.FC<BlankSlateProps> = ({
 }) => (
     <div className="flex justify-center items-center mt-4">
         <div className="w-full max-w bg-black/2 dark:bg-gray-900/25 rounded-l px-6 py-12 sm:px-10 sm:py-24 flex flex-col items-center opacity-95">
-            <InformationCircleIcon className="h-20 w-20 text-gray-400 opacity-30 mb-6" />
+            <Hedgehog mood="happy" className="h-28 w-28 mb-6" />
             <p className="text-2xl font-light text-center text-gray-600 dark:text-gray-300 mb-2">
                 {title}
             </p>

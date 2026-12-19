@@ -4,6 +4,7 @@ import { SparklesIcon } from '@heroicons/react/24/outline';
 import { FlagIcon as FlagSolidIcon } from '@heroicons/react/24/solid';
 import { SURFACE } from '../../constants/colorPalette';
 import NewItemButton from '../Shared/NewItemButton';
+import Hedgehog from '../Shared/Hedgehog';
 import RewardIcon, { CoinIcon } from './RewardIcon';
 import SuggestionsPanel from './SuggestionsPanel';
 import RewardMenu from './RewardMenu';
@@ -272,7 +273,8 @@ const Rewards: React.FC = () => {
                     role="status"
                     className="mb-4 flex items-center justify-between gap-3 rounded-lg bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-4 py-2 text-sm"
                 >
-                    <span>
+                    <Hedgehog mood="love" className="h-16 w-16" />
+                    <span className="flex-1 text-base font-medium">
                         {t('rewards.redeemed', 'Enjoy it: {{name}}', {
                             name: bought.name,
                         })}
@@ -383,8 +385,9 @@ const Rewards: React.FC = () => {
 
             {rewards.length === 0 && !form ? (
                 <div
-                    className={`${SURFACE.inset} rounded-xl p-6 text-center text-gray-500 dark:text-gray-400 mb-8`}
+                    className={`${SURFACE.inset} flex flex-col items-center gap-3 rounded-xl p-6 text-center text-gray-500 dark:text-gray-400 mb-8`}
                 >
+                    <Hedgehog mood="happy" className="h-24 w-24" />
                     {t(
                         'rewards.empty',
                         'Add something you would enjoy, give it a price in coins, and buy it once you have earned it.'
