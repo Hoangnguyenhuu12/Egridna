@@ -27,7 +27,10 @@ import SidebarPanelIcon from './Sidebar/SidebarPanelIcon';
 import SidebarRail from './Sidebar/SidebarRail';
 import { KeyboardShortcutsConfig } from '../utils/keyboardShortcutsService';
 import { useStore } from '../store/useStore';
-import { HIDDEN_SIDEBAR_SECTIONS } from '../constants/egridnaHidden';
+import {
+    HIDDEN_SIDEBAR_SECTIONS,
+    isSectionVisible as sectionVisible,
+} from '../constants/egridnaHidden';
 import type { SidebarVisibleSections } from './Profile/types';
 import { sidebarPercentToRem } from '../utils/sidebarWidth';
 import type { SidebarSectionId } from '../utils/sidebarLayout';
@@ -102,7 +105,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         (state) => state.userSettingsStore.sidebarSectionOrder
     );
     const isSectionVisible = (key: keyof SidebarVisibleSections) =>
-        visibleSections[key] !== false;
+        sectionVisible(visibleSections, key);
 
     const { t } = useTranslation();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -220,7 +223,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
     return (
         <div
-            className={`fixed top-0 left-0 ${isSidebarOpen ? 'w-full sm:w-sidebar' : 'w-0 invisible sm:w-rail sm:visible'} h-screen overflow-hidden ${SIDEBAR_CANVAS} text-gray-900 dark:text-white transition-width duration-300 ease-in-out z-40`}
+            className={`egridna-sidebar fixed top-0 left-0 ${isSidebarOpen ? 'w-full sm:w-sidebar' : 'w-0 invisible sm:w-rail sm:visible'} h-screen overflow-hidden ${SIDEBAR_CANVAS} text-gray-900 dark:text-white transition-width duration-300 ease-in-out z-40`}
         >
             {/* Collapsed on tablet and desktop: an icon rail */}
             {!isSidebarOpen && (

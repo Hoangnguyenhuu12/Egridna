@@ -1,6 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import MoreOptions from '../Shared/MoreOptions';
+import { HIDE_ASSIGNEE } from '../../constants/egridnaHidden';
+import { FORM } from '../../constants/formClasses';
 import { EyeIcon, PencilIcon } from '@heroicons/react/24/outline';
 import { Task, PriorityType, RecurrenceType } from '../../entities/Task';
 import { Person } from '../../entities/Person';
@@ -86,6 +89,7 @@ interface TaskFormState {
     tags: string[];
     assignedTo: string | null;
     deferUntil: string;
+    rewardCoins: number | null;
     recurrence: RecurrenceFormState;
 }
 
@@ -103,6 +107,7 @@ const toFormState = (task: Task): TaskFormState => ({
     tags: task.tags?.map((tag) => tag.name) ?? [],
     assignedTo: task.assigned_to ?? null,
     deferUntil: task.defer_until ?? '',
+    rewardCoins: task.reward_coins ?? null,
     recurrence: {
         recurrence_type: (task.recurrence_type || 'none') as RecurrenceType,
         recurrence_interval: task.recurrence_interval || 1,
@@ -291,6 +296,8 @@ const TaskModal: React.FC<TaskModalProps> = ({
         }
         if (form.assignedTo !== original.assignedTo)
             changes.assigned_to = form.assignedTo;
+        if (form.rewardCoins !== original.rewardCoins)
+            changes.reward_coins = form.rewardCoins;
         if (form.deferUntil !== original.deferUntil)
             changes.defer_until = form.deferUntil || null;
         if (
@@ -458,6 +465,92 @@ const TaskModal: React.FC<TaskModalProps> = ({
 
     const isRecurringInstance = !!task.recurring_parent_id;
 
+    const noteField = (
+        <SidePanelField
+            label={t('forms.description', 'Description')}
+            htmlFor="taskNote"
+        >
+            <div className="relative">
+                <div className="absolute top-2 right-2 z-10 flex space-x-1">
+                    <button
+                        type="button"
+                        onClick={() => setNoteTab('edit')}
+                        className={`p-1.5 rounded-md transition-colors ${
+                            noteTab === 'edit'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700'
+                        }`}
+                        title={t('common.edit', 'Edit')}
+                        aria-pressed={noteTab === 'edit'}
+                        data-testid="task-note-edit-tab"
+                    >
+                        <PencilIcon className="h-3 w-3" />
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setNoteTab('preview')}
+                        className={`p-1.5 rounded-md transition-colors ${
+                            noteTab === 'preview'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700'
+                        }`}
+                        title={t('common.preview', 'Preview')}
+                        aria-pressed={noteTab === 'preview'}
+                        data-testid="task-note-preview-tab"
+                    >
+                        <EyeIcon className="h-3 w-3" />
+                    </button>
+                </div>
+                {noteTab === 'edit' ? (
+                    <textarea
+                        id="taskNote"
+                        value={form.note}
+                        onChange={(e) => setField('note', e.target.value)}
+                        rows={8}
+                        className={`${sidePanelInputClass} resize-y pr-20`}
+                        placeholder={t(
+                            'task.contentPlaceholder',
+                            'Add content here... (Markdown supported)'
+                        )}
+                    />
+                ) : (
+                    <div
+                        className="min-h-[12rem] rounded-md bg-gray-100 dark:bg-gray-900 px-3 py-2 pr-20 text-sm overflow-y-auto"
+                        data-testid="task-note-preview"
+                    >
+                        {form.note ? (
+                            <MarkdownRenderer
+                                content={form.note}
+                                className="prose prose-sm dark:prose-invert max-w-none"
+                                onContentChange={(note) =>
+                                    setField('note', note)
+                                }
+                            />
+                        ) : (
+                            <p className="text-gray-500 dark:text-gray-400 italic">
+                                {t(
+                                    'task.noContentPreview',
+                                    'No content to preview. Switch to Edit mode to add content.'
+                                )}
+                            </p>
+                        )}
+                    </div>
+                )}
+            </div>
+        </SidePanelField>
+    );
+
+    // Folded fields that hold something, shown as a number on the fold.
+    const filledCount = [
+        form.priority,
+        form.areaId,
+        form.startDate,
+        form.tags.length,
+        form.deferUntil,
+        form.recurrence.recurrence_type !== 'none',
+        subtasks.length,
+    ].filter(Boolean).length;
+
     return (
         <EntitySidePanel
             isOpen={isOpen}
@@ -504,132 +597,6 @@ const TaskModal: React.FC<TaskModalProps> = ({
                 </div>
             </SidePanelField>
 
-            <SidePanelField
-                label={t('forms.description', 'Description')}
-                htmlFor="taskNote"
-            >
-                <div className="relative">
-                    <div className="absolute top-2 right-2 z-10 flex space-x-1">
-                        <button
-                            type="button"
-                            onClick={() => setNoteTab('edit')}
-                            className={`p-1.5 rounded-md transition-colors ${
-                                noteTab === 'edit'
-                                    ? 'bg-blue-600 text-white'
-                                    : 'bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700'
-                            }`}
-                            title={t('common.edit', 'Edit')}
-                            aria-pressed={noteTab === 'edit'}
-                            data-testid="task-note-edit-tab"
-                        >
-                            <PencilIcon className="h-3 w-3" />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setNoteTab('preview')}
-                            className={`p-1.5 rounded-md transition-colors ${
-                                noteTab === 'preview'
-                                    ? 'bg-blue-600 text-white'
-                                    : 'bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700'
-                            }`}
-                            title={t('common.preview', 'Preview')}
-                            aria-pressed={noteTab === 'preview'}
-                            data-testid="task-note-preview-tab"
-                        >
-                            <EyeIcon className="h-3 w-3" />
-                        </button>
-                    </div>
-                    {noteTab === 'edit' ? (
-                        <textarea
-                            id="taskNote"
-                            value={form.note}
-                            onChange={(e) => setField('note', e.target.value)}
-                            rows={8}
-                            className={`${sidePanelInputClass} resize-y pr-20`}
-                            placeholder={t(
-                                'task.contentPlaceholder',
-                                'Add content here... (Markdown supported)'
-                            )}
-                        />
-                    ) : (
-                        <div
-                            className="min-h-[12rem] rounded-md bg-gray-100 dark:bg-gray-900 px-3 py-2 pr-20 text-sm overflow-y-auto"
-                            data-testid="task-note-preview"
-                        >
-                            {form.note ? (
-                                <MarkdownRenderer
-                                    content={form.note}
-                                    className="prose prose-sm dark:prose-invert max-w-none"
-                                    onContentChange={(note) =>
-                                        setField('note', note)
-                                    }
-                                />
-                            ) : (
-                                <p className="text-gray-500 dark:text-gray-400 italic">
-                                    {t(
-                                        'task.noContentPreview',
-                                        'No content to preview. Switch to Edit mode to add content.'
-                                    )}
-                                </p>
-                            )}
-                        </div>
-                    )}
-                </div>
-            </SidePanelField>
-
-            <SidePanelSection title={t('common.status', 'Status')}>
-                <TaskStatusDropdown
-                    value={form.status}
-                    onChange={(value) => setField('status', value)}
-                />
-            </SidePanelSection>
-
-            <SidePanelSection title={t('forms.priority', 'Priority')}>
-                <PriorityDropdown
-                    value={form.priority}
-                    onChange={(value) => setField('priority', value)}
-                />
-            </SidePanelSection>
-
-            <SidePanelSection title={t('forms.project', 'Project')}>
-                <TaskProjectDropdown
-                    value={form.projectId}
-                    onChange={(value) => setField('projectId', value)}
-                    projects={projects}
-                />
-            </SidePanelSection>
-
-            <SidePanelSection title={t('common.area', 'Area')}>
-                <AreaDropdown
-                    value={form.areaId}
-                    onChange={(value) => setField('areaId', value)}
-                    areas={areas}
-                    inheritedArea={
-                        resolveTaskArea(
-                            { area_id: form.areaId },
-                            form.projectId,
-                            projects,
-                            areas
-                        ).area
-                    }
-                />
-            </SidePanelSection>
-
-            <SidePanelSection title={t('forms.startDate', 'Start')}>
-                <DateTimePicker
-                    value={fromDueParts(form.startDate, form.startTime || null)}
-                    onChange={(iso) => {
-                        const parts = toDueParts(iso);
-                        setField('startDate', parts.date || '');
-                        setField('startTime', parts.time || '');
-                    }}
-                    placeholder={t(
-                        'forms.task.startDatePlaceholder',
-                        'Select start date'
-                    )}
-                />
-            </SidePanelSection>
-
             <SidePanelSection title={t('forms.dueDate', 'Due Date')}>
                 <DateTimePicker
                     value={fromDueParts(form.dueDate, form.dueTime || null)}
@@ -642,138 +609,241 @@ const TaskModal: React.FC<TaskModalProps> = ({
                 />
             </SidePanelSection>
 
-            <SidePanelSection title={t('forms.tags', 'Tags')}>
-                <TagInput
-                    onTagsChange={handleTagsChange}
-                    initialTags={form.tags}
-                    availableTags={tagsStore.tags}
-                    onFocus={handleTagInputFocus}
+            <SidePanelSection title={t('rewards.taskCoins', 'Coins')}>
+                <select
+                    aria-label={t('rewards.taskCoins', 'Coins')}
+                    data-testid="task-panel-coins"
+                    value={form.rewardCoins ?? ''}
+                    onChange={(e) =>
+                        setField(
+                            'rewardCoins',
+                            e.target.value === ''
+                                ? null
+                                : Number(e.target.value)
+                        )
+                    }
+                    className={FORM.select}
+                >
+                    <option value="">
+                        {t('rewards.defaultCoins', 'Default')}
+                    </option>
+                    {[0, 1, 2, 3, 4, 5].map((coins) => (
+                        <option key={coins} value={coins}>
+                            {coins}
+                        </option>
+                    ))}
+                </select>
+            </SidePanelSection>
+
+            <SidePanelSection title={t('forms.project', 'Project')}>
+                <TaskProjectDropdown
+                    value={form.projectId}
+                    onChange={(value) => setField('projectId', value)}
+                    projects={projects}
                 />
             </SidePanelSection>
 
-            <SidePanelSection title={t('tasks.assignedTo', 'Assigned to')}>
-                <PersonDropdown
-                    personUid={form.assignedTo}
-                    people={assignablePeople}
-                    onChange={(uid) => setField('assignedTo', uid)}
-                />
-            </SidePanelSection>
+            {/* Egridna: a note already written stays in sight. */}
+            {task.note && noteField}
 
-            <SidePanelSection title={t('task.deferUntil', 'Defer Until')}>
-                <TaskDeferUntilSection
-                    value={form.deferUntil}
-                    onChange={(value) => setField('deferUntil', value)}
-                    placeholder={t(
-                        'forms.task.deferUntilPlaceholder',
-                        'Select defer until date and time'
-                    )}
-                />
-            </SidePanelSection>
+            <MoreOptions filled={filledCount} className="space-y-5">
+                {!task.note && noteField}
+                <SidePanelSection title={t('common.status', 'Status')}>
+                    <TaskStatusDropdown
+                        value={form.status}
+                        onChange={(value) => setField('status', value)}
+                    />
+                </SidePanelSection>
 
-            <SidePanelSection title={t('forms.task.recurrence', 'Recurrence')}>
-                {isRecurringInstance ? (
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                        {t(
-                            'task.instanceOf',
-                            'This is an instance of a recurring task'
-                        )}
-                        {task.recurring_parent_uid && (
-                            <>
-                                {' '}
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        openTaskPanel(
-                                            task.recurring_parent_uid!
-                                        )
-                                    }
-                                    className="text-blue-600 hover:underline dark:text-blue-400"
-                                >
-                                    {t('task.parentTask', 'Parent Task')}
-                                </button>
-                            </>
-                        )}
-                    </p>
-                ) : (
-                    <TaskRecurrenceSection
-                        recurrenceType={form.recurrence.recurrence_type}
-                        recurrenceInterval={form.recurrence.recurrence_interval}
-                        recurrenceEndDate={
-                            form.recurrence.recurrence_end_date || undefined
-                        }
-                        recurrenceWeekday={
-                            form.recurrence.recurrence_weekday ?? undefined
-                        }
-                        recurrenceWeekdays={form.recurrence.recurrence_weekdays}
-                        recurrenceMonthDay={
-                            form.recurrence.recurrence_month_day ?? undefined
-                        }
-                        recurrenceWeekOfMonth={
-                            form.recurrence.recurrence_week_of_month ??
-                            undefined
-                        }
-                        completionBased={form.recurrence.completion_based}
-                        onChange={(field, value) =>
-                            setForm((prev) => {
-                                const recurrence = {
-                                    ...prev.recurrence,
-                                    [field]: value,
-                                };
-                                if (
-                                    field === 'recurrence_type' &&
-                                    value === 'monthly' &&
-                                    !prev.recurrence.recurrence_month_day
-                                ) {
-                                    recurrence.recurrence_month_day =
-                                        new Date().getDate();
-                                }
-                                return { ...prev, recurrence };
-                            })
+                <SidePanelSection title={t('forms.priority', 'Priority')}>
+                    <PriorityDropdown
+                        value={form.priority}
+                        onChange={(value) => setField('priority', value)}
+                    />
+                </SidePanelSection>
+
+                <SidePanelSection title={t('common.area', 'Area')}>
+                    <AreaDropdown
+                        value={form.areaId}
+                        onChange={(value) => setField('areaId', value)}
+                        areas={areas}
+                        inheritedArea={
+                            resolveTaskArea(
+                                { area_id: form.areaId },
+                                form.projectId,
+                                projects,
+                                areas
+                            ).area
                         }
                     />
-                )}
-            </SidePanelSection>
+                </SidePanelSection>
 
-            {task.uid &&
-                !isRecurringInstance &&
-                task.recurrence_type &&
-                task.recurrence_type !== 'none' && (
-                    <TaskRecurringHistory
-                        taskUid={task.uid}
-                        refreshKey={task.due_date ?? undefined}
+                <SidePanelSection title={t('forms.startDate', 'Start')}>
+                    <DateTimePicker
+                        value={fromDueParts(
+                            form.startDate,
+                            form.startTime || null
+                        )}
+                        onChange={(iso) => {
+                            const parts = toDueParts(iso);
+                            setField('startDate', parts.date || '');
+                            setField('startTime', parts.time || '');
+                        }}
+                        placeholder={t(
+                            'forms.task.startDatePlaceholder',
+                            'Select start date'
+                        )}
                     />
-                )}
+                </SidePanelSection>
 
-            {task.uid && (
-                <>
-                    <SidePanelSection title={t('task.subtasks', 'Subtasks')}>
-                        <TaskSubtasksCard
-                            subtasks={subtasks}
-                            projects={projects}
-                            onSubtaskUpdate={handleSubtaskUpdate}
-                            onSubtaskDelete={(uid) =>
-                                void handleSubtaskDelete(uid)
-                            }
-                            onQuickAdd={(name) =>
-                                void handleQuickAddSubtask(name)
-                            }
-                        />
-                    </SidePanelSection>
+                <SidePanelSection title={t('forms.tags', 'Tags')}>
+                    <TagInput
+                        onTagsChange={handleTagsChange}
+                        initialTags={form.tags}
+                        availableTags={tagsStore.tags}
+                        onFocus={handleTagInputFocus}
+                    />
+                </SidePanelSection>
 
+                {!HIDE_ASSIGNEE && (
                     <SidePanelSection
-                        title={t('task.attachments', 'Attachments')}
+                        title={t('tasks.assignedTo', 'Assigned to')}
                     >
-                        <TaskAttachmentsCard
-                            taskUid={task.uid}
-                            showTitle={false}
+                        <PersonDropdown
+                            personUid={form.assignedTo}
+                            people={assignablePeople}
+                            onChange={(uid) => setField('assignedTo', uid)}
                         />
                     </SidePanelSection>
+                )}
 
-                    <SidePanelSection title={t('task.comments', 'Comments')}>
-                        <TaskComments task={task} />
-                    </SidePanelSection>
-                </>
-            )}
+                <SidePanelSection title={t('task.deferUntil', 'Defer Until')}>
+                    <TaskDeferUntilSection
+                        value={form.deferUntil}
+                        onChange={(value) => setField('deferUntil', value)}
+                        placeholder={t(
+                            'forms.task.deferUntilPlaceholder',
+                            'Select defer until date and time'
+                        )}
+                    />
+                </SidePanelSection>
+
+                <SidePanelSection
+                    title={t('forms.task.recurrence', 'Recurrence')}
+                >
+                    {isRecurringInstance ? (
+                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                            {t(
+                                'task.instanceOf',
+                                'This is an instance of a recurring task'
+                            )}
+                            {task.recurring_parent_uid && (
+                                <>
+                                    {' '}
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            openTaskPanel(
+                                                task.recurring_parent_uid!
+                                            )
+                                        }
+                                        className="text-blue-600 hover:underline dark:text-blue-400"
+                                    >
+                                        {t('task.parentTask', 'Parent Task')}
+                                    </button>
+                                </>
+                            )}
+                        </p>
+                    ) : (
+                        <TaskRecurrenceSection
+                            recurrenceType={form.recurrence.recurrence_type}
+                            recurrenceInterval={
+                                form.recurrence.recurrence_interval
+                            }
+                            recurrenceEndDate={
+                                form.recurrence.recurrence_end_date || undefined
+                            }
+                            recurrenceWeekday={
+                                form.recurrence.recurrence_weekday ?? undefined
+                            }
+                            recurrenceWeekdays={
+                                form.recurrence.recurrence_weekdays
+                            }
+                            recurrenceMonthDay={
+                                form.recurrence.recurrence_month_day ??
+                                undefined
+                            }
+                            recurrenceWeekOfMonth={
+                                form.recurrence.recurrence_week_of_month ??
+                                undefined
+                            }
+                            completionBased={form.recurrence.completion_based}
+                            onChange={(field, value) =>
+                                setForm((prev) => {
+                                    const recurrence = {
+                                        ...prev.recurrence,
+                                        [field]: value,
+                                    };
+                                    if (
+                                        field === 'recurrence_type' &&
+                                        value === 'monthly' &&
+                                        !prev.recurrence.recurrence_month_day
+                                    ) {
+                                        recurrence.recurrence_month_day =
+                                            new Date().getDate();
+                                    }
+                                    return { ...prev, recurrence };
+                                })
+                            }
+                        />
+                    )}
+                </SidePanelSection>
+
+                {task.uid &&
+                    !isRecurringInstance &&
+                    task.recurrence_type &&
+                    task.recurrence_type !== 'none' && (
+                        <TaskRecurringHistory
+                            taskUid={task.uid}
+                            refreshKey={task.due_date ?? undefined}
+                        />
+                    )}
+
+                {task.uid && (
+                    <>
+                        <SidePanelSection
+                            title={t('task.subtasks', 'Subtasks')}
+                        >
+                            <TaskSubtasksCard
+                                subtasks={subtasks}
+                                projects={projects}
+                                onSubtaskUpdate={handleSubtaskUpdate}
+                                onSubtaskDelete={(uid) =>
+                                    void handleSubtaskDelete(uid)
+                                }
+                                onQuickAdd={(name) =>
+                                    void handleQuickAddSubtask(name)
+                                }
+                            />
+                        </SidePanelSection>
+
+                        <SidePanelSection
+                            title={t('task.attachments', 'Attachments')}
+                        >
+                            <TaskAttachmentsCard
+                                taskUid={task.uid}
+                                showTitle={false}
+                            />
+                        </SidePanelSection>
+
+                        <SidePanelSection
+                            title={t('task.comments', 'Comments')}
+                        >
+                            <TaskComments task={task} />
+                        </SidePanelSection>
+                    </>
+                )}
+            </MoreOptions>
             {confirmDelete &&
                 createPortal(
                     // Above the panel, which sits at z-[60]

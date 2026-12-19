@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import MoreOptions from '../Shared/MoreOptions';
 import {
     ArrowLeftIcon,
     ArchiveBoxIcon,
@@ -44,6 +45,7 @@ import HabitSettings, {
     settingsFromHabit,
 } from './HabitSettings';
 import HabitHeatmap from './HabitHeatmap';
+import HabitMonth from './HabitMonth';
 import HabitDayPanel from './HabitDayPanel';
 import HabitCheckIn from './HabitCheckIn';
 import HabitProgressBar from './HabitProgressBar';
@@ -64,6 +66,9 @@ const HabitDetails: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [firstDayOfWeek, setFirstDayOfWeek] = useState(1);
     const [year, setYear] = useState(new Date().getFullYear());
+    const [month, setMonth] = useState(
+        () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
+    );
     const [completions, setCompletions] = useState<HabitCompletion[]>([]);
     const [loadingYear, setLoadingYear] = useState(false);
     const [selected, setSelected] = useState<Date>(new Date());
@@ -264,6 +269,30 @@ const HabitDetails: React.FC = () => {
         },
     ];
 
+    const statCards = (cards: typeof stats) => (
+        <div className="grid grid-cols-2 gap-4">
+            {cards.map(({ label, value, sub, icon }) => (
+                <div
+                    key={label}
+                    className={`${SURFACE.card} rounded-xl shadow-sm p-4 min-w-0`}
+                >
+                    <div className="flex items-center justify-between mb-2">
+                        <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                            {label}
+                        </h3>
+                        {icon}
+                    </div>
+                    <p className="text-3xl font-bold text-gray-900 dark:text-white tabular-nums">
+                        {value}
+                    </p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 truncate">
+                        {sub}
+                    </p>
+                </div>
+            ))}
+        </div>
+    );
+
     return (
         <div
             className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12"
@@ -374,59 +403,24 @@ const HabitDetails: React.FC = () => {
             )}
 
             <div className="flex flex-col lg:flex-row gap-6">
-                <div
-                    className={`lg:w-80 shrink-0 ${SURFACE.card} rounded-xl shadow-sm p-5 h-fit`}
-                >
-                    <HabitSettings
-                        values={settingsFromHabit(habit)}
-                        firstDayOfWeek={firstDayOfWeek}
-                        onChange={saveSettings}
-                        saving={saving}
-                    />
-                </div>
-
                 <div className="flex-1 min-w-0 space-y-6">
-                    <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-                        {stats.map(({ label, value, sub, icon }) => (
-                            <div
-                                key={label}
-                                className={`${SURFACE.card} rounded-xl shadow-sm p-4 min-w-0`}
-                            >
-                                <div className="flex items-center justify-between mb-2">
-                                    <h3 className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                                        {label}
-                                    </h3>
-                                    {icon}
-                                </div>
-                                <p className="text-3xl font-bold text-gray-900 dark:text-white tabular-nums">
-                                    {value}
-                                </p>
-                                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 truncate">
-                                    {sub}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
+                    {statCards(stats.slice(0, 2))}
 
                     <div
                         className={`${SURFACE.card} rounded-xl shadow-sm p-5 space-y-4`}
                     >
-                        <HabitHeatmap
+                        <HabitMonth
                             habit={habit}
-                            year={year}
-                            minYear={minYear}
+                            month={month}
+                            firstDay={firstDay}
                             totals={totals}
                             firstDayOfWeek={firstDayOfWeek}
                             selectedKey={selectedKey}
                             loading={loadingYear && completions.length === 0}
                             onSelect={setSelected}
-                            onYearChange={(next) => {
-                                setYear(next);
-                                setSelected(
-                                    next === new Date().getFullYear()
-                                        ? new Date()
-                                        : new Date(next, 11, 31)
-                                );
+                            onMonthChange={(next) => {
+                                setMonth(next);
+                                setYear(next.getFullYear());
                             }}
                         />
                         {toDayKey(selected).startsWith(String(year)) && (
@@ -468,6 +462,49 @@ const HabitDetails: React.FC = () => {
                             />
                         )}
                     </div>
+
+                    <MoreOptions
+                        label={t('egridna.wholeYear', 'See the whole year')}
+                        className="space-y-6"
+                    >
+                        {statCards(stats.slice(2))}
+                        <div
+                            className={`${SURFACE.card} rounded-xl shadow-sm p-5`}
+                        >
+                            <HabitHeatmap
+                                habit={habit}
+                                year={year}
+                                minYear={minYear}
+                                totals={totals}
+                                firstDayOfWeek={firstDayOfWeek}
+                                selectedKey={selectedKey}
+                                loading={
+                                    loadingYear && completions.length === 0
+                                }
+                                onSelect={setSelected}
+                                onYearChange={(next) => {
+                                    const day =
+                                        next === new Date().getFullYear()
+                                            ? new Date()
+                                            : new Date(next, 11, 31);
+                                    setYear(next);
+                                    setSelected(day);
+                                    setMonth(new Date(next, day.getMonth(), 1));
+                                }}
+                            />
+                        </div>
+                    </MoreOptions>
+                </div>
+
+                <div
+                    className={`lg:w-80 shrink-0 ${SURFACE.card} rounded-xl shadow-sm p-5 h-fit`}
+                >
+                    <HabitSettings
+                        values={settingsFromHabit(habit)}
+                        firstDayOfWeek={firstDayOfWeek}
+                        onChange={saveSettings}
+                        saving={saving}
+                    />
                 </div>
             </div>
         </div>

@@ -30,9 +30,9 @@ function parseEstimatedMinutes(value) {
 function parseRewardCoins(value) {
     if (value === null || value === '') return null;
     const coins = Number(value);
-    if (!Number.isInteger(coins) || coins < 0 || coins > 1000) {
+    if (!Number.isInteger(coins) || coins < 0 || coins > 5) {
         throw new ValidationError(
-            'reward_coins must be a whole number between 0 and 1000'
+            'reward_coins must be a whole number between 0 and 5'
         );
     }
     return coins;

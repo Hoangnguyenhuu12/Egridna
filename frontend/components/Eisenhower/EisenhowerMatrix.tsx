@@ -7,12 +7,21 @@ import { Task } from '../../entities/Task';
 import { Project } from '../../entities/Project';
 import TaskItem from '../Task/TaskItem';
 import { getCsrfToken } from '../../utils/csrfService';
+import { getTomorrowDateString } from '../../utils/dateUtils';
+import { useToast } from '../Shared/ToastContext';
 import { TASK_SHEET_CLASS } from '../Task/taskSheet';
 
 const URGENT_TAG = 'urgent';
 
+// Egridna: due today, tomorrow or overdue counts as urgent on its own; the tag
+// is only needed for tasks without such a date.
+export const isDueSoon = (task: Task) =>
+    Boolean(task.due_date) &&
+    String(task.due_date).slice(0, 10) <= getTomorrowDateString();
+
 const isUrgent = (task: Task) =>
-    task.tags?.some((tag) => tag.name.toLowerCase() === URGENT_TAG) ?? false;
+    isDueSoon(task) ||
+    (task.tags?.some((tag) => tag.name.toLowerCase() === URGENT_TAG) ?? false);
 
 const isImportant = (task: Task) =>
     (typeof task.priority === 'number' ? task.priority : 0) >= 1;
@@ -31,6 +40,7 @@ const QUADRANT_AXES: Record<string, { important: boolean; urgent: boolean }> = {
 
 const EisenhowerMatrix: React.FC = () => {
     const { t } = useTranslation();
+    const { showErrorToast } = useToast();
     const projects: Project[] = useStore((state: any) => state.projectsStore.projects);
 
     const [tasks, setTasks] = useState<Task[]>([]);
@@ -199,6 +209,18 @@ const EisenhowerMatrix: React.FC = () => {
         const sourceKey = quadrants.find((q) => q.tasks.some((t) => t.id === draggingTaskId))?.key;
         if (sourceKey === targetKey) return;
 
+        // The date alone keeps it urgent, so the drop would not stick.
+        if (isDueSoon(task) && !QUADRANT_AXES[targetKey].urgent) {
+            setDraggingTaskId(null);
+            showErrorToast(
+                t(
+                    'tasks.eisenhower.dueSoonStaysUrgent',
+                    'This task is due by tomorrow, so it stays urgent. Move its due date first.'
+                )
+            );
+            return;
+        }
+
         await moveTaskToQuadrant(task, targetKey);
         setDraggingTaskId(null);
     };
@@ -230,7 +252,7 @@ const EisenhowerMatrix: React.FC = () => {
             cellBorder: 'border-b border-gray-200 dark:border-gray-700',
         },
         delegate: {
-            label: t('tasks.eisenhower.delegate', 'Delegate'),
+            label: t('tasks.eisenhower.delegate', 'Quick wins'),
             bgColor: 'bg-yellow-50 dark:bg-yellow-900/10',
             dragOverBg: 'bg-yellow-100 dark:bg-yellow-900/20',
             badgeColor: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300',
@@ -238,7 +260,7 @@ const EisenhowerMatrix: React.FC = () => {
             cellBorder: 'border-r border-gray-200 dark:border-gray-700',
         },
         eliminate: {
-            label: t('tasks.eisenhower.eliminate', 'Eliminate'),
+            label: t('tasks.eisenhower.eliminate', 'Later'),
             bgColor: 'bg-gray-50 dark:bg-gray-900/20',
             dragOverBg: 'bg-gray-100 dark:bg-gray-800/40',
             badgeColor: 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400',
@@ -345,7 +367,7 @@ const EisenhowerMatrix: React.FC = () => {
                         {t('sidebar.eisenhower', 'Eisenhower Matrix')}
                     </h2>
                     <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 italic">
-                        {t('tasks.eisenhower.urgentHint', "Tag tasks with 'urgent' to mark them as urgent")}
+                        {t('tasks.eisenhower.urgentHint', "Urgent: overdue, due by tomorrow, or tagged 'urgent'. Important: medium or high priority.")}
                     </p>
                 </div>
             </div>

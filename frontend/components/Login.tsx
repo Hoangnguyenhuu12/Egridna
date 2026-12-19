@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import Hedgehog from './Shared/Hedgehog';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -728,10 +729,9 @@ const Login: React.FC = () => {
 
                     {/* Right side - Graphic */}
                     <div className="hidden lg:flex items-center justify-center">
-                        <img
-                            src={getAssetPath('brand/egridna-mark.svg')}
-                            alt="Login illustration"
-                            className="max-w-xs w-full h-auto dark:invert"
+                        <Hedgehog
+                            mood="happy"
+                            className="max-w-xs w-full h-auto"
                         />
                     </div>
                 </div>

@@ -48,7 +48,10 @@ import {
     deleteApiKey,
 } from '../../utils/apiKeysService';
 import TabsNav, { type TabConfig } from './tabs/TabsNav';
-import { HIDDEN_SETTINGS_TABS } from '../../constants/egridnaHidden';
+import {
+    HIDDEN_SETTINGS_TABS,
+    isSectionVisible,
+} from '../../constants/egridnaHidden';
 import AppearanceTab from './tabs/AppearanceTab';
 import GeneralTab from './tabs/GeneralTab';
 import SecurityTab from './tabs/SecurityTab';
@@ -172,6 +175,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             kanban_enabled: false,
             habits_enabled: true,
             calendar_enabled: false,
+            planning_enabled: false,
             templates_enabled: true,
         },
         ui_settings: {
@@ -597,6 +601,8 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                             data.features?.calendar_enabled !== undefined
                                 ? data.features.calendar_enabled
                                 : false,
+                        planning_enabled:
+                            data.features?.planning_enabled === true,
                         templates_enabled:
                             data.features?.templates_enabled !== undefined
                                 ? data.features.templates_enabled
@@ -1214,6 +1220,13 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             // Avatar removal is now handled immediately by handleAvatarRemove
             // No need to handle it here anymore
 
+            // Egridna: ready-made items now have their name in the new
+            // language; reload so every list shows it.
+            if (updatedProfile.renamed_items) {
+                window.location.reload();
+                return;
+            }
+
             // Update timezone for date formatting
             if (updatedProfile.timezone) {
                 setUserTimezone(updatedProfile.timezone);
@@ -1337,6 +1350,14 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     );
             }
 
+            if (updatedProfile.features?.planning_enabled !== undefined) {
+                useStore
+                    .getState()
+                    .userSettingsStore.setPlanningEnabled(
+                        updatedProfile.features.planning_enabled
+                    );
+            }
+
             if (updatedProfile.features?.templates_enabled !== undefined) {
                 useStore
                     .getState()
@@ -1413,114 +1434,142 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     const tabs: TabConfig[] = [
         {
             id: 'general',
+            group: 'main',
             name: t('profile.tabs.general', 'General'),
             icon: <UserIcon className="w-5 h-5" />,
         },
         {
             id: 'appearance',
+            group: 'main',
             name: t('profile.tabs.appearance', 'Appearance'),
             icon: <SwatchIcon className="w-5 h-5" />,
         },
         {
             id: 'security',
+            group: 'main',
             name: t('profile.tabs.security', 'Security'),
             icon: <ShieldCheckIcon className="w-5 h-5" />,
         },
         {
             id: 'oidc',
+            group: 'advanced',
             name: t('profile.tabs.oidc', 'OIDC/SSO'),
             icon: <LinkIcon className="w-5 h-5" />,
         },
         {
             id: 'api-keys',
+            group: 'advanced',
             name: t('profile.tabs.apiKeys', 'API Keys'),
             icon: <KeyIcon className="w-5 h-5" />,
         },
         {
             id: 'notifications',
+            group: 'main',
             name: t('profile.tabs.notifications', 'Notifications'),
             icon: <BellIcon className="w-5 h-5" />,
         },
         {
             id: 'telegram',
+            group: 'advanced',
             name: t('profile.tabs.telegram', 'Telegram'),
             icon: <TelegramIcon className="w-5 h-5" />,
             featureFlag: 'telegram',
         },
         {
             id: 'keyboard-shortcuts',
+            group: 'advanced',
             name: t('profile.tabs.keyboardShortcuts', 'Shortcuts'),
             icon: <CommandLineIcon className="w-5 h-5" />,
         },
         {
             id: 'calendars',
+            group: 'advanced',
             name: t('profile.tabs.calendars', 'Calendars'),
             icon: <CalendarDaysIcon className="w-5 h-5" />,
         },
         {
             id: 'planning',
+            group: 'advanced',
             name: t('profile.tabs.planning', 'Planning'),
             icon: <QueueListIcon className="w-5 h-5" />,
         },
         {
             id: 'caldav',
+            group: 'advanced',
             name: t('profile.tabs.caldav', 'CalDAV Sync'),
             icon: <CalendarIcon className="w-5 h-5" />,
         },
         {
             id: 'mcp',
+            group: 'advanced',
             name: t('profile.tabs.mcp', 'MCP Integration'),
             icon: <CpuChipIcon className="w-5 h-5" />,
         },
         {
             id: 'ai-assistant',
+            group: 'advanced',
             name: t('profile.tabs.aiAssistant', 'AI Assistant'),
             icon: <SparklesIcon className="w-5 h-5" />,
         },
         {
             id: 'billing',
+            group: 'advanced',
             name: t('profile.tabs.billing', 'Plan & Billing'),
             icon: <CreditCardIcon className="w-5 h-5" />,
             featureFlag: 'hosted',
         },
         {
             id: 'features',
+            group: 'advanced',
             name: t('profile.tabs.features', 'Features & Add-ons'),
             icon: <Squares2X2Icon className="w-5 h-5" />,
         },
         {
             id: 'import-export',
+            group: 'advanced',
             name: t('spreadsheet.tab.title', 'Import & export'),
             icon: <TableCellsIcon className="w-5 h-5" />,
         },
         {
             id: 'sidebar',
+            group: 'advanced',
             name: t('profile.tabs.sidebar', 'Sidebar'),
             icon: <ViewColumnsIcon className="w-5 h-5" />,
         },
         // Egridna: was a separate page in the account menu
         {
             id: 'backup',
+            group: 'advanced',
             name: t('navigation.backupRestore', 'Backup & Restore'),
             icon: <CircleStackIcon className="w-5 h-5" />,
         },
     ];
 
-    // Filter tabs based on feature flags, then sort alphabetically by name
+    // Egridna: the four tabs people need, and the rest folded away.
+    const tabGroups = [
+        { id: 'main', name: t('profile.title') },
+        {
+            id: 'advanced',
+            name: t('egridna.advanced', 'Advanced'),
+            folded: true,
+        },
+    ];
+    const mainOrder = ['general', 'security', 'appearance', 'notifications'];
+
+    // Filter tabs based on feature flags. The main four keep their order, the
+    // rest are alphabetical.
     const visibleTabs = tabs
         .filter((tab) => {
             if (HIDDEN_SETTINGS_TABS.includes(tab.id)) return false;
+            if (tab.id === 'planning' && !formData.features?.planning_enabled)
+                return false;
             if (!tab.featureFlag) return true;
             return featureFlags[tab.featureFlag as keyof FeatureFlags];
         })
-        // Egridna: General first (it holds name, language and picture),
-        // the rest alphabetically.
         .sort((a, b) =>
-            a.id === 'general'
-                ? -1
-                : b.id === 'general'
-                  ? 1
-                  : a.name.localeCompare(b.name)
+            a.group === 'main' && b.group === 'main'
+                ? mainOrder.indexOf(a.id) - mainOrder.indexOf(b.id)
+                : a.name.localeCompare(b.name)
         );
 
     return (
@@ -1540,6 +1589,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                         <div className="lg:sticky lg:top-6 bg-white dark:bg-gray-900 rounded-lg shadow-md p-4">
                             <TabsNav
                                 tabs={visibleTabs}
+                                groups={tabGroups}
                                 activeTab={activeTab}
                                 onChange={(id) => setActiveTab(id)}
                             />
@@ -1767,6 +1817,20 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                                 },
                                             }))
                                         }
+                                        planningEnabled={Boolean(
+                                            formData.features?.planning_enabled
+                                        )}
+                                        onTogglePlanning={() =>
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                features: {
+                                                    ...prev.features,
+                                                    planning_enabled:
+                                                        !prev.features
+                                                            ?.planning_enabled,
+                                                },
+                                            }))
+                                        }
                                         templatesEnabled={Boolean(
                                             formData.features
                                                 ?.templates_enabled ?? true
@@ -1837,12 +1901,11 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                                     visibleSections: {
                                                         ...prev.sidebar_settings
                                                             ?.visibleSections,
-                                                        [key]: !(
+                                                        [key]: !isSectionVisible(
                                                             prev
                                                                 .sidebar_settings
-                                                                ?.visibleSections?.[
-                                                                key
-                                                            ] !== false
+                                                                ?.visibleSections,
+                                                            key
                                                         ),
                                                     },
                                                 },

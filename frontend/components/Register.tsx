@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Hedgehog from './Shared/Hedgehog';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/solid';
@@ -56,11 +57,7 @@ const RegisterFrame: React.FC<{
                     </div>
                 </div>
                 <div className="hidden lg:flex items-center justify-center">
-                    <img
-                        src={getAssetPath('brand/egridna-mark.svg')}
-                        alt=""
-                        className="max-w-xs w-full h-auto dark:invert"
-                    />
+                    <Hedgehog mood="happy" className="max-w-xs w-full h-auto" />
                 </div>
             </div>
         </div>

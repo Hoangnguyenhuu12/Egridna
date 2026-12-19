@@ -8,6 +8,8 @@ const FEATURE_KEYS = [
     'habits_enabled',
     'calendar_enabled',
     'templates_enabled',
+    // Egridna: the hour-by-hour Today page. Off: Today is a list to tick.
+    'planning_enabled',
 ];
 
 function sanitizeFeatures(raw) {
@@ -41,6 +43,7 @@ function maskAiSettings(user) {
     };
 }
 
+const { renameSuggestions } = require('../rewards/renameSuggestions');
 const usersRepository = require('./repository');
 const {
     validateFirstDayOfWeek,
@@ -367,6 +370,10 @@ class UsersService {
         }
 
         await usersRepository.update(user, allowedUpdates);
+        const renamedItems =
+            language !== undefined
+                ? await renameSuggestions(user.id, language)
+                : 0;
         const updated = await usersRepository.findUpdatedProfile(user.id);
         if (updated) {
             if (typeof updated.features === 'string') {
@@ -383,6 +390,10 @@ class UsersService {
                 } catch {
                     updated.ui_settings = null;
                 }
+            }
+            // Egridna: the client reloads its lists when this is above 0.
+            if (renamedItems > 0) {
+                return { ...updated.toJSON(), renamed_items: renamedItems };
             }
         }
         return updated;

@@ -7,6 +7,7 @@ import {
     PencilSquareIcon,
     ShareIcon,
 } from '@heroicons/react/24/outline';
+import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import { Area } from '../../entities/Area';
 
 interface AreaHeroProps {
@@ -99,14 +100,16 @@ const AreaHero: React.FC<AreaHeroProps> = ({
                     </div>
 
                     <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={onShareClick}
-                            className={actionClass}
-                        >
-                            <ShareIcon className="h-4 w-4" />
-                            {t('projectItem.share', 'Share')}
-                        </button>
+                        {!HIDE_SHARING && (
+                            <button
+                                type="button"
+                                onClick={onShareClick}
+                                className={actionClass}
+                            >
+                                <ShareIcon className="h-4 w-4" />
+                                {t('projectItem.share', 'Share')}
+                            </button>
+                        )}
                         <button
                             type="button"
                             onClick={onEditClick}

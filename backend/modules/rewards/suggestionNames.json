@@ -1,0 +1,118 @@
+{
+    "teeth-morning": {
+        "vi": "Đánh răng buổi sáng",
+        "en": "Brush teeth in the morning"
+    },
+    "bed": {
+        "vi": "Dọn giường",
+        "en": "Make the bed"
+    },
+    "teeth-evening": {
+        "vi": "Đánh răng buổi tối",
+        "en": "Brush teeth at night"
+    },
+    "sleep": {
+        "vi": "Ngủ đúng giờ",
+        "en": "Go to bed on time"
+    },
+    "review": {
+        "vi": "Xem lại buổi tối",
+        "en": "Evening review"
+    },
+    "school": {
+        "vi": "Đi học đầy đủ",
+        "en": "Go to class"
+    },
+    "prepare": {
+        "vi": "Chuẩn bị bài trước khi lên trường",
+        "en": "Prepare for class"
+    },
+    "homework": {
+        "vi": "Làm bài tập về nhà",
+        "en": "Do homework"
+    },
+    "exercise": {
+        "vi": "Thể dục",
+        "en": "Exercise"
+    },
+    "gym": {
+        "vi": "Gym",
+        "en": "Gym"
+    },
+    "piano": {
+        "vi": "Piano",
+        "en": "Piano"
+    },
+    "chess": {
+        "vi": "Cờ vua",
+        "en": "Chess"
+    },
+    "dishes": {
+        "vi": "Rửa bát",
+        "en": "Wash the dishes"
+    },
+    "room": {
+        "vi": "Dọn phòng",
+        "en": "Tidy the room"
+    },
+    "laundry": {
+        "vi": "Giặt đồ",
+        "en": "Do the laundry"
+    },
+    "deadline": {
+        "vi": "Hoàn thành deadline",
+        "en": "Meet a deadline"
+    },
+    "exam": {
+        "vi": "Làm xong bài kiểm tra",
+        "en": "Finish an exam"
+    },
+    "slides": {
+        "vi": "Làm bài thuyết trình",
+        "en": "Make a presentation"
+    },
+    "reels": {
+        "vi": "Xem reels 10 phút",
+        "en": "10 minutes of reels"
+    },
+    "game-short": {
+        "vi": "Chơi game 10 phút",
+        "en": "10 minutes of games"
+    },
+    "youtube": {
+        "vi": "Xem một video YouTube",
+        "en": "A YouTube video"
+    },
+    "snack": {
+        "vi": "Ăn vặt",
+        "en": "A snack"
+    },
+    "bubble-tea": {
+        "vi": "Trà sữa",
+        "en": "Milk tea"
+    },
+    "eat-out": {
+        "vi": "Ăn ngoài",
+        "en": "Eat out"
+    },
+    "game-long": {
+        "vi": "Chơi game cả buổi",
+        "en": "An evening of games"
+    },
+    "movie": {
+        "vi": "Xem phim",
+        "en": "Watch a movie"
+    },
+    "friends": {
+        "vi": "Đi chơi với bạn",
+        "en": "Go out with friends"
+    },
+    "shopping": {
+        "vi": "Mua quần áo hoặc sách",
+        "en": "Clothes or books"
+    },
+    "big": {
+        "vi": "Món lớn để dành",
+        "en": "Something big"
+    }
+}

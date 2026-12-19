@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Hedgehog from '../Shared/Hedgehog';
 import { getAssetPath } from '../../config/paths';
 
 interface AuthPageShellProps {
@@ -49,10 +50,9 @@ const AuthPageShell: React.FC<AuthPageShellProps> = ({ title, children }) => {
                     </div>
 
                     <div className="hidden lg:flex items-center justify-center">
-                        <img
-                            src={getAssetPath('brand/egridna-mark.svg')}
-                            alt=""
-                            className="max-w-xs w-full h-auto dark:invert"
+                        <Hedgehog
+                            mood="happy"
+                            className="max-w-xs w-full h-auto"
                         />
                     </div>
                 </div>

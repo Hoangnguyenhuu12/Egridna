@@ -15,6 +15,7 @@ import { getCsrfToken } from '../../../utils/csrfService';
 import PushDeviceCard from './PushDeviceCard';
 import AppriseCard from './AppriseCard';
 import WebhooksCard from './WebhooksCard';
+import { HIDE_ADVANCED_NOTIFICATIONS } from '../../../constants/egridnaHidden';
 import { PushState, countPushDevices } from '../../../utils/pushService';
 
 interface NotificationsTabProps {
@@ -186,13 +187,15 @@ const NotificationTypeRow: React.FC<NotificationTypeRowProps> = ({
                     )}
                 </td>
             )}
-            <td className="py-4 px-4 text-center">
-                {renderToggle(
-                    'apprise',
-                    preferences.apprise,
-                    appriseConfigured
-                )}
-            </td>
+            {!HIDE_ADVANCED_NOTIFICATIONS && (
+                <td className="py-4 px-4 text-center">
+                    {renderToggle(
+                        'apprise',
+                        preferences.apprise,
+                        appriseConfigured
+                    )}
+                </td>
+            )}
         </tr>
     );
 };
@@ -359,7 +362,9 @@ const NotificationsTab: React.FC<NotificationsTabProps> = ({
 
             <PushDeviceCard onStateChange={setPushState} />
 
-            <AppriseCard onStateChange={setAppriseConfigured} />
+            {!HIDE_ADVANCED_NOTIFICATIONS && (
+                <AppriseCard onStateChange={setAppriseConfigured} />
+            )}
 
             {/* Notifications Table */}
             <div className="overflow-x-auto">
@@ -404,9 +409,14 @@ const NotificationsTab: React.FC<NotificationsTabProps> = ({
                                     )}
                                 </th>
                             )}
-                            <th className="py-3 px-4 text-center text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                {t('notifications.channels.apprise', 'Apprise')}
-                            </th>
+                            {!HIDE_ADVANCED_NOTIFICATIONS && (
+                                <th className="py-3 px-4 text-center text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                    {t(
+                                        'notifications.channels.apprise',
+                                        'Apprise'
+                                    )}
+                                </th>
+                            )}
                         </tr>
                     </thead>
                     <tbody>
@@ -588,6 +598,8 @@ const NotificationsTab: React.FC<NotificationsTabProps> = ({
                                     (channel) =>
                                         (showTelegram ||
                                             channel !== 'telegram') &&
+                                        (!HIDE_ADVANCED_NOTIFICATIONS ||
+                                            channel !== 'apprise') &&
                                         (SHOW_EMAIL_CHANNEL ||
                                             channel !== 'email')
                                 )
@@ -612,7 +624,7 @@ const NotificationsTab: React.FC<NotificationsTabProps> = ({
                 </p>
             )}
 
-            <WebhooksCard />
+            {!HIDE_ADVANCED_NOTIFICATIONS && <WebhooksCard />}
 
             {/* Help Text */}
             <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">

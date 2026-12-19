@@ -274,7 +274,7 @@ const Navbar: React.FC<NavbarProps> = ({
                     >
                         <BoltIcon className="h-4 w-4 text-white" />
                         {/* Egridna: a word, not just two icons, on wide screens */}
-                        <span className="hidden lg:inline ml-1.5 text-sm font-medium">
+                        <span className="hidden xl:inline ml-1.5 text-sm font-medium">
                             {t('navigation.quickAdd', 'Quick add')}
                         </span>
                     </button>

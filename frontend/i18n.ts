@@ -96,6 +96,9 @@ i18nInstance
             lookupCookie: 'i18next',
             lookupLocalStorage: 'i18nextLng',
             caches: ['localStorage', 'cookie'],
+            // Egridna: a browser set to "en-US" must ask for the "en" files;
+            // there is no en-US folder, so that request returned a web page.
+            convertDetectedLanguage: (lng: string) => lng.split('-')[0],
         },
         interpolation: {
             escapeValue: false,

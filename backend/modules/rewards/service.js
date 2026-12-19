@@ -16,6 +16,7 @@ function serializeReward(reward) {
         description: reward.description,
         cost: reward.cost,
         icon: reward.icon,
+        is_target: Boolean(reward.is_target) && !reward.archived_at,
         archived: Boolean(reward.archived_at),
         created_at: reward.created_at,
         updated_at: reward.updated_at,
@@ -56,27 +57,78 @@ async function findOwned(userId, uid, transaction) {
     return reward;
 }
 
+// Serialize purchases and refunds per user so two quick taps can't both spend
+// the same coins or give them back twice.
+async function lockWallet(userId, transaction) {
+    await sequelize.query('SELECT pg_advisory_xact_lock(:key1, :key2)', {
+        replacements: { key1: 4729, key2: userId },
+        transaction,
+    });
+}
+
 const rewardsService = {
     async getWallet(userId, timezone) {
-        const { start: startOfDay } = getTodayBoundsInUTC(
-            getSafeTimezone(timezone)
-        );
-        const [balance, today, lifetimeEarned] = await Promise.all([
-            coins.getBalance(userId),
-            coins.getSummarySince(userId, startOfDay),
-            coins.getLifetimeEarned(userId),
-        ]);
+        const day = getTodayBoundsInUTC(getSafeTimezone(timezone));
+        const [balance, today, daily, lifetimeEarned, target] =
+            await Promise.all([
+                coins.getBalance(userId),
+                coins.getSummarySince(userId, day.start),
+                coins.getDailyProgress(userId, day),
+                coins.getLifetimeEarned(userId),
+                Reward.findOne({
+                    where: {
+                        user_id: userId,
+                        is_target: true,
+                        archived_at: { [Op.is]: null },
+                    },
+                }),
+            ]);
         return {
             balance,
             today,
+            daily,
+            target: target ? serializeReward(target) : null,
             lifetime_earned: lifetimeEarned,
             level: coins.levelFor(Math.max(0, lifetimeEarned)),
             defaults: {
                 low: coins.DEFAULT_COINS_BY_PRIORITY[0],
                 medium: coins.DEFAULT_COINS_BY_PRIORITY[1],
                 high: coins.DEFAULT_COINS_BY_PRIORITY[2],
+                project: coins.PROJECT_COINS,
+                goal: coins.GOAL_COINS,
             },
         };
+    },
+
+    // Opens the day's gift: once a day, after enough things are done.
+    async claimDailyGift(userId, timezone) {
+        const day = getTodayBoundsInUTC(getSafeTimezone(timezone));
+        return sequelize.transaction(async (transaction) => {
+            await lockWallet(userId, transaction);
+            const daily = await coins.getDailyProgress(userId, day, {
+                transaction,
+            });
+            if (daily.claimed) {
+                throw new ValidationError("Today's gift is already open");
+            }
+            if (daily.done < daily.goal) {
+                throw new ValidationError(
+                    `Not yet: ${daily.done} of ${daily.goal} done today`
+                );
+            }
+            await CoinTransaction.create(
+                {
+                    user_id: userId,
+                    kind: coins.KIND.DAILY_GIFT,
+                    amount: daily.gift,
+                },
+                { transaction }
+            );
+            return {
+                amount: daily.gift,
+                balance: await coins.getBalance(userId, { transaction }),
+            };
+        });
     },
 
     async getHistory(userId, query = {}) {
@@ -120,7 +172,19 @@ const rewardsService = {
         if (data.icon !== undefined) updates.icon = parseIcon(data.icon);
         if (data.archived !== undefined)
             updates.archived_at = data.archived ? new Date() : null;
-        await reward.update(updates);
+        if (data.is_target !== undefined)
+            updates.is_target = Boolean(data.is_target);
+        if (updates.archived_at) updates.is_target = false;
+        await sequelize.transaction(async (transaction) => {
+            if (updates.is_target) {
+                // One target at a time.
+                await Reward.update(
+                    { is_target: false },
+                    { where: { user_id: userId }, transaction }
+                );
+            }
+            await reward.update(updates, { transaction });
+        });
         return serializeReward(reward);
     },
 
@@ -131,7 +195,7 @@ const rewardsService = {
             where: { reward_id: reward.id },
         });
         if (bought > 0) {
-            await reward.update({ archived_at: new Date() });
+            await reward.update({ archived_at: new Date(), is_target: false });
             return { archived: true };
         }
         await reward.destroy();
@@ -144,22 +208,14 @@ const rewardsService = {
             if (reward.archived_at) {
                 throw new ValidationError('This reward is archived');
             }
-            // Serialize redemptions per user so two quick taps can't both
-            // spend the same coins.
-            await sequelize.query(
-                'SELECT pg_advisory_xact_lock(:key1, :key2)',
-                {
-                    replacements: { key1: 4729, key2: userId },
-                    transaction,
-                }
-            );
+            await lockWallet(userId, transaction);
             const balance = await coins.getBalance(userId, { transaction });
             if (balance < reward.cost) {
                 throw new ValidationError(
                     `Not enough coins: ${balance} of ${reward.cost}`
                 );
             }
-            await CoinTransaction.create(
+            const purchase = await CoinTransaction.create(
                 {
                     user_id: userId,
                     reward_id: reward.id,
@@ -172,7 +228,48 @@ const rewardsService = {
             return {
                 reward: serializeReward(reward),
                 balance: balance - reward.cost,
+                transaction_uid: purchase.uid,
             };
+        });
+    },
+
+    // Gives back the coins of a purchase made by mistake, once, within a day.
+    async refund(userId, transactionUid) {
+        return sequelize.transaction(async (transaction) => {
+            await lockWallet(userId, transaction);
+            const purchase = await CoinTransaction.findOne({
+                where: {
+                    uid: transactionUid,
+                    user_id: userId,
+                    kind: coins.KIND.REWARD_REDEEMED,
+                },
+                transaction,
+            });
+            if (!purchase) throw new NotFoundError('Purchase not found');
+            if (!coins.canStillRefund(purchase)) {
+                throw new ValidationError(
+                    'A purchase can be undone within 24 hours'
+                );
+            }
+            const already = await CoinTransaction.count({
+                where: { refund_of_id: purchase.id },
+                transaction,
+            });
+            if (already > 0) {
+                throw new ValidationError('This purchase is already undone');
+            }
+            await CoinTransaction.create(
+                {
+                    user_id: userId,
+                    reward_id: purchase.reward_id,
+                    refund_of_id: purchase.id,
+                    kind: coins.KIND.REWARD_REFUNDED,
+                    amount: -purchase.amount,
+                    label: purchase.label,
+                },
+                { transaction }
+            );
+            return { balance: await coins.getBalance(userId, { transaction }) };
         });
     },
 };

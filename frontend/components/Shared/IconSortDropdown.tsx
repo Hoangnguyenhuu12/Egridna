@@ -1,5 +1,6 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
-import { ListBulletIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { CheckIcon } from '@heroicons/react/24/outline';
+import ListBulletIcon from '@heroicons/react/24/outline/ListBulletIcon';
 import { SortOption } from './SortFilterButton';
 
 // A titled group of choices shown under the sort options, drawn like the

@@ -4,7 +4,7 @@
 // time: the web app, the API, MCP, the inbox and Telegram. Bulk
 // Task.update() calls do not run them (same as the webhooks module).
 
-const { Task, RecurringCompletion } = require('../../models');
+const { Task, RecurringCompletion, Project, Goal } = require('../../models');
 const coins = require('./coins');
 
 function afterCommit(options, fn) {
@@ -36,6 +36,23 @@ function onCheckInDestroy(completion, options) {
     return afterCommit(options, () => coins.onCheckInDestroyed(completion));
 }
 
+// Finishing a project or goal, and reopening one.
+function outcomeHooks(finishedStatus, sync) {
+    return {
+        onCreate: (record, options) =>
+            record.status === finishedStatus
+                ? afterCommit(options, () => sync(record))
+                : undefined,
+        onUpdate: (record, options) =>
+            (record.changed() || []).includes('status')
+                ? afterCommit(options, () => sync(record))
+                : undefined,
+    };
+}
+
+const project = outcomeHooks('done', coins.syncProjectCompletion);
+const goal = outcomeHooks('achieved', coins.syncGoalAchievement);
+
 let registered = false;
 
 function register() {
@@ -49,6 +66,10 @@ function register() {
         'egridnaCoins',
         onCheckInDestroy
     );
+    Project.addHook('afterCreate', 'egridnaCoins', project.onCreate);
+    Project.addHook('afterUpdate', 'egridnaCoins', project.onUpdate);
+    Goal.addHook('afterCreate', 'egridnaCoins', goal.onCreate);
+    Goal.addHook('afterUpdate', 'egridnaCoins', goal.onUpdate);
 }
 
 module.exports = { register };

@@ -127,6 +127,8 @@ interface UserSettingsStore {
     setHabitsEnabled: (enabled: boolean) => void;
     calendarEnabled: boolean;
     setCalendarEnabled: (enabled: boolean) => void;
+    planningEnabled: boolean;
+    setPlanningEnabled: (enabled: boolean) => void;
     hasCollaborators: boolean;
     setHasCollaborators: (enabled: boolean) => void;
     capabilities: Capabilities | null;
@@ -1081,6 +1083,14 @@ export const useStore = create<StoreState>((set: any) => ({
                 userSettingsStore: {
                     ...state.userSettingsStore,
                     calendarEnabled: enabled,
+                },
+            })),
+        planningEnabled: false,
+        setPlanningEnabled: (enabled) =>
+            set((state) => ({
+                userSettingsStore: {
+                    ...state.userSettingsStore,
+                    planningEnabled: enabled,
                 },
             })),
         hasCollaborators: false,

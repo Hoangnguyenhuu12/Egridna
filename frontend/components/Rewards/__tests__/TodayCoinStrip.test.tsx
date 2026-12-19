@@ -57,6 +57,7 @@ jest.mock('../../../utils/rewardsService', () => ({
             defaults: { low: 5, medium: 10, high: 20 },
             lifetime_earned: 150,
             level: { level: 2, current: 50, needed: 200 },
+            target: { name: 'Xem phim', icon: 'movie', cost: 300 },
         }),
 }));
 
@@ -64,17 +65,20 @@ describe('TodayCoinStrip', () => {
     it('shows coins, the level bar and the longest build streaks', async () => {
         render(<TodayCoinStrip />);
 
-        expect(await screen.findByText('🪙 120')).toBeInTheDocument();
+        expect(await screen.findByText('120')).toBeInTheDocument();
         expect(screen.getByText('+35 today')).toBeInTheDocument();
         expect(screen.getByText('Level 2')).toBeInTheDocument();
         expect(screen.getByRole('progressbar')).toHaveAttribute(
             'aria-valuenow',
             '25'
         );
+        expect(screen.getByText(/Xem phim/)).toHaveTextContent(
+            'Xem phim · 180 coins to go'
+        );
         const streaks = screen
             .getAllByRole('listitem')
             .map((item) => item.textContent);
-        expect(streaks).toEqual(['🔥 12 · Bơi', '🔥 4 · Piano']);
+        expect(streaks).toEqual([' 12 · Bơi', ' 4 · Piano']);
         expect(mockLoadHabits).toHaveBeenCalled();
     });
 });

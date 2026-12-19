@@ -432,6 +432,12 @@ async function filterTasksByParams(
     const finalWhereClause = {
         [Op.and]: [ownedOrShared, whereClause],
     };
+    // Egridna: the All Tasks and Upcoming pages leave habits to their own page.
+    if (params.exclude_habits === 'true') {
+        finalWhereClause[Op.and].push({
+            habit_mode: { [Op.not]: true },
+        });
+    }
     if (params.type === 'today' || params.type === 'upcoming') {
         finalWhereClause[Op.and].push(
             await permissionsService.myWorkWhere(userId)

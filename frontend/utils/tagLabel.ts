@@ -2,10 +2,10 @@ import i18n from 'i18next';
 
 // Egridna: the two system tags keep their stored names, since 'someday' drives
 // the Today rules and quick capture still types #someday and #today, but they
-// read as far and near goals wherever a tag is shown.
+// read as "Later" and "Do soon" wherever a tag is shown.
 const SYSTEM_TAG_LABELS: Record<string, [string, string]> = {
-    someday: ['tags.systemLabel.someday', 'Long-term goal'],
-    today: ['tags.systemLabel.today', 'Near-term goal'],
+    someday: ['tags.systemLabel.someday', 'Later'],
+    today: ['tags.systemLabel.today', 'Do soon'],
 };
 
 export const tagLabel = (name: string): string => {

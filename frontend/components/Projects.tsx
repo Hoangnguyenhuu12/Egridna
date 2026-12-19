@@ -5,6 +5,7 @@ import {
     MagnifyingGlassIcon,
     Squares2X2Icon,
 } from '@heroicons/react/24/solid';
+import GridIcon from '@heroicons/react/24/solid/Squares2X2Icon';
 import ConfirmDialog from './Shared/ConfirmDialog';
 import ProjectModal from './Project/ProjectModal';
 import IconSortDropdown from './Shared/IconSortDropdown';
@@ -53,6 +54,7 @@ import {
     swallowNextClick,
     useSortableSensors,
 } from './Shared/sortableList';
+import { HIDE_SHARING } from '../constants/egridnaHidden';
 import ProjectShareModal from './Project/ProjectShareModal';
 import useCompleteProject, {
     countOpenTasks,
@@ -320,7 +322,14 @@ const Projects: React.FC = () => {
             value: 'not_completed',
             label: t('projects.filters.notCompleted', 'Not Completed'),
         },
-        { value: 'shared', label: t('projects.filters.shared', 'Shared') },
+        ...(HIDE_SHARING
+            ? []
+            : [
+                  {
+                      value: 'shared',
+                      label: t('projects.filters.shared', 'Shared'),
+                  },
+              ]),
     ];
 
     const areaOptions: FilterOption[] = [
@@ -755,9 +764,11 @@ const Projects: React.FC = () => {
                 <span className="hidden xl:block">
                     {t('projects.table.summary', 'Summary')}
                 </span>
-                <span className="hidden lg:block">
-                    {t('projects.table.members', 'Members')}
-                </span>
+                {!HIDE_SHARING && (
+                    <span className="hidden lg:block">
+                        {t('projects.table.members', 'Members')}
+                    </span>
+                )}
                 <span className="hidden md:block">
                     {sortHeader(
                         t('projects.table.due', 'Due'),
@@ -823,7 +834,7 @@ const Projects: React.FC = () => {
                                 [
                                     [
                                         'cards',
-                                        Squares2X2Icon,
+                                        GridIcon,
                                         t('projects.cardViewAriaLabel'),
                                     ],
                                     [

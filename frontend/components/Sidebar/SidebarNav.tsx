@@ -12,7 +12,8 @@ import {
 import { useStore } from '../../store/useStore';
 import { useDailyPlanProgress } from '../../store/dailyPlanStore';
 import { loadInboxItemsToStore } from '../../utils/inboxService';
-import { SidebarLinkId, sortByOrder } from '../../utils/sidebarLayout';
+import { sortByOrder } from '../../utils/sidebarLayout';
+import { isSectionVisible } from '../../constants/egridnaHidden';
 
 interface SidebarNavProps {
     handleNavClick: (path: string, title: string, icon: JSX.Element) => void;
@@ -86,7 +87,7 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
     const navLinks = sortByOrder(
         allNavLinks.filter((link) => {
             if (link.id === 'calendar' && !calendarEnabled) return false;
-            return visibleSections[link.id as SidebarLinkId] !== false;
+            return isSectionVisible(visibleSections, link.id);
         }),
         linkOrder
     );

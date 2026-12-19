@@ -11,13 +11,14 @@ export const DEFAULT_LINK_ORDER = [
 
 export const DEFAULT_SECTION_ORDER = [
     'favorites',
+    // Egridna: habits come first, for the nightly check-in.
+    'habits',
     'projects',
     'areas',
     'goals',
     'notes',
     'tags',
     'people',
-    'habits',
     'views',
     'boards',
     'insights',

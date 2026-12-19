@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import MoreOptions from '../Shared/MoreOptions';
+import { HIDE_ASSIGNEE } from '../../constants/egridnaHidden';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
 import ConfirmDialog from '../Shared/ConfirmDialog';
 import { Task } from '../../entities/Task';
@@ -1728,27 +1730,115 @@ const TaskDetails: React.FC = () => {
                                     onSubtaskDelete={handleSubtaskDelete}
                                     onQuickAdd={handleQuickAddSubtask}
                                 />
-                                <TaskRelationsCard
-                                    taskUid={task.uid}
-                                    onRelationsChange={handleRelationsChange}
-                                />
-                                <TaskRecurrenceCard
-                                    task={task}
-                                    parentTask={parentTask}
-                                    loadingParent={loadingParent}
-                                    isEditing={isEditingRecurrence}
-                                    recurrenceForm={recurrenceForm}
-                                    onStartEdit={handleStartRecurrenceEdit}
-                                    onChange={handleRecurrenceChange}
-                                    onSave={handleSaveRecurrence}
-                                    onCancel={handleCancelRecurrenceEdit}
-                                    loadingIterations={loadingIterations}
-                                    nextIterations={nextIterations}
-                                    canEdit={!task.recurring_parent_id}
-                                />
+                                {/* Egridna: the less used fields, folded. */}
+                                <MoreOptions
+                                    className="space-y-8"
+                                    filled={
+                                        [
+                                            task.recurrence_type &&
+                                                task.recurrence_type !== 'none',
+                                            task.area_id,
+                                            task.goal_id,
+                                            task.tags?.length,
+                                            task.start_date,
+                                            task.defer_until,
+                                            task.estimated_minutes,
+                                        ].filter(Boolean).length
+                                    }
+                                >
+                                    <TaskRecurrenceCard
+                                        task={task}
+                                        parentTask={parentTask}
+                                        loadingParent={loadingParent}
+                                        isEditing={isEditingRecurrence}
+                                        recurrenceForm={recurrenceForm}
+                                        onStartEdit={handleStartRecurrenceEdit}
+                                        onChange={handleRecurrenceChange}
+                                        onSave={handleSaveRecurrence}
+                                        onCancel={handleCancelRecurrenceEdit}
+                                        loadingIterations={loadingIterations}
+                                        nextIterations={nextIterations}
+                                        canEdit={!task.recurring_parent_id}
+                                    />
+                                    <TaskRelationsCard
+                                        taskUid={task.uid}
+                                        onRelationsChange={
+                                            handleRelationsChange
+                                        }
+                                    />
+                                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                                        <TaskAreaCard
+                                            task={task}
+                                            areas={areasStore.areas}
+                                            onAreaSelect={handleAreaSelection}
+                                            onAreaClear={handleClearArea}
+                                            getAreaLink={getAreaLink}
+                                        />
+
+                                        <TaskGoalCard
+                                            task={task}
+                                            goals={goalsStore.goals}
+                                            onGoalSelect={handleGoalSelection}
+                                            onGoalClear={handleClearGoal}
+                                        />
+
+                                        {!HIDE_ASSIGNEE && (
+                                            <TaskAssignedToCard
+                                                task={task}
+                                                onAssign={handleAssignPerson}
+                                            />
+                                        )}
+                                        <TaskTagsCard
+                                            task={task}
+                                            availableTags={tagsStore.tags}
+                                            hasLoadedTags={tagsStore.hasLoaded}
+                                            isLoadingTags={tagsStore.isLoading}
+                                            onUpdate={handleTagsUpdate}
+                                            onLoadTags={() =>
+                                                tagsStore.loadTags()
+                                            }
+                                            getTagLink={getTagLink}
+                                        />
+
+                                        <TaskStartDateCard
+                                            task={task}
+                                            isEditing={isEditingStartDate}
+                                            editedStartDate={editedStartDate}
+                                            onChangeDate={setEditedStartDate}
+                                            editedStartTime={editedStartTime}
+                                            onChangeTime={setEditedStartTime}
+                                            onStartEdit={
+                                                handleStartStartDateEdit
+                                            }
+                                            onSave={handleSaveStartDate}
+                                            onCancel={handleCancelStartDateEdit}
+                                        />
+
+                                        <TaskDeferUntilCard
+                                            task={task}
+                                            isEditing={isEditingDeferUntil}
+                                            editedDeferUntil={editedDeferUntil}
+                                            onChangeDateTime={
+                                                setEditedDeferUntil
+                                            }
+                                            onStartEdit={
+                                                handleStartDeferUntilEdit
+                                            }
+                                            onSave={handleSaveDeferUntil}
+                                            onCancel={
+                                                handleCancelDeferUntilEdit
+                                            }
+                                        />
+
+                                        <TaskEstimateCard
+                                            task={task}
+                                            onChange={handleEstimateChange}
+                                        />
+                                    </div>
+                                </MoreOptions>
                             </div>
 
-                            <div className="space-y-6">
+                            <div className="order-first space-y-6 lg:order-none">
                                 <TaskProjectCard
                                     task={task}
                                     projects={projectsStore.projects.filter(
@@ -1764,48 +1854,6 @@ const TaskDetails: React.FC = () => {
                                     getProjectLink={getProjectLink}
                                 />
 
-                                <TaskAreaCard
-                                    task={task}
-                                    areas={areasStore.areas}
-                                    onAreaSelect={handleAreaSelection}
-                                    onAreaClear={handleClearArea}
-                                    getAreaLink={getAreaLink}
-                                />
-
-                                <TaskGoalCard
-                                    task={task}
-                                    goals={goalsStore.goals}
-                                    onGoalSelect={handleGoalSelection}
-                                    onGoalClear={handleClearGoal}
-                                />
-
-                                <TaskAssignedToCard
-                                    task={task}
-                                    onAssign={handleAssignPerson}
-                                />
-
-                                <TaskTagsCard
-                                    task={task}
-                                    availableTags={tagsStore.tags}
-                                    hasLoadedTags={tagsStore.hasLoaded}
-                                    isLoadingTags={tagsStore.isLoading}
-                                    onUpdate={handleTagsUpdate}
-                                    onLoadTags={() => tagsStore.loadTags()}
-                                    getTagLink={getTagLink}
-                                />
-
-                                <TaskStartDateCard
-                                    task={task}
-                                    isEditing={isEditingStartDate}
-                                    editedStartDate={editedStartDate}
-                                    onChangeDate={setEditedStartDate}
-                                    editedStartTime={editedStartTime}
-                                    onChangeTime={setEditedStartTime}
-                                    onStartEdit={handleStartStartDateEdit}
-                                    onSave={handleSaveStartDate}
-                                    onCancel={handleCancelStartDateEdit}
-                                />
-
                                 <TaskDueDateCard
                                     task={task}
                                     isEditing={isEditingDueDate}
@@ -1816,21 +1864,6 @@ const TaskDetails: React.FC = () => {
                                     onStartEdit={handleStartDueDateEdit}
                                     onSave={handleSaveDueDate}
                                     onCancel={handleCancelDueDateEdit}
-                                />
-
-                                <TaskDeferUntilCard
-                                    task={task}
-                                    isEditing={isEditingDeferUntil}
-                                    editedDeferUntil={editedDeferUntil}
-                                    onChangeDateTime={setEditedDeferUntil}
-                                    onStartEdit={handleStartDeferUntilEdit}
-                                    onSave={handleSaveDeferUntil}
-                                    onCancel={handleCancelDeferUntilEdit}
-                                />
-
-                                <TaskEstimateCard
-                                    task={task}
-                                    onChange={handleEstimateChange}
                                 />
 
                                 <TaskCoinsCard

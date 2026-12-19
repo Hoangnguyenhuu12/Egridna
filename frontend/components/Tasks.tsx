@@ -206,6 +206,8 @@ const Tasks: React.FC = () => {
 
             const allTasksUrl = new URLSearchParams(query.toString());
             allTasksUrl.set('client_side_filtering', 'true');
+            // Egridna: habits live on Today and the Habits page only.
+            allTasksUrl.set('exclude_habits', 'true');
             appendFocusParams(allTasksUrl, activeFocus);
 
             if (type === 'upcoming') {

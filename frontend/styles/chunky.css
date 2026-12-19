@@ -1,0 +1,193 @@
+/* Egridna: one look for every button, card and field, after the Done button on
+   Today: thick, rounded, a solid edge underneath, and it sinks when pressed.
+   The components keep their own Tailwind classes; the rules here find them by
+   those classes, so this file is the one place to change the look.
+
+   New code gets the look by using the usual classes:
+   - main button:      bg-blue-600 text-white
+   - dangerous button: bg-red-600 text-white
+   - quiet button:     border border-gray-300, or bg-gray-100
+   - card:             SURFACE.card
+   A task list (.task-sheet) is one card, not a card per row.
+   Add data-flat to a button that must stay flat. */
+
+:root {
+    --egr-line: #e5e5e5;
+    --egr-line-strong: #d4d4d4;
+    --egr-go: #15803d;
+    --egr-go-edge: #14532d;
+    --egr-stop: #dc2626;
+    --egr-stop-edge: #7f1d1d;
+    --egr-depth: 3px;
+}
+
+.dark {
+    --egr-line: #303030;
+    --egr-line-strong: #404040;
+}
+
+/* --- Filled buttons --- */
+:is(button, a, label):is(
+        [class~='bg-blue-500'],
+        [class~='bg-blue-600'],
+        [class~='bg-indigo-600'],
+        [class~='bg-violet-500'],
+        [class~='bg-violet-600'],
+        [class~='bg-green-600'],
+        [class~='bg-gray-900']
+    )[class~='text-white']:not([role='switch'], [data-flat]) {
+    --egr-edge: var(--egr-go-edge);
+    background-color: var(--egr-go) !important;
+    color: #fff !important;
+}
+
+:is(button, a, label):is(
+        [class~='bg-red-500'],
+        [class~='bg-red-600']
+    )[class~='text-white']:not([role='switch'], [data-flat]) {
+    --egr-edge: var(--egr-stop-edge);
+    background-color: var(--egr-stop) !important;
+    color: #fff !important;
+}
+
+/* --- Quiet buttons --- */
+button:is(
+        [class~='border'][class~='border-gray-200'],
+        [class~='border'][class~='border-gray-300'],
+        [class~='bg-gray-100'],
+        [class~='bg-gray-200'],
+        [class~='bg-gray-300']
+    ):not(
+        [class~='text-white'],
+        [class~='border-transparent'],
+        [role='switch'],
+        [role='menuitem'],
+        [role='option'],
+        [data-flat]
+    ) {
+    --egr-edge: var(--egr-line-strong);
+}
+
+:is(
+    button:is(
+        [class~='border'][class~='border-gray-200'],
+        [class~='border'][class~='border-gray-300'],
+        [class~='bg-gray-100'],
+        [class~='bg-gray-200'],
+        [class~='bg-gray-300']
+      ):not([class~='border-transparent'], [role='menuitem'], [role='option']),
+    :is(button, a, label)[class~='text-white']:is(
+        [class~='bg-blue-500'],
+        [class~='bg-blue-600'],
+        [class~='bg-indigo-600'],
+        [class~='bg-violet-500'],
+        [class~='bg-violet-600'],
+        [class~='bg-green-600'],
+        [class~='bg-gray-900'],
+        [class~='bg-red-500'],
+        [class~='bg-red-600']
+      )
+  ):not(
+    [role='switch'],
+    [data-flat],
+    .egridna-sidebar *,
+    /* The joined halves of a split button. */
+    [class~='inline-flex'][class~='overflow-hidden'] > *,
+    /* A round track with a sliding knob. */
+    :has(> [class*='translate-x-'])
+  ) {
+    box-shadow: 0 var(--egr-depth) 0 var(--egr-edge);
+    font-weight: 600;
+
+    &:not([class~='rounded-full']) {
+        border-radius: 0.75rem;
+    }
+
+    &:active:not(:disabled) {
+        translate: 0 var(--egr-depth);
+        box-shadow: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--egr-go);
+        outline-offset: 2px;
+    }
+
+    &:hover:not(:disabled) {
+        filter: brightness(1.08);
+    }
+}
+
+/* A switch that is on. Most are a plain div around a sliding knob. */
+:is([role='switch'], [class~='rounded-full']:has(> [class*='translate-x-'])):is(
+    [class~='bg-blue-500'],
+    [class~='bg-blue-600']
+) {
+    background-color: var(--egr-go) !important;
+}
+
+/* --- The page you are on, in the sidebar --- */
+.egridna-sidebar [class~='bg-gray-100'] {
+    background-color: rgb(21 128 61 / 0.1) !important;
+    box-shadow: inset 0 0 0 2px rgb(21 128 61 / 0.35);
+    border-radius: 0.75rem;
+}
+
+.dark .egridna-sidebar [class~='bg-gray-100'] {
+    background-color: rgb(74 222 128 / 0.12) !important;
+    box-shadow: inset 0 0 0 2px rgb(74 222 128 / 0.35);
+}
+
+/* --- Cards --- */
+:is(div, section, article, li, ul, form, a):is(
+        [class~='bg-white'],
+        [class~='bg-gray-50']
+    ):is(
+        [class~='rounded-md'],
+        [class~='rounded-lg'],
+        [class~='rounded-xl'],
+        [class~='rounded-2xl']
+    ):is(
+        [class~='shadow'],
+        [class~='shadow-sm'],
+        [class~='shadow-md'],
+        [class~='ring-gray-200']
+    ):not(.task-sheet *),
+.task-sheet:has(> * + *) {
+    border-radius: 1rem;
+    border-color: transparent;
+    box-shadow:
+        0 0 0 2px var(--egr-line),
+        0 2px 0 2px var(--egr-line);
+}
+
+/* Menus and dialogs float, so they keep their shadow. */
+:is(div, section, form, ul)[class~='bg-white']:is(
+        [class~='rounded-md'],
+        [class~='rounded-lg'],
+        [class~='rounded-xl']
+    ):is([class~='shadow-lg'], [class~='shadow-xl'], [class~='shadow-2xl']) {
+    border-radius: 1rem;
+}
+
+/* --- Fields --- */
+:is(
+    input:not([type='checkbox'], [type='radio'], [type='range']),
+    textarea,
+    select
+):is([class~='rounded'], [class~='rounded-md'], [class~='rounded-lg']) {
+    border-radius: 0.75rem;
+
+    &:focus {
+        --tw-ring-color: var(--egr-go);
+        border-color: var(--egr-go);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :is(button, a, label):is([class~='text-white'], [class~='bg-gray-100']) {
+        transition-property:
+            color, background-color, border-color, box-shadow, translate, filter;
+        transition-duration: 100ms;
+    }
+}

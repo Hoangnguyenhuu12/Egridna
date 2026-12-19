@@ -41,6 +41,12 @@ module.exports = (sequelize) => {
                 type: DataTypes.STRING(16),
                 allowNull: true,
             },
+            // The one reward being saved up for, shown on Today.
+            is_target: {
+                type: DataTypes.BOOLEAN,
+                allowNull: false,
+                defaultValue: false,
+            },
             archived_at: {
                 type: DataTypes.DATE,
                 allowNull: true,

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import MoreOptions from '../Shared/MoreOptions';
 import { Task, HabitPeriod } from '../../entities/Task';
 import { habitAccentStyle, weekdayLabel } from '../../utils/habitUtils';
 import { ACCENT } from '../../constants/colorPalette';
@@ -18,6 +19,7 @@ export type HabitSettingsValues = Pick<
     | 'habit_time_of_day'
     | 'habit_reminder_time'
     | 'habit_color'
+    | 'reward_coins'
 >;
 
 export const settingsFromHabit = (habit: Task): HabitSettingsValues => ({
@@ -31,6 +33,7 @@ export const settingsFromHabit = (habit: Task): HabitSettingsValues => ({
     habit_time_of_day: habit.habit_time_of_day ?? null,
     habit_reminder_time: habit.habit_reminder_time ?? null,
     habit_color: habit.habit_color ?? null,
+    reward_coins: habit.reward_coins ?? null,
 });
 
 interface HabitSettingsProps {
@@ -178,6 +181,72 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
         });
     };
 
+    const frequencyRow = (
+        <Row
+            label={t('habits.settings.frequency', 'Frequency')}
+            hint={
+                period === 'weekly' || period === 'monthly'
+                    ? t(
+                          'habits.settings.periodHint',
+                          'Any days in the period count, one check-in per day.'
+                      )
+                    : undefined
+            }
+        >
+            <select
+                value={period}
+                aria-label={t('habits.settings.frequency', 'Frequency')}
+                onChange={(e) => {
+                    const next = e.target.value as HabitPeriod;
+                    onChange({
+                        habit_frequency_period: next,
+                        ...(next === 'interval' && !values.habit_interval_days
+                            ? { habit_interval_days: 2 }
+                            : {}),
+                        ...(next !== 'daily'
+                            ? { habit_schedule_days: null }
+                            : {}),
+                    });
+                }}
+                className={FORM.select}
+            >
+                <option value="daily">
+                    {t('habits.freq.daily', 'Every day')}
+                </option>
+                <option value="weekly">
+                    {t('habits.freq.weekly', 'Per week')}
+                </option>
+                <option value="monthly">
+                    {t('habits.freq.monthly', 'Per month')}
+                </option>
+                <option value="interval">
+                    {t('habits.freq.interval', 'Every few days')}
+                </option>
+            </select>
+            {period === 'interval' && (
+                <>
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                        {t('habits.every', 'every')}
+                    </span>
+                    <DraftInput
+                        type="number"
+                        min={2}
+                        className="w-20"
+                        ariaLabel={t('habits.settings.intervalDays', 'Days')}
+                        value={String(values.habit_interval_days || 2)}
+                        onCommit={(v) => {
+                            const n = parseInt(v, 10);
+                            if (n >= 2) onChange({ habit_interval_days: n });
+                        }}
+                    />
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                        {t('habits.unit.days', 'days')}
+                    </span>
+                </>
+            )}
+        </Row>
+    );
+
     return (
         <div
             className="space-y-5"
@@ -185,190 +254,6 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                 habit_color: values.habit_color,
             } as Task)}
         >
-            <Row
-                label={t('habits.settings.type', 'Type')}
-                hint={
-                    quit
-                        ? t(
-                              'habits.settings.quitHint',
-                              'Every clean day counts. Log a slip when it happens.'
-                          )
-                        : undefined
-                }
-            >
-                <Segmented
-                    label={t('habits.settings.type', 'Type')}
-                    value={values.habit_polarity || 'build'}
-                    options={[
-                        { value: 'build', label: t('habits.build', 'Build') },
-                        { value: 'quit', label: t('habits.quit', 'Quit') },
-                    ]}
-                    onChange={(value) =>
-                        onChange({
-                            habit_polarity: value,
-                            ...(value === 'quit'
-                                ? {
-                                      habit_target_value: null,
-                                      habit_target_count: 1,
-                                  }
-                                : {}),
-                        })
-                    }
-                />
-            </Row>
-
-            {!quit && (
-                <Row label={t('habits.settings.goal', 'Goal')}>
-                    <Segmented
-                        label={t('habits.settings.measure', 'Measure')}
-                        value={measurable ? 'amount' : 'count'}
-                        options={[
-                            {
-                                value: 'count',
-                                label: t('habits.count', 'Count'),
-                            },
-                            {
-                                value: 'amount',
-                                label: t('habits.amount', 'Amount'),
-                            },
-                        ]}
-                        onChange={(value) =>
-                            onChange(
-                                value === 'amount'
-                                    ? {
-                                          habit_target_value:
-                                              values.habit_target_value || 10,
-                                          habit_unit:
-                                              values.habit_unit || 'min',
-                                      }
-                                    : { habit_target_value: null }
-                            )
-                        }
-                    />
-                    {measurable ? (
-                        <>
-                            <DraftInput
-                                type="number"
-                                min={0}
-                                className="w-24"
-                                ariaLabel={t(
-                                    'habits.settings.targetAmount',
-                                    'Target amount'
-                                )}
-                                value={String(values.habit_target_value ?? '')}
-                                onCommit={(v) => {
-                                    const n = parseFloat(v);
-                                    if (n > 0)
-                                        onChange({ habit_target_value: n });
-                                }}
-                            />
-                            <DraftInput
-                                className="w-28"
-                                ariaLabel={t('habits.settings.unit', 'Unit')}
-                                placeholder={t(
-                                    'habits.settings.unitPlaceholder',
-                                    'pages, km…'
-                                )}
-                                value={values.habit_unit || ''}
-                                onCommit={(v) =>
-                                    onChange({ habit_unit: v.trim() || null })
-                                }
-                            />
-                        </>
-                    ) : (
-                        <>
-                            <DraftInput
-                                type="number"
-                                min={1}
-                                className="w-20"
-                                ariaLabel={t(
-                                    'habits.settings.targetCount',
-                                    'Times'
-                                )}
-                                value={String(values.habit_target_count || 1)}
-                                onCommit={(v) => {
-                                    const n = parseInt(v, 10);
-                                    if (n >= 1)
-                                        onChange({ habit_target_count: n });
-                                }}
-                            />
-                            <span className="text-sm text-gray-500 dark:text-gray-400">
-                                {t('habits.times', 'times')}
-                            </span>
-                        </>
-                    )}
-                </Row>
-            )}
-
-            <Row
-                label={t('habits.settings.frequency', 'Frequency')}
-                hint={
-                    period === 'weekly' || period === 'monthly'
-                        ? t(
-                              'habits.settings.periodHint',
-                              'Any days in the period count, one check-in per day.'
-                          )
-                        : undefined
-                }
-            >
-                <select
-                    value={period}
-                    aria-label={t('habits.settings.frequency', 'Frequency')}
-                    onChange={(e) => {
-                        const next = e.target.value as HabitPeriod;
-                        onChange({
-                            habit_frequency_period: next,
-                            ...(next === 'interval' &&
-                            !values.habit_interval_days
-                                ? { habit_interval_days: 2 }
-                                : {}),
-                            ...(next !== 'daily'
-                                ? { habit_schedule_days: null }
-                                : {}),
-                        });
-                    }}
-                    className={FORM.select}
-                >
-                    <option value="daily">
-                        {t('habits.freq.daily', 'Every day')}
-                    </option>
-                    <option value="weekly">
-                        {t('habits.freq.weekly', 'Per week')}
-                    </option>
-                    <option value="monthly">
-                        {t('habits.freq.monthly', 'Per month')}
-                    </option>
-                    <option value="interval">
-                        {t('habits.freq.interval', 'Every few days')}
-                    </option>
-                </select>
-                {period === 'interval' && (
-                    <>
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
-                            {t('habits.every', 'every')}
-                        </span>
-                        <DraftInput
-                            type="number"
-                            min={2}
-                            className="w-20"
-                            ariaLabel={t(
-                                'habits.settings.intervalDays',
-                                'Days'
-                            )}
-                            value={String(values.habit_interval_days || 2)}
-                            onCommit={(v) => {
-                                const n = parseInt(v, 10);
-                                if (n >= 2)
-                                    onChange({ habit_interval_days: n });
-                            }}
-                        />
-                        <span className="text-sm text-gray-500 dark:text-gray-400">
-                            {t('habits.unit.days', 'days')}
-                        </span>
-                    </>
-                )}
-            </Row>
-
             {period === 'daily' && (
                 <Row
                     label={t('habits.settings.days', 'On these days')}
@@ -401,43 +286,8 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                 </Row>
             )}
 
-            <Row label={t('habits.settings.color', 'Color')}>
-                <ColorPicker
-                    value={values.habit_color}
-                    noneLabel={t('habits.settings.defaultColor', 'Default')}
-                    onChange={(color) =>
-                        onChange({ habit_color: color || null })
-                    }
-                />
-            </Row>
-
-            <Row label={t('habits.settings.timeOfDay', 'Time of day')}>
-                <select
-                    value={values.habit_time_of_day || ''}
-                    aria-label={t('habits.settings.timeOfDay', 'Time of day')}
-                    onChange={(e) =>
-                        onChange({
-                            habit_time_of_day:
-                                (e.target.value as Task['habit_time_of_day']) ||
-                                null,
-                        })
-                    }
-                    className={FORM.select}
-                >
-                    <option value="">
-                        {t('habits.timeOfDay.anytime', 'Anytime')}
-                    </option>
-                    <option value="morning">
-                        {t('habits.timeOfDay.morning', 'Morning')}
-                    </option>
-                    <option value="afternoon">
-                        {t('habits.timeOfDay.afternoon', 'Afternoon')}
-                    </option>
-                    <option value="evening">
-                        {t('habits.timeOfDay.evening', 'Evening')}
-                    </option>
-                </select>
-            </Row>
+            {/* A habit not counted by weekday shows how often instead. */}
+            {period !== 'daily' && frequencyRow}
 
             <Row
                 label={t('habits.settings.reminder', 'Reminder')}
@@ -465,6 +315,222 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                     </button>
                 )}
             </Row>
+
+            {values.habit_polarity !== 'quit' && (
+                <Row
+                    label={t('rewards.taskCoins', 'Coins')}
+                    hint={t(
+                        'rewards.habitCoinsHint',
+                        '0 to 5, earned on every check-in.'
+                    )}
+                >
+                    <select
+                        aria-label={t('rewards.taskCoins', 'Coins')}
+                        value={values.reward_coins ?? ''}
+                        onChange={(e) =>
+                            onChange({
+                                reward_coins:
+                                    e.target.value === ''
+                                        ? null
+                                        : Number(e.target.value),
+                            })
+                        }
+                        className={FORM.select}
+                    >
+                        <option value="">
+                            {t('rewards.defaultCoins', 'Default')}
+                        </option>
+                        {[0, 1, 2, 3, 4, 5].map((coins) => (
+                            <option key={coins} value={coins}>
+                                {coins}
+                            </option>
+                        ))}
+                    </select>
+                </Row>
+            )}
+
+            <MoreOptions
+                filled={
+                    [
+                        quit,
+                        measurable || (values.habit_target_count || 1) > 1,
+                        values.habit_color,
+                        values.habit_time_of_day,
+                    ].filter(Boolean).length
+                }
+            >
+                <Row
+                    label={t('habits.settings.type', 'Type')}
+                    hint={
+                        quit
+                            ? t(
+                                  'habits.settings.quitHint',
+                                  'Every clean day counts. Log a slip when it happens.'
+                              )
+                            : undefined
+                    }
+                >
+                    <Segmented
+                        label={t('habits.settings.type', 'Type')}
+                        value={values.habit_polarity || 'build'}
+                        options={[
+                            {
+                                value: 'build',
+                                label: t('habits.build', 'Build'),
+                            },
+                            { value: 'quit', label: t('habits.quit', 'Quit') },
+                        ]}
+                        onChange={(value) =>
+                            onChange({
+                                habit_polarity: value,
+                                ...(value === 'quit'
+                                    ? {
+                                          habit_target_value: null,
+                                          habit_target_count: 1,
+                                      }
+                                    : {}),
+                            })
+                        }
+                    />
+                </Row>
+
+                {!quit && (
+                    <Row label={t('habits.settings.goal', 'Goal')}>
+                        <Segmented
+                            label={t('habits.settings.measure', 'Measure')}
+                            value={measurable ? 'amount' : 'count'}
+                            options={[
+                                {
+                                    value: 'count',
+                                    label: t('habits.count', 'Count'),
+                                },
+                                {
+                                    value: 'amount',
+                                    label: t('habits.amount', 'Amount'),
+                                },
+                            ]}
+                            onChange={(value) =>
+                                onChange(
+                                    value === 'amount'
+                                        ? {
+                                              habit_target_value:
+                                                  values.habit_target_value ||
+                                                  10,
+                                              habit_unit:
+                                                  values.habit_unit || 'min',
+                                          }
+                                        : { habit_target_value: null }
+                                )
+                            }
+                        />
+                        {measurable ? (
+                            <>
+                                <DraftInput
+                                    type="number"
+                                    min={0}
+                                    className="w-24"
+                                    ariaLabel={t(
+                                        'habits.settings.targetAmount',
+                                        'Target amount'
+                                    )}
+                                    value={String(
+                                        values.habit_target_value ?? ''
+                                    )}
+                                    onCommit={(v) => {
+                                        const n = parseFloat(v);
+                                        if (n > 0)
+                                            onChange({ habit_target_value: n });
+                                    }}
+                                />
+                                <DraftInput
+                                    className="w-28"
+                                    ariaLabel={t(
+                                        'habits.settings.unit',
+                                        'Unit'
+                                    )}
+                                    placeholder={t(
+                                        'habits.settings.unitPlaceholder',
+                                        'pages, km…'
+                                    )}
+                                    value={values.habit_unit || ''}
+                                    onCommit={(v) =>
+                                        onChange({
+                                            habit_unit: v.trim() || null,
+                                        })
+                                    }
+                                />
+                            </>
+                        ) : (
+                            <>
+                                <DraftInput
+                                    type="number"
+                                    min={1}
+                                    className="w-20"
+                                    ariaLabel={t(
+                                        'habits.settings.targetCount',
+                                        'Times'
+                                    )}
+                                    value={String(
+                                        values.habit_target_count || 1
+                                    )}
+                                    onCommit={(v) => {
+                                        const n = parseInt(v, 10);
+                                        if (n >= 1)
+                                            onChange({ habit_target_count: n });
+                                    }}
+                                />
+                                <span className="text-sm text-gray-500 dark:text-gray-400">
+                                    {t('habits.times', 'times')}
+                                </span>
+                            </>
+                        )}
+                    </Row>
+                )}
+
+                {period === 'daily' && frequencyRow}
+
+                <Row label={t('habits.settings.color', 'Color')}>
+                    <ColorPicker
+                        value={values.habit_color}
+                        noneLabel={t('habits.settings.defaultColor', 'Default')}
+                        onChange={(color) =>
+                            onChange({ habit_color: color || null })
+                        }
+                    />
+                </Row>
+
+                <Row label={t('habits.settings.timeOfDay', 'Time of day')}>
+                    <select
+                        value={values.habit_time_of_day || ''}
+                        aria-label={t(
+                            'habits.settings.timeOfDay',
+                            'Time of day'
+                        )}
+                        onChange={(e) =>
+                            onChange({
+                                habit_time_of_day:
+                                    (e.target
+                                        .value as Task['habit_time_of_day']) ||
+                                    null,
+                            })
+                        }
+                        className={FORM.select}
+                    >
+                        <option value="">
+                            {t('habits.timeOfDay.anytime', 'Anytime')}
+                        </option>
+                        <option value="morning">
+                            {t('habits.timeOfDay.morning', 'Morning')}
+                        </option>
+                        <option value="afternoon">
+                            {t('habits.timeOfDay.afternoon', 'Afternoon')}
+                        </option>
+                        <option value="evening">
+                            {t('habits.timeOfDay.evening', 'Evening')}
+                        </option>
+                    </select>
+                </Row>
+            </MoreOptions>
 
             {saving && (
                 <p className="text-xs text-gray-400" aria-live="polite">

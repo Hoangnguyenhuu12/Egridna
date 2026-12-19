@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../../store/useStore';
 import { SURFACE } from '../../constants/colorPalette';
+import RewardIcon, { CoinIcon, StreakIcon } from './RewardIcon';
 import {
     COINS_CHANGED_EVENT,
     CoinWallet,
@@ -12,7 +13,12 @@ import {
 // Egridna: the top of the Today page. Coins, today's earnings, the level bar
 // and the habits with the longest running streaks.
 
-const TodayCoinStrip: React.FC = () => {
+interface TodayCoinStripProps {
+    // Set by a page that shows the streaks itself.
+    hideStreaks?: boolean;
+}
+
+const TodayCoinStrip: React.FC<TodayCoinStripProps> = ({ hideStreaks }) => {
     const { t } = useTranslation();
     const [wallet, setWallet] = useState<CoinWallet | null>(null);
     // Egridna: how coins work, shown until the first coin is earned and
@@ -40,26 +46,29 @@ const TodayCoinStrip: React.FC = () => {
         if (habitsEnabled) loadHabits();
     }, [habitsEnabled, loadHabits]);
 
-    const streaks = habitsEnabled
-        ? habits
-              .filter(
-                  (habit) =>
-                      habit.habit_polarity !== 'quit' &&
-                      (habit.habit_current_streak ?? 0) > 0
-              )
-              .sort(
-                  (a, b) =>
-                      (b.habit_current_streak ?? 0) -
-                      (a.habit_current_streak ?? 0)
-              )
-              .slice(0, 3)
-        : [];
+    const streaks =
+        habitsEnabled && !hideStreaks
+            ? habits
+                  .filter(
+                      (habit) =>
+                          habit.habit_polarity !== 'quit' &&
+                          (habit.habit_current_streak ?? 0) > 0
+                  )
+                  .sort(
+                      (a, b) =>
+                          (b.habit_current_streak ?? 0) -
+                          (a.habit_current_streak ?? 0)
+                  )
+                  .slice(0, 3)
+            : [];
 
     if (!wallet) return null;
     const { level, current, needed } = wallet.level;
     const percent = Math.min(100, Math.round((current / needed) * 100));
     const isNew = wallet.lifetime_earned === 0;
     const helpOpen = isNew || showHelp;
+    const target = wallet.target;
+    const missing = target ? Math.max(0, target.cost - wallet.balance) : 0;
 
     return (
         <div
@@ -68,7 +77,8 @@ const TodayCoinStrip: React.FC = () => {
         >
             <Link to="/rewards" className="flex items-baseline gap-2">
                 <span className="text-2xl font-semibold text-amber-600 dark:text-amber-300 tabular-nums">
-                    🪙 {wallet.balance}
+                    <CoinIcon className="h-6 w-6 align-[-4px]" />{' '}
+                    {wallet.balance}
                 </span>
                 <span className="text-sm text-green-600 dark:text-green-400 tabular-nums">
                     {t('rewards.todayEarned', '+{{count}} today', {
@@ -118,6 +128,25 @@ const TodayCoinStrip: React.FC = () => {
                 </button>
             )}
 
+            {target && (
+                <Link
+                    to="/rewards"
+                    data-testid="coin-target"
+                    className="rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 px-2.5 py-1 text-xs font-medium"
+                >
+                    <RewardIcon
+                        icon={target.icon}
+                        className="h-4 w-4 align-[-3px]"
+                    />{' '}
+                    {target.name} ·{' '}
+                    {missing > 0
+                        ? t('rewards.targetMissing', '{{count}} coins to go', {
+                              count: missing,
+                          })
+                        : t('rewards.targetReady', 'ready to buy')}
+                </Link>
+            )}
+
             {streaks.length > 0 && (
                 <ul
                     className="flex flex-wrap gap-2"
@@ -128,7 +157,8 @@ const TodayCoinStrip: React.FC = () => {
                             key={habit.uid}
                             className="rounded-full bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 px-2.5 py-1 text-xs font-medium"
                         >
-                            🔥 {habit.habit_current_streak} · {habit.name}
+                            <StreakIcon className="h-4 w-4 align-[-3px]" />{' '}
+                            {habit.habit_current_streak} · {habit.name}
                         </li>
                     ))}
                 </ul>

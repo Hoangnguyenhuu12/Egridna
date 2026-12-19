@@ -25,6 +25,7 @@ import PriorityBadge, { toPriorityLevel } from '../../Shared/PriorityBadge';
 import DateTimePicker from '../../Shared/DateTimePicker';
 import { fromDueParts, toDueParts } from '../../../utils/dueDateTime';
 import PersonDropdown from '../../Shared/PersonDropdown';
+import { HIDE_ASSIGNEE } from '../../../constants/egridnaHidden';
 import {
     fetchPeople,
     fetchAssignablePeopleForProject,
@@ -209,32 +210,35 @@ const TaskRowToolbar: React.FC<TaskRowToolbarProps> = ({
             />
 
             {/* Assignee */}
-            <PersonDropdown
-                personUid={task.assigned_to ?? null}
-                people={mergedPeople}
-                onChange={(uid) => void setters.setAssignee(uid)}
-                renderTrigger={({ onClick, isOpen, person }) => (
-                    <ToolbarButton
-                        onClick={onClick}
-                        open={isOpen}
-                        active={!!assignedPerson}
-                        label={t('tasks.assignedTo', 'Assigned to')}
-                        badge={(person || assignedPerson)?.name}
-                        icon={
-                            assignedPerson?.color ? (
-                                <span
-                                    className="h-3.5 w-3.5 rounded-full inline-block border border-gray-300 dark:border-gray-600"
-                                    style={{
-                                        backgroundColor: assignedPerson.color,
-                                    }}
-                                />
-                            ) : (
-                                <UserIcon className="h-4 w-4" />
-                            )
-                        }
-                    />
-                )}
-            />
+            {!HIDE_ASSIGNEE && (
+                <PersonDropdown
+                    personUid={task.assigned_to ?? null}
+                    people={mergedPeople}
+                    onChange={(uid) => void setters.setAssignee(uid)}
+                    renderTrigger={({ onClick, isOpen, person }) => (
+                        <ToolbarButton
+                            onClick={onClick}
+                            open={isOpen}
+                            active={!!assignedPerson}
+                            label={t('tasks.assignedTo', 'Assigned to')}
+                            badge={(person || assignedPerson)?.name}
+                            icon={
+                                assignedPerson?.color ? (
+                                    <span
+                                        className="h-3.5 w-3.5 rounded-full inline-block border border-gray-300 dark:border-gray-600"
+                                        style={{
+                                            backgroundColor:
+                                                assignedPerson.color,
+                                        }}
+                                    />
+                                ) : (
+                                    <UserIcon className="h-4 w-4" />
+                                )
+                            }
+                        />
+                    )}
+                />
+            )}
 
             {/* Note toggle */}
             <ToolbarButton

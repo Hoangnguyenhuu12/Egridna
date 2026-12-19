@@ -203,16 +203,17 @@
       "doNowDesc": "Important & Urgent",
       "schedule": "Schedule",
       "scheduleDesc": "Important, Not Urgent",
-      "delegate": "Delegate",
+      "delegate": "Quick wins",
       "delegateDesc": "Urgent, Not Important",
-      "eliminate": "Eliminate",
+      "eliminate": "Later",
       "eliminateDesc": "Not Important, Not Urgent",
       "urgent": "Urgent",
       "notUrgent": "Not Urgent",
       "important": "Important",
       "notImportant": "Not Important",
       "dropHere": "Drop here",
-      "urgentHint": "Tag tasks with 'urgent' to mark them as urgent"
+      "urgentHint": "Urgent: overdue, due by tomorrow, or tagged 'urgent'. Important: medium or high priority.",
+      "dueSoonStaysUrgent": "This task is due by tomorrow, so it stays urgent. Move its due date first."
     },
     "kanban": {
       "title": "Kanban Board",
@@ -927,7 +928,13 @@
     "backgroundBlurry": "Blurry",
     "backgroundBlurryHint": "This picture looks blurry on the page. Delete it and upload a sharper or original photo.",
     "backgroundUploadTip": "For a sharp result use an original photo from your phone or camera, ideally a wide one, not a screenshot or a picture saved from a chat.",
-    "backgroundSharpSoft": "This photo looks blurry in itself, as if the camera moved or was out of focus, so it will look blurry as a background too. You can still use it, but if you have a sharper shot of it, use that one."
+    "backgroundSharpSoft": "This photo looks blurry in itself, as if the camera moved or was out of focus, so it will look blurry as a background too. You can still use it, but if you have a sharper shot of it, use that one.",
+    "tabGroups": {
+      "personal": "Personal",
+      "look": "Look & layout",
+      "reminders": "Reminders & calendar",
+      "data": "Data"
+    }
   },
   "productivity": {
     "nothingYet": "Nothing to review yet.",
@@ -1826,8 +1833,8 @@
     "noTagsFound": "No tags found",
     "systemTag": "System Tag",
     "systemLabel": {
-      "someday": "Long-term goal",
-      "today": "Near-term goal"
+      "someday": "Later",
+      "today": "Do soon"
     },
     "systemTags": "System Tags",
     "systemTagDescription": "Created automatically by the app. They power built-in features and cannot be renamed or deleted.",
@@ -2959,7 +2966,7 @@
     },
     "info": {
       "title": "Note:",
-      "message": "Email notifications are coming soon. In-app, Push and Telegram notifications are available."
+      "message": "In-app and push notifications are available. Email is coming later."
     },
     "push": {
       "title": "Push notifications on this device",
@@ -3531,7 +3538,7 @@
     "notFound": "Goal not found",
     "editGoal": "Edit Goal",
     "horizon": {
-      "season": "Season",
+      "season": "Quarter",
       "year": "Year"
     },
     "status": {
@@ -3553,7 +3560,7 @@
   "templates": {
     "new": "New Template",
     "noTemplatesYet": "No templates yet.",
-    "blankSlateHint": "A template is a project you can start again and again, with its tasks ready to go, like a trip checklist or onboarding a new client. Create one here, save a project you repeat, or pick one from the marketplace.",
+    "blankSlateHint": "A template is a project you can start again and again, with its tasks ready to go, like a trip checklist. Create one here, or save a project you repeat.",
     "createFirst": "Create your first template",
     "browseMarketplace": "Browse the marketplace",
     "fromProject": "Save a project as a template",
@@ -4018,7 +4025,7 @@
     "history": "History",
     "noHistory": "Finish a task to earn your first coins.",
     "taskCoins": "Coins",
-    "taskCoinsHint": "Earned when you finish it. Leave empty for the default by priority.",
+    "taskCoinsHint": "0 to 5 coins, earned when you finish it. Leave empty for the default by priority.",
     "taskCoinsError": "Failed to update the coins",
     "kind": {
       "task_done": "Task finished",
@@ -4027,16 +4034,43 @@
       "checkin_undone": "Check-in removed",
       "reward_redeemed": "Reward",
       "adjustment": "Adjustment",
-      "streak_bonus": "Streak bonus"
+      "streak_bonus": "Streak bonus",
+      "daily_gift": "Daily gift",
+      "project_done": "Project completed",
+      "project_undone": "Project reopened",
+      "goal_achieved": "Goal achieved",
+      "goal_reopened": "Goal reopened",
+      "reward_refunded": "Purchase undone"
     },
     "streakHint": "Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.",
+    "outcomeHint": "Completing a project earns {{project}} coins and achieving a goal earns {{goal}}.",
     "todayEarned": "+{{count}} today",
     "level": "Level {{level}}",
     "levelProgress": "Progress to the next level",
     "streaks": "Streaks",
     "howItWorks": "How coins work",
     "openRewards": "Open Rewards",
-    "howItWorksText": "Finish a task to earn coins: {{low}} for low priority, {{medium}} for medium, {{high}} for high. Every coin you earn also fills the level bar; {{needed}} takes you to the next level. Spend coins on rewards you set yourself on the Rewards page."
+    "howItWorksText": "Finish a task to earn coins: {{low}} for low priority, {{medium}} for medium, {{high}} for high. Every coin you earn also fills the level bar; {{needed}} takes you to the next level. Spend coins on rewards you set yourself on the Rewards page.",
+    "undo": "Undo",
+    "setTarget": "Save up for this",
+    "clearTarget": "Stop saving up for it",
+    "targetMissing": "{{count}} coins to go",
+    "targetReady": "ready to buy",
+    "habitCoinsHint": "0 to 5, earned on every check-in.",
+    "defaultCoins": "Default",
+    "suggestions": {
+      "open": "Suggestions",
+      "hint": "Tick what you want, change the name or coins, then add. You can edit or delete everything later.",
+      "care": "Hygiene and sleep",
+      "study": "Study",
+      "training": "Training and hobbies",
+      "home": "Home",
+      "tasks": "One-off tasks",
+      "rewards": "Rewards",
+      "added": "Added",
+      "weekly": "Doing all the ticked habits earns about {{coins}} coins a week.",
+      "add": "Add {{n}} items"
+    }
   },
   "insights": {
     "burndown": {
@@ -4089,5 +4123,48 @@
     "example3": "What should I focus on today?",
     "placeholder": "Message the AI…",
     "send": "Send"
+  },
+  "egridna": {
+    "iconsFrom": "Icons:",
+    "moreOptions": "More options",
+    "advanced": "Advanced",
+    "planning": "Plan my day",
+    "planningDescription": "Plan today hour by hour. Off: Today is a simple list to tick.",
+    "wholeYear": "See the whole year",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "howCoinsWork": "How do I earn coins?",
+    "rewardMenu": "Options for {{name}}",
+    "savingUp": "Saving up for it",
+    "goal": {
+      "title": "Today's goal",
+      "progress": "{{done}}/{{goal}} done. Finish {{goal}} to open the gift.",
+      "ready": "You did it! Open your gift.",
+      "claimed": "Today's gift is open. See you tomorrow!",
+      "open": "Open the gift",
+      "openFor": "Open it (+{{n}} coins)",
+      "reached": "{{goal}} done!",
+      "reachedText": "Well done. There is a gift for you.",
+      "won": "+{{n}} coins!",
+      "wonText": "That is plenty for today. The rest is a bonus.",
+      "continue": "Continue",
+      "error": "Could not open the gift. Try again."
+    },
+    "next": {
+      "title": "Next up",
+      "skip": "Something else",
+      "done": "Done"
+    },
+    "today": {
+      "add": "Add something for today",
+      "allDone": "All done for today. Go rest!",
+      "overdue": "{{total}} left from earlier days",
+      "doToday": "Do today",
+      "drop": "Drop",
+      "moveAll": "Move them all to today",
+      "moved": "Moved to today.",
+      "dropped": "Dropped: {{name}}",
+      "saveError": "Could not save that."
+    }
   }
 }

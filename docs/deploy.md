@@ -39,7 +39,7 @@ Supabase works too (it is also PostgreSQL): use its **pooler** connection string
 
 ### What is different on Vercel
 
-- Reminders and repeating tasks run when you open the app, and every day at 07:00 UTC (14:00 in Vietnam) even if you do not. A reminder can come late if the app is not open at its time.
+- Reminders and repeating tasks run when you open the app, and every day at 14:00 UTC (21:00 in Vietnam) even if you do not. On Vercel's free plan that daily run can start up to an hour late. A habit reminder set for 21:00 is sent by it; a habit reminder set for another time is only sent if the app is used within an hour of it.
 - Uploads are limited to 4 MB per file (Vercel's limit); background photos larger than that are shrunk in the browser first.
 - Files count toward Neon's free storage, along with your data.
 - The first request after a quiet spell takes a few seconds while the function starts.

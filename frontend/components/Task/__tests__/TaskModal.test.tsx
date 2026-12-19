@@ -191,12 +191,36 @@ describe('TaskModal', () => {
 
     it('opens an empty note ready to type', () => {
         renderPanel();
+        fireEvent.click(screen.getByTestId('more-options'));
         expect(screen.getByLabelText('Description')).toBeInTheDocument();
         expect(screen.queryByTestId('task-note-preview')).toBeNull();
     });
 
+    // Egridna: name, due date, coins and project; the rest is folded.
+    it('opens with only the everyday fields', () => {
+        renderPanel();
+
+        expect(screen.getByTestId('task-panel-coins')).toBeInTheDocument();
+        expect(screen.queryByTestId('task-status-select')).toBeNull();
+        expect(screen.queryByLabelText('Description')).toBeNull();
+    });
+
+    it('saves the coins picked for the task', async () => {
+        renderPanel();
+
+        fireEvent.change(screen.getByTestId('task-panel-coins'), {
+            target: { value: '4' },
+        });
+        fireEvent.click(screen.getByTestId('task-save-button'));
+
+        await waitFor(() =>
+            expect(updateTask).toHaveBeenCalledWith('t-1', { reward_coins: 4 })
+        );
+    });
+
     it('picks a status from the colored dropdown', async () => {
         renderPanel();
+        fireEvent.click(screen.getByTestId('more-options'));
 
         fireEvent.click(screen.getByTestId('task-status-select'));
         fireEvent.click(screen.getByTestId('task-status-option-in_progress'));
@@ -213,6 +237,7 @@ describe('TaskModal', () => {
 
     it('shows subtasks, attachments and comments, and adds a subtask straight away', async () => {
         renderPanel();
+        fireEvent.click(screen.getByTestId('more-options'));
 
         expect(screen.getByTestId('task-attachments')).toBeInTheDocument();
         expect(screen.getByTestId('task-comments')).toBeInTheDocument();
@@ -232,6 +257,7 @@ describe('TaskModal', () => {
 
     it('leaves untouched assignee, defer and recurrence out of the update', async () => {
         renderPanel();
+        fireEvent.click(screen.getByTestId('more-options'));
 
         fireEvent.click(screen.getByTestId('task-status-select'));
         fireEvent.click(screen.getByTestId('task-status-option-waiting'));

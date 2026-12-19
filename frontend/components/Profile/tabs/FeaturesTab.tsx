@@ -11,6 +11,8 @@ interface FeaturesTabProps {
     onToggleHabits: () => void;
     calendarEnabled: boolean;
     onToggleCalendar: () => void;
+    planningEnabled: boolean;
+    onTogglePlanning: () => void;
     templatesEnabled: boolean;
     onToggleTemplates: () => void;
     pomodoroEnabled: boolean;
@@ -70,6 +72,8 @@ const FeaturesTab: React.FC<FeaturesTabProps> = ({
     onToggleHabits,
     calendarEnabled,
     onToggleCalendar,
+    planningEnabled,
+    onTogglePlanning,
     templatesEnabled,
     onToggleTemplates,
     pomodoroEnabled,
@@ -121,6 +125,15 @@ const FeaturesTab: React.FC<FeaturesTabProps> = ({
                     )}
                     value={calendarEnabled}
                     onToggle={onToggleCalendar}
+                />
+                <ToggleRow
+                    label={t('egridna.planning', 'Plan my day')}
+                    description={t(
+                        'egridna.planningDescription',
+                        'Plan today hour by hour. Off: Today is a simple list to tick.'
+                    )}
+                    value={planningEnabled}
+                    onToggle={onTogglePlanning}
                 />
                 <ToggleRow
                     label={t('navigation.templates', 'Templates')}

@@ -91,6 +91,22 @@ module.exports = {
         },
     },
     plugins: [
+        // Egridna: icons are drawn as Twemoji. The two files named here import
+        // the real Heroicons themselves, so they are left out.
+        new webpack.NormalModuleReplacementPlugin(
+            /^@heroicons\/react\/24\/(outline|solid)$/,
+            (resource) => {
+                if (/twemoji(Outline|Solid)\.tsx$/.test(resource.contextInfo.issuer))
+                    return;
+                resource.request = path.join(
+                    __dirname,
+                    'frontend/components/Shared/Icons',
+                    resource.request.endsWith('solid')
+                        ? 'twemojiSolid.tsx'
+                        : 'twemojiOutline.tsx'
+                );
+            }
+        ),
         isDevelopment && new ReactRefreshWebpackPlugin(),
         isDevelopment && new webpack.HotModuleReplacementPlugin(),
         new webpack.DefinePlugin(

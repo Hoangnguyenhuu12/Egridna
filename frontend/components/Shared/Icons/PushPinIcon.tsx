@@ -1,23 +1,19 @@
 import React from 'react';
+import { twemoji } from './twemoji';
+
+const TwemojiPin = twemoji('1f4cc', 'TwemojiPin');
 
 interface PushPinIconProps {
     className?: string;
     filled?: boolean;
 }
 
-const PushPinIcon: React.FC<PushPinIconProps> = ({ className, filled = false }) => {
-    if (filled) {
-        return (
-            <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className={className}
-            >
-                <path d="M16 3H8a1 1 0 0 0 0 2h1v5.76a3 3 0 0 1-1.66 2.68L5.55 14.4A3 3 0 0 0 4 17.06V18h7v4h2v-4h7v-.94a3 3 0 0 0-1.55-2.66l-1.79-.96A3 3 0 0 1 15 10.76V5h1a1 1 0 0 0 0-2Z" />
-            </svg>
-        );
-    }
+const PushPinIcon: React.FC<PushPinIconProps> = ({
+    className,
+    filled = false,
+}) => {
+    // Egridna: a Twemoji pin when on, the line pin when off.
+    if (filled) return <TwemojiPin className={className} />;
 
     return (
         <svg

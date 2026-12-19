@@ -16,6 +16,7 @@ export interface Features {
     kanban_enabled: boolean;
     habits_enabled: boolean;
     calendar_enabled: boolean;
+    planning_enabled?: boolean;
     templates_enabled: boolean;
 }
 
@@ -131,6 +132,8 @@ export interface NotificationPreferences {
 }
 
 export interface Profile {
+    // Egridna: ready-made items renamed by a language change, if any.
+    renamed_items?: number;
     uid: string;
     email: string;
     name?: string;
