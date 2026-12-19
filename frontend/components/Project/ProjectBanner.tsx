@@ -6,6 +6,7 @@ import {
     ShareIcon,
     CameraIcon,
 } from '@heroicons/react/24/outline';
+import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import BannerBadge from '../Shared/BannerBadge';
 import { Project } from '../../entities/Project';
 import { Area } from '../../entities/Area';
@@ -221,7 +222,7 @@ const ProjectBanner: React.FC<ProjectBannerProps> = ({
                         </BannerBadge>
                     )}
 
-                    {project.is_shared && (
+                    {!HIDE_SHARING && project.is_shared && (
                         <BannerBadge>
                             <ShareIcon className="h-3 w-3 text-green-500 dark:text-green-400 flex-shrink-0 mt-0.5" />
                             <span className="text-xs text-white/90 font-medium">
@@ -273,17 +274,19 @@ const ProjectBanner: React.FC<ProjectBannerProps> = ({
                                 >
                                     {t('projectItem.edit', 'Edit')}
                                 </button>
-                                <button
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        onShareClick();
-                                        setDropdownOpen(false);
-                                    }}
-                                    className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 w-full text-left"
-                                >
-                                    {t('projectItem.share', 'Share')}
-                                </button>
+                                {!HIDE_SHARING && (
+                                    <button
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            onShareClick();
+                                            setDropdownOpen(false);
+                                        }}
+                                        className="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 w-full text-left"
+                                    >
+                                        {t('projectItem.share', 'Share')}
+                                    </button>
+                                )}
                                 {onSaveAsTemplate && (
                                     <button
                                         onClick={(e) => {

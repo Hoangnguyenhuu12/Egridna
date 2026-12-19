@@ -9,6 +9,8 @@
 //   check-in instead: each recurring_completions row that is not a skip.
 // - A habit check-in that lifts its streak to a milestone (3, 7, 14, 30, 60,
 //   100 or 365 periods) also earns a streak bonus.
+// - Completing a project or achieving a goal earns a fixed amount; reopening
+//   it takes the coins back.
 // - Deleting a check-in takes its coins back, bonus included.
 // Every sync is idempotent: it looks at what the ledger already holds for the
 // task or check-in and writes only the difference.
@@ -31,9 +33,16 @@ const KIND = {
     CHECKIN: 'checkin',
     CHECKIN_UNDONE: 'checkin_undone',
     STREAK_BONUS: 'streak_bonus',
+    PROJECT_DONE: 'project_done',
+    PROJECT_UNDONE: 'project_undone',
+    GOAL_ACHIEVED: 'goal_achieved',
+    GOAL_REOPENED: 'goal_reopened',
     REWARD_REDEEMED: 'reward_redeemed',
     ADJUSTMENT: 'adjustment',
 };
+
+const PROJECT_COINS = 50;
+const GOAL_COINS = 200;
 
 // Streak length (in the habit's periods: days for a daily habit) to bonus.
 const STREAK_BONUSES = [
@@ -134,6 +143,62 @@ async function syncTaskCompletion(task, options = {}) {
         }
         return null;
     });
+}
+
+// Brings the ledger in line with whether a project or goal is finished.
+// `ref` is the ledger column that points at it.
+async function syncOutcome(
+    { ref, id, userId, label, finished, amount, earnedKind, undoneKind },
+    options
+) {
+    return safely(options, `sync ${ref} ${id}`, async (transaction) => {
+        const net = await netFor({ [ref]: id }, transaction);
+        if (finished === net > 0) return null;
+        return CoinTransaction.create(
+            {
+                user_id: userId,
+                [ref]: id,
+                kind: finished ? earnedKind : undoneKind,
+                amount: finished ? amount : -net,
+                label,
+            },
+            { transaction }
+        );
+    });
+}
+
+async function syncProjectCompletion(project, options = {}) {
+    if (!project?.id) return null;
+    return syncOutcome(
+        {
+            ref: 'project_id',
+            id: project.id,
+            userId: project.user_id,
+            label: project.name,
+            finished: project.status === 'done',
+            amount: PROJECT_COINS,
+            earnedKind: KIND.PROJECT_DONE,
+            undoneKind: KIND.PROJECT_UNDONE,
+        },
+        options
+    );
+}
+
+async function syncGoalAchievement(goal, options = {}) {
+    if (!goal?.id) return null;
+    return syncOutcome(
+        {
+            ref: 'goal_id',
+            id: goal.id,
+            userId: goal.user_id,
+            label: goal.title,
+            finished: goal.status === 'achieved',
+            amount: GOAL_COINS,
+            earnedKind: KIND.GOAL_ACHIEVED,
+            undoneKind: KIND.GOAL_REOPENED,
+        },
+        options
+    );
 }
 
 async function onCheckInCreated(completion, options = {}) {
@@ -318,11 +383,15 @@ async function getHistory(userId, { limit = 50, before } = {}) {
 module.exports = {
     KIND,
     DEFAULT_COINS_BY_PRIORITY,
+    PROJECT_COINS,
+    GOAL_COINS,
     STREAK_BONUSES,
     streakMilestoneCrossed,
     coinsForTask,
     earnsPerCheckIn,
     syncTaskCompletion,
+    syncProjectCompletion,
+    syncGoalAchievement,
     onCheckInCreated,
     onCheckInDestroyed,
     getBalance,

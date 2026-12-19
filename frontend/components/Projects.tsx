@@ -53,6 +53,7 @@ import {
     swallowNextClick,
     useSortableSensors,
 } from './Shared/sortableList';
+import { HIDE_SHARING } from '../constants/egridnaHidden';
 import ProjectShareModal from './Project/ProjectShareModal';
 import useCompleteProject, {
     countOpenTasks,
@@ -320,7 +321,14 @@ const Projects: React.FC = () => {
             value: 'not_completed',
             label: t('projects.filters.notCompleted', 'Not Completed'),
         },
-        { value: 'shared', label: t('projects.filters.shared', 'Shared') },
+        ...(HIDE_SHARING
+            ? []
+            : [
+                  {
+                      value: 'shared',
+                      label: t('projects.filters.shared', 'Shared'),
+                  },
+              ]),
     ];
 
     const areaOptions: FilterOption[] = [
@@ -755,9 +763,11 @@ const Projects: React.FC = () => {
                 <span className="hidden xl:block">
                     {t('projects.table.summary', 'Summary')}
                 </span>
-                <span className="hidden lg:block">
-                    {t('projects.table.members', 'Members')}
-                </span>
+                {!HIDE_SHARING && (
+                    <span className="hidden lg:block">
+                        {t('projects.table.members', 'Members')}
+                    </span>
+                )}
                 <span className="hidden md:block">
                     {sortHeader(
                         t('projects.table.due', 'Due'),

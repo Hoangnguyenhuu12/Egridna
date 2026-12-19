@@ -14,6 +14,7 @@ import {
     ExclamationTriangleIcon,
     FolderIcon,
 } from '@heroicons/react/24/outline';
+import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import { Project, ProjectStatus } from '../../entities/Project';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../Shared/ToastContext';
@@ -361,7 +362,7 @@ const ProjectItem: React.FC<ProjectItemProps> = ({
                     >
                         {t('projectItem.edit')}
                     </button>
-                    {isOwner && (
+                    {isOwner && !HIDE_SHARING && (
                         <button
                             onClick={(e) => {
                                 e.preventDefault();
@@ -466,6 +467,7 @@ const ProjectItem: React.FC<ProjectItemProps> = ({
     );
 
     const renderMembers = (size: string, ring: string) =>
+        !HIDE_SHARING &&
         project.is_shared &&
         (shareAvatars.avatars.length > 0 || shareAvatars.remaining > 0) ? (
             <div className="flex items-center gap-1">
@@ -631,16 +633,18 @@ const ProjectItem: React.FC<ProjectItemProps> = ({
                 )}
             </div>
 
-            <div className="hidden min-w-0 lg:flex">
-                {renderMembers(
-                    'h-6 w-6',
-                    'ring-gray-50 dark:ring-gray-900'
-                ) ?? (
-                    <span className="text-xs text-gray-400 dark:text-gray-600">
-                        –
-                    </span>
-                )}
-            </div>
+            {!HIDE_SHARING && (
+                <div className="hidden min-w-0 lg:flex">
+                    {renderMembers(
+                        'h-6 w-6',
+                        'ring-gray-50 dark:ring-gray-900'
+                    ) ?? (
+                        <span className="text-xs text-gray-400 dark:text-gray-600">
+                            –
+                        </span>
+                    )}
+                </div>
+            )}
 
             <div
                 className={`hidden truncate text-xs md:block ${

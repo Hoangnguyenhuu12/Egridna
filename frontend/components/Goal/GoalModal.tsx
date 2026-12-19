@@ -208,7 +208,7 @@ const GoalModal: React.FC<GoalModalProps> = ({
                         className={sidePanelInputClass}
                     >
                         <option value="season">
-                            {t('goals.horizon.season', 'Season')}
+                            {t('goals.horizon.season', 'Quarter')}
                         </option>
                         <option value="year">
                             {t('goals.horizon.year', 'Year')}

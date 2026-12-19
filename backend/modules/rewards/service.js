@@ -75,6 +75,8 @@ const rewardsService = {
                 low: coins.DEFAULT_COINS_BY_PRIORITY[0],
                 medium: coins.DEFAULT_COINS_BY_PRIORITY[1],
                 high: coins.DEFAULT_COINS_BY_PRIORITY[2],
+                project: coins.PROJECT_COINS,
+                goal: coins.GOAL_COINS,
             },
         };
     },

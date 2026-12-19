@@ -1950,8 +1950,8 @@
     "noItemsWithTag": "Không tìm thấy mục nào với thẻ này",
     "systemTag": "Thẻ hệ thống",
     "systemLabel": {
-      "someday": "Mục tiêu xa",
-      "today": "Mục tiêu gần"
+      "someday": "Để sau",
+      "today": "Việc gần"
     },
     "systemTagDescription": "Được tạo tự động bởi ứng dụng. Chúng cung cấp các tính năng tích hợp sẵn và không thể được đổi tên hoặc xóa.",
     "userTag": "Thẻ người dùng",
@@ -3749,7 +3749,7 @@
     "notFound": "Không tìm thấy mục tiêu",
     "editGoal": "Sửa mục tiêu",
     "horizon": {
-      "season": "Mùa",
+      "season": "Quý",
       "year": "Năm"
     },
     "status": {
@@ -4248,9 +4248,14 @@
       "checkin_undone": "Bỏ điểm danh",
       "reward_redeemed": "Đổi thưởng",
       "adjustment": "Điều chỉnh",
-      "streak_bonus": "Thưởng chuỗi ngày"
+      "streak_bonus": "Thưởng chuỗi ngày",
+      "project_done": "Xong dự án",
+      "project_undone": "Mở lại dự án",
+      "goal_achieved": "Đạt mục tiêu",
+      "goal_reopened": "Mở lại mục tiêu"
     },
     "streakHint": "Thói quen còn được thưởng thêm khi giữ chuỗi 3, 7, 14, 30, 60, 100 hoặc 365 lần liên tiếp.",
+    "outcomeHint": "Xong một dự án được {{project}} xu, đạt một mục tiêu được {{goal}} xu.",
     "todayEarned": "+{{count}} hôm nay",
     "level": "Cấp {{level}}",
     "levelProgress": "Tiến độ lên cấp tiếp theo",

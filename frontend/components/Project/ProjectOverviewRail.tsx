@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { TFunction } from 'i18next';
 import { format } from 'date-fns';
 import { PencilIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import { Project } from '../../entities/Project';
 import { Area } from '../../entities/Area';
 import { Goal } from '../../entities/Goal';
@@ -199,7 +200,7 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
     const canManageShares = canManageProjectShares(project);
 
     useEffect(() => {
-        if (!project.uid) return;
+        if (!project.uid || HIDE_SHARING) return;
         let cancelled = false;
         // Members who can't manage the project would only get a 403.
         if (canManageShares) {
@@ -259,87 +260,92 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
 
     return (
         <div className="space-y-4">
-            <Panel
-                title={t('project.people', 'People')}
-                subtitle={
-                    people.length > 0
-                        ? t('project.memberCount', '{{count}} members', {
-                              count: people.length,
-                          })
-                        : undefined
-                }
-                action={
-                    <button
-                        type="button"
-                        onClick={onShareClick}
-                        className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
-                        aria-label={t('projectItem.share', 'Share')}
-                    >
-                        <PlusIcon className="h-4 w-4" />
-                    </button>
-                }
-            >
-                {people.length === 0 ? (
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                        {t(
-                            'project.notShared',
-                            'Only you can see this project.'
-                        )}
-                    </p>
-                ) : (
-                    <ul className={divided}>
-                        {people.map((row) => {
-                            const person = personByUser.get(row.user_id);
-                            const content = (
-                                <>
-                                    {row.avatar_image ? (
-                                        <img
-                                            src={getApiPath(row.avatar_image)}
-                                            alt=""
-                                            className="h-8 w-8 rounded-full object-cover"
-                                        />
-                                    ) : (
-                                        <span
-                                            className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${avatarTint(
-                                                row.email || String(row.user_id)
-                                            )}`}
-                                        >
-                                            {initials(
-                                                person?.name || row.email
-                                            )}
-                                        </span>
-                                    )}
-                                    <div className="min-w-0">
-                                        <div className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
-                                            {person?.name ||
-                                                displayName(row.email)}
+            {!HIDE_SHARING && (
+                <Panel
+                    title={t('project.people', 'People')}
+                    subtitle={
+                        people.length > 0
+                            ? t('project.memberCount', '{{count}} members', {
+                                  count: people.length,
+                              })
+                            : undefined
+                    }
+                    action={
+                        <button
+                            type="button"
+                            onClick={onShareClick}
+                            className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+                            aria-label={t('projectItem.share', 'Share')}
+                        >
+                            <PlusIcon className="h-4 w-4" />
+                        </button>
+                    }
+                >
+                    {people.length === 0 ? (
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {t(
+                                'project.notShared',
+                                'Only you can see this project.'
+                            )}
+                        </p>
+                    ) : (
+                        <ul className={divided}>
+                            {people.map((row) => {
+                                const person = personByUser.get(row.user_id);
+                                const content = (
+                                    <>
+                                        {row.avatar_image ? (
+                                            <img
+                                                src={getApiPath(
+                                                    row.avatar_image
+                                                )}
+                                                alt=""
+                                                className="h-8 w-8 rounded-full object-cover"
+                                            />
+                                        ) : (
+                                            <span
+                                                className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${avatarTint(
+                                                    row.email ||
+                                                        String(row.user_id)
+                                                )}`}
+                                            >
+                                                {initials(
+                                                    person?.name || row.email
+                                                )}
+                                            </span>
+                                        )}
+                                        <div className="min-w-0">
+                                            <div className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">
+                                                {person?.name ||
+                                                    displayName(row.email)}
+                                            </div>
+                                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                                                {roleLabel(row)}
+                                            </div>
                                         </div>
-                                        <div className="text-xs text-gray-500 dark:text-gray-400">
-                                            {roleLabel(row)}
-                                        </div>
-                                    </div>
-                                </>
-                            );
-                            return (
-                                <li key={row.user_id}>
-                                    {person?.uid ? (
-                                        <Link
-                                            to={`/person/${person.uid}`}
-                                            className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
-                                        >
-                                            {content}
-                                        </Link>
-                                    ) : (
-                                        <div className="flex items-center gap-3 py-2">
-                                            {content}
-                                        </div>
-                                    )}
-                                </li>
-                            );
-                        })}
-                    </ul>
-                )}
-            </Panel>
+                                    </>
+                                );
+                                return (
+                                    <li key={row.user_id}>
+                                        {person?.uid ? (
+                                            <Link
+                                                to={`/person/${person.uid}`}
+                                                className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
+                                            >
+                                                {content}
+                                            </Link>
+                                        ) : (
+                                            <div className="flex items-center gap-3 py-2">
+                                                {content}
+                                            </div>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                </Panel>
+            )}
 
             <Panel title={t('project.info', 'Project info')}>
                 <dl className={divided}>

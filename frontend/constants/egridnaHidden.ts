@@ -29,6 +29,10 @@ export const HIDDEN_SETTINGS_TABS = ['api-keys', 'mcp', 'oidc'];
 // its Waitlist and Blog buttons. Users and Feedback stay.
 export const HIDE_ADMIN_MARKETING = true;
 
+// Share buttons, member lists and the "Shared" filter on projects, areas and
+// goals: the app has one user. Public links to notes stay.
+export const HIDE_SHARING: boolean = true;
+
 export const isHiddenPath = (pathname: string): boolean =>
     HIDDEN_PATHS.some(
         (path) => pathname === path || pathname.startsWith(`${path}/`)

@@ -13,6 +13,7 @@ import {
     StarIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
+import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import { Project, ProjectStatus } from '../../entities/Project';
 import { Area } from '../../entities/Area';
 import { getAssetPath } from '../../config/paths';
@@ -494,14 +495,16 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                                     : t('project.pin', 'Pin')}
                             </button>
                         )}
-                        <button
-                            type="button"
-                            onClick={onShareClick}
-                            className={actionClass}
-                        >
-                            <ShareIcon className="h-4 w-4" />
-                            {t('projectItem.share', 'Share')}
-                        </button>
+                        {!HIDE_SHARING && (
+                            <button
+                                type="button"
+                                onClick={onShareClick}
+                                className={actionClass}
+                            >
+                                <ShareIcon className="h-4 w-4" />
+                                {t('projectItem.share', 'Share')}
+                            </button>
+                        )}
                         <div className="relative" ref={menuRef}>
                             <button
                                 type="button"

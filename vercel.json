@@ -25,5 +25,5 @@
             "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
         }
     ],
-    "crons": [{ "path": "/api/internal/cron", "schedule": "0 7 * * *" }]
+    "crons": [{ "path": "/api/internal/cron", "schedule": "0 14 * * *" }]
 }

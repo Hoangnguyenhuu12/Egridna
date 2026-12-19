@@ -67,7 +67,7 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
     tag; ô chọn tag tìm được theo cả nhãn mới.
 - [x] Không ghim thêm dự án vào Yêu thích: trùng với mục Projects ngay bên dưới.
 
-## 3. Các mục tổ chức — đang đánh giá
+## 3. Các mục tổ chức — đã quyết 2026-12-19
 
 - [x] **Tags** (quyết 2026-12-18): chỉ chia việc theo Project, không dùng tag tự đặt.
   Ẩn mục Tags khỏi sidebar (section `tags` trong `DEFAULT_SECTION_ORDER`). Giữ 2 tag hệ thống
@@ -75,7 +75,27 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
   `/tags` (không ẩn route, chỉ bỏ khỏi sidebar).
   Đã làm: `HIDDEN_SIDEBAR_SECTIONS = ['people', 'tags']` dùng cho sidebar, thanh thu gọn và
   Cài đặt → Sidebar. Ô Tags vẫn còn trong bảng ứng dụng (nút lưới ở chân sidebar).
-- Còn lại chưa đánh giá: Projects, Areas, Goals, Notes, Habits, …
+- [x] **Projects**: giữ trang. Ẩn nút Chia sẻ, cột Thành viên, bộ lọc "Được chia sẻ"
+  (`frontend/components/Projects.tsx`, `Project/ProjectHero.tsx`, `Project/ProjectItem.tsx`).
+  Đã làm: cờ `HIDE_SHARING` trong `frontend/constants/egridnaHidden.ts`, dùng chung cho Areas và Goals.
+- [x] **Areas**: giữ trang, ẩn chia sẻ (`Area/AreaDetails.tsx`, `Area/AreaHero.tsx`).
+- [x] **Goals**: giữ trang, ẩn chia sẻ (`Goal/GoalDetails.tsx`, `Goal/GoalHero.tsx`).
+  Đổi nhãn thời hạn "Mùa" → "Quý" (khóa dịch `goals.horizon.season`; giá trị `season` trong DB giữ nguyên).
+- [x] **Đổi lại nhãn 2 tag hệ thống** để khỏi nhầm với Goals (thay quyết định ở mục 2):
+  `today` → "Việc gần", `someday` → "Để sau". Chỉ đổi nhãn `tags.systemLabel.*`, tên gốc giữ nguyên.
+- [x] **Notes**: giữ nguyên, kể cả link chia sẻ công khai.
+- [x] **Habits**: giữ, đưa lên ngay dưới Yêu thích (`DEFAULT_SECTION_ORDER` trong
+  `frontend/utils/sidebarLayout.ts`). Lưu ý: ai đã lưu thứ tự sidebar riêng thì giữ thứ tự cũ.
+- [ ] **Chuyển Gym, Thể dục, Cờ vua, Piano từ dự án sang thói quen** trên egridna.vercel.app
+  (dữ liệu, không phải code). Lịch: Gym 3 buổi/tuần, Thể dục mỗi ngày, Piano 3 buổi/tuần,
+  Cờ vua 2 buổi/tuần; thêm thói quen "Xem lại buổi tối" mỗi ngày, nhắc 21:00.
+  Trước khi làm: xem dự án có task nào không.
+- [x] **Thưởng xu khi xong dự án / đạt mục tiêu** (hiện chỉ task và thói quen có xu,
+  `backend/modules/rewards/coins.js`).
+  Đã làm: dự án 50 xu, mục tiêu 200 xu; mở lại thì trừ lại. Dự án/mục tiêu xong từ trước không được cộng bù.
+- [x] **Nhắc buổi tối**: lượt chạy hằng ngày của Vercel (`vercel.json`) dời từ 14:00 sang 21:00 giờ Việt Nam,
+  gói miễn phí có thể trễ tới một tiếng. Chỉ thói quen nhắc lúc 21:00 chắc được gửi khi không mở app.
+
 ## 4. Bảng, thống kê và mẫu — chưa đánh giá
 ## 5. Xu và Phần thưởng — chưa đánh giá
 ## 6. Cài đặt Hồ sơ — chưa đánh giá

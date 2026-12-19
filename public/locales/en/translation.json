@@ -1826,8 +1826,8 @@
     "noTagsFound": "No tags found",
     "systemTag": "System Tag",
     "systemLabel": {
-      "someday": "Long-term goal",
-      "today": "Near-term goal"
+      "someday": "Later",
+      "today": "Do soon"
     },
     "systemTags": "System Tags",
     "systemTagDescription": "Created automatically by the app. They power built-in features and cannot be renamed or deleted.",
@@ -3531,7 +3531,7 @@
     "notFound": "Goal not found",
     "editGoal": "Edit Goal",
     "horizon": {
-      "season": "Season",
+      "season": "Quarter",
       "year": "Year"
     },
     "status": {
@@ -4027,9 +4027,14 @@
       "checkin_undone": "Check-in removed",
       "reward_redeemed": "Reward",
       "adjustment": "Adjustment",
-      "streak_bonus": "Streak bonus"
+      "streak_bonus": "Streak bonus",
+      "project_done": "Project completed",
+      "project_undone": "Project reopened",
+      "goal_achieved": "Goal achieved",
+      "goal_reopened": "Goal reopened"
     },
     "streakHint": "Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.",
+    "outcomeHint": "Completing a project earns {{project}} coins and achieving a goal earns {{goal}}.",
     "todayEarned": "+{{count}} today",
     "level": "Level {{level}}",
     "levelProgress": "Progress to the next level",

@@ -179,6 +179,11 @@ const Rewards: React.FC = () => {
                     {t(
                         'rewards.streakHint',
                         'Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.'
+                    )}{' '}
+                    {t(
+                        'rewards.outcomeHint',
+                        'Completing a project earns {{project}} coins and achieving a goal earns {{goal}}.',
+                        wallet.defaults
                     )}
                 </p>
             )}

@@ -148,12 +148,12 @@ describe('AppLauncherModal', () => {
                 'tasks',
             ]);
             expect(idsIn('sections')).toEqual([
+                'habits',
                 'projects',
                 'areas',
                 'goals',
                 'notes',
                 'tags',
-                'habits',
                 'views',
                 'eisenhower',
                 'kanban',

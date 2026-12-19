@@ -29,7 +29,8 @@ module.exports = (sequelize) => {
                 allowNull: false,
             },
             // task_done | task_undone | checkin | checkin_undone |
-            // reward_redeemed | adjustment
+            // streak_bonus | project_done | project_undone | goal_achieved |
+            // goal_reopened | reward_redeemed | adjustment
             kind: {
                 type: DataTypes.STRING(32),
                 allowNull: false,
@@ -50,6 +51,18 @@ module.exports = (sequelize) => {
                 allowNull: true,
                 references: { model: 'rewards', key: 'id' },
             },
+            project_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                references: { model: 'projects', key: 'id' },
+                onDelete: 'SET NULL',
+            },
+            goal_id: {
+                type: DataTypes.INTEGER,
+                allowNull: true,
+                references: { model: 'goals', key: 'id' },
+                onDelete: 'SET NULL',
+            },
             // Task or reward name at the time, so history reads well after
             // the task is renamed or deleted.
             label: {
@@ -65,6 +78,8 @@ module.exports = (sequelize) => {
                 { fields: ['user_id', 'created_at'] },
                 { fields: ['task_id'] },
                 { fields: ['completion_id'] },
+                { fields: ['project_id'] },
+                { fields: ['goal_id'] },
             ],
         }
     );

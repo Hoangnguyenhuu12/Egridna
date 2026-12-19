@@ -1,6 +1,11 @@
 const request = require('supertest');
 const app = require('../../app');
-const { CoinTransaction, RecurringCompletion, Task } = require('../../models');
+const {
+    CoinTransaction,
+    Goal,
+    RecurringCompletion,
+    Task,
+} = require('../../models');
 const coins = require('../../modules/rewards/coins');
 const { createTestUser } = require('../helpers/testUtils');
 
@@ -41,7 +46,13 @@ describe('Egridna coins and rewards', () => {
             balance: 0,
             today: { earned: 0, spent: 0 },
         });
-        expect(res.body.defaults).toEqual({ low: 5, medium: 10, high: 20 });
+        expect(res.body.defaults).toEqual({
+            low: 5,
+            medium: 10,
+            high: 20,
+            project: 50,
+            goal: 200,
+        });
     });
 
     it('credits a finished task once and takes it back when reopened', async () => {
@@ -69,6 +80,47 @@ describe('Egridna coins and rewards', () => {
             20, -20, 20,
         ]);
         expect(history.body.transactions[0].label).toBe('Viết báo cáo');
+    });
+
+    it('credits a completed project once and takes it back when reopened', async () => {
+        const created = await agent
+            .post('/api/project')
+            .send({ name: 'Canon' });
+        expect(created.status).toBe(201);
+        const setProject = (status) =>
+            agent.patch(`/api/project/${created.body.uid}`).send({ status });
+        expect(await balance()).toBe(0);
+
+        await setProject('done');
+        expect(await balance()).toBe(50);
+        await setProject('done');
+        expect(await balance()).toBe(50);
+        await setProject('in_progress');
+        expect(await balance()).toBe(0);
+        await setProject('done');
+        expect(await balance()).toBe(50);
+
+        // The coins stay when the finished project is deleted.
+        await agent.delete(`/api/project/${created.body.uid}`);
+        expect(await balance()).toBe(50);
+    });
+
+    it('credits an achieved goal and takes it back when reopened', async () => {
+        const user_id = user.id;
+        const goal = await Goal.create({ user_id, title: 'Giảm 5 kg' });
+        expect(await balance()).toBe(0);
+        await goal.update({ status: 'achieved' });
+        expect(await balance()).toBe(200);
+        await goal.update({ title: 'Giảm 6 kg' });
+        expect(await balance()).toBe(200);
+        await goal.update({ status: 'active' });
+        expect(await balance()).toBe(0);
+
+        const { body } = await agent.get('/api/coins/history');
+        expect(body.transactions.map((t) => t.kind)).toEqual([
+            'goal_reopened',
+            'goal_achieved',
+        ]);
     });
 
     it('uses the coins set on the task over the default', async () => {
