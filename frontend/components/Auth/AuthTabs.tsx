@@ -14,7 +14,7 @@ const AuthTabs: React.FC = () => {
     const tabClass = ({ isActive }: { isActive: boolean }) =>
         `flex-1 h-9 flex items-center justify-center rounded-md text-sm font-medium transition-colors ${
             isActive
-                ? 'bg-white text-gray-900 shadow-sm dark:bg-white dark:text-gray-900'
+                ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white'
                 : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
         }`;
 

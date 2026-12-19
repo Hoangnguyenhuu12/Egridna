@@ -13,7 +13,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
     <div
         className={
             fullScreen
-                ? 'flex h-screen w-full items-center justify-center bg-gray-100 dark:bg-gray-900'
+                ? 'flex h-screen w-full items-center justify-center bg-gray-50 dark:bg-black'
                 : 'flex w-full items-center justify-center py-16'
         }
     >

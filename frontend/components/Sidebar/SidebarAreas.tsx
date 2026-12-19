@@ -45,10 +45,8 @@ const SidebarAreas: React.FC<SidebarAreasProps> = ({
     const isAreasPageActive = location.pathname === '/areas';
 
     const itemClass = (path: string) =>
-        `group flex justify-between items-center rounded-[8px] pl-[30px] pr-[10px] py-[4px] max-sm:min-h-[44px] text-[13.5px] max-sm:text-[16px] cursor-pointer text-gray-500 dark:text-[oklch(82%_0_0)] hover:bg-gray-100 dark:hover:bg-[oklch(24%_0_0)] ${
-            location.pathname === path
-                ? 'bg-gray-100 dark:bg-[oklch(24%_0_0)]'
-                : ''
+        `group flex justify-between items-center rounded-[8px] pl-[30px] pr-[10px] py-[4px] max-sm:min-h-[44px] text-[13.5px] max-sm:text-[16px] cursor-pointer text-gray-500 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 ${
+            location.pathname === path ? 'bg-gray-100 dark:bg-gray-800' : ''
         }`;
 
     const navigate = (area: Area) =>
@@ -72,7 +70,7 @@ const SidebarAreas: React.FC<SidebarAreasProps> = ({
                     className={`flex items-center text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase hover:text-gray-900 dark:hover:text-white ${
                         isAreasPageActive
                             ? 'text-gray-900 dark:text-white'
-                            : 'text-gray-400 dark:text-[oklch(58%_0_0)]'
+                            : 'text-gray-400 dark:text-gray-400'
                     }`}
                     onClick={(e) => {
                         e.stopPropagation();

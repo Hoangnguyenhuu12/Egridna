@@ -784,7 +784,7 @@ const Projects: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
+            <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
                 <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
                     {t('projects.loading')}
                 </div>
@@ -794,7 +794,7 @@ const Projects: React.FC = () => {
 
     if (isError) {
         return (
-            <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
+            <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
                 <div className="text-red-500 text-lg">
                     {t('projects.error')}
                 </div>

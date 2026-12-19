@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
 import { getApiPath } from '../config/paths';
 import { getFeatureFlags } from '../utils/featureFlags';
+import Hedgehog from './Shared/Hedgehog';
+import { SURFACE } from '../constants/colorPalette';
 
 interface AboutProps {
     isDarkMode?: boolean;
@@ -64,6 +66,21 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
                         'Plan your tasks and habits, earn coins when you finish them, and spend the coins on rewards you set for yourself.'
                     )}
                 </p>
+
+                <section
+                    className={`${SURFACE.card} mb-10 flex flex-col items-center rounded-xl p-6`}
+                >
+                    <Hedgehog showName className="h-40 w-40" />
+                    <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-gray-100">
+                        {t('egridna.spike.aboutTitle', 'Meet Spike')}
+                    </h3>
+                    <p className="mt-1 text-gray-700 dark:text-gray-300 leading-relaxed">
+                        {t(
+                            'egridna.spike.about',
+                            'Spike is the Egridna hedgehog. He puts on his glasses when you start, shows off a coin when you reach your daily goal, and goes to sleep once your gift is open. After that, you can rest too.'
+                        )}
+                    </p>
+                </section>
 
                 <div className="border-t border-gray-200 dark:border-gray-800 pt-6 text-sm text-gray-500 dark:text-gray-400 space-y-2">
                     <p>

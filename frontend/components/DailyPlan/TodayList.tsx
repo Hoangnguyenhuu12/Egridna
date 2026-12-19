@@ -454,7 +454,7 @@ const TodayList: React.FC = () => {
 
                 {error && (
                     <div className="flex items-center gap-4">
-                        <Hedgehog mood="confused" className="h-20 w-20" />
+                        <Hedgehog mood="limit" className="h-20 w-20" />
                         <p
                             role="alert"
                             className="text-red-600 dark:text-red-400"
@@ -520,7 +520,7 @@ const TodayList: React.FC = () => {
                     <div
                         className={`${SURFACE.card} flex flex-col items-center gap-3 rounded-2xl p-6`}
                     >
-                        <Hedgehog mood="sleepy" className="h-28 w-28" />
+                        <Hedgehog mood="done" showName className="h-36 w-36" />
                         <p className="text-center text-lg font-medium text-gray-900 dark:text-gray-100">
                             {t(
                                 'egridna.today.allDone',

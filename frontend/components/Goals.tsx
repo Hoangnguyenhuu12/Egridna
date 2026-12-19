@@ -272,7 +272,7 @@ const Goals: React.FC = () => {
                                         area.color
                                             ? { backgroundColor: area.color }
                                             : selectedAreaUid === area.uid
-                                              ? { backgroundColor: '#374151' }
+                                              ? { backgroundColor: '#66757f' }
                                               : {}
                                     }
                                 >

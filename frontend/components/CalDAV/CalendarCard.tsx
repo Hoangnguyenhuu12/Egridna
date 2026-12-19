@@ -59,8 +59,7 @@ const CalendarCard: React.FC<CalendarCardProps> = ({
         }
     };
 
-    const hasConflicts =
-        calendar.stats && calendar.stats.conflicts > 0;
+    const hasConflicts = calendar.stats && calendar.stats.conflicts > 0;
 
     return (
         <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 hover:shadow-md transition-shadow">
@@ -70,7 +69,7 @@ const CalendarCard: React.FC<CalendarCardProps> = ({
                         <div
                             className="w-4 h-4 rounded-full border-2 border-gray-300 dark:border-gray-600"
                             style={{
-                                backgroundColor: calendar.color || '#404040',
+                                backgroundColor: calendar.color || '#66757f',
                             }}
                         />
                         <h4 className="text-lg font-semibold text-gray-900 dark:text-white">

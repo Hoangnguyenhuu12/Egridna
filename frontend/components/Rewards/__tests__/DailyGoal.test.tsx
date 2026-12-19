@@ -61,10 +61,10 @@ describe('DailyGoal', () => {
     });
 
     it.each([
-        [0, false, 'normal'],
-        [1, false, 'wink'],
-        [3, false, 'excited'],
-        [3, true, 'happy'],
+        [0, false, 'idle'],
+        [1, false, 'working'],
+        [3, false, 'done'],
+        [3, true, 'sleepy'],
     ])('with %i done (gift open: %s) looks %s', (done, claimed, mood) => {
         const { container } = render(
             <DailyGoal daily={daily(done, claimed)} />

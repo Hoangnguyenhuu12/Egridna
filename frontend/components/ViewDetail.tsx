@@ -702,7 +702,7 @@ const ViewDetail: React.FC = () => {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
+            <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
                 <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
                     Loading view...
                 </div>
@@ -723,7 +723,7 @@ const ViewDetail: React.FC = () => {
                         className="space-y-5 rounded-2xl bg-white p-5 sm:p-6 dark:bg-gray-900"
                         style={{
                             backgroundImage:
-                                'linear-gradient(color-mix(in srgb, #6b7280 10%, transparent), color-mix(in srgb, #6b7280 10%, transparent))',
+                                'linear-gradient(color-mix(in srgb, #66757f 10%, transparent), color-mix(in srgb, #66757f 10%, transparent))',
                         }}
                     >
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
@@ -922,7 +922,7 @@ const ViewDetail: React.FC = () => {
                                 className="relative h-1.5 rounded-full"
                                 style={{
                                     backgroundColor:
-                                        'color-mix(in srgb, #6b7280 20%, transparent)',
+                                        'color-mix(in srgb, #66757f 20%, transparent)',
                                 }}
                             >
                                 <div

@@ -87,7 +87,7 @@ const feedEventToCalendarEvent = (event: CalendarRangeEvent): CalendarEvent => {
         start,
         end,
         type: 'event',
-        color: event.color || '#6b7280',
+        color: event.color || '#66757f',
         feedUid: event.feed_uid,
     };
 };
@@ -246,7 +246,7 @@ const Calendar: React.FC = () => {
                     start: deferDate,
                     end: new Date(deferDate.getTime() + 60 * 60 * 1000),
                     type: 'task',
-                    color: task.completed_at ? '#22c55e' : '#f59e0b',
+                    color: task.completed_at ? '#77b255' : '#ffac33',
                 });
             }
 
@@ -259,7 +259,7 @@ const Calendar: React.FC = () => {
                         start: dueDate,
                         end: new Date(dueDate.getTime() + 60 * 60 * 1000),
                         type: 'task',
-                        color: task.completed_at ? '#22c55e' : '#404040',
+                        color: task.completed_at ? '#77b255' : '#66757f',
                     });
                 }
             }
@@ -504,9 +504,9 @@ const Calendar: React.FC = () => {
                                 className="h-2.5 w-2.5 rounded-full"
                                 style={{
                                     backgroundColor: feed.show_on_calendar
-                                        ? feed.color || '#6b7280'
+                                        ? feed.color || '#66757f'
                                         : 'transparent',
-                                    boxShadow: `inset 0 0 0 2px ${feed.color || '#6b7280'}`,
+                                    boxShadow: `inset 0 0 0 2px ${feed.color || '#66757f'}`,
                                 }}
                             />
                             {feed.name}

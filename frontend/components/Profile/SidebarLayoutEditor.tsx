@@ -132,15 +132,15 @@ const PreviewRow = React.forwardRef<
                         checked ? '' : 'opacity-40'
                     } ${
                         isSection
-                            ? 'text-[10.5px] font-semibold uppercase tracking-[0.01em] text-gray-400 dark:text-[oklch(58%_0_0)]'
-                            : 'text-[13.5px] text-gray-700 dark:text-[oklch(75%_0_0)]'
+                            ? 'text-[10.5px] font-semibold uppercase tracking-[0.01em] text-gray-400 dark:text-gray-400'
+                            : 'text-[13.5px] text-gray-700 dark:text-gray-300'
                     }`}
                 >
                     <Icon
                         className={`flex-shrink-0 ${
                             isSection
                                 ? 'h-[14px] w-[14px]'
-                                : 'h-[15px] w-[15px] text-gray-400 dark:text-[oklch(55%_0_0)]'
+                                : 'h-[15px] w-[15px] text-gray-400 dark:text-gray-400'
                         }`}
                     />
                     <span className="truncate">{row.label}</span>

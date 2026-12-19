@@ -28,7 +28,7 @@ const BlogLayout: React.FC<BlogLayoutProps> = ({
     const { t } = useTranslation();
 
     return (
-        <div className="relative min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+        <div className="relative min-h-screen bg-gray-50 dark:bg-black text-gray-900 dark:text-gray-100">
             <nav
                 className="sticky top-0 z-50 bg-white/90 dark:bg-gray-800/90 shadow-sm"
                 data-testid="blog-navbar"

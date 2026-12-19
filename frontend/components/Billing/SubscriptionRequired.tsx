@@ -181,7 +181,7 @@ const SubscriptionRequired: React.FC = () => {
     ];
 
     return (
-        <div className="min-h-screen bg-gray-100 dark:bg-gray-900 px-4 py-12">
+        <div className="min-h-screen bg-gray-50 dark:bg-black px-4 py-12">
             <div className="max-w-2xl mx-auto">
                 <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-1">
                     {t('subscription.title', 'Subscription')}

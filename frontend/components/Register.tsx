@@ -49,7 +49,7 @@ const RegisterFrame: React.FC<{
                 </a>
             </div>
         </nav>
-        <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
+        <div className="bg-gray-50 dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
             <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
                 <div className="w-full lg:w-auto flex flex-col items-center">
                     <div className="w-full max-w-sm sm:w-96 px-2 py-10">
@@ -57,7 +57,11 @@ const RegisterFrame: React.FC<{
                     </div>
                 </div>
                 <div className="hidden lg:flex items-center justify-center">
-                    <Hedgehog mood="happy" className="max-w-xs w-full h-auto" />
+                    <Hedgehog
+                        mood="idle"
+                        showName
+                        className="max-w-xs w-full"
+                    />
                 </div>
             </div>
         </div>

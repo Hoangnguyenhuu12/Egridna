@@ -11,23 +11,96 @@ export interface PaletteColor {
     name: string;
     value: string;
     dark: string;
+    // Egridna: what `value` was before the colors followed Twemoji. Items saved
+    // with it still count as this color.
+    old?: string;
 }
 
 export const PALETTE: PaletteColor[] = [
-    { key: 'red', name: 'Red', value: '#b91c1c', dark: '#f87171' },
-    { key: 'orange', name: 'Orange', value: '#c2410c', dark: '#fb923c' },
-    { key: 'yellow', name: 'Yellow', value: '#ca8a04', dark: '#facc15' },
-    { key: 'green', name: 'Green', value: '#15803d', dark: '#4ade80' },
-    { key: 'teal', name: 'Teal', value: '#0f766e', dark: '#2dd4bf' },
-    { key: 'cyan', name: 'Cyan', value: '#0e7490', dark: '#22d3ee' },
-    { key: 'blue', name: 'Blue', value: '#404040', dark: '#a3a3a3' },
-    { key: 'indigo', name: 'Indigo', value: '#4338ca', dark: '#818cf8' },
-    { key: 'purple', name: 'Purple', value: '#7e22ce', dark: '#c084fc' },
-    { key: 'pink', name: 'Pink', value: '#be185d', dark: '#f472b6' },
-    { key: 'gray', name: 'Gray', value: '#374151', dark: '#9ca3af' },
+    {
+        key: 'red',
+        name: 'Red',
+        value: '#dd2e44',
+        dark: '#ea596e',
+        old: '#b91c1c',
+    },
+    {
+        key: 'orange',
+        name: 'Orange',
+        value: '#f4900c',
+        dark: '#ffac33',
+        old: '#c2410c',
+    },
+    {
+        key: 'yellow',
+        name: 'Yellow',
+        value: '#ffac33',
+        dark: '#ffcc4d',
+        old: '#ca8a04',
+    },
+    {
+        key: 'green',
+        name: 'Green',
+        value: '#77b255',
+        dark: '#93c572',
+        old: '#15803d',
+    },
+    {
+        key: 'teal',
+        name: 'Teal',
+        value: '#3fa796',
+        dark: '#6cc4b5',
+        old: '#0f766e',
+    },
+    {
+        key: 'cyan',
+        name: 'Cyan',
+        value: '#55acee',
+        dark: '#88c9f9',
+        old: '#0e7490',
+    },
+    {
+        key: 'blue',
+        name: 'Blue',
+        value: '#3b88c3',
+        dark: '#5dadec',
+        old: '#404040',
+    },
+    {
+        key: 'indigo',
+        name: 'Indigo',
+        value: '#5c6bc0',
+        dark: '#8c9eff',
+        old: '#4338ca',
+    },
+    {
+        key: 'purple',
+        name: 'Purple',
+        value: '#9266cc',
+        dark: '#aa8dd8',
+        old: '#7e22ce',
+    },
+    {
+        key: 'pink',
+        name: 'Pink',
+        value: '#ea596e',
+        dark: '#f4abba',
+        old: '#be185d',
+    },
+    {
+        key: 'gray',
+        name: 'Gray',
+        value: '#66757f',
+        dark: '#99aab5',
+        old: '#374151',
+    },
 ];
 
-const byValue = new Map(PALETTE.map((c) => [c.value.toLowerCase(), c]));
+const byValue = new Map(
+    PALETTE.flatMap((c) =>
+        [c.value, c.old ?? c.value].map((v) => [v.toLowerCase(), c] as const)
+    )
+);
 
 // Colors saved before the palette existed (for example CalDAV calendars) are
 // kept as they are and used for both modes.

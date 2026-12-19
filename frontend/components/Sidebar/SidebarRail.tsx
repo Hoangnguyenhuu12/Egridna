@@ -181,8 +181,8 @@ const SidebarRail: React.FC<SidebarRailProps> = ({
                                     data-testid={`sidebar-rail-${id}`}
                                     className={`flex items-center justify-center h-9 w-9 rounded-[8px] transition-colors duration-150 ${
                                         active
-                                            ? 'bg-blue-50 text-blue-600 dark:bg-[oklch(27%_0_0)] dark:text-[oklch(68%_0_0)]'
-                                            : 'text-gray-500 hover:bg-gray-100 dark:text-[oklch(65%_0_0)] dark:hover:bg-[oklch(24%_0_0)]'
+                                            ? 'bg-blue-50 text-blue-600 dark:bg-gray-700 dark:text-gray-400'
+                                            : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
                                     }`}
                                 >
                                     <section.Icon className="h-[18px] w-[18px]" />

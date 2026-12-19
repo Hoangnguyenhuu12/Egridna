@@ -191,10 +191,25 @@ Một kiểu chung cho toàn web (như nút "Xong"):
 - [x] Trang đang mở ở thanh bên có nền và viền xanh lá.
 - Nút cần giữ phẳng: thêm `data-flat`.
 
-Biểu cảm của nhím (`Shared/Hedgehog.tsx`):
-- Bình thường: chưa xong việc nào. Nháy mắt: đã xong một phần mục tiêu. Hào hứng: đủ mục tiêu, chờ mở quà. Vui vẻ: đã mở quà, trang còn trống, đăng nhập.
-- Yêu thích: nhận xu, đổi được phần thưởng. Buồn ngủ: xong hết việc trong ngày. Bối rối: không tải được Hôm nay. Ngạc nhiên: trang 404.
-- Đã vẽ, chưa dùng: buồn, giận dữ, nghi ngờ, khóc.
-- Màu: gai và mắt mũi nâu `#c4834c`, mặt `#ffe8cb`, để trong `Shared/hedgehogShape.ts`. Logo, favicon và icon ứng dụng vẽ từ chính file này: sửa xong chạy `node scripts/make-logo-svg.js` rồi `node scripts/make-favicons.js`.
+Nhím tên **Spike**, vẽ phẳng 2D (`Shared/Hedgehog.tsx`, nét và màu trong `Shared/hedgehogShape.ts`; thay bản 3D ngày 2026-12-19):
+- [x] Chỉ có cái đầu: gai nâu hai lớp gần màu nhau, mặt thon xuống cằm, mắt to, có mũi, không có miệng. Là nhân vật riêng, không chép của Sega hay Duolingo.
+- [x] Chuyển động bằng CSS (`spike-*` trong `styles/tailwind.css`), đứng yên khi máy bật "giảm chuyển động". Không còn dùng `three`.
+- [x] Logo, favicon và icon ứng dụng vẽ từ chính `hedgehogShape.ts`: sửa xong chạy `node scripts/make-logo-svg.js` rồi `node scripts/make-favicons.js`. Favicon có bản ít gai, mặt to hơn.
+- [x] Thẻ tên "Spike" hiện ở chỗ nhím to: thêm `showName`. Trang About có mục giới thiệu Spike.
+
+Biểu cảm của nhím (6 trạng thái):
+- `idle` thở, chớp mắt: chưa xong việc nào, trang trống, đăng nhập.
+- `working` đeo kính: đã xong một phần mục tiêu.
+- `done` nhảy một cái, khoe xu: đủ mục tiêu, nhận xu, đổi thưởng, xong hết việc trong ngày.
+- `limit` giật mình, đổ mồ hôi: không tải được Hôm nay, trang 404.
+- `sleepy` ngủ: đã mở quà hôm nay.
+- `thinking` nhìn lên, ba chấm nhấp nháy: đã làm, chưa dùng (để dành cho chat AI).
+- Màu: gai `#ad5f27` và `#98501e`, mặt `#f7b56c`, mắt mũi `#3b2418`.
+
+Bảng màu và chữ (theo nhím và Twemoji, trong `tailwind.config.js`):
+- [x] Một màu nhấn duy nhất: xanh lá `#77b255`, viền đáy `#5c913b`. Đỏ `#dd2e44` và vàng `#ffcc4d` cũng lấy từ Twemoji.
+- [x] Không đen tuyền, không trắng tinh: nền tối `#172227`, card tối `#1d2a31`, nền sáng `#f5f8fa`, card sáng `#fdfefe`.
+- [x] Toàn web dùng chữ Nunito. Logo là chữ "egridna" viết thường, màu nâu của gai (nâu sáng hơn trên nền tối).
+- [x] Mọi card, menu, hộp thoại: nền phẳng, viền 2px, đáy dày, không bóng mờ.
 
 Chưa làm: đợt 2 là một chuỗi ngày chung và khiên giữ chuỗi; đợt 3 là cửa hàng hai kệ (thưởng thật, khiên).

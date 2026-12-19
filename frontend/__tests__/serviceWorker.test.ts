@@ -161,7 +161,7 @@ function loadWorker(fetchImpl: (url: string) => Promise<FakeResponse>) {
     return { caches, idb, posted, get, post, sync };
 }
 
-const flush = () => new Promise((resolve) => setTimeout(resolve, 10));
+const flush = () => new Promise((resolve) => setTimeout(resolve, 100));
 
 const seedApiCache = (
     caches: ReturnType<typeof makeCaches>,

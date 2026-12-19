@@ -43,7 +43,7 @@ const OIDCCallback: React.FC = () => {
                 </div>
             </nav>
 
-            <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
+            <div className="bg-gray-50 dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
                 <div className="w-full max-w-md text-center">
                     <div className="p-10 rounded-lg">
                         <div className="flex justify-center mb-6">

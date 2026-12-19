@@ -22,7 +22,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border-left-color: #09f;
+  border-left-color: #77b255;
   animation: spin 1s ease infinite;
 }
 
@@ -34,10 +34,10 @@
 
 @keyframes border-pulse {
   0%, 100% {
-    border-color: rgba(74, 222, 128, 0.3);
+    border-color: rgba(119, 178, 85, 0.3);
   }
   50% {
-    border-color: rgba(74, 222, 128, 0.8);
+    border-color: rgba(119, 178, 85, 0.8);
   }
 }
 
@@ -47,10 +47,10 @@
 
 @keyframes border-pulse-dark {
   0%, 100% {
-    border-color: rgba(34, 197, 94, 0.3);
+    border-color: rgba(119, 178, 85, 0.3);
   }
   50% {
-    border-color: rgba(34, 197, 94, 0.8);
+    border-color: rgba(119, 178, 85, 0.8);
   }
 }
 
@@ -61,57 +61,57 @@
 /* Rotating border animation for in-progress tasks */
 @keyframes border-spin {
   0% {
-    border-color: rgba(74, 222, 128, 0.8);
-    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.8);
+    border-color: rgba(119, 178, 85, 0.8);
+    box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
   }
   25% {
-    border-color: rgba(74, 222, 128, 0.2);
-    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.2);
+    border-color: rgba(119, 178, 85, 0.2);
+    box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.2);
   }
   50% {
-    border-color: rgba(74, 222, 128, 0.8);
-    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.8);
+    border-color: rgba(119, 178, 85, 0.8);
+    box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
   }
   75% {
-    border-color: rgba(74, 222, 128, 0.2);
-    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.2);
+    border-color: rgba(119, 178, 85, 0.2);
+    box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.2);
   }
   100% {
-    border-color: rgba(74, 222, 128, 0.8);
-    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.8);
+    border-color: rgba(119, 178, 85, 0.8);
+    box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
   }
 }
 
 .task-border-rotate {
-  border: 2px solid rgba(74, 222, 128, 0.8);
+  border: 2px solid rgba(119, 178, 85, 0.8);
   border-radius: 0.5rem;
   animation: border-spin 1.5s ease-in-out infinite;
 }
 
 .dark .task-border-rotate {
-  border-color: rgba(34, 197, 94, 0.8);
+  border-color: rgba(119, 178, 85, 0.8);
 }
 
 @keyframes border-spin-dark {
   0% {
-    border-color: rgba(34, 197, 94, 0.8);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.8);
+    border-color: rgba(119, 178, 85, 0.8);
+    box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
   }
   25% {
-    border-color: rgba(34, 197, 94, 0.2);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
+    border-color: rgba(119, 178, 85, 0.2);
+    box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.2);
   }
   50% {
-    border-color: rgba(34, 197, 94, 0.8);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.8);
+    border-color: rgba(119, 178, 85, 0.8);
+    box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
   }
   75% {
-    border-color: rgba(34, 197, 94, 0.2);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
+    border-color: rgba(119, 178, 85, 0.2);
+    box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.2);
   }
   100% {
-    border-color: rgba(34, 197, 94, 0.8);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.8);
+    border-color: rgba(119, 178, 85, 0.8);
+    box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
   }
 }
 
@@ -203,7 +203,7 @@ html.sidebar-resizing * {
    the list, so an open task can split away from the rows around it (the
    same move as the Inbox's recently captured list). */
 .task-sheet > * {
-  background-color: #ffffff;
+  background-color: #fdfefe;
   padding-inline: 0.375rem;
   transition:
     margin 300ms ease-out,
@@ -212,15 +212,15 @@ html.sidebar-resizing * {
     box-shadow 300ms ease-out;
 }
 .dark .task-sheet > * {
-  background-color: #000000;
+  background-color: #1d2a31;
 }
 /* A soft line between rows. It drops away on either side of an open task,
    which already sits apart from its neighbours. */
 .task-sheet > * + * {
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid #e1e8ed;
 }
 .dark .task-sheet > * + * {
-  border-top-color: rgb(255 255 255 / 0.05);
+  border-top-color: #37474f;
 }
 /* Goal and area rows read as one sheet. The item wrappers stay square
    (SortableItem adds rounded-lg), only the first and last ends round, and
@@ -247,10 +247,10 @@ html.sidebar-resizing * {
 /* Hover tints the whole row band, edge to edge, so it reads as a line in
    a list rather than a rounded pill floating inside it. */
 .task-sheet > *:not(:has([data-task-expanded])):hover {
-  background-color: #f5f5f5;
+  background-color: #f5f8fa;
 }
 .dark .task-sheet > *:not(:has([data-task-expanded])):hover {
-  background-color: #171717;
+  background-color: #26343b;
 }
 .task-sheet > *:has([data-task-expanded]),
 .task-sheet > *:has([data-task-expanded]) + * {
@@ -270,7 +270,7 @@ html.sidebar-resizing * {
   margin-block: 0.75rem;
   border-radius: 1rem;
   padding-block: 0.375rem;
-  box-shadow: 0 14px 34px -14px rgb(15 23 42 / 0.28);
+  box-shadow: 0 0 0 2px var(--egr-line);
 }
 .task-sheet > *:first-child:has([data-task-expanded]) {
   margin-top: 0;
@@ -305,4 +305,56 @@ html.sidebar-resizing * {
 }
 @media (prefers-reduced-motion: reduce) {
     .egridna-coin-burst { animation-duration: 0.01s; }
+}
+
+/* Egridna: how Spike the hedgehog moves (components/Shared/Hedgehog.tsx) */
+@keyframes spike-breathe {
+    50% { transform: scale(1.015, 0.975); }
+}
+@keyframes spike-blink {
+    0%, 94%, 100% { transform: scaleY(1); }
+    97% { transform: scaleY(0.08); }
+}
+@keyframes spike-hop {
+    0%, 100% { transform: translateY(0); }
+    15% { transform: translateY(0) scale(1.06, 0.9); }
+    45% { transform: translateY(-14%) scale(0.97, 1.04); }
+    75% { transform: translateY(0) scale(1.04, 0.94); }
+}
+@keyframes spike-twinkle {
+    50% { transform: scale(0.5); opacity: 0.4; }
+}
+@keyframes spike-dot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-40%); opacity: 1; }
+}
+@keyframes spike-drip {
+    0% { transform: translateY(-12%); opacity: 0; }
+    20%, 75% { opacity: 1; }
+    100% { transform: translateY(45%); opacity: 0; }
+}
+@keyframes spike-snore {
+    0% { transform: translateY(30%) scale(0.7); opacity: 0; }
+    30%, 70% { transform: none; opacity: 1; }
+    100% { transform: translateY(-40%); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .spike-breathe, .spike-blink, .spike-hop, .spike-twinkle, .spike-dot,
+    .spike-drip, .spike-snore {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+    .spike-breathe {
+        transform-origin: bottom;
+        animation: spike-breathe 3.2s ease-in-out infinite;
+    }
+    .spike-blink { animation: spike-blink 4.5s ease-in-out infinite; }
+    .spike-hop {
+        transform-origin: bottom;
+        animation: spike-hop 0.7s ease-out 0.15s;
+    }
+    .spike-twinkle { animation: spike-twinkle 1.8s ease-in-out infinite; }
+    .spike-dot { animation: spike-dot 1.4s ease-in-out infinite; }
+    .spike-drip { animation: spike-drip 2.6s ease-in infinite; }
+    .spike-snore { animation: spike-snore 3s ease-in-out infinite backwards; }
 }

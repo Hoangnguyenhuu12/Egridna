@@ -40,7 +40,7 @@ const TagHero: React.FC<TagHeroProps> = ({
     onDeleteClick,
 }) => {
     const isSystem = tag.tag_type === 'system';
-    const tint = tag.color || '#404040';
+    const tint = tag.color || '#66757f';
     const percent =
         totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
     const actionClass =

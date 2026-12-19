@@ -72,16 +72,16 @@ const BUCKET_META: Record<
 // People without a colour of their own get one from this set, in column
 // order and skipping colours already taken, so no two columns look alike.
 const PERSON_PALETTE = [
-    '#404040',
-    '#10b981',
-    '#f59e0b',
-    '#0ea5e9',
-    '#f43f5e',
-    '#14b8a6',
-    '#d946ef',
-    '#f97316',
-    '#8b5cf6',
-    '#84cc16',
+    '#3b88c3',
+    '#77b255',
+    '#ffac33',
+    '#55acee',
+    '#dd2e44',
+    '#3fa796',
+    '#ea596e',
+    '#f4900c',
+    '#9266cc',
+    '#5c913b',
 ];
 
 export const columnColors = (

@@ -64,12 +64,12 @@ const DailyGoal: React.FC<{ daily: CoinWallet['daily'] }> = ({ daily }) => {
             );
 
     const mood: HedgehogMood = claimed
-        ? 'happy'
+        ? 'sleepy'
         : ready
-          ? 'excited'
+          ? 'done'
           : shown > 0
-            ? 'wink'
-            : 'normal';
+            ? 'working'
+            : 'idle';
 
     return (
         <section
@@ -77,7 +77,7 @@ const DailyGoal: React.FC<{ daily: CoinWallet['daily'] }> = ({ daily }) => {
             aria-label={t('egridna.goal.title', "Today's goal")}
             className={`${SURFACE.card} flex items-center gap-4 rounded-xl p-4`}
         >
-            <Hedgehog mood={mood} className="h-[4.5rem] w-[4.5rem]" />
+            <Hedgehog mood={mood} className="h-24 w-24 -my-2 -ml-2" />
             <div className="min-w-0 flex-1">
                 <p className="mb-2 text-sm text-gray-700 dark:text-gray-200">
                     {line}

@@ -61,7 +61,7 @@ interface SidebarProps {
 }
 
 // The sidebar sits on the app canvas; the page is a panel beside it.
-export const SIDEBAR_CANVAS = 'bg-white dark:bg-black';
+export const SIDEBAR_CANVAS = 'bg-gray-50 dark:bg-black';
 
 const Sidebar: React.FC<SidebarProps> = ({
     isSidebarOpen,
@@ -301,7 +301,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                                             type="button"
                                             onClick={toggleMore}
                                             aria-expanded={showMore}
-                                            className="mt-1 mb-[6px] flex w-full items-center gap-[6px] rounded-md px-[10px] py-[4px] max-sm:min-h-[44px] text-[10.5px] max-sm:text-[13px] font-semibold uppercase tracking-[0.01em] text-gray-400 hover:text-gray-900 dark:text-[oklch(58%_0_0)] dark:hover:text-white"
+                                            className="mt-1 mb-[6px] flex w-full items-center gap-[6px] rounded-md px-[10px] py-[4px] max-sm:min-h-[44px] text-[10.5px] max-sm:text-[13px] font-semibold uppercase tracking-[0.01em] text-gray-400 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
                                             data-testid="sidebar-more"
                                         >
                                             <ChevronRightIcon

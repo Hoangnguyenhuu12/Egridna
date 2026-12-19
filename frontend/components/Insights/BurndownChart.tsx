@@ -99,12 +99,12 @@ const BurndownChart: React.FC = () => {
     }, [dataPoints]);
 
     const lineColor = useMemo(() => {
-        if (!hasCompletedAt || dataPoints.length < 7) return '#404040';
+        if (!hasCompletedAt || dataPoints.length < 7) return '#66757f';
         const recent = dataPoints.slice(-7);
         const delta = recent[recent.length - 1].count - recent[0].count;
-        if (delta < -1) return '#22c55e';
-        if (delta > 1) return '#ef4444';
-        return '#f59e0b';
+        if (delta < -1) return '#77b255';
+        if (delta > 1) return '#dd2e44';
+        return '#ffac33';
     }, [dataPoints, hasCompletedAt]);
 
     const toSvgX = (i: number) => M.left + (i / (DAYS - 1)) * PW;
