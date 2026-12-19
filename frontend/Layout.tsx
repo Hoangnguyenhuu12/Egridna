@@ -10,6 +10,7 @@ import TaskPanelHost from './components/Task/TaskPanelHost';
 import { openCapture } from './utils/captureUi';
 import Sidebar, { SIDEBAR_CANVAS } from './components/Sidebar';
 import './styles/tailwind.css';
+import './styles/chunky.css';
 import ProjectModal from './components/Project/ProjectModal';
 import AreaModal from './components/Area/AreaModal';
 import GoalModal from './components/Goal/GoalModal';

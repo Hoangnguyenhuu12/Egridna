@@ -185,4 +185,10 @@ Chốt: học trải nghiệm của Duolingo, không dùng hình của họ. Gi�
 - [x] Thanh xu và cấp độ chuyển xuống cuối trang; bỏ dòng "x/13 đã xong".
 - [x] Logo có viền trắng, mặt nhím luôn trắng ở cả nền sáng và tối.
 
+Một kiểu chung cho toàn web (như nút "Xong"):
+- [x] Mọi nút, card, ô nhập lấy kiểu từ `frontend/styles/chunky.css`: dày, bo tròn, có viền đáy, bấm thì lún xuống. Muốn đổi kiểu thì sửa một file này.
+- [x] Nút chính và công tắc đang bật màu xanh lá, nút xóa màu đỏ, nút phụ màu nền có viền. Danh sách việc là một card chung, không phải mỗi dòng một card.
+- [x] Trang đang mở ở thanh bên có nền và viền xanh lá.
+- Nút cần giữ phẳng: thêm `data-flat`.
+
 Chưa làm: đợt 2 là một chuỗi ngày chung và khiên giữ chuỗi; đợt 3 là cửa hàng hai kệ (thưởng thật, khiên).
