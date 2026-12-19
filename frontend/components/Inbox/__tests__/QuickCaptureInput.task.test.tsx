@@ -95,8 +95,12 @@ describe('QuickCaptureInput Task action', () => {
             });
 
             expect(onTaskCreate).toHaveBeenCalledTimes(1);
-            expect(fetchMock).toHaveBeenCalledTimes(1);
-            const [url, options] = fetchMock.mock.calls[0];
+            // i18n.ts may load its translations meanwhile; nothing else may.
+            const requests = fetchMock.mock.calls.filter(
+                ([url]) => !String(url).includes('locales/')
+            );
+            expect(requests).toHaveLength(1);
+            const [url, options] = requests[0];
             expect(url).toBe(getApiPath('task'));
             expect(options.method).toBe('POST');
             expect(JSON.parse(options.body)).toEqual({

@@ -358,3 +358,25 @@ html.sidebar-resizing * {
     .spike-drip { animation: spike-drip 2.6s ease-in infinite; }
     .spike-snore { animation: spike-snore 3s ease-in-out infinite backwards; }
 }
+
+/* Egridna: text that sits straight on the page's background photo is white with
+   a thin dark shadow, in both themes, so it reads on any photo without a wash
+   over it. What has a background of its own (cards, fields, buttons, menus)
+   keeps the colors of the theme; new surfaces get that from their bg- class. */
+html:not(.dark) .on-photo {
+    color: #fdfefe;
+}
+.on-photo {
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.75), 0 0 8px rgb(0 0 0 / 0.55);
+}
+@layer base {
+    :where(.on-photo) :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent, [class*='bg-black/2 '])) {
+        text-shadow: none;
+    }
+    :where(html:not(.dark) .on-photo) :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent, [class*='bg-black/2 '])) {
+        color: theme('colors.gray.900');
+    }
+}
+html:not(.dark) .on-photo [class*='text-gray-']:not(:is(.on-photo :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent, [class*='bg-black/2 ']))), .on-photo :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent, [class*='bg-black/2 '])) *) {
+    color: #fdfefe;
+}

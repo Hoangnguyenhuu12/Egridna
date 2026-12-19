@@ -11,3 +11,11 @@ if (typeof (globalThis as any).TextEncoder === 'undefined') {
 if (typeof (globalThis as any).TextDecoder === 'undefined') {
     (globalThis as any).TextDecoder = TextDecoder;
 }
+
+// jsdom has no fetch, and i18n.ts asks for its translations as soon as it has
+// started, at a moment no test controls. Without this, a slow machine fails
+// whichever test is running then. Tests that need an answer mock their own.
+if (typeof (globalThis as any).fetch === 'undefined') {
+    (globalThis as any).fetch = () =>
+        Promise.reject(new Error('No fetch in this test'));
+}
