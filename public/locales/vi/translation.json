@@ -4464,6 +4464,10 @@
     "send": "Gửi"
   },
   "egridna": {
+    "shop": {
+      "rewards": "Phần thưởng của bạn",
+      "streak": "Giữ chuỗi"
+    },
     "streak": {
       "days": "Chuỗi {{n}} ngày",
       "start": "Xong 1 việc để bắt đầu chuỗi",
@@ -4517,8 +4521,6 @@
       "saveError": "Chưa lưu được."
     },
     "spike": {
-      "thinking": "Đang nghĩ…",
-      "working": "Đang làm…",
       "aboutTitle": "Làm quen với Spike",
       "about": "Spike là chú nhím của Egridna. Spike đeo kính khi bạn bắt đầu làm, khoe đồng xu khi bạn đủ mục tiêu ngày, và đi ngủ khi bạn đã mở quà. Lúc đó bạn cũng được nghỉ rồi."
     }

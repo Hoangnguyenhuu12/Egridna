@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { SURFACE } from '../../constants/colorPalette';
 import {
     ChevronRightIcon,
     ChevronDownIcon,
@@ -342,7 +343,9 @@ const GroupedTaskList: React.FC<GroupedTaskListProps> = ({
             <div className="task-board-container">
                 {Object.keys(filteredGroupedTasks).length === 0 ? (
                     <div className="flex justify-center items-center mt-4">
-                        <div className="w-full max-w bg-black/2 dark:bg-gray-900/25 rounded-l px-10 py-24 flex flex-col items-center opacity-95">
+                        <div
+                            className={`${SURFACE.card} w-full rounded-xl px-10 py-24 flex flex-col items-center`}
+                        >
                             <svg
                                 className="h-20 w-20 text-gray-400 opacity-30 mb-6"
                                 fill="none"
@@ -705,7 +708,9 @@ const GroupedTaskList: React.FC<GroupedTaskListProps> = ({
 
             {standaloneTask.length === 0 && recurringGroups.length === 0 && (
                 <div className="flex justify-center items-center mt-4">
-                    <div className="w-full max-w bg-black/2 dark:bg-gray-900/25 rounded-l px-10 py-24 flex flex-col items-center opacity-95">
+                    <div
+                        className={`${SURFACE.card} w-full rounded-xl px-10 py-24 flex flex-col items-center`}
+                    >
                         <svg
                             className="h-20 w-20 text-gray-400 opacity-30 mb-6"
                             fill="none"

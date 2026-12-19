@@ -53,8 +53,6 @@ interface TaskRowCollapsedProps {
     compact?: boolean;
     onActivate: (e: React.MouseEvent | React.KeyboardEvent) => void;
     onToggleCompletion?: () => void;
-    onTaskUpdate?: (task: Task) => Promise<void>;
-    onMenuOpenChange?: (open: boolean) => void;
     hasSubtasks?: boolean;
     showSubtasks?: boolean;
     onSubtasksToggle?: (e: React.MouseEvent) => void;
@@ -112,8 +110,6 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
     compact = false,
     onActivate,
     onToggleCompletion,
-    onTaskUpdate,
-    onMenuOpenChange,
     hasSubtasks,
     showSubtasks,
     onSubtasksToggle,
@@ -594,9 +590,6 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                     <TaskStatusControl
                         task={task}
                         onToggleCompletion={onToggleCompletion}
-                        onTaskUpdate={onTaskUpdate}
-                        showMobileVariant={false}
-                        onMenuOpenChange={onMenuOpenChange}
                         hideLabel={condenseStatusControl}
                     />
                 </div>

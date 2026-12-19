@@ -36,9 +36,9 @@ const ShieldCard: React.FC<ShieldCardProps> = ({ streak, balance }) => {
     };
 
     return (
-        <section
+        <div
             data-testid="shield-card"
-            className={`${SURFACE.card} mb-6 flex items-center gap-3 rounded-xl p-4`}
+            className={`${SURFACE.card} mb-8 flex items-center gap-3 rounded-xl p-4`}
         >
             <ShieldIcon className="h-8 w-8" />
             <div className="min-w-0 flex-1">
@@ -80,7 +80,7 @@ const ShieldCard: React.FC<ShieldCardProps> = ({ streak, balance }) => {
                     ? t('egridna.streak.full', 'Full')
                     : t('rewards.redeem', 'Buy')}
             </button>
-        </section>
+        </div>
     );
 };
 

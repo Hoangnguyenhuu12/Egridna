@@ -49,8 +49,8 @@ interface NavbarProps {
     setCurrentUser: React.Dispatch<React.SetStateAction<any>>;
     isSidebarOpen: boolean;
     setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    // Tints the bar instead of hiding the page background photo behind it
-    transparent?: boolean;
+    // Egridna: over a background photo the bar is solid, in the sidebar's color
+    overPhoto?: boolean;
 }
 
 const Navbar: React.FC<NavbarProps> = ({
@@ -59,7 +59,7 @@ const Navbar: React.FC<NavbarProps> = ({
     isSidebarOpen,
     setIsSidebarOpen,
     isDarkMode,
-    transparent = false,
+    overPhoto = false,
 }) => {
     const { t } = useTranslation();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -204,8 +204,8 @@ const Navbar: React.FC<NavbarProps> = ({
     return (
         <nav
             className={`relative z-30 has-[[data-testid=universal-search][data-state=open]]:z-50 flex-shrink-0 text-gray-900 dark:text-white ${
-                transparent
-                    ? 'bg-gray-100/90 dark:bg-gray-900/90'
+                overPhoto
+                    ? 'bg-gray-50 dark:bg-black'
                     : 'bg-gray-100 dark:bg-gray-800'
             }`}
         >

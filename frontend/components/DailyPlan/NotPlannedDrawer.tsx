@@ -125,7 +125,6 @@ const NotPlannedDrawer: React.FC<NotPlannedDrawerProps> = ({
                                                 }}
                                                 onTaskDelete={onTaskDelete}
                                                 compact
-                                                saveStatusChanges
                                             />
                                         </div>
                                         {/* Icon only on phones, so the title keeps the row's width. */}

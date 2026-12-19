@@ -75,7 +75,6 @@ const DailyGiftDialog: React.FC<DailyGiftDialogProps> = ({
             >
                 <Hedgehog
                     mood="done"
-                    showName
                     className="h-40 w-40 motion-safe:animate-scale-in"
                 />
                 <div aria-live="polite">

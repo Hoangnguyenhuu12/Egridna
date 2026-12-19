@@ -24,9 +24,9 @@
 }
 
 .dark {
-    --egr-card: #1d2a31;
-    --egr-line: #37474f;
-    --egr-line-strong: #4d5d68;
+    --egr-card: #262628;
+    --egr-line: #434347;
+    --egr-line-strong: #5a5a5f;
 }
 
 /* --- Filled buttons --- */
@@ -195,7 +195,7 @@ button:is(
         [class~='border'],
         [class~='border-2'],
         [class~='ring-1']
-    ):not(.task-sheet *, :hover) {
+    ):not(.task-sheet *, [class*='hover:bg-']:hover) {
     background-color: var(--egr-card);
 }
 

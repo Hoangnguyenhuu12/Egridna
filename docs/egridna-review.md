@@ -195,7 +195,12 @@ Nhím tên **Spike**, vẽ phẳng 2D (`Shared/Hedgehog.tsx`, nét và màu tron
 - [x] Chỉ có cái đầu: gai nâu hai lớp gần màu nhau, mặt thon xuống cằm, mắt to, có mũi, không có miệng. Là nhân vật riêng, không chép của Sega hay Duolingo.
 - [x] Chuyển động bằng CSS (`spike-*` trong `styles/tailwind.css`), đứng yên khi máy bật "giảm chuyển động". Không còn dùng `three`.
 - [x] Logo, favicon và icon ứng dụng vẽ từ chính `hedgehogShape.ts`: sửa xong chạy `node scripts/make-logo-svg.js` rồi `node scripts/make-favicons.js`. Favicon có bản ít gai, mặt to hơn.
-- [x] Thẻ tên "Spike" hiện ở chỗ nhím to: thêm `showName`. Trang About có mục giới thiệu Spike.
+- [x] Rê chuột vào thì nhím cuộn thành quả cầu gai, bỏ ra thì ló mặt lại. Mắt, mũi, kính màu nâu đậm hơn rìa gai một chút (`INK`).
+- [x] Không còn thẻ tên dưới nhím; thay bằng một bóng bầu dục nằm sau cằm, sáng hơn nền ở giao diện tối. Tên Spike chỉ còn ở mục giới thiệu trong trang About.
+
+Trạng thái của việc (2026-12-19):
+- [x] Danh sách việc và trang chi tiết chỉ còn một nút tròn, bấm là xong, bấm lại là mở lại (`Shared/Tick.tsx`, `Task/TaskStatusControl.tsx`). Không còn menu 6 trạng thái.
+- [x] Planned, In progress, Waiting, Cancelled vẫn đổi được trong bảng sửa việc, phần "Thêm tùy chọn". Việc nào đã đặt thì hiện nhãn nhỏ cạnh nút.
 
 Biểu cảm của nhím (6 trạng thái):
 - `idle` thở, chớp mắt: chưa xong việc nào, trang trống, đăng nhập.
@@ -208,7 +213,7 @@ Biểu cảm của nhím (6 trạng thái):
 
 Bảng màu và chữ (theo nhím và Twemoji, trong `tailwind.config.js`):
 - [x] Một màu nhấn duy nhất: xanh lá `#77b255`, viền đáy `#5c913b`. Đỏ `#dd2e44` và vàng `#ffcc4d` cũng lấy từ Twemoji.
-- [x] Không đen tuyền, không trắng tinh: nền tối `#172227`, card tối `#1d2a31`, nền sáng `#f5f8fa`, card sáng `#fdfefe`.
+- [x] Không đen tuyền, không trắng tinh: nền tối `#1b1b1d`, card tối `#262628` (đen xám, không ngả xanh), nền sáng `#f5f8fa`, card sáng `#fdfefe`.
 - [x] Toàn web dùng chữ Nunito. Logo là chữ "egridna" viết thường, màu nâu của gai (nâu sáng hơn trên nền tối).
 - [x] Mọi card, menu, hộp thoại: nền phẳng, viền 2px, đáy dày, không bóng mờ.
 
@@ -219,4 +224,6 @@ Bảng màu và chữ (theo nhím và Twemoji, trong `tailwind.config.js`):
 - Code: luật và các con số ở `backend/modules/rewards/streak.js`; mua qua `POST /api/coins/shield`; hiện ở `Rewards/StreakBadge.tsx` và `Rewards/ShieldCard.tsx`. Chuỗi được tính lại từ lịch sử mỗi lần xem, không có bảng riêng.
 - Chạy test backend trên máy này: database ở cổng 5433, nên đặt `DATABASE_URL` theo `backend/.env` nhưng đổi tên database thành `tududi_test`.
 
-Chưa làm: đợt 3 là cửa hàng hai kệ (thưởng thật, khiên).
+Đợt 3, cửa hàng hai kệ (19/12/2026), ở `Rewards/Rewards.tsx`:
+- [x] Kệ "Phần thưởng của bạn" là thưởng thật tự đặt; kệ "Giữ chuỗi" bán khiên.
+- [x] "Làm sao để có xu?" chuyển xuống dưới hai kệ, trên Lịch sử.

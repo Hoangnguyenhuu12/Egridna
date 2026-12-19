@@ -171,5 +171,4 @@ export const SURFACE = {
     // is a ring, so it adds no layout width.
     outline: 'ring-1 ring-gray-200 dark:ring-gray-700',
     card: 'bg-white dark:bg-gray-800 ring-1 ring-gray-200 dark:ring-gray-700',
-    inset: 'bg-gray-50 dark:bg-gray-800/70',
 };

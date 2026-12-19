@@ -59,7 +59,7 @@
 .dark .hljs,
 .dark .markdown-content pre code,
 .dark .markdown-content pre code.hljs {
-  background: #1d2a31 !important;
+  background: #262628 !important;
   color: #e6e8eb !important;
 }
 
@@ -146,7 +146,7 @@
 .dark .markdown-content .markdown-table-wrapper {
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: none;
-  background: #1d2a31;
+  background: #262628;
 }
 
 .markdown-content .markdown-table-wrapper .markdown-table {

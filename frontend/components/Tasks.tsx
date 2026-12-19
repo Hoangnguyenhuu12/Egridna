@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
+import { SURFACE } from '../constants/colorPalette';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import TaskList from './Task/TaskList';
@@ -1143,7 +1144,9 @@ const Tasks: React.FC = () => {
                             </>
                         ) : (
                             <div className="flex justify-center items-center mt-4">
-                                <div className="w-full max-w bg-black/2 dark:bg-gray-900/25 rounded-l px-10 py-24 flex flex-col items-center opacity-95">
+                                <div
+                                    className={`${SURFACE.card} w-full rounded-xl px-10 py-24 flex flex-col items-center`}
+                                >
                                     <InformationCircleIcon className="h-20 w-20 text-gray-400 opacity-30 mb-6" />
                                     <p className="text-2xl font-light text-center text-gray-600 dark:text-gray-300 mb-2">
                                         {t(

@@ -1209,40 +1209,6 @@ const TaskDetails: React.FC = () => {
         !task.recurring_parent_id &&
         !isTaskDone(task.status);
 
-    const handleStatusUpdate = async (newStatus: number) => {
-        if (!task?.uid) return;
-
-        try {
-            taskModifiedRef.current = true;
-            await updateTask(task.uid, {
-                status: newStatus,
-            });
-
-            if (uid) {
-                const updatedTask = await fetchTaskByUid(uid);
-                const existingIndex = tasksStore.tasks.findIndex(
-                    (t: Task) => t.uid === uid
-                );
-                if (existingIndex >= 0) {
-                    const updatedTasks = [...tasksStore.tasks];
-                    updatedTasks[existingIndex] = updatedTask;
-                    tasksStore.setTasks(updatedTasks);
-                }
-            }
-
-            showSuccessToast(
-                t('task.statusUpdated', 'Status updated successfully')
-            );
-
-            setTimelineRefreshKey((prev) => prev + 1);
-        } catch (error) {
-            console.error('Error updating status:', error);
-            showErrorToast(
-                t('task.statusUpdateError', 'Failed to update status')
-            );
-        }
-    };
-
     const handleDeleteClick = () => {
         if (task) {
             setTaskToDelete(task);
@@ -1673,7 +1639,6 @@ const TaskDetails: React.FC = () => {
                 <TaskDetailsHeader
                     task={task}
                     onTitleUpdate={handleTitleUpdate}
-                    onStatusUpdate={handleStatusUpdate}
                     onPriorityUpdate={handlePriorityUpdate}
                     onDelete={handleDeleteClick}
                     onSkipOccurrence={

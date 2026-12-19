@@ -1,5 +1,11 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
 import Rewards from '../Rewards';
 
 jest.mock('react-i18next', () => {
@@ -74,12 +80,22 @@ describe('Rewards', () => {
     it('offers to undo a purchase right after it', async () => {
         render(<Rewards />);
         await screen.findByText('Tea');
-        fireEvent.click(screen.getAllByText('Buy')[1]);
+        fireEvent.click(screen.getAllByText('Buy')[0]);
         fireEvent.click(await screen.findByText('Undo'));
         await waitFor(() => expect(mockRefund).toHaveBeenCalledWith('tx1'));
         await waitFor(() =>
             expect(screen.queryByText('Undo')).not.toBeInTheDocument()
         );
+    });
+
+    it('keeps real rewards and the shield on shelves of their own', async () => {
+        render(<Rewards />);
+        await screen.findByText('Tea');
+        const real = screen.getByRole('region', { name: 'Your rewards' });
+        const streak = screen.getByRole('region', { name: 'Keep your streak' });
+        expect(within(real).getByText('Film')).toBeInTheDocument();
+        expect(within(real).queryByTestId('shield-card')).toBeNull();
+        expect(within(streak).getByTestId('shield-card')).toBeInTheDocument();
     });
 
     it('sells a shield until there are enough', async () => {

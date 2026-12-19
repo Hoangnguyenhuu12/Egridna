@@ -18,7 +18,6 @@ import { Task, PriorityType } from '../../../entities/Task';
 import BackButton from '../../Shared/BackButton';
 import { formatDateTime } from '../../../utils/dateUtils';
 import TaskStatusControl from '../TaskStatusControl';
-import { getStatusValue } from '../../../constants/taskStatus';
 import QuickCaptureInput from '../../Inbox/QuickCaptureInput';
 import CopyTaskLinkButton from '../CopyTaskLinkButton';
 import { openTaskPanel } from '../../../store/taskPanelStore';
@@ -27,7 +26,6 @@ import { tagLabel } from '../../../utils/tagLabel';
 interface TaskDetailsHeaderProps {
     task: Task;
     onTitleUpdate: (newTitle: string) => Promise<void>;
-    onStatusUpdate: (newStatus: number) => Promise<void>;
     onPriorityUpdate: (newPriority: PriorityType) => Promise<void>;
     onDelete: () => void;
     onSkipOccurrence?: () => void;
@@ -53,7 +51,6 @@ interface TaskDetailsHeaderProps {
 const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
     task,
     onTitleUpdate,
-    onStatusUpdate,
     onPriorityUpdate,
     onDelete,
     onSkipOccurrence,
@@ -180,15 +177,6 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
     const handleTitleBlur = () => {
         if (pressingInsideTitleRef.current) return;
         void handleSaveTitle();
-    };
-
-    const handleStatusControlUpdate = async (updatedTask: Task) => {
-        const currentStatusValue = getStatusValue(task.status);
-        const nextStatusValue = getStatusValue(updatedTask.status);
-
-        if (currentStatusValue !== nextStatusValue) {
-            await onStatusUpdate(nextStatusValue);
-        }
     };
 
     const getPriorityLabel = (priorityOverride?: PriorityType) => {
@@ -334,12 +322,6 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
                                             onToggleCompletion={
                                                 onQuickStatusToggle
                                             }
-                                            onTaskUpdate={
-                                                handleStatusControlUpdate
-                                            }
-                                            hoverRevealQuickActions={false}
-                                            showMobileVariant={false}
-                                            variant="square"
                                             className="flex-shrink-0"
                                         />
 

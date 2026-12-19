@@ -20,7 +20,7 @@ import { Task } from '../../../entities/Task';
 import { Project } from '../../../entities/Project';
 import { useToast } from '../../Shared/ToastContext';
 import ConfirmDialog from '../../Shared/ConfirmDialog';
-import { isTaskCompleted, isTaskDone } from '../../../constants/taskStatus';
+import { isTaskCompleted } from '../../../constants/taskStatus';
 import {
     toggleTaskCompletion,
     updateTask,
@@ -83,9 +83,6 @@ export interface TaskRowProps {
     compact?: boolean;
     // Opt out of inline quick-edit: clicking the row opens the full page.
     disableExpand?: boolean;
-    // For pages whose onTaskUpdate only updates local state: the row saves a
-    // status picked from its status menu itself.
-    saveStatusChanges?: boolean;
 }
 
 const TaskRow: React.FC<TaskRowProps> = ({
@@ -103,7 +100,6 @@ const TaskRow: React.FC<TaskRowProps> = ({
     compact = false,
     showSuggestionChips = false,
     disableExpand = false,
-    saveStatusChanges = false,
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -114,7 +110,6 @@ const TaskRow: React.FC<TaskRowProps> = ({
     const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
     const [isBlockedConfirmOpen, setIsBlockedConfirmOpen] = useState(false);
     const [isAnimatingOut, setIsAnimatingOut] = useState(false);
-    const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
     const [isActionsMenuOpen, setIsActionsMenuOpen] = useState(false);
 
     const [subtasks, setSubtasks] = useState<Task[]>(task.subtasks || []);
@@ -355,32 +350,6 @@ const TaskRow: React.FC<TaskRowProps> = ({
         }
     };
 
-    const handleStatusUpdate = async (updated: Task) => {
-        if (!saveStatusChanges || !task.uid) return onTaskUpdate(updated);
-        try {
-            const response = await updateTask(task.uid, {
-                status: updated.status,
-            });
-            const merged: Task = {
-                ...task,
-                ...response,
-                subtasks: response.subtasks || task.subtasks || [],
-            };
-            // A recurring task comes back reopened for its next date, so a
-            // pick of Done goes through the page's completion handling.
-            if (onTaskCompletionToggle && isTaskDone(updated.status)) {
-                onTaskCompletionToggle(merged);
-            } else {
-                await onTaskUpdate(merged);
-            }
-        } catch (error) {
-            console.error('Task status update failed:', error);
-            showErrorToast(
-                t('task.statusUpdateError', 'Failed to update status')
-            );
-        }
-    };
-
     // Completing a blocked task is allowed, but asked about first.
     // The list snapshot can still say blocked after the blockers were
     // finished in this session, so confirm against the live count (#2083).
@@ -503,11 +472,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
             ref={rowRootRef}
             data-task-expanded={isExpanded || undefined}
             className={`relative ${
-                isStatusMenuOpen || isActionsMenuOpen
-                    ? 'z-[10001]'
-                    : isExpanded
-                      ? 'z-30'
-                      : ''
+                isActionsMenuOpen ? 'z-[10001]' : isExpanded ? 'z-30' : ''
             }`}
         >
             <div
@@ -527,8 +492,6 @@ const TaskRow: React.FC<TaskRowProps> = ({
                     compact={compact}
                     onActivate={handleActivate}
                     onToggleCompletion={handleToggleCompletion}
-                    onTaskUpdate={handleStatusUpdate}
-                    onMenuOpenChange={setIsStatusMenuOpen}
                     hasSubtasks={shouldShowSubtasksIcon}
                     showSubtasks={showSubtasks}
                     onSubtasksToggle={
@@ -663,9 +626,6 @@ const TaskRow: React.FC<TaskRowProps> = ({
                                     }}
                                     projects={projects}
                                     hideProjectName
-                                    // The handler above only updates this
-                                    // list, so the row saves its own status.
-                                    saveStatusChanges
                                     compact
                                 />
                             ))

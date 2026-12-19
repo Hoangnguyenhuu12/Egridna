@@ -1,6 +1,4 @@
 import React, { useId } from 'react';
-import { useTranslation } from 'react-i18next';
-import { SURFACE } from '../../constants/colorPalette';
 import {
     BROWN,
     BROWN_BACK,
@@ -24,7 +22,6 @@ export type HedgehogMood =
 const GOLD = '#ffcc4d';
 const GOLD_EDGE = '#f0a92e';
 const BLUE = '#6cc5f5';
-const GLASSES = '#26262b';
 const EYES_X = [204, 396];
 
 // How far his head leans, in degrees.
@@ -123,15 +120,11 @@ const Eyes: React.FC<{ mood: HedgehogMood }> = ({ mood }) => {
                             rx={71}
                             ry={73}
                             fill="none"
-                            stroke={GLASSES}
+                            stroke={INK}
                             strokeWidth={15}
                         />
                     ))}
-                    <Line
-                        d="M276 254Q300 242 324 254"
-                        width={15}
-                        color={GLASSES}
-                    />
+                    <Line d="M276 254Q300 242 324 254" width={15} color={INK} />
                 </>
             )}
         </>
@@ -236,76 +229,117 @@ const Extras: React.FC<{ mood: HedgehogMood }> = ({ mood }) => {
     }
 };
 
+const polar = (x: number, y: number, r: number, angle: number) =>
+    `${Math.round(x + r * Math.sin(angle))} ${Math.round(y - r * Math.cos(angle))}`;
+
+// A circle of quills.
+const ring = (count: number, outer: number, inner: number) =>
+    `M${Array.from({ length: count * 2 }, (_, i) =>
+        polar(300, 258, i % 2 ? inner : outer, (i * Math.PI) / count)
+    ).join('L')}Z`;
+
+const BALL_BACK = ring(17, 226, 182);
+const BALL = ring(17, 186, 168);
+// Short quills on his back, pointing away from the face.
+const BALL_QUILLS = [
+    { r: 118, count: 11 },
+    { r: 168, count: 15 },
+    { r: 218, count: 19 },
+]
+    .flatMap(({ r, count }, row) =>
+        Array.from({ length: count }, (_, i) => {
+            const angle = (((i + (row % 2) / 2) * 2) / count) * Math.PI;
+            return { angle, r };
+        })
+    )
+    // Only those that land on the ball.
+    .filter(
+        ({ angle, r }) =>
+            Math.hypot(r * Math.sin(angle), 82 - r * Math.cos(angle)) < 158
+    )
+    .map(
+        ({ angle, r }) =>
+            `M${polar(300, 340, r - 13, angle)}L${polar(300, 340, r + 13, angle)}`
+    )
+    .join('');
+
+// Curled up, as hedgehogs do when something comes near: under the pointer.
+const Ball: React.FC = () => (
+    <g className="spike-ball">
+        <g>
+            <g strokeWidth={QUILL_STROKE} strokeLinejoin="round">
+                <path d={BALL_BACK} fill={BROWN_BACK} stroke={BROWN_BACK} />
+                <path d={BALL} fill={BROWN} stroke={BROWN} />
+            </g>
+            <Line d={BALL_QUILLS} width={13} color={BROWN_BACK} />
+            <ellipse cx={300} cy={340} rx={84} ry={64} fill={TAN} />
+            <Line d="M246 314L272 328L246 342" width={13} />
+            <Line d="M354 314L328 328L354 342" width={13} />
+            <ellipse cx={300} cy={364} rx={21} ry={15} fill={INK} />
+        </g>
+    </g>
+);
+
 const Drawing: React.FC<{ mood: HedgehogMood }> = ({ mood }) => (
     <svg viewBox="-30 -150 680 680" className="h-full w-full overflow-visible">
+        {/* The ground he sits on: a round patch behind him, lighter than the
+            page in the dark theme. It stays put and shrinks as he hops. */}
+        <ellipse
+            key={`shadow-${mood}`}
+            className={`fill-black/10 dark:fill-white/20 ${mood === 'done' ? 'spike-shadow' : ''}`}
+            cx={300}
+            cy={400}
+            rx={180}
+            ry={124}
+        />
         {/* A new mood starts its movement from the beginning. */}
         <g key={mood} className={mood === 'done' ? 'spike-hop' : undefined}>
             <g className="spike-breathe">
-                <g
-                    transform={`rotate(${TILT[mood]} 300 300) translate(300 300) scale(0.9) translate(-300 -300)`}
-                >
-                    <g strokeWidth={QUILL_STROKE} strokeLinejoin="round">
-                        <path
-                            d={QUILLS_BACK}
-                            fill={BROWN_BACK}
-                            stroke={BROWN_BACK}
-                        />
-                        <path d={QUILLS} fill={BROWN} stroke={BROWN} />
-                    </g>
-                    <g transform={FACE_TRANSFORM}>
-                        <path d={FACE} fill={TAN} />
-                        <Eyes mood={mood} />
-                        <ellipse cx={300} cy={362} rx={29} ry={21} fill={INK} />
+                <g className="spike-head">
+                    <g
+                        transform={`rotate(${TILT[mood]} 300 300) translate(300 300) scale(0.9) translate(-300 -300)`}
+                    >
+                        <g strokeWidth={QUILL_STROKE} strokeLinejoin="round">
+                            <path
+                                d={QUILLS_BACK}
+                                fill={BROWN_BACK}
+                                stroke={BROWN_BACK}
+                            />
+                            <path d={QUILLS} fill={BROWN} stroke={BROWN} />
+                        </g>
+                        <g transform={FACE_TRANSFORM}>
+                            <path d={FACE} fill={TAN} />
+                            <Eyes mood={mood} />
+                            <ellipse
+                                cx={300}
+                                cy={362}
+                                rx={29}
+                                ry={21}
+                                fill={INK}
+                            />
+                        </g>
                     </g>
                 </g>
+                <Ball />
             </g>
-            <Extras mood={mood} />
+            <g className="spike-extras">
+                <Extras mood={mood} />
+            </g>
         </g>
     </svg>
 );
 
-// What his name tag says he is up to; in the other moods, his name only.
-const STATUS: Partial<Record<HedgehogMood, string>> = {
-    thinking: 'Thinking…',
-    working: 'Working…',
-};
-
-const Hedgehog: React.FC<{
-    className?: string;
-    mood?: HedgehogMood;
-    /** A tag with his name under him, for the places where he is large. */
-    showName?: boolean;
-}> = ({ className = 'h-16 w-16', mood = 'idle', showName = false }) => {
-    const { t } = useTranslation();
-    const status = STATUS[mood];
-    const him = (
-        <div
-            aria-hidden="true"
-            data-mood={mood}
-            className={`aspect-square shrink-0 ${className}`}
-        >
-            <Drawing mood={mood} />
-        </div>
-    );
-    if (!showName) return him;
-    return (
-        <div className="flex w-full flex-col items-center">
-            {him}
-            <div
-                aria-hidden="true"
-                className={`${SURFACE.card} -mt-2 rounded-xl px-4 py-1.5 text-center`}
-            >
-                <span className="block text-base font-bold text-gray-900 dark:text-gray-100">
-                    Spike
-                </span>
-                {status && (
-                    <span className="block text-sm text-gray-500 dark:text-gray-400">
-                        {t(`egridna.spike.${mood}`, status)}
-                    </span>
-                )}
-            </div>
-        </div>
-    );
-};
+const Hedgehog: React.FC<{ className?: string; mood?: HedgehogMood }> = ({
+    className = 'h-16 w-16',
+    mood = 'idle',
+}) => (
+    <div
+        aria-hidden="true"
+        data-mood={mood}
+        className={`spike aspect-square shrink-0 ${className}`}
+    >
+        <Drawing mood={mood} />
+    </div>
+);
 
 export default Hedgehog;

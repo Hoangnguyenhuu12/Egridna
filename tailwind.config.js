@@ -1,5 +1,6 @@
 // Egridna: the palette follows the mascot and Twemoji. Nothing is pure black
-// or pure white: the grays are Twemoji's slate, and `black` and `white` are
+// or pure white: the light grays are Twemoji's slate, the dark
+// ones a neutral charcoal, and `black` and `white` are
 // the darkest and lightest of them. There is one accent, Twemoji's green;
 // blue/indigo/violet/purple and the other greens are all that same scale, so
 // every button, link and selection matches. Red and yellow are Twemoji's too.
@@ -7,14 +8,14 @@ const slate = {
     50: '#f5f8fa',
     100: '#edf2f5',
     200: '#e1e8ed',
-    300: '#ccd6dd',
-    400: '#99aab5',
-    500: '#66757f',
-    600: '#4d5d68',
-    700: '#37474f',
-    800: '#26343b',
-    900: '#1d2a31',
-    950: '#172227',
+    300: '#d0d3d7',
+    400: '#a1a4a9',
+    500: '#6b6f75',
+    600: '#5a5a5f',
+    700: '#434347',
+    800: '#303033',
+    900: '#262628',
+    950: '#1b1b1d',
 };
 const green = {
     50: '#f3f9ee',

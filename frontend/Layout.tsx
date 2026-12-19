@@ -492,7 +492,7 @@ const Layout: React.FC<LayoutProps> = ({
                     >
                         {background}
                         <Navbar
-                            transparent={!!background}
+                            overPhoto={!!background}
                             isDarkMode={isDarkMode}
                             toggleDarkMode={toggleDarkMode}
                             currentUser={currentUser}

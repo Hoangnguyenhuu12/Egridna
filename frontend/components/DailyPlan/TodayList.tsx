@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CheckIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { Task } from '../../entities/Task';
 import { TASK_STATUS, isTaskDone } from '../../constants/taskStatus';
 import { SURFACE } from '../../constants/colorPalette';
@@ -33,6 +33,7 @@ import {
 } from '../../utils/habitUtils';
 import { useToast } from '../Shared/ToastContext';
 import HabitCheckIn from '../Habits/HabitCheckIn';
+import Tick from '../Shared/Tick';
 import DailyGoal, { useWallet } from '../Rewards/DailyGoal';
 import TodayCoinStrip from '../Rewards/TodayCoinStrip';
 import Hedgehog from '../Shared/Hedgehog';
@@ -48,33 +49,6 @@ import { useDailyQuote } from './useDailyQuote';
 
 const isRecurring = (task: Task) =>
     !!task.recurrence_type && task.recurrence_type !== 'none';
-
-const Tick: React.FC<{
-    done: boolean;
-    label: string;
-    disabled?: boolean;
-    onClick: () => void;
-}> = ({ done, label, disabled, onClick }) => (
-    <button
-        type="button"
-        role="checkbox"
-        aria-checked={done}
-        aria-label={label}
-        disabled={disabled}
-        onClick={onClick}
-        className="-m-2 flex h-10 w-10 shrink-0 items-center justify-center disabled:cursor-default"
-    >
-        <span
-            className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
-                done
-                    ? 'border-green-600 bg-green-600 text-white dark:border-green-500 dark:bg-green-500'
-                    : 'border-gray-300 hover:border-green-600 dark:border-gray-500 dark:hover:border-green-400'
-            }`}
-        >
-            {done && <CheckIcon className="h-4 w-4" strokeWidth={3} />}
-        </span>
-    </button>
-);
 
 const nameClass = (done: boolean) =>
     `min-w-0 flex-1 break-words text-left text-base ${
@@ -101,9 +75,8 @@ const TodayList: React.FC = () => {
     const habitsEnabled = useStore(
         (state) => state.userSettingsStore.habitsEnabled
     );
-    const { habits, logCompletion, removeTodayCompletion } = useStore(
-        (state) => state.habitsStore
-    );
+    const { habits, loadHabits, logCompletion, removeTodayCompletion } =
+        useStore((state) => state.habitsStore);
     const projects = useStore((state) => state.projectsStore.projects);
     const areas = useStore((state) => state.areasStore.areas);
 
@@ -158,6 +131,10 @@ const TodayList: React.FC = () => {
         // focusId stands for focus, whose object changes on every save
         [focusId, t]
     );
+
+    useEffect(() => {
+        if (habitsEnabled) loadHabits();
+    }, [habitsEnabled, loadHabits]);
 
     useEffect(() => {
         load(false);
@@ -511,7 +488,7 @@ const TodayList: React.FC = () => {
                     <div
                         className={`${SURFACE.card} flex flex-col items-center gap-3 rounded-2xl p-6`}
                     >
-                        <Hedgehog mood="done" showName className="h-36 w-36" />
+                        <Hedgehog mood="done" className="h-36 w-36" />
                         <p className="text-center text-lg font-medium text-gray-900 dark:text-gray-100">
                             {t(
                                 'egridna.today.allDone',
@@ -614,7 +591,6 @@ const TodayList: React.FC = () => {
                     </section>
                 )}
 
-                {/* Loads the habits too. */}
                 <TodayCoinStrip hideStreak />
             </div>
         </div>

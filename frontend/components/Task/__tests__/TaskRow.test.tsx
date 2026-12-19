@@ -143,18 +143,11 @@ jest.mock('../../Shared/MarkdownRenderer', () => ({
 }));
 
 // The status control + heavy editors are exercised elsewhere; keep this test
-// focused on row layout + expansion. The stub only picks a status.
+// focused on row layout + expansion.
 jest.mock('../TaskStatusControl', () => ({
     __esModule: true,
-    default: ({ task, onTaskUpdate, onToggleCompletion }: any) => (
+    default: ({ task, onToggleCompletion }: any) => (
         <div data-testid="status-control">
-            {['in_progress', 'done'].map((status) => (
-                <button
-                    key={status}
-                    aria-label={`pick ${status}`}
-                    onClick={() => onTaskUpdate?.({ ...task, status })}
-                />
-            ))}
             {onToggleCompletion && (
                 <button
                     type="button"
@@ -608,60 +601,6 @@ describe('TaskRow', () => {
         );
     });
 
-    describe('status picked from the status menu (#1805)', () => {
-        const updateTaskMock = tasksService.updateTask as jest.Mock;
-        beforeEach(() => updateTaskMock.mockReset());
-
-        it('leaves saving to the page by default', () => {
-            const onTaskUpdate = jest.fn().mockResolvedValue(undefined);
-            renderRow(baseTask(), { onTaskUpdate });
-            fireEvent.click(screen.getByLabelText('pick in_progress'));
-            expect(updateTaskMock).not.toHaveBeenCalled();
-            expect(onTaskUpdate).toHaveBeenCalledWith(
-                expect.objectContaining({ status: 'in_progress' })
-            );
-        });
-
-        it('saves the status itself when the page asks it to', async () => {
-            updateTaskMock.mockResolvedValue({
-                ...baseTask(),
-                status: 'in_progress',
-            });
-            const onTaskUpdate = jest.fn().mockResolvedValue(undefined);
-            renderRow(baseTask(), { onTaskUpdate, saveStatusChanges: true });
-            fireEvent.click(screen.getByLabelText('pick in_progress'));
-            await waitFor(() =>
-                expect(onTaskUpdate).toHaveBeenCalledWith(
-                    expect.objectContaining({ status: 'in_progress' })
-                )
-            );
-            expect(updateTaskMock).toHaveBeenCalledWith('task-1', {
-                status: 'in_progress',
-            });
-        });
-
-        it('hands a Done pick to the completion handler', async () => {
-            updateTaskMock.mockResolvedValue({
-                ...baseTask(),
-                status: 'done',
-            });
-            const onTaskUpdate = jest.fn().mockResolvedValue(undefined);
-            const onTaskCompletionToggle = jest.fn();
-            renderRow(baseTask(), {
-                onTaskUpdate,
-                onTaskCompletionToggle,
-                saveStatusChanges: true,
-            });
-            fireEvent.click(screen.getByLabelText('pick done'));
-            await waitFor(() =>
-                expect(onTaskCompletionToggle).toHaveBeenCalledWith(
-                    expect.objectContaining({ status: 'done' })
-                )
-            );
-            expect(onTaskUpdate).not.toHaveBeenCalled();
-        });
-    });
-
     it('does not ask about open blockers after the blocking subtasks are completed (#2083)', async () => {
         const subtask = baseTask({
             id: 2,
@@ -674,11 +613,9 @@ describe('TaskRow', () => {
             blocked_by_count: 1,
             subtasks: [subtask],
         });
-        const updateTaskMock = tasksService.updateTask as jest.Mock;
-        updateTaskMock.mockReset();
-        updateTaskMock.mockResolvedValue({ ...subtask, status: 'done' });
         const toggleMock = tasksService.toggleTaskCompletion as jest.Mock;
         toggleMock.mockReset();
+        toggleMock.mockResolvedValueOnce({ ...subtask, status: 'done' });
         toggleMock.mockResolvedValue({
             ...parent,
             status: 'done',
@@ -697,13 +634,13 @@ describe('TaskRow', () => {
         expect(screen.getByTestId('task-blocked-badge')).toBeInTheDocument();
 
         fireEvent.click(screen.getByTitle('Show subtasks'));
-        const donePicks = await screen.findAllByLabelText('pick done');
-        fireEvent.click(donePicks[donePicks.length - 1]);
+        fireEvent.click(await screen.findByLabelText('complete Book hotel'));
 
         await waitFor(() =>
-            expect(updateTaskMock).toHaveBeenCalledWith('sub-1', {
-                status: 'done',
-            })
+            expect(toggleMock).toHaveBeenCalledWith(
+                'sub-1',
+                expect.objectContaining({ uid: 'sub-1' })
+            )
         );
         // The list row must drop the stale blocker count before the parent
         // is completed, otherwise the confirmation still fires.
@@ -746,31 +683,5 @@ describe('TaskRow', () => {
         expect(await screen.findByText('Task is blocked')).toBeInTheDocument();
         expect(screen.getByText(/Complete it anyway/)).toBeInTheDocument();
         expect(toggleMock).not.toHaveBeenCalled();
-    });
-
-    describe('status picked on a subtask row (#1914)', () => {
-        const updateTaskMock = tasksService.updateTask as jest.Mock;
-        beforeEach(() => updateTaskMock.mockReset());
-
-        it('saves the subtask status even though the page does not', async () => {
-            const subtask = baseTask({
-                id: 2,
-                uid: 'sub-1',
-                name: 'Book hotel',
-            });
-            updateTaskMock.mockResolvedValue({
-                ...subtask,
-                status: 'in_progress',
-            });
-            renderRow(baseTask({ subtasks: [subtask] }));
-            fireEvent.click(screen.getByTitle('Show subtasks'));
-            const picks = await screen.findAllByLabelText('pick in_progress');
-            fireEvent.click(picks[picks.length - 1]);
-            await waitFor(() =>
-                expect(updateTaskMock).toHaveBeenCalledWith('sub-1', {
-                    status: 'in_progress',
-                })
-            );
-        });
     });
 });

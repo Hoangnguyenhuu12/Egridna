@@ -212,7 +212,7 @@ html.sidebar-resizing * {
     box-shadow 300ms ease-out;
 }
 .dark .task-sheet > * {
-  background-color: #1d2a31;
+  background-color: #262628;
 }
 /* A soft line between rows. It drops away on either side of an open task,
    which already sits apart from its neighbours. */
@@ -220,7 +220,7 @@ html.sidebar-resizing * {
   border-top: 1px solid #e1e8ed;
 }
 .dark .task-sheet > * + * {
-  border-top-color: #37474f;
+  border-top-color: #434347;
 }
 /* Goal and area rows read as one sheet. The item wrappers stay square
    (SortableItem adds rounded-lg), only the first and last ends round, and
@@ -250,7 +250,7 @@ html.sidebar-resizing * {
   background-color: #f5f8fa;
 }
 .dark .task-sheet > *:not(:has([data-task-expanded])):hover {
-  background-color: #26343b;
+  background-color: #303033;
 }
 .task-sheet > *:has([data-task-expanded]),
 .task-sheet > *:has([data-task-expanded]) + * {
@@ -321,6 +321,10 @@ html.sidebar-resizing * {
     45% { transform: translateY(-14%) scale(0.97, 1.04); }
     75% { transform: translateY(0) scale(1.04, 0.94); }
 }
+@keyframes spike-shadow {
+    0%, 15%, 75%, 100% { transform: scale(1); }
+    45% { transform: scale(0.75); }
+}
 @keyframes spike-twinkle {
     50% { transform: scale(0.5); opacity: 0.4; }
 }
@@ -338,9 +342,32 @@ html.sidebar-resizing * {
     30%, 70% { transform: none; opacity: 1; }
     100% { transform: translateY(-40%); opacity: 0; }
 }
+@keyframes spike-shiver {
+    0%, 100% { transform: rotate(0); }
+    20%, 60% { transform: rotate(-5deg); }
+    40%, 80% { transform: rotate(5deg); }
+}
+/* Under the pointer he curls into a ball, and peeks out when it leaves. */
+.spike-head, .spike-ball, .spike-ball > g {
+    transform-box: fill-box;
+    transform-origin: center 70%;
+}
+.spike-ball { opacity: 0; transform: scale(0.5) rotate(-70deg); }
+.spike:hover .spike-ball { opacity: 1; transform: none; }
+.spike:hover .spike-head { opacity: 0; transform: scale(0.55); }
+.spike:hover .spike-extras { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
+    /* Leaving: he waits a moment, then comes out slowly. */
+    .spike-ball { transition: transform 0.4s ease-in 0.3s, opacity 0.12s linear 0.55s; }
+    .spike-head { transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) 0.5s, opacity 0.1s linear 0.5s; }
+    .spike-extras { transition: opacity 0.3s ease 0.8s; }
+    /* Arriving: quick, with a shiver once he is round. */
+    .spike:hover .spike-ball { transition: transform 0.28s cubic-bezier(0.3, 1.5, 0.6, 1), opacity 0.08s linear; }
+    .spike:hover .spike-head { transition: transform 0.2s ease-in, opacity 0.06s linear 0.14s; }
+    .spike:hover .spike-extras { transition: opacity 0.1s linear; }
+    .spike:hover .spike-ball > g { animation: spike-shiver 0.35s ease-in-out 0.3s; }
     .spike-breathe, .spike-blink, .spike-hop, .spike-twinkle, .spike-dot,
-    .spike-drip, .spike-snore {
+    .spike-drip, .spike-snore, .spike-shadow {
         transform-box: fill-box;
         transform-origin: center;
     }
@@ -353,6 +380,7 @@ html.sidebar-resizing * {
         transform-origin: bottom;
         animation: spike-hop 0.7s ease-out 0.15s;
     }
+    .spike-shadow { animation: spike-shadow 0.7s ease-out 0.15s; }
     .spike-twinkle { animation: spike-twinkle 1.8s ease-in-out infinite; }
     .spike-dot { animation: spike-dot 1.4s ease-in-out infinite; }
     .spike-drip { animation: spike-drip 2.6s ease-in infinite; }
@@ -370,13 +398,17 @@ html:not(.dark) .on-photo {
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.75), 0 0 8px rgb(0 0 0 / 0.55);
 }
 @layer base {
-    :where(.on-photo) :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent, [class*='bg-black/2 '])) {
+    :where(.on-photo) :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent)) {
         text-shadow: none;
     }
-    :where(html:not(.dark) .on-photo) :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent, [class*='bg-black/2 '])) {
+    :where(html:not(.dark) .on-photo) :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent)) {
         color: theme('colors.gray.900');
     }
 }
-html:not(.dark) .on-photo [class*='text-gray-']:not(:is(.on-photo :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent, [class*='bg-black/2 ']))), .on-photo :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent, [class*='bg-black/2 '])) *) {
+html:not(.dark) .on-photo [class*='text-gray-']:not(:is(.on-photo :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent))), .on-photo :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent)) *) {
     color: #fdfefe;
+}
+/* The quiet greys of the dark theme are too dim over a photo. */
+.dark .on-photo :is([class*='dark:text-gray-400'], [class*='dark:text-gray-500']):not(:is(.on-photo :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent))), .on-photo :is(nav, input, textarea, select, .task-sheet, :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent)) *) {
+    color: theme('colors.gray.300');
 }

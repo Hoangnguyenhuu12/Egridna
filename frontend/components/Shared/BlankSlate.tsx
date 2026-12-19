@@ -1,4 +1,5 @@
 import React from 'react';
+import { SURFACE } from '../../constants/colorPalette';
 import { Link } from 'react-router-dom';
 import Hedgehog from './Hedgehog';
 
@@ -44,9 +45,11 @@ const BlankSlate: React.FC<BlankSlateProps> = ({
     presets = [],
 }) => (
     <div className="flex justify-center items-center mt-4">
-        <div className="w-full max-w bg-black/2 dark:bg-gray-900/25 rounded-l px-6 py-12 sm:px-10 sm:py-24 flex flex-col items-center opacity-95">
+        <div
+            className={`${SURFACE.card} w-full rounded-xl px-6 py-12 sm:px-10 sm:py-24 flex flex-col items-center`}
+        >
             <div className="mb-6">
-                <Hedgehog mood="idle" showName className="h-36 w-36" />
+                <Hedgehog mood="idle" className="h-36 w-36" />
             </div>
             <p className="text-2xl font-light text-center text-gray-600 dark:text-gray-300 mb-2">
                 {title}

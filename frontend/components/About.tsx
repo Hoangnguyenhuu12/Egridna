@@ -70,7 +70,7 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
                 <section
                     className={`${SURFACE.card} mb-10 flex flex-col items-center rounded-xl p-6`}
                 >
-                    <Hedgehog showName className="h-40 w-40" />
+                    <Hedgehog className="h-40 w-40" />
                     <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-gray-100">
                         {t('egridna.spike.aboutTitle', 'Meet Spike')}
                     </h3>

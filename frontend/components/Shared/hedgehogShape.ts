@@ -6,7 +6,8 @@
 export const BROWN = '#ad5f27';
 export const BROWN_BACK = '#98501e';
 export const TAN = '#f7b56c';
-export const INK = '#3b2418';
+// Eyes, nose and glasses: a little darker than the outer quills.
+export const INK = '#753b14';
 
 // Both layers of quills also need a stroke of their own color, this wide,
 // which rounds their tips.

@@ -50,11 +50,7 @@ const AuthPageShell: React.FC<AuthPageShellProps> = ({ title, children }) => {
                     </div>
 
                     <div className="hidden lg:flex items-center justify-center">
-                        <Hedgehog
-                            mood="idle"
-                            showName
-                            className="max-w-xs w-full"
-                        />
+                        <Hedgehog mood="idle" className="max-w-xs w-full" />
                     </div>
                 </div>
             </div>

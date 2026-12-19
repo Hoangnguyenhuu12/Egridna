@@ -463,7 +463,7 @@ export const blockHandleTheme = EditorView.baseTheme({
         border: '1px solid rgba(0,0,0,0.1)',
     },
     '&dark .cm-block-handle-menu': {
-        background: '#1d2a31',
+        background: '#262628',
         border: '1px solid rgba(255,255,255,0.1)',
     },
     '.cm-block-handle-menu-label': {

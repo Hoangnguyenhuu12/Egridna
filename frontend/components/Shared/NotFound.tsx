@@ -64,11 +64,7 @@ const NotFound: React.FC = () => {
                 <div className="min-h-[60vh] flex flex-col items-center justify-center text-center">
                     {/* Error Icon */}
                     <div className="mb-8">
-                        <Hedgehog
-                            mood="limit"
-                            showName
-                            className="h-40 w-40"
-                        />
+                        <Hedgehog mood="limit" className="h-40 w-40" />
                     </div>
 
                     {/* Error Message */}
