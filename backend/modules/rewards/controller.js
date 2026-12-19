@@ -29,6 +29,15 @@ module.exports = {
         );
     }),
 
+    buyShield: handle(async (req, res) => {
+        res.json(
+            await rewardsService.buyShield(
+                req.currentUser.id,
+                req.currentUser.timezone
+            )
+        );
+    }),
+
     history: handle(async (req, res) => {
         res.json({
             transactions: await rewardsService.getHistory(

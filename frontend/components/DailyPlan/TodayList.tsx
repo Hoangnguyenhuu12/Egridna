@@ -35,7 +35,6 @@ import { useToast } from '../Shared/ToastContext';
 import HabitCheckIn from '../Habits/HabitCheckIn';
 import DailyGoal, { useWallet } from '../Rewards/DailyGoal';
 import TodayCoinStrip from '../Rewards/TodayCoinStrip';
-import { StreakIcon } from '../Rewards/RewardIcon';
 import Hedgehog from '../Shared/Hedgehog';
 import NextUpCard from './NextUpCard';
 import { coinsFor, pickNext } from './nextUp';
@@ -331,7 +330,6 @@ const TodayList: React.FC = () => {
     const renderHabit = (habit: Task) => {
         const done = isHabitDoneForNow(habit);
         const progress = habit.habit_progress;
-        const streak = habit.habit_current_streak || 0;
         // Counted and measured habits need their own control until the goal
         // is met.
         const counted =
@@ -347,15 +345,6 @@ const TodayList: React.FC = () => {
                 <Link to={`/habit/${habit.uid}`} className={nameClass(done)}>
                     {habit.name}
                 </Link>
-                {streak > 0 && (
-                    <span
-                        className="flex shrink-0 items-center gap-1 text-sm tabular-nums text-orange-600 dark:text-orange-300"
-                        title={t('habits.currentStreak', 'Current streak')}
-                    >
-                        <StreakIcon className="h-4 w-4" />
-                        {streak}
-                    </span>
-                )}
                 {counted && !done && (
                     <>
                         <span className="text-sm tabular-nums text-gray-500 dark:text-gray-400">
@@ -464,7 +453,9 @@ const TodayList: React.FC = () => {
                     </div>
                 )}
 
-                {wallet?.daily && <DailyGoal daily={wallet.daily} />}
+                {wallet?.daily && (
+                    <DailyGoal daily={wallet.daily} streak={wallet.streak} />
+                )}
 
                 {next && (
                     <NextUpCard
@@ -624,7 +615,7 @@ const TodayList: React.FC = () => {
                 )}
 
                 {/* Loads the habits too. */}
-                <TodayCoinStrip hideStreaks />
+                <TodayCoinStrip hideStreak />
             </div>
         </div>
     );

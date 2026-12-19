@@ -331,6 +331,115 @@ describe('Egridna coins and rewards', () => {
         });
     });
 
+    describe('streak and shields', () => {
+        const day = 86400000;
+        const streak = async () => {
+            await settle();
+            return (await agent.get('/api/coins')).body.streak;
+        };
+        const finishedAgo = async (daysAgo) => {
+            const task = await createTask({ name: 'x', priority: 'low' });
+            await setStatus(task.uid, 'done');
+            await Task.update(
+                { completed_at: new Date(Date.now() - daysAgo * day) },
+                { where: { uid: task.uid } }
+            );
+            return task;
+        };
+        const earn = (amount) =>
+            CoinTransaction.create({
+                user_id: user.id,
+                kind: 'adjustment',
+                amount,
+            });
+
+        it('counts days with a task or a check-in, not skips or slips', async () => {
+            expect(await streak()).toEqual({
+                days: 0,
+                done_today: false,
+                shields: 0,
+                saved_yesterday: false,
+                shield_max: 2,
+                shield_cost: 10,
+                shield_every: 7,
+            });
+            await finishedAgo(2);
+            const { habit } = (
+                await agent.post('/api/habits').send({ name: 'Đi bộ' })
+            ).body;
+            const at = new Date(Date.now() - day);
+            const checkIn = await RecurringCompletion.create({
+                task_id: habit.id,
+                completed_at: at,
+                original_due_date: at,
+            });
+            expect(await streak()).toMatchObject({
+                days: 2,
+                done_today: false,
+            });
+
+            const quit = (
+                await agent
+                    .post('/api/habits')
+                    .send({ name: 'Cai', habit_polarity: 'quit' })
+            ).body.habit;
+            await agent.post(`/api/habits/${quit.uid}/complete`).send({});
+            expect((await streak()).done_today).toBe(false);
+
+            await RecurringCompletion.update(
+                { skipped: true },
+                { where: { id: checkIn.id } }
+            );
+            expect((await streak()).days).toBe(0);
+        });
+
+        it('survives deleting a finished task', async () => {
+            const kept = await finishedAgo(0);
+            await agent.delete(`/api/task/${kept.uid}`);
+            expect((await streak()).days).toBe(1);
+        });
+
+        it('drops a day when its task is reopened', async () => {
+            const task = await finishedAgo(0);
+            expect((await streak()).days).toBe(1);
+            await setStatus(task.uid, 'not_started');
+            expect((await streak()).days).toBe(0);
+        });
+
+        it('sells up to 2 shields, as spending, and they cannot be refunded', async () => {
+            expect((await agent.post('/api/coins/shield')).status).toBe(400);
+            await earn(35);
+            const bought = await agent.post('/api/coins/shield');
+            expect(bought.status).toBe(200);
+            expect(bought.body).toEqual({ shields: 1, balance: 25 });
+            await agent.post('/api/coins/shield');
+            expect((await agent.post('/api/coins/shield')).status).toBe(400);
+
+            const wallet = (await agent.get('/api/coins')).body;
+            expect(wallet).toMatchObject({
+                balance: 15,
+                today: { spent: 20 },
+                lifetime_earned: 35,
+            });
+            expect(wallet.streak.shields).toBe(2);
+            const row = await CoinTransaction.findOne({
+                where: { user_id: user.id, kind: 'shield_bought' },
+            });
+            const undo = await agent.post(`/api/coins/${row.uid}/refund`);
+            expect(undo.status).toBe(404);
+        });
+
+        it('does not spend twice on two taps with coins for one', async () => {
+            await earn(10);
+            const taps = await Promise.all([
+                agent.post('/api/coins/shield'),
+                agent.post('/api/coins/shield'),
+            ]);
+            expect(taps.map((res) => res.status).sort()).toEqual([200, 400]);
+            expect(await balance()).toBe(0);
+        });
+    });
+
     it('levels up every 25 more coins than the last level', () => {
         expect(coins.levelFor(0)).toEqual({
             level: 1,

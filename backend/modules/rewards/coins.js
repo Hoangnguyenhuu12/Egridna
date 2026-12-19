@@ -24,6 +24,7 @@ const {
     Task,
 } = require('../../models');
 const { logError } = require('../../services/logService');
+const { SHIELD_KIND } = require('./streak');
 
 // Coins for a task when it has no reward_coins of its own: low, medium, high.
 // The scale stops at 5: 1 for brushing teeth, 2-3 for homework, 5 for a
@@ -47,11 +48,17 @@ const KIND = {
     REWARD_REDEEMED: 'reward_redeemed',
     REWARD_REFUNDED: 'reward_refunded',
     DAILY_GIFT: 'daily_gift',
+    SHIELD_BOUGHT: SHIELD_KIND,
     ADJUSTMENT: 'adjustment',
 };
 
-// Buying a reward and undoing that purchase: spending, never earnings.
-const SPENDING_KINDS = [KIND.REWARD_REDEEMED, KIND.REWARD_REFUNDED];
+// Buying a reward or a streak shield, and undoing a reward purchase: spending,
+// never earnings.
+const SPENDING_KINDS = [
+    KIND.REWARD_REDEEMED,
+    KIND.REWARD_REFUNDED,
+    KIND.SHIELD_BOUGHT,
+];
 
 // How long a purchase can be undone.
 const REFUND_WINDOW_MS = 24 * 60 * 60 * 1000;

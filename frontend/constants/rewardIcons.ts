@@ -7,6 +7,8 @@ export const COIN_ICON = '1fa99';
 
 export const STREAK_ICON = '1f525';
 
+export const SHIELD_ICON = '1f6e1';
+
 export const REWARD_ICONS = {
     gift: '1f380',
     phone: '1f4f1',

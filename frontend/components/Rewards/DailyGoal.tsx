@@ -9,6 +9,7 @@ import {
 import Hedgehog, { HedgehogMood } from '../Shared/Hedgehog';
 import DailyGiftDialog from './DailyGiftDialog';
 import RewardIcon from './RewardIcon';
+import StreakBadge from './StreakBadge';
 
 // Egridna: the small goal of the day. Finish a few things, open a gift.
 
@@ -38,7 +39,12 @@ export function useWallet(): CoinWallet | null {
     return wallet;
 }
 
-const DailyGoal: React.FC<{ daily: CoinWallet['daily'] }> = ({ daily }) => {
+interface DailyGoalProps {
+    daily: CoinWallet['daily'];
+    streak?: CoinWallet['streak'];
+}
+
+const DailyGoal: React.FC<DailyGoalProps> = ({ daily, streak }) => {
     const { t } = useTranslation();
     const { done, goal, gift, claimed } = daily;
     const [open, setOpen] = useState(false);
@@ -79,7 +85,8 @@ const DailyGoal: React.FC<{ daily: CoinWallet['daily'] }> = ({ daily }) => {
         >
             <Hedgehog mood={mood} className="h-24 w-24 -my-2 -ml-2" />
             <div className="min-w-0 flex-1">
-                <p className="mb-2 text-sm text-gray-700 dark:text-gray-200">
+                {streak && <StreakBadge streak={streak} />}
+                <p className="mb-2 mt-1 text-sm text-gray-700 dark:text-gray-200">
                     {line}
                 </p>
                 <div

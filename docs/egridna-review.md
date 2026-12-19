@@ -212,4 +212,11 @@ Bảng màu và chữ (theo nhím và Twemoji, trong `tailwind.config.js`):
 - [x] Toàn web dùng chữ Nunito. Logo là chữ "egridna" viết thường, màu nâu của gai (nâu sáng hơn trên nền tối).
 - [x] Mọi card, menu, hộp thoại: nền phẳng, viền 2px, đáy dày, không bóng mờ.
 
-Chưa làm: đợt 2 là một chuỗi ngày chung và khiên giữ chuỗi; đợt 3 là cửa hàng hai kệ (thưởng thật, khiên).
+Đợt 2, chuỗi ngày chung và khiên (19/12/2026):
+- [x] Ngày nào xong ít nhất 1 việc hoặc thói quen thì tính vào chuỗi. Hôm nay chưa làm gì thì ngọn lửa xám, chuỗi chưa mất.
+- [x] Lỡ một ngày thì tự dùng 1 khiên để giữ chuỗi (ngày đó không cộng thêm). Cứ 7 ngày được tặng 1 khiên, hoặc mua 10 xu ở trang Phần thưởng; giữ tối đa 2. Mua sau khi đã mất chuỗi thì không cứu lại được.
+- [x] Hôm nay chỉ hiện chuỗi chung; chuỗi từng thói quen xem ở trang Thói quen, xu thưởng theo mốc giữ nguyên.
+- Code: luật và các con số ở `backend/modules/rewards/streak.js`; mua qua `POST /api/coins/shield`; hiện ở `Rewards/StreakBadge.tsx` và `Rewards/ShieldCard.tsx`. Chuỗi được tính lại từ lịch sử mỗi lần xem, không có bảng riêng.
+- Chạy test backend trên máy này: database ở cổng 5433, nên đặt `DATABASE_URL` theo `backend/.env` nhưng đổi tên database thành `tududi_test`.
+
+Chưa làm: đợt 3 là cửa hàng hai kệ (thưởng thật, khiên).

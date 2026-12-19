@@ -4036,6 +4036,7 @@
       "adjustment": "Adjustment",
       "streak_bonus": "Streak bonus",
       "daily_gift": "Daily gift",
+      "shield_bought": "Streak shield",
       "project_done": "Project completed",
       "project_undone": "Project reopened",
       "goal_achieved": "Goal achieved",
@@ -4125,6 +4126,17 @@
     "send": "Send"
   },
   "egridna": {
+    "streak": {
+      "days": "Streak: {{n}}",
+      "start": "Finish 1 to start a streak",
+      "shields": "Shields: {{n}}",
+      "saved": "A shield kept your streak yesterday.",
+      "shield": "Streak shield",
+      "shieldHint": "Keeps your streak when you miss a day. One comes free every {{n}} days.",
+      "buy": "Buy a shield",
+      "full": "Full",
+      "buyError": "Could not buy the shield. Try again."
+    },
     "iconsFrom": "Icons:",
     "moreOptions": "More options",
     "advanced": "Advanced",

@@ -4257,6 +4257,7 @@
       "adjustment": "Điều chỉnh",
       "streak_bonus": "Thưởng chuỗi ngày",
       "daily_gift": "Quà mỗi ngày",
+      "shield_bought": "Mua khiên",
       "project_done": "Xong dự án",
       "project_undone": "Mở lại dự án",
       "goal_achieved": "Đạt mục tiêu",
@@ -4463,6 +4464,17 @@
     "send": "Gửi"
   },
   "egridna": {
+    "streak": {
+      "days": "Chuỗi {{n}} ngày",
+      "start": "Xong 1 việc để bắt đầu chuỗi",
+      "shields": "{{n}} khiên",
+      "saved": "Hôm qua khiên đã giữ chuỗi cho bạn.",
+      "shield": "Khiên giữ chuỗi",
+      "shieldHint": "Lỡ một ngày thì khiên giữ chuỗi cho bạn. Cứ {{n}} ngày được tặng 1 khiên.",
+      "buy": "Mua khiên",
+      "full": "Đã đủ",
+      "buyError": "Chưa mua được khiên. Thử lại nhé."
+    },
     "iconsFrom": "Bộ icon:",
     "moreOptions": "Thêm tùy chọn",
     "advanced": "Nâng cao",

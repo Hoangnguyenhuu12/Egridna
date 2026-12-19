@@ -8,6 +8,17 @@ export interface CoinWallet {
     today: { earned: number; spent: number };
     // Today's goal: how many things are done, and the gift for reaching it.
     daily: { done: number; goal: number; gift: number; claimed: boolean };
+    // Days in a row with something finished, for the whole app. A shield is
+    // used up by a missed day instead of the streak.
+    streak: {
+        days: number;
+        done_today: boolean;
+        shields: number;
+        saved_yesterday: boolean;
+        shield_max: number;
+        shield_cost: number;
+        shield_every: number;
+    };
     defaults: { low: number; medium: number; high: number };
     lifetime_earned: number;
     level: { level: number; current: number; needed: number };
@@ -93,6 +104,11 @@ export async function openDailyGift(): Promise<{
     );
     notifyCoinsChanged();
     return result;
+}
+
+export async function buyShield(): Promise<void> {
+    await request('coins/shield', 'POST');
+    notifyCoinsChanged();
 }
 
 export async function fetchCoinHistory(limit = 50): Promise<CoinTransaction[]> {

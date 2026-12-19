@@ -4,6 +4,7 @@ const { Op } = require('sequelize');
 const { sequelize, Reward, CoinTransaction } = require('../../models');
 const { NotFoundError, ValidationError } = require('../../shared/errors');
 const coins = require('./coins');
+const { SHIELD_COST, getStreak } = require('./streak');
 const {
     getSafeTimezone,
     getTodayBoundsInUTC,
@@ -68,12 +69,14 @@ async function lockWallet(userId, transaction) {
 
 const rewardsService = {
     async getWallet(userId, timezone) {
-        const day = getTodayBoundsInUTC(getSafeTimezone(timezone));
-        const [balance, today, daily, lifetimeEarned, target] =
+        const zone = getSafeTimezone(timezone);
+        const day = getTodayBoundsInUTC(zone);
+        const [balance, today, daily, streak, lifetimeEarned, target] =
             await Promise.all([
                 coins.getBalance(userId),
                 coins.getSummarySince(userId, day.start),
                 coins.getDailyProgress(userId, day),
+                getStreak(userId, zone),
                 coins.getLifetimeEarned(userId),
                 Reward.findOne({
                     where: {
@@ -87,6 +90,7 @@ const rewardsService = {
             balance,
             today,
             daily,
+            streak,
             target: target ? serializeReward(target) : null,
             lifetime_earned: lifetimeEarned,
             level: coins.levelFor(Math.max(0, lifetimeEarned)),
@@ -127,6 +131,38 @@ const rewardsService = {
             return {
                 amount: daily.gift,
                 balance: await coins.getBalance(userId, { transaction }),
+            };
+        });
+    },
+
+    // Buys a shield that keeps the streak through one missed day.
+    async buyShield(userId, timezone) {
+        const zone = getSafeTimezone(timezone);
+        return sequelize.transaction(async (transaction) => {
+            await lockWallet(userId, transaction);
+            const streak = await getStreak(userId, zone, { transaction });
+            if (streak.shields >= streak.shield_max) {
+                throw new ValidationError(
+                    `You already have ${streak.shield_max} shields`
+                );
+            }
+            const balance = await coins.getBalance(userId, { transaction });
+            if (balance < SHIELD_COST) {
+                throw new ValidationError(
+                    `Not enough coins: ${balance} of ${SHIELD_COST}`
+                );
+            }
+            await CoinTransaction.create(
+                {
+                    user_id: userId,
+                    kind: coins.KIND.SHIELD_BOUGHT,
+                    amount: -SHIELD_COST,
+                },
+                { transaction }
+            );
+            return {
+                shields: streak.shields + 1,
+                balance: balance - SHIELD_COST,
             };
         });
     },

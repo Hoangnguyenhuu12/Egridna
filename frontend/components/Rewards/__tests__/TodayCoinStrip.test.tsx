@@ -26,28 +26,6 @@ jest.mock('react-router-dom', () => ({
     ),
 }));
 
-const mockLoadHabits = jest.fn();
-jest.mock('../../../store/useStore', () => ({
-    useStore: (selector: any) =>
-        selector({
-            userSettingsStore: { habitsEnabled: true },
-            habitsStore: {
-                loadHabits: mockLoadHabits,
-                habits: [
-                    { uid: 'a', name: 'Piano', habit_current_streak: 4 },
-                    { uid: 'b', name: 'Bơi', habit_current_streak: 12 },
-                    { uid: 'c', name: 'Đọc', habit_current_streak: 0 },
-                    {
-                        uid: 'd',
-                        name: 'Bỏ đường',
-                        habit_polarity: 'quit',
-                        habit_current_streak: 30,
-                    },
-                ],
-            },
-        }),
-}));
-
 jest.mock('../../../utils/rewardsService', () => ({
     COINS_CHANGED_EVENT: 'egridna:coins-changed',
     fetchWallet: () =>
@@ -58,11 +36,12 @@ jest.mock('../../../utils/rewardsService', () => ({
             lifetime_earned: 150,
             level: { level: 2, current: 50, needed: 200 },
             target: { name: 'Xem phim', icon: 'movie', cost: 300 },
+            streak: { days: 12, done_today: true, shields: 1 },
         }),
 }));
 
 describe('TodayCoinStrip', () => {
-    it('shows coins, the level bar and the longest build streaks', async () => {
+    it('shows coins, the level bar and the streak', async () => {
         render(<TodayCoinStrip />);
 
         expect(await screen.findByText('120')).toBeInTheDocument();
@@ -75,10 +54,8 @@ describe('TodayCoinStrip', () => {
         expect(screen.getByText(/Xem phim/)).toHaveTextContent(
             'Xem phim · 180 coins to go'
         );
-        const streaks = screen
-            .getAllByRole('listitem')
-            .map((item) => item.textContent);
-        expect(streaks).toEqual([' 12 · Bơi', ' 4 · Piano']);
-        expect(mockLoadHabits).toHaveBeenCalled();
+        expect(screen.getByTestId('streak-badge')).toHaveTextContent(
+            'Streak: 12Shields: 1'
+        );
     });
 });

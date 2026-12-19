@@ -8,6 +8,7 @@ import Hedgehog from '../Shared/Hedgehog';
 import RewardIcon, { CoinIcon } from './RewardIcon';
 import SuggestionsPanel from './SuggestionsPanel';
 import RewardMenu from './RewardMenu';
+import ShieldCard from './ShieldCard';
 import MoreOptions from '../Shared/MoreOptions';
 import {
     DEFAULT_REWARD_ICON,
@@ -381,6 +382,10 @@ const Rewards: React.FC = () => {
                         </button>
                     </div>
                 </form>
+            )}
+
+            {wallet?.streak && (
+                <ShieldCard streak={wallet.streak} balance={balance} />
             )}
 
             {rewards.length === 0 && !form ? (
