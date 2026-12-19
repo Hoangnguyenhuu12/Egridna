@@ -88,6 +88,27 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
                         )}
                     </p>
                     <p>
+                        {t('egridna.iconsFrom', 'Reward icons:')}{' '}
+                        <a
+                            href="https://github.com/jdecked/twemoji"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-gray-900 dark:text-white underline underline-offset-2"
+                        >
+                            Twemoji
+                        </a>{' '}
+                        (
+                        <a
+                            href="https://creativecommons.org/licenses/by/4.0/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline underline-offset-2"
+                        >
+                            CC-BY 4.0
+                        </a>
+                        )
+                    </p>
+                    <p>
                         <a
                             href="https://github.com/Hoangnguyenhuu12/Egridna"
                             target="_blank"

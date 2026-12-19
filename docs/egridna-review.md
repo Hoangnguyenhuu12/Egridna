@@ -151,7 +151,7 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 Định hướng: web cho người lười, mở ra là biết làm gì, sửa nhanh, không bị ngợp. Không phải công cụ lập kế hoạch chi tiết.
 
 Đã làm:
-- [x] Icon phần thưởng, xu và chuỗi ngày dùng Material Symbols của Google (`frontend/constants/rewardIcons.ts`).
+- [x] Icon phần thưởng, xu và chuỗi ngày dùng Twemoji (`frontend/constants/rewardIcons.ts`, file trong `public/twemoji`), thay bộ icon Google. Giấy phép CC-BY 4.0 nên phải giữ dòng ghi nguồn ở trang Giới thiệu.
 - [x] Nút Đổi cùng màu với nút chính; chưa đủ xu thì chỉ còn viền.
 - [x] Tên gợi ý sẵn đổi theo ngôn ngữ (`backend/modules/rewards/renameSuggestions.js`); tên tự đặt giữ nguyên.
 

@@ -50,7 +50,7 @@ const TaskCoinsCard: React.FC<TaskCoinsCardProps> = ({ task, onChange }) => {
                 {t('rewards.taskCoins', 'Coins')}
             </h4>
             <div className="rounded-lg shadow-sm bg-white dark:bg-gray-900 border-2 border-gray-50 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 p-4 transition-colors flex flex-wrap items-center gap-3">
-                <CoinIcon className="h-5 w-5 text-amber-600 dark:text-amber-300" />
+                <CoinIcon className="h-5 w-5" />
                 <input
                     type="number"
                     min={0}

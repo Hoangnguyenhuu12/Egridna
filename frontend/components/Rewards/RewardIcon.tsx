@@ -1,42 +1,46 @@
 import React from 'react';
+import { getAssetPath } from '../../config/paths';
 import {
-    COIN_ICON_PATH,
+    COIN_ICON,
+    DARK_ICONS,
     REWARD_ICONS,
-    STREAK_ICON_PATH,
+    STREAK_ICON,
     rewardIconKey,
 } from '../../constants/rewardIcons';
 
-// Egridna: Material Symbols drawn in the text color. They only decorate the
-// text next to them, so screen readers skip them.
+// Egridna: Twemoji pictures. They only decorate the text next to them, so
+// screen readers skip them.
 interface IconProps {
     className?: string;
 }
 
-const Symbol: React.FC<IconProps & { path: string }> = ({
-    path,
+const Twemoji: React.FC<IconProps & { file: string }> = ({
+    file,
     className = 'h-5 w-5',
 }) => (
-    <svg
-        viewBox="0 -960 960 960"
-        fill="currentColor"
-        aria-hidden="true"
-        className={`inline-block shrink-0 ${className}`}
-    >
-        <path d={path} />
-    </svg>
+    <img
+        src={getAssetPath(`twemoji/${file}.svg`)}
+        alt=""
+        draggable={false}
+        className={`inline-block shrink-0 ${
+            DARK_ICONS.includes(file) ? 'dark:brightness-[2.5]' : ''
+        } ${className}`}
+    />
 );
 
 export const CoinIcon: React.FC<IconProps> = ({ className }) => (
-    <Symbol path={COIN_ICON_PATH} className={className} />
+    <Twemoji file={COIN_ICON} className={className} />
 );
 
 export const StreakIcon: React.FC<IconProps> = ({ className }) => (
-    <Symbol path={STREAK_ICON_PATH} className={className} />
+    <Twemoji file={STREAK_ICON} className={className} />
 );
 
 const RewardIcon: React.FC<IconProps & { icon?: string | null }> = ({
     icon,
     className,
-}) => <Symbol path={REWARD_ICONS[rewardIconKey(icon)]} className={className} />;
+}) => (
+    <Twemoji file={REWARD_ICONS[rewardIconKey(icon)]} className={className} />
+);
 
 export default RewardIcon;

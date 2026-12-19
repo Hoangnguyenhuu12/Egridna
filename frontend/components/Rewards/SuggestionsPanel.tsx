@@ -284,7 +284,7 @@ const SuggestionsPanel: React.FC<SuggestionsPanelProps> = ({
                                                     }`}
                                                 />
                                             )}
-                                            <CoinIcon className="h-4 w-4 text-amber-600 dark:text-amber-300" />
+                                            <CoinIcon className="h-4 w-4" />
                                         </div>
                                     );
                                 })}

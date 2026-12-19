@@ -311,11 +311,14 @@ const Rewards: React.FC = () => {
                                     }
                                     className={`rounded-lg p-2 ${
                                         form.icon === key
-                                            ? 'bg-gray-200 text-gray-900 dark:bg-gray-600 dark:text-white'
-                                            : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
+                                            ? 'bg-gray-200 dark:bg-gray-600'
+                                            : 'hover:bg-gray-100 dark:hover:bg-gray-700'
                                     }`}
                                 >
-                                    <RewardIcon icon={key} />
+                                    <RewardIcon
+                                        icon={key}
+                                        className="h-6 w-6"
+                                    />
                                 </button>
                             )
                         )}
@@ -401,7 +404,7 @@ const Rewards: React.FC = () => {
                             >
                                 <RewardIcon
                                     icon={reward.icon}
-                                    className="h-7 w-7 text-gray-600 dark:text-gray-300"
+                                    className="h-8 w-8"
                                 />
                                 <div className="flex-1 min-w-0">
                                     <div className="font-medium dark:text-white truncate">
