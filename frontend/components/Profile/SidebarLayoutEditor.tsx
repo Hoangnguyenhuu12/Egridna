@@ -36,6 +36,7 @@ import { CSS } from '@dnd-kit/utilities';
 import PushPinIcon from '../Shared/Icons/PushPinIcon';
 import { useStore } from '../../store/useStore';
 import type { SidebarVisibleSections } from './types';
+import { isSectionVisible } from '../../constants/egridnaHidden';
 
 export type SidebarOrderGroup = 'links' | 'sections';
 type IconType = React.ComponentType<{ className?: string }>;
@@ -259,7 +260,7 @@ const SortableGroup: React.FC<SortableGroupProps> = ({
                             key={id}
                             row={row}
                             variant={variant}
-                            checked={visibleSections[id as ItemKey] !== false}
+                            checked={isSectionVisible(visibleSections, id)}
                             switchLabel={t(
                                 'profile.sidebarShowItem',
                                 'Show {{name}}',
@@ -420,7 +421,7 @@ const SidebarLayoutEditor: React.FC<SidebarLayoutEditorProps> = ({
                         key={row.id}
                         row={row}
                         variant="section"
-                        checked={visibleSections[row.id as ItemKey] !== false}
+                        checked={isSectionVisible(visibleSections, row.id)}
                         switchLabel={t(
                             'profile.sidebarShowItem',
                             'Show {{name}}',

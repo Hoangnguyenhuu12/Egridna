@@ -146,7 +146,7 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 - [x] GitHub CI đỏ: lỗi định dạng trong `backend/tests/integration/project-sharing.test.js`.
 - [x] Trình duyệt đặt ngôn ngữ dạng "en-US" thì trang tìm thư mục dịch không có (`frontend/i18n.ts`).
 
-## 9. Rà lại cho người lười — 2026-12-19, đã quyết, chưa sửa
+## 9. Rà lại cho người lười — 2026-12-19, đã sửa
 
 Định hướng: web cho người lười, mở ra là biết làm gì, sửa nhanh, không bị ngợp. Không phải công cụ lập kế hoạch chi tiết.
 
@@ -155,13 +155,20 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 - [x] Nút Đổi cùng màu với nút chính; chưa đủ xu thì chỉ còn viền.
 - [x] Tên gợi ý sẵn đổi theo ngôn ngữ (`backend/modules/rewards/renameSuggestions.js`); tên tự đặt giữ nguyên.
 
-Đã quyết, chưa sửa:
-- [ ] **Hôm nay** mở ra là danh sách để tích luôn (thói quen và việc của hôm nay); ẩn phần lên kế hoạch theo giờ.
-- [ ] **Việc trễ**: gom thành một dòng nhẹ nhàng ("3 việc còn lại từ hôm trước"), bấm để chuyển sang hôm nay hoặc bỏ; không tô đỏ.
-- [ ] **Thói quen** chỉ hiện ở Hôm nay và trang Thói quen; bỏ khỏi Tất cả Công việc và Sắp tới.
-- [ ] **Form công việc**: chỉ tên, ngày hạn, số xu, dự án; ô khác sau nút "Thêm tùy chọn". Bỏ "Giao cho". Trang dự án gọn tương tự.
-- [ ] **Trang thói quen**: chuỗi ngày và lịch tháng; cài đặt chỉ còn ngày lặp, giờ nhắc, số xu, phần khác trong "Thêm tùy chọn".
-- [ ] **Sidebar**: ẩn Thống kê/Báo cáo, Chế độ xem, Mẫu. Giữ Bảng, Mục tiêu, Khu vực.
-- [ ] **Cài đặt**: 4 tab chính (Chung, Bảo mật, Giao diện, Thông báo), còn lại gom vào "Nâng cao" đóng sẵn.
-- [ ] **Người dùng khác**: các phần trên ẩn sẵn, tự bật lại được trong Cài đặt.
-- [ ] **Phần thưởng** (mình đề xuất thêm): gom cờ, sửa, xóa vào nút "..."; đoạn giải thích xu thu vào nút "?".
+Đã gọn lại (code cũ chỉ ẩn, không xóa):
+- [x] **Hôm nay** mở ra là danh sách để tích luôn (thói quen và việc của hôm nay); ẩn phần lên kế hoạch theo giờ.
+- [x] **Việc trễ**: gom thành một dòng nhẹ nhàng ("3 việc còn lại từ hôm trước"), bấm để chuyển sang hôm nay hoặc bỏ; không tô đỏ.
+- [x] **Thói quen** chỉ hiện ở Hôm nay và trang Thói quen; bỏ khỏi Tất cả Công việc và Sắp tới.
+- [x] **Form công việc**: chỉ tên, ngày hạn, số xu, dự án; ô khác sau nút "Thêm tùy chọn". Bỏ "Giao cho". Trang dự án gọn tương tự.
+- [x] **Trang thói quen**: chuỗi ngày và lịch tháng; cài đặt chỉ còn ngày lặp, giờ nhắc, số xu, phần khác trong "Thêm tùy chọn".
+- [x] **Sidebar**: ẩn Thống kê/Báo cáo, Chế độ xem, Mẫu. Giữ Bảng, Mục tiêu, Khu vực.
+- [x] **Cài đặt**: 4 tab chính (Chung, Bảo mật, Giao diện, Thông báo), còn lại gom vào "Nâng cao" đóng sẵn.
+- [x] **Người dùng khác**: các phần trên ẩn sẵn, tự bật lại được trong Cài đặt.
+- [x] **Phần thưởng** (mình đề xuất thêm): gom cờ, sửa, xóa vào nút "..."; đoạn giải thích xu thu vào dòng "Làm sao để có xu?" đóng sẵn.
+
+Ở đâu trong code:
+- Hôm nay: `DailyPlan/TodayList.tsx`. Trang theo giờ cũ bật lại ở Cài đặt > Nâng cao > Tính năng (`features.planning_enabled`, mặc định tắt).
+- Việc trễ: "Bỏ" chuyển việc sang đã hủy, không xóa; việc lặp lại chỉ bỏ qua lần đó. Có nút Hoàn tác.
+- "Thêm tùy chọn": `Shared/MoreOptions.tsx`, có số đếm khi bên trong đã điền gì đó.
+- Danh sách việc không có thói quen: `/api/tasks?exclude_habits=true`.
+- Mục ẩn sẵn ở sidebar: `OFF_BY_DEFAULT_SECTIONS` trong `frontend/constants/egridnaHidden.ts`; bật ở Cài đặt > Nâng cao > Thanh bên.

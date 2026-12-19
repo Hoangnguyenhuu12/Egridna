@@ -18,6 +18,7 @@ import ProjectStateDropdown from '../Shared/ProjectStateDropdown';
 import { PriorityType } from '../../entities/Task';
 import { useStore } from '../../store/useStore';
 import { useTranslation } from 'react-i18next';
+import MoreOptions from '../Shared/MoreOptions';
 import ColorPicker from '../Shared/ColorPicker';
 import GoalDropdown from '../Shared/GoalDropdown';
 import { fetchGoals } from '../../utils/goalsService';
@@ -334,77 +335,6 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
                     />
                 </SidePanelField>
 
-                <SidePanelSection
-                    title={t('projects.status', 'Project Status')}
-                >
-                    <ProjectStateDropdown
-                        value={formData.status || 'not_started'}
-                        onChange={(status) =>
-                            setFormData((prev) => ({ ...prev, status }))
-                        }
-                    />
-                </SidePanelSection>
-
-                <SidePanelSection title={t('forms.tags', 'Tags')}>
-                    <TagInput
-                        onTagsChange={handleTagsChange}
-                        initialTags={tags}
-                        availableTags={availableTags}
-                        onFocus={handleTagInputFocus}
-                    />
-                </SidePanelSection>
-
-                <SidePanelSection title={t('common.area', 'Area')}>
-                    <AreaDropdown
-                        value={formData.area_id || null}
-                        onChange={(value) =>
-                            setFormData((prev) => ({ ...prev, area_id: value }))
-                        }
-                        areas={areas}
-                    />
-                </SidePanelSection>
-
-                <SidePanelSection title={t('projects.goalTitle', 'Goal')}>
-                    <GoalDropdown
-                        goalId={formData.goal_id ?? null}
-                        isMaintenance={!!formData.is_maintenance}
-                        goals={availableGoals}
-                        onChange={(id, maintenance) =>
-                            setFormData((prev) => ({
-                                ...prev,
-                                goal_id: id,
-                                is_maintenance: maintenance,
-                            }))
-                        }
-                    />
-                </SidePanelSection>
-
-                <SidePanelSection title={t('forms.priority', 'Priority')}>
-                    <PriorityDropdown
-                        value={formData.priority ?? null}
-                        onChange={(value: PriorityType) =>
-                            setFormData((prev) => ({
-                                ...prev,
-                                priority: value,
-                            }))
-                        }
-                    />
-                </SidePanelSection>
-
-                <SidePanelSection title={t('forms.startDate', 'Start')}>
-                    <DateTimePicker
-                        value={fromDueParts(
-                            formData.start_date,
-                            formData.start_time
-                        )}
-                        onChange={handleStartChange}
-                        placeholder={t(
-                            'forms.task.startDatePlaceholder',
-                            'Select start date'
-                        )}
-                    />
-                </SidePanelSection>
-
                 <SidePanelSection title={t('forms.dueDate', 'Due Date')}>
                     <DatePicker
                         value={formData.due_date_at || ''}
@@ -413,14 +343,102 @@ const ProjectModal: React.FC<ProjectModalProps> = ({
                     />
                 </SidePanelSection>
 
-                <SidePanelSection title={t('forms.color', 'Color')}>
-                    <ColorPicker
-                        value={formData.color || ''}
-                        onChange={(color) =>
-                            setFormData((prev) => ({ ...prev, color }))
-                        }
-                    />
-                </SidePanelSection>
+                {/* Egridna: the less used fields, folded. */}
+                <MoreOptions
+                    filled={
+                        [
+                            tags.length,
+                            formData.area_id,
+                            formData.goal_id,
+                            formData.priority,
+                            formData.start_date,
+                            formData.color,
+                        ].filter(Boolean).length
+                    }
+                >
+                    <SidePanelSection
+                        title={t('projects.status', 'Project Status')}
+                    >
+                        <ProjectStateDropdown
+                            value={formData.status || 'not_started'}
+                            onChange={(status) =>
+                                setFormData((prev) => ({ ...prev, status }))
+                            }
+                        />
+                    </SidePanelSection>
+
+                    <SidePanelSection title={t('forms.tags', 'Tags')}>
+                        <TagInput
+                            onTagsChange={handleTagsChange}
+                            initialTags={tags}
+                            availableTags={availableTags}
+                            onFocus={handleTagInputFocus}
+                        />
+                    </SidePanelSection>
+
+                    <SidePanelSection title={t('common.area', 'Area')}>
+                        <AreaDropdown
+                            value={formData.area_id || null}
+                            onChange={(value) =>
+                                setFormData((prev) => ({
+                                    ...prev,
+                                    area_id: value,
+                                }))
+                            }
+                            areas={areas}
+                        />
+                    </SidePanelSection>
+
+                    <SidePanelSection title={t('projects.goalTitle', 'Goal')}>
+                        <GoalDropdown
+                            goalId={formData.goal_id ?? null}
+                            isMaintenance={!!formData.is_maintenance}
+                            goals={availableGoals}
+                            onChange={(id, maintenance) =>
+                                setFormData((prev) => ({
+                                    ...prev,
+                                    goal_id: id,
+                                    is_maintenance: maintenance,
+                                }))
+                            }
+                        />
+                    </SidePanelSection>
+
+                    <SidePanelSection title={t('forms.priority', 'Priority')}>
+                        <PriorityDropdown
+                            value={formData.priority ?? null}
+                            onChange={(value: PriorityType) =>
+                                setFormData((prev) => ({
+                                    ...prev,
+                                    priority: value,
+                                }))
+                            }
+                        />
+                    </SidePanelSection>
+
+                    <SidePanelSection title={t('forms.startDate', 'Start')}>
+                        <DateTimePicker
+                            value={fromDueParts(
+                                formData.start_date,
+                                formData.start_time
+                            )}
+                            onChange={handleStartChange}
+                            placeholder={t(
+                                'forms.task.startDatePlaceholder',
+                                'Select start date'
+                            )}
+                        />
+                    </SidePanelSection>
+
+                    <SidePanelSection title={t('forms.color', 'Color')}>
+                        <ColorPicker
+                            value={formData.color || ''}
+                            onChange={(color) =>
+                                setFormData((prev) => ({ ...prev, color }))
+                            }
+                        />
+                    </SidePanelSection>
+                </MoreOptions>
             </EntitySidePanel>
 
             {showConfirmDialog && (

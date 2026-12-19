@@ -13,7 +13,12 @@ import {
 // Egridna: the top of the Today page. Coins, today's earnings, the level bar
 // and the habits with the longest running streaks.
 
-const TodayCoinStrip: React.FC = () => {
+interface TodayCoinStripProps {
+    // Set by a page that shows the streaks itself.
+    hideStreaks?: boolean;
+}
+
+const TodayCoinStrip: React.FC<TodayCoinStripProps> = ({ hideStreaks }) => {
     const { t } = useTranslation();
     const [wallet, setWallet] = useState<CoinWallet | null>(null);
     // Egridna: how coins work, shown until the first coin is earned and
@@ -41,20 +46,21 @@ const TodayCoinStrip: React.FC = () => {
         if (habitsEnabled) loadHabits();
     }, [habitsEnabled, loadHabits]);
 
-    const streaks = habitsEnabled
-        ? habits
-              .filter(
-                  (habit) =>
-                      habit.habit_polarity !== 'quit' &&
-                      (habit.habit_current_streak ?? 0) > 0
-              )
-              .sort(
-                  (a, b) =>
-                      (b.habit_current_streak ?? 0) -
-                      (a.habit_current_streak ?? 0)
-              )
-              .slice(0, 3)
-        : [];
+    const streaks =
+        habitsEnabled && !hideStreaks
+            ? habits
+                  .filter(
+                      (habit) =>
+                          habit.habit_polarity !== 'quit' &&
+                          (habit.habit_current_streak ?? 0) > 0
+                  )
+                  .sort(
+                      (a, b) =>
+                          (b.habit_current_streak ?? 0) -
+                          (a.habit_current_streak ?? 0)
+                  )
+                  .slice(0, 3)
+            : [];
 
     if (!wallet) return null;
     const { level, current, needed } = wallet.level;

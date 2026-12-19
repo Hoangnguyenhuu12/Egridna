@@ -189,6 +189,30 @@ describe('Habits in task lists', () => {
         );
     });
 
+    // Egridna: the All Tasks and Upcoming pages ask for this.
+    it('leaves habits out when asked to, and keeps plain tasks', async () => {
+        await createHabits();
+        await agent.post('/api/task').send({ name: 'Plain task' });
+
+        const res = await agent
+            .get('/api/tasks')
+            .query({ status: 'active', exclude_habits: 'true' });
+        const names = res.body.tasks.map(nameOf);
+        expect(names).toContain('Plain task');
+        for (const name of [...DUE_TODAY, ...NOT_DUE_TODAY]) {
+            expect(names).not.toContain(name);
+        }
+
+        const upcoming = await agent.get('/api/tasks').query({
+            type: 'upcoming',
+            groupBy: 'day',
+            maxDays: '7',
+            exclude_habits: 'true',
+        });
+        expect(upcoming.status).toBe(200);
+        expect(upcoming.body.tasks.some((task) => task.habit_mode)).toBe(false);
+    });
+
     it('shows a planned habit as done once it is checked in today', async () => {
         const { meditate } = await createHabits();
         const stretch = await Task.findOne({ where: { name: 'Stretch' } });

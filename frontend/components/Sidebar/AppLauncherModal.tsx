@@ -23,7 +23,11 @@ import {
 } from '@heroicons/react/24/solid';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useStore } from '../../store/useStore';
-import { isHiddenPath } from '../../constants/egridnaHidden';
+import {
+    OFF_BY_DEFAULT_SECTIONS,
+    isHiddenPath,
+    isSectionVisible,
+} from '../../constants/egridnaHidden';
 
 interface AppLauncherModalProps {
     isOpen: boolean;
@@ -48,6 +52,9 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
 }) => {
     const { t } = useTranslation();
     const firstTileRef = useRef<HTMLButtonElement>(null);
+    const visibleSections = useStore(
+        (state) => state.userSettingsStore.sidebarVisibleSections
+    );
     const calendarEnabled = useStore(
         (state) => state.userSettingsStore.calendarEnabled
     );
@@ -225,7 +232,10 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
         ];
         const entries = all.filter(
             (entry): entry is LauncherEntry =>
-                entry !== false && !isHiddenPath(entry.path)
+                entry !== false &&
+                !isHiddenPath(entry.path) &&
+                (!OFF_BY_DEFAULT_SECTIONS.includes(entry.orderKey) ||
+                    isSectionVisible(visibleSections, entry.orderKey))
         );
         const inOrder = (group: LauncherEntry['group'], order: string[]) =>
             entries
@@ -246,6 +256,7 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
         eisenhowerEnabled,
         kanbanEnabled,
         templatesEnabled,
+        visibleSections,
         linkOrder,
         sectionOrder,
     ]);

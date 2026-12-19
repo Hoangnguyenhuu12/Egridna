@@ -44,6 +44,27 @@ describe('AppLauncherModal', () => {
             templatesEnabled: true,
             hasCollaborators: false,
         });
+        act(() => {
+            useStore.getState().userSettingsStore.setSidebarVisibleSections({
+                views: true,
+                insights: true,
+                templates: true,
+            });
+        });
+    });
+
+    // Egridna: these start hidden and are turned on in Settings > Sidebar.
+    it('leaves out Views, Reports and Templates until they are turned on', () => {
+        act(() => {
+            useStore.getState().userSettingsStore.setSidebarVisibleSections({});
+        });
+
+        renderModal();
+
+        for (const id of ['views', 'reports', 'templates']) {
+            expect(screen.queryByTestId(`app-launcher-${id}`)).toBeNull();
+        }
+        expect(screen.getByTestId('app-launcher-goals')).toBeInTheDocument();
     });
 
     it('renders nothing when closed', () => {

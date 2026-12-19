@@ -72,6 +72,9 @@ jest.mock('../SidebarInsights', () => ({
     default: mockStub('insights'),
 }));
 
+// Egridna: these two start hidden and are turned on in Settings.
+const ON = { views: true, insights: true };
+
 const sections = [
     'favorites',
     'projects',
@@ -123,9 +126,19 @@ describe('Sidebar section visibility', () => {
                 },
             }));
         });
-        setVisibleSections({});
+        setVisibleSections(ON);
         // Egridna: open "More" so every section is in the page.
         localStorage.setItem('egridnaSidebarMoreOpen', 'true');
+    });
+
+    it('starts with Views and Insights hidden', () => {
+        setVisibleSections({});
+
+        renderSidebar();
+
+        expect(screen.queryByTestId('views')).toBeNull();
+        expect(screen.queryByTestId('insights')).toBeNull();
+        expect(screen.getByTestId('boards')).toBeInTheDocument();
     });
 
     it('shows every section when nothing has been turned off', () => {
@@ -151,7 +164,7 @@ describe('Sidebar section visibility', () => {
     });
 
     it.each(sections)('hides %s when it is turned off', (id) => {
-        setVisibleSections({ [id]: false });
+        setVisibleSections({ ...ON, [id]: false });
 
         renderSidebar();
 

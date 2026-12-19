@@ -98,10 +98,12 @@ describe('ProjectModal side panel', () => {
     });
     afterEach(() => jest.useRealTimers());
 
-    it('shows every field without expanding sections first', () => {
+    it('shows the name and due date, and the rest under More options', () => {
         renderModal();
         expect(screen.getByTestId('project-name-input')).toBeInTheDocument();
         expect(screen.getByTestId('datepicker')).toBeInTheDocument();
+        expect(screen.queryByTestId('priority-dropdown')).toBeNull();
+        fireEvent.click(screen.getByTestId('more-options'));
         expect(screen.getByTestId('priority-dropdown')).toBeInTheDocument();
     });
 
@@ -134,6 +136,7 @@ describe('ProjectModal side panel', () => {
 
     it('stays open when clicking inside the priority menu (#1620)', async () => {
         const { onClose } = renderModal();
+        fireEvent.click(screen.getByTestId('more-options'));
 
         fireEvent.click(
             screen.getByTestId('priority-dropdown').querySelector('button')!

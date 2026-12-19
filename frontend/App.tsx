@@ -11,13 +11,25 @@ import {
 
 // Egridna: a page whose feature is switched off in Profile > Features goes
 // back to Today instead of opening from a bookmark or typed address.
-type FeatureFlag = 'calendarEnabled' | 'kanbanEnabled' | 'eisenhowerEnabled';
+type FeatureFlag =
+    | 'calendarEnabled'
+    | 'kanbanEnabled'
+    | 'eisenhowerEnabled'
+    | 'planningEnabled';
 const FeatureRoute: React.FC<{
     flag: FeatureFlag;
     children: React.ReactElement;
 }> = ({ flag, children }) => {
     const enabled = useStore((state) => state.userSettingsStore[flag]);
     return enabled ? children : <Navigate to="/today" replace />;
+};
+
+// Egridna: Today is a list to tick, unless hour-by-hour planning is on.
+const TodayHome: React.FC = () => {
+    const planning = useStore(
+        (state) => state.userSettingsStore.planningEnabled
+    );
+    return planning ? <TodayPage /> : <TodayList />;
 };
 
 const NoteRedirect: React.FC = () => {
@@ -58,6 +70,7 @@ const SubscriptionRequired = lazy(
 import { User } from './entities/User';
 import { canOpenAccess } from './entities/Role';
 import TodayPage from './components/DailyPlan/TodayPage';
+import TodayList from './components/DailyPlan/TodayList';
 import TaskDetails from './components/Task/TaskDetails';
 import TaskLinkRedirect from './components/Task/TaskLinkRedirect';
 import LoadingScreen from './components/Shared/LoadingScreen';
@@ -181,6 +194,11 @@ const App: React.FC = () => {
                     .getState()
                     .userSettingsStore.setCalendarEnabled(
                         data.user.features?.calendar_enabled === true
+                    );
+                useStore
+                    .getState()
+                    .userSettingsStore.setPlanningEnabled(
+                        data.user.features?.planning_enabled === true
                     );
                 useStore
                     .getState()
@@ -500,7 +518,7 @@ const App: React.FC = () => {
                                     index
                                     element={<Navigate to="/today" replace />}
                                 />
-                                <Route path="/today" element={<TodayPage />} />
+                                <Route path="/today" element={<TodayHome />} />
                                 <Route
                                     path="/welcome"
                                     element={
@@ -535,7 +553,9 @@ const App: React.FC = () => {
                                                 </div>
                                             }
                                         >
-                                            <PlanMyDay />
+                                            <FeatureRoute flag="planningEnabled">
+                                                <PlanMyDay />
+                                            </FeatureRoute>
                                         </Suspense>
                                     }
                                 />

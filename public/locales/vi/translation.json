@@ -4460,5 +4460,28 @@
     "example3": "Hôm nay mình nên tập trung vào việc gì?",
     "placeholder": "Nhắn cho AI…",
     "send": "Gửi"
+  },
+  "egridna": {
+    "moreOptions": "Thêm tùy chọn",
+    "advanced": "Nâng cao",
+    "planning": "Lập kế hoạch theo giờ",
+    "planningDescription": "Xếp việc hôm nay theo từng giờ. Tắt: trang Hôm nay là danh sách đơn giản để tích.",
+    "wholeYear": "Xem cả năm",
+    "previousMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "howCoinsWork": "Làm sao để có xu?",
+    "rewardMenu": "Tùy chọn cho {{name}}",
+    "savingUp": "Đang để dành",
+    "today": {
+      "add": "Thêm việc cho hôm nay",
+      "allDone": "Xong hết rồi. Nghỉ ngơi thôi!",
+      "overdue": "{{total}} việc còn lại từ hôm trước",
+      "doToday": "Làm hôm nay",
+      "drop": "Bỏ",
+      "moveAll": "Chuyển hết sang hôm nay",
+      "moved": "Đã chuyển sang hôm nay.",
+      "dropped": "Đã bỏ: {{name}}",
+      "saveError": "Chưa lưu được."
+    }
   }
 }

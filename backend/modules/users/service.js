@@ -8,6 +8,8 @@ const FEATURE_KEYS = [
     'habits_enabled',
     'calendar_enabled',
     'templates_enabled',
+    // Egridna: the hour-by-hour Today page. Off: Today is a list to tick.
+    'planning_enabled',
 ];
 
 function sanitizeFeatures(raw) {

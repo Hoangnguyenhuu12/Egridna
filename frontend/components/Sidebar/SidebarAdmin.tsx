@@ -2,6 +2,7 @@ import React from 'react';
 import { Location } from 'react-router-dom';
 import { RectangleStackIcon, UsersIcon } from '@heroicons/react/24/outline';
 import { useStore } from '../../store/useStore';
+import { isSectionVisible } from '../../constants/egridnaHidden';
 import { useTranslation } from 'react-i18next';
 
 interface SidebarAdminProps {
@@ -22,7 +23,8 @@ const SidebarAdmin: React.FC<SidebarAdminProps> = ({
         (state) => state.userSettingsStore.sidebarVisibleSections
     );
     const templatesEnabled =
-        templatesFeatureEnabled && visibleSections.templates !== false;
+        templatesFeatureEnabled &&
+        isSectionVisible(visibleSections, 'templates');
     // Egridna is for one person, so the sharing and roles page (Access)
     // stays out of the sidebar. Admins still reach it from the admin pages.
     const accessVisible = false;

@@ -4122,5 +4122,28 @@
     "example3": "What should I focus on today?",
     "placeholder": "Message the AI…",
     "send": "Send"
+  },
+  "egridna": {
+    "moreOptions": "More options",
+    "advanced": "Advanced",
+    "planning": "Plan my day",
+    "planningDescription": "Plan today hour by hour. Off: Today is a simple list to tick.",
+    "wholeYear": "See the whole year",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "howCoinsWork": "How do I earn coins?",
+    "rewardMenu": "Options for {{name}}",
+    "savingUp": "Saving up for it",
+    "today": {
+      "add": "Add something for today",
+      "allDone": "All done for today. Go rest!",
+      "overdue": "{{total}} left from earlier days",
+      "doToday": "Do today",
+      "drop": "Drop",
+      "moveAll": "Move them all to today",
+      "moved": "Moved to today.",
+      "dropped": "Dropped: {{name}}",
+      "saveError": "Could not save that."
+    }
   }
 }

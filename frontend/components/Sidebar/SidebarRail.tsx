@@ -13,8 +13,10 @@ import {
 } from '@heroicons/react/24/outline';
 import { getAssetPath } from '../../config/paths';
 import { useStore } from '../../store/useStore';
-import { HIDDEN_SIDEBAR_SECTIONS } from '../../constants/egridnaHidden';
-import type { SidebarVisibleSections } from '../Profile/types';
+import {
+    HIDDEN_SIDEBAR_SECTIONS,
+    isSectionVisible,
+} from '../../constants/egridnaHidden';
 import type { SidebarSectionId } from '../../utils/sidebarLayout';
 import SidebarNav from './SidebarNav';
 import SidebarPanelIcon from './SidebarPanelIcon';
@@ -119,7 +121,7 @@ const SidebarRail: React.FC<SidebarRailProps> = ({
     const sections = sectionOrder.filter((id) => {
         if (!SECTION_LINKS[id as SidebarSectionId]) return false;
         if (HIDDEN_SIDEBAR_SECTIONS.includes(id)) return false;
-        if (visibleSections[id as keyof SidebarVisibleSections] === false) {
+        if (!isSectionVisible(visibleSections, id)) {
             return false;
         }
         return id !== 'habits' || habitsEnabled;

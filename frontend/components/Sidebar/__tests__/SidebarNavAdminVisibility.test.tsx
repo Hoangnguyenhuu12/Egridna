@@ -154,7 +154,7 @@ describe('SidebarAdmin templates and access visibility', () => {
 
     // Egridna is for one person: Access never shows in the sidebar.
     it('shows Templates and never Access to an admin', () => {
-        setSettings({ templatesEnabled: true });
+        setSettings({ templatesEnabled: true }, { templates: true });
 
         renderAdmin(true);
 
@@ -162,8 +162,8 @@ describe('SidebarAdmin templates and access visibility', () => {
         expect(screen.queryByText('Access')).toBeNull();
     });
 
-    it('renders nothing when Templates is turned off', () => {
-        setSettings({ templatesEnabled: true }, { templates: false });
+    it('renders nothing until Templates is turned on', () => {
+        setSettings({ templatesEnabled: true });
 
         const { container } = renderAdmin(true);
 
@@ -171,7 +171,7 @@ describe('SidebarAdmin templates and access visibility', () => {
     });
 
     it('shows Templates to a non-admin', () => {
-        setSettings({ templatesEnabled: true });
+        setSettings({ templatesEnabled: true }, { templates: true });
 
         renderAdmin(false);
 

@@ -226,6 +226,20 @@ export function dayFraction(habit: Task, totals?: DayTotals): number {
     return Math.min(1, totals.progress / habitGoal(habit));
 }
 
+// Egridna: habits listed on Today: the ones asking for a check-in now, and the
+// ones already checked in today. Quit habits have nothing to tick.
+export function isHabitForToday(habit: Task): boolean {
+    if (isQuitHabit(habit) || habit.habit_archived) return false;
+    const progress = habit.habit_progress;
+    if (!progress) {
+        return (
+            isScheduledOn(habit, new Date()) || isHabitCompletedInPeriod(habit)
+        );
+    }
+    if (progress.today_check_ins > 0) return true;
+    return progress.scheduled_today && !progress.met && !progress.skipped;
+}
+
 export function isScheduledOn(habit: Task, date: Date): boolean {
     const days = habit.habit_schedule_days;
     if ((habit.habit_frequency_period || 'daily') !== 'daily') return true;

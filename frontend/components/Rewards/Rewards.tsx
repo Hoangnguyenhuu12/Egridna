@@ -1,16 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-    FlagIcon,
-    PencilSquareIcon,
-    SparklesIcon,
-    TrashIcon,
-} from '@heroicons/react/24/outline';
+import { SparklesIcon } from '@heroicons/react/24/outline';
 import { FlagIcon as FlagSolidIcon } from '@heroicons/react/24/solid';
 import { SURFACE } from '../../constants/colorPalette';
 import NewItemButton from '../Shared/NewItemButton';
 import RewardIcon, { CoinIcon } from './RewardIcon';
 import SuggestionsPanel from './SuggestionsPanel';
+import RewardMenu from './RewardMenu';
+import MoreOptions from '../Shared/MoreOptions';
 import {
     DEFAULT_REWARD_ICON,
     REWARD_ICONS,
@@ -240,24 +237,30 @@ const Rewards: React.FC = () => {
                 </div>
             </div>
 
-            {wallet && (
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                    {t(
-                        'rewards.howToEarn',
-                        'Finishing a task earns {{low}} coins for low priority, {{medium}} for medium and {{high}} for high. You can set a different amount on any task.',
-                        wallet.defaults
-                    )}{' '}
-                    {t(
-                        'rewards.streakHint',
-                        'Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.'
-                    )}{' '}
-                    {t(
-                        'rewards.outcomeHint',
-                        'Completing a project earns {{project}} coins and achieving a goal earns {{goal}}.',
-                        wallet.defaults
+            <div className="mb-6">
+                <MoreOptions
+                    label={t('egridna.howCoinsWork', 'How do I earn coins?')}
+                >
+                    {wallet && (
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {t(
+                                'rewards.howToEarn',
+                                'Finishing a task earns {{low}} coins for low priority, {{medium}} for medium and {{high}} for high. You can set a different amount on any task.',
+                                wallet.defaults
+                            )}{' '}
+                            {t(
+                                'rewards.streakHint',
+                                'Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.'
+                            )}{' '}
+                            {t(
+                                'rewards.outcomeHint',
+                                'Completing a project earns {{project}} coins and achieving a goal earns {{goal}}.',
+                                wallet.defaults
+                            )}
+                        </p>
                     )}
-                </p>
-            )}
+                </MoreOptions>
+            </div>
 
             {error && (
                 <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-4 py-2 text-sm">
@@ -403,6 +406,15 @@ const Rewards: React.FC = () => {
                                 <div className="flex-1 min-w-0">
                                     <div className="font-medium dark:text-white truncate">
                                         {reward.name}
+                                        {reward.is_target && (
+                                            <FlagSolidIcon
+                                                aria-label={t(
+                                                    'egridna.savingUp',
+                                                    'Saving up for it'
+                                                )}
+                                                className="ml-1.5 inline h-4 w-4 align-[-2px] text-amber-600 dark:text-amber-300"
+                                            />
+                                        )}
                                     </div>
                                     <div className="text-sm text-amber-600 dark:text-amber-300">
                                         <CoinIcon className="h-4 w-4 align-[-3px]" />{' '}
@@ -429,52 +441,44 @@ const Rewards: React.FC = () => {
                                     )}
                                 </div>
                                 <button
-                                    aria-label={targetLabel}
-                                    aria-pressed={reward.is_target}
-                                    title={targetLabel}
-                                    onClick={() => toggleTarget(reward)}
-                                    className={`p-2 rounded-lg ${
-                                        reward.is_target
-                                            ? 'text-amber-600 dark:text-amber-300'
-                                            : 'text-gray-400 hover:text-amber-600'
-                                    }`}
-                                >
-                                    {reward.is_target ? (
-                                        <FlagSolidIcon className="h-4 w-4" />
-                                    ) : (
-                                        <FlagIcon className="h-4 w-4" />
-                                    )}
-                                </button>
-                                <button
-                                    aria-label={t('common.edit', 'Edit')}
-                                    onClick={() =>
-                                        setForm({
-                                            uid: reward.uid,
-                                            name: reward.name,
-                                            cost: String(reward.cost),
-                                            icon: rewardIconKey(reward.icon),
-                                            description:
-                                                reward.description || '',
-                                        })
-                                    }
-                                    className="p-2 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-                                >
-                                    <PencilSquareIcon className="h-4 w-4" />
-                                </button>
-                                <button
-                                    aria-label={t('common.delete', 'Delete')}
-                                    onClick={() => remove(reward)}
-                                    className="p-2 rounded-lg text-gray-400 hover:text-red-600"
-                                >
-                                    <TrashIcon className="h-4 w-4" />
-                                </button>
-                                <button
                                     onClick={() => redeem(reward)}
                                     disabled={busy || !affordable}
                                     className="px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white disabled:bg-transparent dark:disabled:bg-transparent disabled:text-gray-400 dark:disabled:text-gray-500 disabled:ring-1 disabled:ring-gray-300 dark:disabled:ring-gray-600 disabled:cursor-not-allowed"
                                 >
                                     {t('rewards.redeem', 'Buy')}
                                 </button>
+                                <RewardMenu
+                                    label={t(
+                                        'egridna.rewardMenu',
+                                        'Options for {{name}}',
+                                        { name: reward.name }
+                                    )}
+                                    items={[
+                                        {
+                                            label: targetLabel,
+                                            onClick: () => toggleTarget(reward),
+                                        },
+                                        {
+                                            label: t('common.edit', 'Edit'),
+                                            onClick: () =>
+                                                setForm({
+                                                    uid: reward.uid,
+                                                    name: reward.name,
+                                                    cost: String(reward.cost),
+                                                    icon: rewardIconKey(
+                                                        reward.icon
+                                                    ),
+                                                    description:
+                                                        reward.description ||
+                                                        '',
+                                                }),
+                                        },
+                                        {
+                                            label: t('common.delete', 'Delete'),
+                                            onClick: () => remove(reward),
+                                        },
+                                    ]}
+                                />
                             </li>
                         );
                     })}

@@ -9,6 +9,7 @@ import { Area } from '../../entities/Area';
 import { Goal } from '../../entities/Goal';
 import { Note } from '../../entities/Note';
 import { PriorityType } from '../../entities/Task';
+import MoreOptions from '../Shared/MoreOptions';
 import AreaDropdown from '../Shared/AreaDropdown';
 import GoalDropdown from '../Shared/GoalDropdown';
 import PriorityDropdown from '../Shared/PriorityDropdown';
@@ -350,131 +351,6 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
             <Panel title={t('project.info', 'Project info')}>
                 <dl className={divided}>
                     <EditableRow
-                        label={t('common.area', 'Area')}
-                        editLabel={t('project.changeArea', 'Change area')}
-                        empty={t('project.setArea', 'Set area')}
-                        hasValue={!!area?.name}
-                        editing={editing === 'area'}
-                        onStartEdit={() => setEditing('area')}
-                        editor={
-                            <AreaDropdown
-                                value={project.area_id ?? area?.id ?? null}
-                                areas={areas}
-                                onChange={(value) => save({ area_id: value })}
-                            />
-                        }
-                    >
-                        {area?.uid ? (
-                            <Link
-                                to={`/area/${area.uid}-${slugify(area.name)}`}
-                                className="truncate hover:underline"
-                            >
-                                {area.name}
-                            </Link>
-                        ) : (
-                            <span className="truncate">{area?.name}</span>
-                        )}
-                    </EditableRow>
-                    <EditableRow
-                        label={t('common.goal', 'Goal')}
-                        editLabel={t('project.changeGoal', 'Change goal')}
-                        empty={t('project.setGoal', 'Set goal')}
-                        hasValue={!!goal?.title || !!project.is_maintenance}
-                        editing={editing === 'goal'}
-                        onStartEdit={() => setEditing('goal')}
-                        editor={
-                            <GoalDropdown
-                                goalId={project.goal_id ?? goal?.id ?? null}
-                                isMaintenance={!!project.is_maintenance}
-                                goals={goals}
-                                onChange={(id, maintenance) =>
-                                    save({
-                                        goal_id: id,
-                                        is_maintenance: maintenance,
-                                    })
-                                }
-                            />
-                        }
-                    >
-                        {goal?.uid ? (
-                            <Link
-                                to={`/goal/${goal.uid}-${slugify(goal.title)}`}
-                                className="truncate hover:underline"
-                            >
-                                {goal.title}
-                            </Link>
-                        ) : (
-                            <span className="truncate">
-                                {goal?.title ||
-                                    t('goals.maintenance', 'Maintenance')}
-                            </span>
-                        )}
-                    </EditableRow>
-                    <EditableRow
-                        label={t('common.priority', 'Priority')}
-                        editLabel={t(
-                            'project.changePriority',
-                            'Change priority'
-                        )}
-                        empty={t('project.setPriority', 'Set priority')}
-                        hasValue={!!priorityLevel}
-                        editing={editing === 'priority'}
-                        onStartEdit={() => setEditing('priority')}
-                        editor={
-                            <PriorityDropdown
-                                value={
-                                    (project.priority as PriorityType) ?? null
-                                }
-                                onChange={(value: PriorityType) =>
-                                    save({ priority: value })
-                                }
-                            />
-                        }
-                    >
-                        <span
-                            className={`h-2 w-2 rounded-full ${(priorityLevel && priorityColor[priorityLevel]) || 'bg-gray-400'}`}
-                        />
-                        {t(`priority.${priorityLevel}`, String(priorityLevel))}
-                    </EditableRow>
-                    <EditableRow
-                        label={t('task.startDate', 'Start')}
-                        editLabel={t(
-                            'forms.task.startDatePlaceholder',
-                            'Select start date'
-                        )}
-                        empty={t('task.noStartDate', 'No start date')}
-                        hasValue={!!project.start_date}
-                        editing={editing === 'start'}
-                        onStartEdit={() => setEditing('start')}
-                        editor={
-                            <DateTimePicker
-                                value={fromDueParts(
-                                    project.start_date,
-                                    project.start_time
-                                )}
-                                onChange={(iso) => {
-                                    const parts = toDueParts(iso);
-                                    save({
-                                        start_date: parts.date,
-                                        start_time: parts.date
-                                            ? parts.time
-                                            : null,
-                                    });
-                                }}
-                                placeholder={t(
-                                    'forms.task.startDatePlaceholder',
-                                    'Select start date'
-                                )}
-                            />
-                        }
-                    >
-                        {project.start_date &&
-                            `${format(
-                                new Date(`${project.start_date}T00:00:00`),
-                                'MMM d, yyyy'
-                            )}${project.start_time ? ` ${project.start_time}` : ''}`}
-                    </EditableRow>
-                    <EditableRow
                         label={t('common.due', 'Due')}
                         editLabel={t('project.changeDue', 'Change due date')}
                         empty={t('projectItem.noDueDate', 'No due date')}
@@ -499,73 +375,220 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
                                 'MMM d, yyyy'
                             )}
                     </EditableRow>
-                    <EditableRow
-                        label={t('common.tags', 'Tags')}
-                        editLabel={t('project.changeTags', 'Change tags')}
-                        empty={t('project.addTags', 'Add tags')}
-                        hasValue={!!project.tags && project.tags.length > 0}
-                        editing={editing === 'tags'}
-                        onStartEdit={() => setEditing('tags')}
-                        editor={
-                            <div className="space-y-2">
-                                <TagInput
-                                    initialTags={tagDraft}
-                                    onTagsChange={setTagDraft}
-                                    availableTags={tagsStore.tags}
-                                />
-                                <div className="flex justify-end gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => setEditing(null)}
-                                        className="rounded-md px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                                    >
-                                        {t('common.cancel', 'Cancel')}
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={saveTags}
-                                        className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700"
-                                    >
-                                        {t('common.save', 'Save')}
-                                    </button>
-                                </div>
-                            </div>
-                        }
-                    >
-                        {(project.tags || []).map((tag) => (
-                            <Link
-                                key={tag.uid || tag.id || tag.name}
-                                to={
-                                    tag.uid
-                                        ? `/tag/${tag.uid}-${slugify(tag.name)}`
-                                        : `/tag/${encodeURIComponent(tag.name)}`
-                                }
-                                className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-                            >
-                                #{tagLabel(tag.name)}
-                            </Link>
-                        ))}
-                    </EditableRow>
-                    <EditableRow
-                        label={t('forms.color', 'Color')}
-                        editLabel={t('project.changeColor', 'Change color')}
-                        empty={t('project.setColor', 'Set color')}
-                        hasValue={!!project.color}
-                        editing={editing === 'color'}
-                        onStartEdit={() => setEditing('color')}
-                        editor={
-                            <ColorPicker
-                                value={project.color || ''}
-                                onChange={(color) => save({ color })}
-                            />
-                        }
-                    >
-                        <span
-                            className="h-3.5 w-3.5 rounded-full"
-                            style={{ backgroundColor: project.color }}
-                        />
-                    </EditableRow>
                 </dl>
+                {/* Egridna: the less used fields, folded. */}
+                <MoreOptions
+                    filled={
+                        [
+                            area?.name,
+                            goal?.title || project.is_maintenance,
+                            priorityLevel,
+                            project.start_date,
+                            project.tags?.length,
+                            project.color,
+                        ].filter(Boolean).length
+                    }
+                >
+                    <dl className={divided}>
+                        <EditableRow
+                            label={t('common.area', 'Area')}
+                            editLabel={t('project.changeArea', 'Change area')}
+                            empty={t('project.setArea', 'Set area')}
+                            hasValue={!!area?.name}
+                            editing={editing === 'area'}
+                            onStartEdit={() => setEditing('area')}
+                            editor={
+                                <AreaDropdown
+                                    value={project.area_id ?? area?.id ?? null}
+                                    areas={areas}
+                                    onChange={(value) =>
+                                        save({ area_id: value })
+                                    }
+                                />
+                            }
+                        >
+                            {area?.uid ? (
+                                <Link
+                                    to={`/area/${area.uid}-${slugify(area.name)}`}
+                                    className="truncate hover:underline"
+                                >
+                                    {area.name}
+                                </Link>
+                            ) : (
+                                <span className="truncate">{area?.name}</span>
+                            )}
+                        </EditableRow>
+                        <EditableRow
+                            label={t('common.goal', 'Goal')}
+                            editLabel={t('project.changeGoal', 'Change goal')}
+                            empty={t('project.setGoal', 'Set goal')}
+                            hasValue={!!goal?.title || !!project.is_maintenance}
+                            editing={editing === 'goal'}
+                            onStartEdit={() => setEditing('goal')}
+                            editor={
+                                <GoalDropdown
+                                    goalId={project.goal_id ?? goal?.id ?? null}
+                                    isMaintenance={!!project.is_maintenance}
+                                    goals={goals}
+                                    onChange={(id, maintenance) =>
+                                        save({
+                                            goal_id: id,
+                                            is_maintenance: maintenance,
+                                        })
+                                    }
+                                />
+                            }
+                        >
+                            {goal?.uid ? (
+                                <Link
+                                    to={`/goal/${goal.uid}-${slugify(goal.title)}`}
+                                    className="truncate hover:underline"
+                                >
+                                    {goal.title}
+                                </Link>
+                            ) : (
+                                <span className="truncate">
+                                    {goal?.title ||
+                                        t('goals.maintenance', 'Maintenance')}
+                                </span>
+                            )}
+                        </EditableRow>
+                        <EditableRow
+                            label={t('common.priority', 'Priority')}
+                            editLabel={t(
+                                'project.changePriority',
+                                'Change priority'
+                            )}
+                            empty={t('project.setPriority', 'Set priority')}
+                            hasValue={!!priorityLevel}
+                            editing={editing === 'priority'}
+                            onStartEdit={() => setEditing('priority')}
+                            editor={
+                                <PriorityDropdown
+                                    value={
+                                        (project.priority as PriorityType) ??
+                                        null
+                                    }
+                                    onChange={(value: PriorityType) =>
+                                        save({ priority: value })
+                                    }
+                                />
+                            }
+                        >
+                            <span
+                                className={`h-2 w-2 rounded-full ${(priorityLevel && priorityColor[priorityLevel]) || 'bg-gray-400'}`}
+                            />
+                            {t(
+                                `priority.${priorityLevel}`,
+                                String(priorityLevel)
+                            )}
+                        </EditableRow>
+                        <EditableRow
+                            label={t('task.startDate', 'Start')}
+                            editLabel={t(
+                                'forms.task.startDatePlaceholder',
+                                'Select start date'
+                            )}
+                            empty={t('task.noStartDate', 'No start date')}
+                            hasValue={!!project.start_date}
+                            editing={editing === 'start'}
+                            onStartEdit={() => setEditing('start')}
+                            editor={
+                                <DateTimePicker
+                                    value={fromDueParts(
+                                        project.start_date,
+                                        project.start_time
+                                    )}
+                                    onChange={(iso) => {
+                                        const parts = toDueParts(iso);
+                                        save({
+                                            start_date: parts.date,
+                                            start_time: parts.date
+                                                ? parts.time
+                                                : null,
+                                        });
+                                    }}
+                                    placeholder={t(
+                                        'forms.task.startDatePlaceholder',
+                                        'Select start date'
+                                    )}
+                                />
+                            }
+                        >
+                            {project.start_date &&
+                                `${format(
+                                    new Date(`${project.start_date}T00:00:00`),
+                                    'MMM d, yyyy'
+                                )}${project.start_time ? ` ${project.start_time}` : ''}`}
+                        </EditableRow>
+                        <EditableRow
+                            label={t('common.tags', 'Tags')}
+                            editLabel={t('project.changeTags', 'Change tags')}
+                            empty={t('project.addTags', 'Add tags')}
+                            hasValue={!!project.tags && project.tags.length > 0}
+                            editing={editing === 'tags'}
+                            onStartEdit={() => setEditing('tags')}
+                            editor={
+                                <div className="space-y-2">
+                                    <TagInput
+                                        initialTags={tagDraft}
+                                        onTagsChange={setTagDraft}
+                                        availableTags={tagsStore.tags}
+                                    />
+                                    <div className="flex justify-end gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setEditing(null)}
+                                            className="rounded-md px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                                        >
+                                            {t('common.cancel', 'Cancel')}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={saveTags}
+                                            className="rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700"
+                                        >
+                                            {t('common.save', 'Save')}
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        >
+                            {(project.tags || []).map((tag) => (
+                                <Link
+                                    key={tag.uid || tag.id || tag.name}
+                                    to={
+                                        tag.uid
+                                            ? `/tag/${tag.uid}-${slugify(tag.name)}`
+                                            : `/tag/${encodeURIComponent(tag.name)}`
+                                    }
+                                    className="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                                >
+                                    #{tagLabel(tag.name)}
+                                </Link>
+                            ))}
+                        </EditableRow>
+                        <EditableRow
+                            label={t('forms.color', 'Color')}
+                            editLabel={t('project.changeColor', 'Change color')}
+                            empty={t('project.setColor', 'Set color')}
+                            hasValue={!!project.color}
+                            editing={editing === 'color'}
+                            onStartEdit={() => setEditing('color')}
+                            editor={
+                                <ColorPicker
+                                    value={project.color || ''}
+                                    onChange={(color) => save({ color })}
+                                />
+                            }
+                        >
+                            <span
+                                className="h-3.5 w-3.5 rounded-full"
+                                style={{ backgroundColor: project.color }}
+                            />
+                        </EditableRow>
+                    </dl>
+                </MoreOptions>
             </Panel>
 
             <Panel

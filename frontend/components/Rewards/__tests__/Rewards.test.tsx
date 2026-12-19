@@ -76,9 +76,15 @@ describe('Rewards', () => {
             await screen.findByText(/You need 180 more coins/)
         ).toBeInTheDocument();
         expect(screen.getByText('project_done')).toBeInTheDocument();
-        expect(
-            screen.getByRole('button', { name: 'Stop saving up for it' })
-        ).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByLabelText('Saving up for it')).toBeInTheDocument();
+        // The other reward's "..." menu holds the target, edit and delete.
+        const menus = screen.getAllByRole('button', { name: /^Options for/ });
+        for (const menu of menus) {
+            fireEvent.click(menu);
+            if (screen.queryByRole('button', { name: 'Save up for this' }))
+                break;
+            fireEvent.click(menu);
+        }
         fireEvent.click(
             screen.getByRole('button', { name: 'Save up for this' })
         );
