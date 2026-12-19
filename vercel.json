@@ -23,6 +23,12 @@
         {
             "source": "/(sw.js|manifest.json|index.html)",
             "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+        },
+        {
+            "source": "/twemoji/(.*)",
+            "headers": [
+                { "key": "Cache-Control", "value": "public, max-age=2592000" }
+            ]
         }
     ],
     "crons": [{ "path": "/api/internal/cron", "schedule": "0 14 * * *" }]

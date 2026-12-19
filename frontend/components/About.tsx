@@ -88,7 +88,7 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
                         )}
                     </p>
                     <p>
-                        {t('egridna.iconsFrom', 'Reward icons:')}{' '}
+                        {t('egridna.iconsFrom', 'Icons:')}{' '}
                         <a
                             href="https://github.com/jdecked/twemoji"
                             target="_blank"

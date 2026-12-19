@@ -20,6 +20,15 @@ module.exports = {
         );
     }),
 
+    claimGift: handle(async (req, res) => {
+        res.json(
+            await rewardsService.claimDailyGift(
+                req.currentUser.id,
+                req.currentUser.timezone
+            )
+        );
+    }),
+
     history: handle(async (req, res) => {
         res.json({
             transactions: await rewardsService.getHistory(

@@ -30,12 +30,6 @@ export const REWARD_ICONS = {
     headphones: '1f3a7',
 } as const;
 
-// Almost black pictures, drawn lighter in dark mode so they can be seen.
-export const DARK_ICONS: readonly string[] = [
-    REWARD_ICONS.game,
-    REWARD_ICONS.headphones,
-];
-
 export type RewardIconKey = keyof typeof REWARD_ICONS;
 
 export const DEFAULT_REWARD_ICON: RewardIconKey = 'gift';

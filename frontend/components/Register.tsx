@@ -59,7 +59,7 @@ const RegisterFrame: React.FC<{
                     <img
                         src={getAssetPath('brand/egridna-mark.svg')}
                         alt=""
-                        className="max-w-xs w-full h-auto dark:invert"
+                        className="max-w-xs w-full h-auto"
                     />
                 </div>
             </div>

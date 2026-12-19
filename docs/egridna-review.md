@@ -152,6 +152,7 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 
 Đã làm:
 - [x] Icon phần thưởng, xu và chuỗi ngày dùng Twemoji (`frontend/constants/rewardIcons.ts`, file trong `public/twemoji`), thay bộ icon Google. Giấy phép CC-BY 4.0 nên phải giữ dòng ghi nguồn ở trang Giới thiệu.
+- [x] Icon trên toàn web cũng là Twemoji. `webpack.config.js` thay `@heroicons/react/24/outline` và `/solid` bằng `Shared/Icons/twemojiOutline.tsx` và `twemojiSolid.tsx`; muốn đổi hình nào thì sửa ở hai file đó. Mũi tên, dấu cộng, nút đóng, nút "...", lọc, phát/dừng vẫn là nét viền. Dấu tích, ngôi sao, nút thích: tắt là nét viền, bật là hình màu.
 - [x] Nút Đổi cùng màu với nút chính; chưa đủ xu thì chỉ còn viền.
 - [x] Tên gợi ý sẵn đổi theo ngôn ngữ (`backend/modules/rewards/renameSuggestions.js`); tên tự đặt giữ nguyên.
 
@@ -172,3 +173,16 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 - "Thêm tùy chọn": `Shared/MoreOptions.tsx`, có số đếm khi bên trong đã điền gì đó.
 - Danh sách việc không có thói quen: `/api/tasks?exclude_habits=true`.
 - Mục ẩn sẵn ở sidebar: `OFF_BY_DEFAULT_SECTIONS` trong `frontend/constants/egridnaHidden.ts`; bật ở Cài đặt > Nâng cao > Thanh bên.
+
+## 10. Trải nghiệm kiểu Duolingo (19/12/2026)
+
+Chốt: học trải nghiệm của Duolingo, không dùng hình của họ. Giữ xu, hình Twemoji, linh vật là con nhím trong logo. Cửa hàng không bán áo hay màu giao diện.
+
+Đợt 1, trang Hôm nay:
+- [x] **Việc tiếp theo** (`DailyPlan/NextUpCard.tsx`, thứ tự chọn ở `nextUp.ts`): thói quen của buổi này, rồi công việc, rồi thói quen khác. "Việc khác" để dành việc đó ra sau.
+- [x] **Mục tiêu ngày** (`Rewards/DailyGoal.tsx`): đủ 3 việc thì mở hộp quà 5 xu, mỗi ngày một lần. Một thói quen chỉ tính một lần mỗi ngày. Số 3 và 5 nằm ở `DAILY_GOAL`, `DAILY_GIFT_COINS` trong `backend/modules/rewards/coins.js`; mở quà qua `POST /api/coins/gift`.
+- [x] **Màn hình chúc mừng** (`Rewards/DailyGiftDialog.tsx`): tự hiện khi vừa đủ mục tiêu.
+- [x] Thanh xu và cấp độ chuyển xuống cuối trang; bỏ dòng "x/13 đã xong".
+- [x] Logo có viền trắng, mặt nhím luôn trắng ở cả nền sáng và tối.
+
+Chưa làm: đợt 2 là một chuỗi ngày chung và khiên giữ chuỗi; đợt 3 là cửa hàng hai kệ (thưởng thật, khiên).

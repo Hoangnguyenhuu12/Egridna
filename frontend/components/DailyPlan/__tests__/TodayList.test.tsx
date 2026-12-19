@@ -27,7 +27,9 @@ jest.mock('react-i18next', () => {
     return { useTranslation: () => ({ t, i18n }) };
 });
 
+const mockNavigate = jest.fn();
 jest.mock('react-router-dom', () => ({
+    useNavigate: () => mockNavigate,
     Link: ({ children, to, ...rest }: any) => (
         <a href={to} {...rest}>
             {children}
@@ -88,6 +90,11 @@ jest.mock('../../Rewards/TodayCoinStrip', () => ({
     __esModule: true,
     default: () => null,
 }));
+jest.mock('../../Rewards/DailyGoal', () => ({
+    __esModule: true,
+    default: () => null,
+    useWallet: () => null,
+}));
 jest.mock('../useDailyQuote', () => ({ useDailyQuote: () => '' }));
 jest.mock('../../../utils/dateUtils', () => ({
     getTodayDateString: () => '2026-12-19',
@@ -115,7 +122,14 @@ const lateRepeating = {
     recurrence_type: 'weekly',
 };
 
+// Puts another task on the card, so Essay is in the list.
 const show = async () => {
+    const found = await (fetchPlanCandidates as jest.Mock)();
+    (fetchPlanCandidates as jest.Mock).mockResolvedValue({
+        ...found,
+        in_progress: found.due_today,
+        due_today: [{ uid: 't0', name: 'First', status: 'not_started' }],
+    });
     render(<TodayList />);
     await screen.findByTestId('today-tasks');
 };
@@ -138,6 +152,37 @@ describe('TodayList', () => {
         });
     });
 
+    it('puts one thing first, and passes to another when asked', async () => {
+        render(<TodayList />);
+        const card = await screen.findByTestId('next-up');
+        expect(card).toHaveTextContent('Essay');
+        // It is on the card, so not in the list too.
+        expect(screen.getAllByText('Essay')).toHaveLength(1);
+
+        fireEvent.click(screen.getByText('Something else'));
+        expect(screen.getByTestId('next-up')).toHaveTextContent('Read');
+        fireEvent.click(screen.getByText('Something else'));
+        expect(screen.getByTestId('next-up')).toHaveTextContent('Essay');
+    });
+
+    it('finishes the next thing from the card, one per tap', async () => {
+        render(<TodayList />);
+        await screen.findByTestId('next-up');
+        await waitFor(() =>
+            expect(screen.getByTestId('next-up-done')).toBeEnabled()
+        );
+
+        fireEvent.click(screen.getByTestId('next-up-done'));
+        expect(screen.getByTestId('next-up')).toHaveTextContent('Read');
+        fireEvent.click(screen.getByTestId('next-up-done'));
+
+        await waitFor(() =>
+            expect(toggleTaskCompletion).toHaveBeenCalledTimes(1)
+        );
+        expect(mockLog).not.toHaveBeenCalled();
+        expect(screen.getByRole('checkbox', { name: 'Essay' })).toBeChecked();
+    });
+
     it("lists today's habits and tasks, each once", async () => {
         await show();
 
@@ -150,9 +195,6 @@ describe('TodayList', () => {
         expect(tasks.getByText('Essay')).toBeInTheDocument();
         expect(tasks.queryByText('Read')).toBeNull();
         expect(screen.queryByText('Someday')).toBeNull();
-        expect(screen.getByTestId('today-progress')).toHaveTextContent(
-            '1 of 3 done'
-        );
     });
 
     it('ticks a task and keeps it on the list', async () => {

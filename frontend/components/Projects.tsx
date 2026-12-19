@@ -5,6 +5,7 @@ import {
     MagnifyingGlassIcon,
     Squares2X2Icon,
 } from '@heroicons/react/24/solid';
+import GridIcon from '@heroicons/react/24/solid/Squares2X2Icon';
 import ConfirmDialog from './Shared/ConfirmDialog';
 import ProjectModal from './Project/ProjectModal';
 import IconSortDropdown from './Shared/IconSortDropdown';
@@ -833,7 +834,7 @@ const Projects: React.FC = () => {
                                 [
                                     [
                                         'cards',
-                                        Squares2X2Icon,
+                                        GridIcon,
                                         t('projects.cardViewAriaLabel'),
                                     ],
                                     [

@@ -1,8 +1,7 @@
 import React from 'react';
-import { getAssetPath } from '../../config/paths';
+import { twemojiClass, twemojiUrl } from '../Shared/Icons/twemoji';
 import {
     COIN_ICON,
-    DARK_ICONS,
     REWARD_ICONS,
     STREAK_ICON,
     rewardIconKey,
@@ -19,12 +18,10 @@ const Twemoji: React.FC<IconProps & { file: string }> = ({
     className = 'h-5 w-5',
 }) => (
     <img
-        src={getAssetPath(`twemoji/${file}.svg`)}
+        src={twemojiUrl(file)}
         alt=""
         draggable={false}
-        className={`inline-block shrink-0 ${
-            DARK_ICONS.includes(file) ? 'dark:brightness-[2.5]' : ''
-        } ${className}`}
+        className={`inline-block shrink-0 ${twemojiClass(file)} ${className}`}
     />
 );
 

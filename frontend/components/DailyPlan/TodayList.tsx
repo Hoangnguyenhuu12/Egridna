@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CheckIcon, ChevronDownIcon } from '@heroicons/react/24/outline';
 import { Task } from '../../entities/Task';
@@ -33,12 +33,17 @@ import {
 } from '../../utils/habitUtils';
 import { useToast } from '../Shared/ToastContext';
 import HabitCheckIn from '../Habits/HabitCheckIn';
+import DailyGoal, { useWallet } from '../Rewards/DailyGoal';
 import TodayCoinStrip from '../Rewards/TodayCoinStrip';
 import { StreakIcon } from '../Rewards/RewardIcon';
+import Hedgehog from '../Shared/Hedgehog';
+import NextUpCard from './NextUpCard';
+import { coinsFor, pickNext } from './nextUp';
 import { intlLocale } from './planUtils';
 import { useDailyQuote } from './useDailyQuote';
 
-// Egridna: Today as one list to tick off: the day's habits, then its tasks.
+// Egridna: Today as a small goal, the one thing to do next, and then the rest
+// of the day to tick off: habits, then tasks.
 // No hours and no planning step; that page is still there and comes back with
 // Settings > Features > Plan my day.
 
@@ -88,6 +93,8 @@ const headingClass =
 
 const TodayList: React.FC = () => {
     const { t, i18n } = useTranslation();
+    const navigate = useNavigate();
+    const wallet = useWallet();
     const focus = useFocus();
     const focusId = focusKey(focus);
     const quote = useDailyQuote(i18n.language);
@@ -106,6 +113,8 @@ const TodayList: React.FC = () => {
     const [showOverdue, setShowOverdue] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState<string | null>(null);
+    // Things put off with "Something else", in order.
+    const [later, setLater] = useState<string[]>([]);
     const [draft, setDraft] = useState('');
     const [adding, setAdding] = useState(false);
 
@@ -303,6 +312,22 @@ const TodayList: React.FC = () => {
         todayHabits.filter((habit) => isHabitDoneForNow(habit)).length +
         (tasks ?? []).filter((task) => isTaskDone(task.status)).length;
 
+    // Waits for the tasks, so the card does not change under the finger.
+    const next = tasks
+        ? pickNext(
+              todayHabits.filter((habit) => !isHabitDoneForNow(habit)),
+              tasks.filter((task) => !isTaskDone(task.status)),
+              later
+          )
+        : null;
+    const nextIsHabit = !!next && todayHabits.includes(next);
+    const nextProgress = nextIsHabit ? next.habit_progress : undefined;
+    const nextCounted =
+        nextIsHabit &&
+        (isMeasurableHabit(next) || !!nextProgress?.multiple_per_day);
+    const otherHabits = todayHabits.filter((habit) => habit !== next);
+    const otherTasks = (tasks ?? []).filter((task) => task !== next);
+
     const renderHabit = (habit: Task) => {
         const done = isHabitDoneForNow(habit);
         const progress = habit.habit_progress;
@@ -419,21 +444,7 @@ const TodayList: React.FC = () => {
                     <span className="flex-1 text-lg font-light text-gray-500 dark:text-gray-400">
                         {dateLabel}
                     </span>
-                    {total > 0 && (
-                        <span
-                            className="text-sm tabular-nums text-gray-500 dark:text-gray-400"
-                            data-testid="today-progress"
-                        >
-                            {t(
-                                'dailyPlan.progress',
-                                '{{done}} of {{total}} done',
-                                { done: doneCount, total }
-                            )}
-                        </span>
-                    )}
                 </div>
-
-                <TodayCoinStrip hideStreaks />
 
                 {quote && (
                     <p className="font-light text-gray-400 dark:text-gray-500">
@@ -447,13 +458,79 @@ const TodayList: React.FC = () => {
                     </p>
                 )}
 
-                {todayHabits.length > 0 && (
+                {wallet?.daily && <DailyGoal daily={wallet.daily} />}
+
+                {next && (
+                    <NextUpCard
+                        key={next.uid}
+                        name={next.name}
+                        detail={
+                            nextCounted
+                                ? `${nextProgress?.progress ?? 0}/${nextProgress?.goal ?? 1}`
+                                : next.due_has_time
+                                  ? next.due_time
+                                  : null
+                        }
+                        coins={coinsFor(next, wallet?.defaults)}
+                        disabled={busy !== null}
+                        onDone={() =>
+                            nextIsHabit ? toggleHabit(next) : toggleTask(next)
+                        }
+                        onOpen={() =>
+                            nextIsHabit
+                                ? navigate(`/habit/${next.uid}`)
+                                : openTaskPanel(next.uid!)
+                        }
+                        onSkip={
+                            total - doneCount > 1
+                                ? () =>
+                                      setLater((uids) => [
+                                          ...uids.filter(
+                                              (uid) => uid !== next.uid
+                                          ),
+                                          next.uid!,
+                                      ])
+                                : undefined
+                        }
+                        control={
+                            nextCounted ? (
+                                <HabitCheckIn
+                                    habit={next}
+                                    size="lg"
+                                    onCheckIn={(options) =>
+                                        logCompletion(
+                                            next.uid!,
+                                            undefined,
+                                            options
+                                        ).catch(fail)
+                                    }
+                                />
+                            ) : undefined
+                        }
+                    />
+                )}
+
+                {tasks && total > 0 && doneCount === total && (
+                    <div
+                        className={`${SURFACE.card} flex flex-col items-center gap-3 rounded-2xl p-6`}
+                    >
+                        <Hedgehog className="h-24 w-24" />
+                        <p className="text-center text-lg font-medium text-gray-900 dark:text-gray-100">
+                            {t(
+                                'egridna.today.allDone',
+                                'All done for today. Go rest!'
+                            )}
+                        </p>
+                    </div>
+                )}
+
+                {otherHabits.length > 0 && (
                     <section>
                         <h3 className={headingClass}>
                             {t('sidebar.habits', 'Habits')}
                         </h3>
                         <ul className={listClass} data-testid="today-habits">
-                            {todayHabits.map(renderHabit)}
+                            {otherHabits.map(renderHabit)}
                         </ul>
                     </section>
                 )}
@@ -468,12 +545,12 @@ const TodayList: React.FC = () => {
                                 {t('common.loading', 'Loading...')}
                             </p>
                         )}
-                        {tasks && tasks.length > 0 && (
+                        {otherTasks.length > 0 && (
                             <ul
                                 className="divide-y divide-gray-100 dark:divide-gray-700"
                                 data-testid="today-tasks"
                             >
-                                {tasks.map(renderTask)}
+                                {otherTasks.map(renderTask)}
                             </ul>
                         )}
                         <form onSubmit={add} className={rowClass}>
@@ -497,14 +574,6 @@ const TodayList: React.FC = () => {
                             )}
                         </form>
                     </div>
-                    {total > 0 && doneCount === total && (
-                        <p className="mt-3 text-center text-sm text-gray-500 dark:text-gray-400">
-                            {t(
-                                'egridna.today.allDone',
-                                'All done for today. Go rest!'
-                            )}
-                        </p>
-                    )}
                 </section>
 
                 {overdue.length > 0 && (
@@ -547,6 +616,9 @@ const TodayList: React.FC = () => {
                         )}
                     </section>
                 )}
+
+                {/* Loads the habits too. */}
+                <TodayCoinStrip hideStreaks />
             </div>
         </div>
     );

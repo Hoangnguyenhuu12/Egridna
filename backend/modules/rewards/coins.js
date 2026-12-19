@@ -11,6 +11,7 @@
 //   100 or 365 periods) also earns a streak bonus.
 // - Completing a project or achieving a goal earns a fixed amount; reopening
 //   it takes the coins back.
+// - Finishing DAILY_GOAL things in a day lets the user open one gift that day.
 // - Deleting a check-in takes its coins back, bonus included.
 // Every sync is idempotent: it looks at what the ledger already holds for the
 // task or check-in and writes only the difference.
@@ -45,6 +46,7 @@ const KIND = {
     GOAL_REOPENED: 'goal_reopened',
     REWARD_REDEEMED: 'reward_redeemed',
     REWARD_REFUNDED: 'reward_refunded',
+    DAILY_GIFT: 'daily_gift',
     ADJUSTMENT: 'adjustment',
 };
 
@@ -53,6 +55,10 @@ const SPENDING_KINDS = [KIND.REWARD_REDEEMED, KIND.REWARD_REFUNDED];
 
 // How long a purchase can be undone.
 const REFUND_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+// The gift for finishing this many tasks or habits in one day.
+const DAILY_GOAL = 3;
+const DAILY_GIFT_COINS = 5;
 
 const PROJECT_COINS = 10;
 const GOAL_COINS = 30;
@@ -357,6 +363,58 @@ async function getSummarySince(userId, since) {
     return { earned, spent: Math.max(0, spent) };
 }
 
+// What the user finished between two Dates, and whether that day's gift is
+// taken. A habit counts once a day however many times it is checked in, and a
+// slip on a quit habit does not count.
+async function getDailyProgress(userId, { start, end }, { transaction } = {}) {
+    const during = { [Op.between]: [start, end] };
+    // One at a time: a transaction has a single connection.
+    const tasks = await Task.findAll({
+        attributes: ['habit_mode', 'recurrence_type', 'recurring_parent_id'],
+        where: {
+            user_id: userId,
+            status: Task.STATUS.DONE,
+            completed_at: during,
+        },
+        raw: true,
+        transaction,
+    });
+    const checkedIn = await RecurringCompletion.findAll({
+        attributes: ['task_id'],
+        where: { completed_at: during, skipped: { [Op.not]: true } },
+        include: [
+            {
+                model: Task,
+                as: 'Task',
+                attributes: [],
+                required: true,
+                where: {
+                    user_id: userId,
+                    habit_polarity: { [Op.ne]: 'quit' },
+                },
+            },
+        ],
+        raw: true,
+        transaction,
+    });
+    const gifts = await CoinTransaction.count({
+        where: {
+            user_id: userId,
+            kind: KIND.DAILY_GIFT,
+            created_at: { [Op.gte]: start },
+        },
+        transaction,
+    });
+    return {
+        done:
+            tasks.filter((task) => !earnsPerCheckIn(task)).length +
+            new Set(checkedIn.map((row) => row.task_id)).size,
+        goal: DAILY_GOAL,
+        gift: DAILY_GIFT_COINS,
+        claimed: gifts > 0,
+    };
+}
+
 // Coins earned over all time, before spending: what the level is based on.
 async function getLifetimeEarned(userId) {
     return netFor({
@@ -427,6 +485,7 @@ module.exports = {
     MAX_TASK_COINS,
     PROJECT_COINS,
     GOAL_COINS,
+    DAILY_GIFT_COINS,
     STREAK_BONUSES,
     streakMilestoneCrossed,
     coinsForTask,
@@ -438,6 +497,7 @@ module.exports = {
     onCheckInDestroyed,
     getBalance,
     getSummarySince,
+    getDailyProgress,
     getLifetimeEarned,
     levelFor,
     canStillRefund,

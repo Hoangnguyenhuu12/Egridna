@@ -68,24 +68,25 @@ async function lockWallet(userId, transaction) {
 
 const rewardsService = {
     async getWallet(userId, timezone) {
-        const { start: startOfDay } = getTodayBoundsInUTC(
-            getSafeTimezone(timezone)
-        );
-        const [balance, today, lifetimeEarned, target] = await Promise.all([
-            coins.getBalance(userId),
-            coins.getSummarySince(userId, startOfDay),
-            coins.getLifetimeEarned(userId),
-            Reward.findOne({
-                where: {
-                    user_id: userId,
-                    is_target: true,
-                    archived_at: { [Op.is]: null },
-                },
-            }),
-        ]);
+        const day = getTodayBoundsInUTC(getSafeTimezone(timezone));
+        const [balance, today, daily, lifetimeEarned, target] =
+            await Promise.all([
+                coins.getBalance(userId),
+                coins.getSummarySince(userId, day.start),
+                coins.getDailyProgress(userId, day),
+                coins.getLifetimeEarned(userId),
+                Reward.findOne({
+                    where: {
+                        user_id: userId,
+                        is_target: true,
+                        archived_at: { [Op.is]: null },
+                    },
+                }),
+            ]);
         return {
             balance,
             today,
+            daily,
             target: target ? serializeReward(target) : null,
             lifetime_earned: lifetimeEarned,
             level: coins.levelFor(Math.max(0, lifetimeEarned)),
@@ -97,6 +98,37 @@ const rewardsService = {
                 goal: coins.GOAL_COINS,
             },
         };
+    },
+
+    // Opens the day's gift: once a day, after enough things are done.
+    async claimDailyGift(userId, timezone) {
+        const day = getTodayBoundsInUTC(getSafeTimezone(timezone));
+        return sequelize.transaction(async (transaction) => {
+            await lockWallet(userId, transaction);
+            const daily = await coins.getDailyProgress(userId, day, {
+                transaction,
+            });
+            if (daily.claimed) {
+                throw new ValidationError("Today's gift is already open");
+            }
+            if (daily.done < daily.goal) {
+                throw new ValidationError(
+                    `Not yet: ${daily.done} of ${daily.goal} done today`
+                );
+            }
+            await CoinTransaction.create(
+                {
+                    user_id: userId,
+                    kind: coins.KIND.DAILY_GIFT,
+                    amount: daily.gift,
+                },
+                { transaction }
+            );
+            return {
+                amount: daily.gift,
+                balance: await coins.getBalance(userId, { transaction }),
+            };
+        });
     },
 
     async getHistory(userId, query = {}) {

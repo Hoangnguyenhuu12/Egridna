@@ -4256,6 +4256,7 @@
       "reward_redeemed": "Đổi thưởng",
       "adjustment": "Điều chỉnh",
       "streak_bonus": "Thưởng chuỗi ngày",
+      "daily_gift": "Quà mỗi ngày",
       "project_done": "Xong dự án",
       "project_undone": "Mở lại dự án",
       "goal_achieved": "Đạt mục tiêu",
@@ -4462,7 +4463,7 @@
     "send": "Gửi"
   },
   "egridna": {
-    "iconsFrom": "Icon phần thưởng:",
+    "iconsFrom": "Bộ icon:",
     "moreOptions": "Thêm tùy chọn",
     "advanced": "Nâng cao",
     "planning": "Lập kế hoạch theo giờ",
@@ -4473,6 +4474,25 @@
     "howCoinsWork": "Làm sao để có xu?",
     "rewardMenu": "Tùy chọn cho {{name}}",
     "savingUp": "Đang để dành",
+    "goal": {
+      "title": "Mục tiêu hôm nay",
+      "progress": "{{done}}/{{goal}} việc. Đủ {{goal}} việc là được mở quà.",
+      "ready": "Đủ rồi! Mở quà thôi.",
+      "claimed": "Quà hôm nay đã mở. Mai gặp lại nhé!",
+      "open": "Mở quà",
+      "openFor": "Mở quà (+{{n}} xu)",
+      "reached": "Đủ {{goal}} việc rồi!",
+      "reachedText": "Giỏi lắm. Có quà cho bạn đây.",
+      "won": "+{{n}} xu!",
+      "wonText": "Hôm nay vậy là đủ. Làm thêm thì càng tốt.",
+      "continue": "Tiếp tục",
+      "error": "Chưa mở được quà. Thử lại nhé."
+    },
+    "next": {
+      "title": "Việc tiếp theo",
+      "skip": "Việc khác",
+      "done": "Xong"
+    },
     "today": {
       "add": "Thêm việc cho hôm nay",
       "allDone": "Xong hết rồi. Nghỉ ngơi thôi!",

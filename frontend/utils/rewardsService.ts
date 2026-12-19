@@ -6,6 +6,8 @@ import { getCsrfToken } from './csrfService';
 export interface CoinWallet {
     balance: number;
     today: { earned: number; spent: number };
+    // Today's goal: how many things are done, and the gift for reaching it.
+    daily: { done: number; goal: number; gift: number; claimed: boolean };
     defaults: { low: number; medium: number; high: number };
     lifetime_earned: number;
     level: { level: number; current: number; needed: number };
@@ -80,6 +82,18 @@ async function request<T>(path: string, method = 'GET', body?: unknown) {
 }
 
 export const fetchWallet = () => request<CoinWallet>('coins');
+
+export async function openDailyGift(): Promise<{
+    amount: number;
+    balance: number;
+}> {
+    const result = await request<{ amount: number; balance: number }>(
+        'coins/gift',
+        'POST'
+    );
+    notifyCoinsChanged();
+    return result;
+}
 
 export async function fetchCoinHistory(limit = 50): Promise<CoinTransaction[]> {
     const data = await request<{ transactions: CoinTransaction[] }>(

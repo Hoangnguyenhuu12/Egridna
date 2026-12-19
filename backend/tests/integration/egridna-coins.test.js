@@ -252,6 +252,85 @@ describe('Egridna coins and rewards', () => {
         expect(await balance()).toBe(2);
     });
 
+    describe('daily gift', () => {
+        const daily = async () => {
+            await settle();
+            return (await agent.get('/api/coins')).body.daily;
+        };
+        const finish = async (name) => {
+            const task = await createTask({ name, priority: 'low' });
+            await setStatus(task.uid, 'done');
+            return task;
+        };
+
+        const createHabit = async (body) => {
+            const res = await agent.post('/api/habits').send(body);
+            expect(res.status).toBe(201);
+            return res.body.habit;
+        };
+
+        it('opens once, after three things are done', async () => {
+            expect(await daily()).toEqual({
+                done: 0,
+                goal: 3,
+                gift: 5,
+                claimed: false,
+            });
+            const first = await finish('a');
+            await finish('b');
+            expect((await agent.post('/api/coins/gift')).status).toBe(400);
+
+            // A habit checked in twice is still one thing.
+            const habit = await createHabit({
+                name: 'Uống nước',
+
+                priority: 'low',
+            });
+            await agent.post(`/api/habits/${habit.uid}/complete`).send({});
+            await agent.post(`/api/habits/${habit.uid}/complete`).send({});
+            expect((await daily()).done).toBe(3);
+
+            const before = await balance();
+            const opened = await agent.post('/api/coins/gift');
+            expect(opened.status).toBe(200);
+            expect(opened.body).toEqual({ amount: 5, balance: before + 5 });
+            expect(await daily()).toMatchObject({ claimed: true });
+
+            // Reopening and finishing a task again gives no second gift.
+            await setStatus(first.uid, 'not_started');
+            expect((await daily()).done).toBe(2);
+            await setStatus(first.uid, 'done');
+            expect((await agent.post('/api/coins/gift')).status).toBe(400);
+            expect(await balance()).toBe(before + 5);
+        });
+
+        it('gives one gift for two taps at once', async () => {
+            for (const name of ['a', 'b', 'c']) await finish(name);
+            const before = await balance();
+            const taps = await Promise.all([
+                agent.post('/api/coins/gift'),
+                agent.post('/api/coins/gift'),
+            ]);
+            expect(taps.map((res) => res.status).sort()).toEqual([200, 400]);
+            expect(await balance()).toBe(before + 5);
+        });
+
+        it("counts neither yesterday's work nor a slip", async () => {
+            const old = await finish('old');
+            await Task.update(
+                { completed_at: new Date(Date.now() - 48 * 3600 * 1000) },
+                { where: { uid: old.uid } }
+            );
+            const quit = await createHabit({
+                name: 'Không hút thuốc',
+
+                habit_polarity: 'quit',
+            });
+            await agent.post(`/api/habits/${quit.uid}/complete`).send({});
+            expect((await daily()).done).toBe(0);
+        });
+    });
+
     it('levels up every 25 more coins than the last level', () => {
         expect(coins.levelFor(0)).toEqual({
             level: 1,

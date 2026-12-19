@@ -4035,6 +4035,7 @@
       "reward_redeemed": "Reward",
       "adjustment": "Adjustment",
       "streak_bonus": "Streak bonus",
+      "daily_gift": "Daily gift",
       "project_done": "Project completed",
       "project_undone": "Project reopened",
       "goal_achieved": "Goal achieved",
@@ -4124,7 +4125,7 @@
     "send": "Send"
   },
   "egridna": {
-    "iconsFrom": "Reward icons:",
+    "iconsFrom": "Icons:",
     "moreOptions": "More options",
     "advanced": "Advanced",
     "planning": "Plan my day",
@@ -4135,6 +4136,25 @@
     "howCoinsWork": "How do I earn coins?",
     "rewardMenu": "Options for {{name}}",
     "savingUp": "Saving up for it",
+    "goal": {
+      "title": "Today's goal",
+      "progress": "{{done}}/{{goal}} done. Finish {{goal}} to open the gift.",
+      "ready": "You did it! Open your gift.",
+      "claimed": "Today's gift is open. See you tomorrow!",
+      "open": "Open the gift",
+      "openFor": "Open it (+{{n}} coins)",
+      "reached": "{{goal}} done!",
+      "reachedText": "Well done. There is a gift for you.",
+      "won": "+{{n}} coins!",
+      "wonText": "That is plenty for today. The rest is a bonus.",
+      "continue": "Continue",
+      "error": "Could not open the gift. Try again."
+    },
+    "next": {
+      "title": "Next up",
+      "skip": "Something else",
+      "done": "Done"
+    },
     "today": {
       "add": "Add something for today",
       "allDone": "All done for today. Go rest!",
