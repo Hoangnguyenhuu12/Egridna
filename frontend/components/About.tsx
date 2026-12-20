@@ -72,12 +72,12 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
                 >
                     <Hedgehog className="h-40 w-40" />
                     <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-gray-100">
-                        {t('egridna.spike.aboutTitle', 'Meet Spike')}
+                        {t('egridna.spike.aboutTitle', 'Meet the hedgehog')}
                     </h3>
                     <p className="mt-1 text-gray-700 dark:text-gray-300 leading-relaxed">
                         {t(
                             'egridna.spike.about',
-                            'Spike is the Egridna hedgehog. He puts on his glasses when you start, shows off a coin when you reach your daily goal, and goes to sleep once your gift is open. After that, you can rest too.'
+                            'The hedgehog puts on its glasses when you start, shows off a coin when you reach your daily goal, and goes to sleep once your gift is open. After that, you can rest too.'
                         )}
                     </p>
                     <Link

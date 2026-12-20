@@ -8,6 +8,7 @@ const {
     getDayBoundsInUTC,
 } = require('../../utils/timezone-utils');
 const { logError } = require('../../services/logService');
+const { notTemplateTaskWhere } = require('../../services/permissionsService');
 const dispatcher = require('./dispatcher');
 const { taskPayload } = require('./taskEvents');
 
@@ -21,6 +22,7 @@ const OPEN_STATUSES_EXCLUDED = [
 async function findTasks(userId, where) {
     return Task.findAll({
         where: {
+            ...notTemplateTaskWhere,
             user_id: userId,
             habit_mode: { [Op.not]: true },
             status: { [Op.notIn]: OPEN_STATUSES_EXCLUDED },

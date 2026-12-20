@@ -4603,8 +4603,8 @@
       "saveError": "Chưa lưu được."
     },
     "spike": {
-      "aboutTitle": "Làm quen với Spike",
-      "about": "Spike là chú nhím của Egridna. Spike đeo kính khi bạn bắt đầu làm, khoe đồng xu khi bạn đủ mục tiêu ngày, và đi ngủ khi bạn đã mở quà. Lúc đó bạn cũng được nghỉ rồi."
+      "aboutTitle": "Làm quen với chú nhím",
+      "about": "Chú nhím đeo kính khi bạn bắt đầu làm, khoe đồng xu khi bạn đủ mục tiêu ngày, và đi ngủ khi bạn đã mở quà. Lúc đó bạn cũng được nghỉ rồi."
     },
     "task": {
       "done": "Đã xong: {{name}}",

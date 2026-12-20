@@ -1,6 +1,7 @@
 const { User, Task, Project, Tag } = require('../../models');
 const { Op } = require('sequelize');
 const TelegramPoller = require('../telegram/telegramPoller');
+const { notTemplateTaskWhere } = require('../../services/permissionsService');
 
 // escape markdown special characters
 const escapeMarkdown = (text) => {
@@ -151,6 +152,7 @@ const fetchUser = async (userId) => await User.findByPk(userId);
 const fetchDueTodayTasks = async (userId, today, tomorrow) =>
     await Task.findAll({
         where: {
+            ...notTemplateTaskWhere,
             user_id: userId,
             due_date: {
                 [Op.gte]: today,
@@ -166,6 +168,7 @@ const fetchDueTodayTasks = async (userId, today, tomorrow) =>
 const fetchInProgressTasks = async (userId) =>
     await Task.findAll({
         where: {
+            ...notTemplateTaskWhere,
             user_id: userId,
             status: 1, // in_progress
         },
@@ -177,6 +180,7 @@ const fetchInProgressTasks = async (userId) =>
 const fetchCompletedTodayTasks = async (userId, today, tomorrow) =>
     await Task.findAll({
         where: {
+            ...notTemplateTaskWhere,
             user_id: userId,
             status: 2, // done
             parent_task_id: null,
@@ -197,6 +201,7 @@ const fetchSuggestedTasks = async (userId, excludedIds) => {
 
     return await Task.findAll({
         where: {
+            ...notTemplateTaskWhere,
             user_id: userId,
             status: { [Op.ne]: 2 }, // not done
             id: { [Op.notIn]: excludedIds },

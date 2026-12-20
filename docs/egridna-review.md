@@ -273,7 +273,7 @@ Sửa thêm: nền sáng làm mất màu chữ của nhãn; mất mạng giờ c
 Mẫu dự án có sẵn (20/12/2026):
 - [x] Trang Mẫu có 5 mẫu dùng ngay: đi tour, đi chơi cuối tuần, ôn thi, dọn nhà, sinh nhật. Chọn mẫu, chọn ngày là xong. Danh sách ở `frontend/constants/starterTemplates.ts`, chữ ở `templates.starters` trong file dịch, máy chủ ở `backend/modules/templates/starter.js`.
 - [x] Việc có giờ thì hạn là giờ bắt đầu, vì danh sách hiện giờ của hạn.
-- [ ] Mẫu tự lưu từ dự án vẫn nằm chung bảng với dự án thật, nên có thể hiện lẫn trong Dự án và Hôm nay.
+- [x] Mẫu tự lưu nằm chung bảng với dự án thật, nên danh sách, tìm kiếm và nhắc hạn đều phải bỏ mẫu ra: `ownershipOrPermissionWhere` đã làm sẵn, truy vấn riêng thì thêm `notTemplateTaskWhere` (cùng ở `backend/services/permissionsService.js`).
 
 ## Lịch (20/12/2026)
 

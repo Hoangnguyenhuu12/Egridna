@@ -13,6 +13,20 @@ const permissionSources = require('./permissionSources');
 
 const ACCESS = { NONE: 'none', RO: 'ro', RW: 'rw', ADMIN: 'admin' };
 
+// Egridna: a saved template is a project row, so its tasks are ordinary task
+// rows. This keeps them out of lists and reminders: they are not real work.
+// Merge it into a Task where (it only uses the Op.not key).
+const notTemplateTaskWhere = {
+    [Op.not]: {
+        project_id: {
+            [Op.ne]: null,
+            [Op.in]: sequelize.literal(
+                '(SELECT id FROM projects WHERE is_template)'
+            ),
+        },
+    },
+};
+
 async function getSharedUidsForUser(resourceType, userId) {
     const rows = await permissionSources.findAccepted(
         { user_id: userId, resource_type: resourceType },
@@ -357,7 +371,11 @@ async function ownershipOrPermissionWhere(resourceType, userId, cache = null) {
             }
         }
 
-        const result = { [Op.or]: conditions };
+        // Egridna: never the tasks of a saved template.
+        const result = {
+            [Op.or]: conditions,
+            ...(resourceType === 'task' ? notTemplateTaskWhere : {}),
+        };
         if (cache) cache.set(cacheKey, result);
         return result;
     }
@@ -376,13 +394,18 @@ async function ownershipOrPermissionWhere(resourceType, userId, cache = null) {
         }
     }
 
-    const result = { [Op.or]: conditions };
+    // Egridna: saved templates live on the Templates page only.
+    const result = {
+        [Op.or]: conditions,
+        ...(resourceType === 'project' ? { is_template: false } : {}),
+    };
     if (cache) cache.set(cacheKey, result);
     return result;
 }
 
 module.exports = {
     ACCESS,
+    notTemplateTaskWhere,
     getAccess,
     getOwnedAreaIds,
     getAccessibleAreaIds,

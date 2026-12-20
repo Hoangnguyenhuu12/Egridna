@@ -4266,8 +4266,8 @@
       "saveError": "Could not save that."
     },
     "spike": {
-      "aboutTitle": "Meet Spike",
-      "about": "Spike is the Egridna hedgehog. He puts on his glasses when you start, shows off a coin when you reach your daily goal, and goes to sleep once your gift is open. After that, you can rest too."
+      "aboutTitle": "Meet the hedgehog",
+      "about": "The hedgehog puts on its glasses when you start, shows off a coin when you reach your daily goal, and goes to sleep once your gift is open. After that, you can rest too."
     },
     "task": {
       "done": "Done: {{name}}",

@@ -105,6 +105,7 @@ async function computeActionDebt(userId) {
     const projects = await Project.findAll({
         where: {
             user_id: userId,
+            is_template: false,
             status: { [Op.in]: ['in_progress', 'not_started', 'planned'] },
         },
         include: [{ model: Area, attributes: ['name'], required: false }],

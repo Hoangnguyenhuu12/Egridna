@@ -1,6 +1,7 @@
 const { Task, Notification, User } = require('../../models');
 const { Op } = require('sequelize');
 const { logError } = require('../../services/logService');
+const { notTemplateTaskWhere } = require('../../services/permissionsService');
 const {
     shouldSendInAppNotification,
     shouldSendTelegramNotification,
@@ -16,6 +17,7 @@ async function checkDueTasks() {
 
         const dueTasks = await Task.findAll({
             where: {
+                ...notTemplateTaskWhere,
                 due_date: {
                     [Op.not]: null,
                     [Op.lte]: tomorrow,
