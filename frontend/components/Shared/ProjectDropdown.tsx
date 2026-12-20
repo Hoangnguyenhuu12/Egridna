@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Project } from '../../entities/Project';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
+import ProjectIcon from '../Project/ProjectIcon';
 
 interface ProjectDropdownProps {
     projectName: string;
@@ -259,17 +260,10 @@ const ProjectDropdown: React.FC<ProjectDropdownProps> = ({
                                             : ''
                                     }`}
                                 >
-                                    <div className="w-10 h-10 rounded overflow-hidden flex-shrink-0">
-                                        {project.image_url ? (
-                                            <img
-                                                src={project.image_url}
-                                                alt={project.name}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 dark:from-blue-600 dark:to-purple-700"></div>
-                                        )}
-                                    </div>
+                                    <ProjectIcon
+                                        project={project}
+                                        className="h-8 w-8"
+                                    />
                                     <span className="flex-1 truncate">
                                         {project.name}
                                     </span>

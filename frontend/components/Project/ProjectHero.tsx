@@ -3,12 +3,10 @@ import { TFunction } from 'i18next';
 import { differenceInCalendarDays } from 'date-fns';
 import {
     ArrowUturnLeftIcon,
-    CameraIcon,
     CheckCircleIcon,
     CheckIcon,
     ChevronDownIcon,
     EllipsisHorizontalIcon,
-    FolderIcon,
     ShareIcon,
     StarIcon,
 } from '@heroicons/react/24/outline';
@@ -17,7 +15,8 @@ import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import { Project, ProjectStatus } from '../../entities/Project';
 import DetailHeader, { BackChip } from '../Shared/DetailHeader';
 import { Area } from '../../entities/Area';
-import { getAssetPath } from '../../config/paths';
+import ProjectIcon from './ProjectIcon';
+import ProjectIconPicker from './ProjectIconPicker';
 import { getProjectStatusTint } from './projectStatusStyles';
 import { formatShortDate } from '../../utils/dateUtils';
 
@@ -45,7 +44,6 @@ interface ProjectHeroProps {
     // Offered when the project is shared with the viewer (can_leave)
     onLeaveClick?: () => void;
     onSaveAsTemplate?: () => void;
-    onEditBannerClick?: () => void;
     onEditClick?: () => void;
     onTogglePin?: () => void;
     onImportClick?: () => void;
@@ -63,12 +61,12 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
     onShareClick,
     onLeaveClick,
     onSaveAsTemplate,
-    onEditBannerClick,
     onEditClick,
     onTogglePin,
     onImportClick,
     onExport,
 }) => {
+    const [pickingIcon, setPickingIcon] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const [statusOpen, setStatusOpen] = useState(false);
@@ -431,35 +429,24 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                     <button
                         type="button"
-                        onClick={onEditBannerClick}
-                        disabled={!onEditBannerClick}
-                        className="group relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-white shadow-sm ring-4 ring-white dark:bg-gray-800 dark:ring-gray-900"
-                        title={t('project.projectImage', 'Project image')}
-                        aria-label={t('project.projectImage', 'Project image')}
+                        onClick={() => setPickingIcon(true)}
+                        className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl transition-transform hover:scale-105 hover:bg-black/5 dark:hover:bg-white/5"
+                        title={t('project.icon.title', 'Pick an icon')}
+                        aria-label={t('project.icon.title', 'Pick an icon')}
+                        data-testid="project-icon"
                     >
-                        {project.image_url ? (
-                            <img
-                                src={getAssetPath(project.image_url)}
-                                alt=""
-                                className="h-full w-full object-cover"
-                            />
-                        ) : (
-                            <span
-                                className="flex h-full w-full items-center justify-center"
-                                style={{
-                                    backgroundColor: `color-mix(in srgb, ${tint} 18%, transparent)`,
-                                    color: tint,
-                                }}
-                            >
-                                <FolderIcon className="h-7 w-7" />
-                            </span>
-                        )}
-                        {onEditBannerClick && (
-                            <span className="absolute inset-0 flex items-center justify-center bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                                <CameraIcon className="h-5 w-5" />
-                            </span>
-                        )}
+                        <ProjectIcon project={project} className="h-12 w-12" />
                     </button>
+                    {pickingIcon && (
+                        <ProjectIconPicker
+                            project={project}
+                            onClose={() => setPickingIcon(false)}
+                            onPick={(icon) => {
+                                setPickingIcon(false);
+                                onUpdate({ icon }).catch(() => undefined);
+                            }}
+                        />
+                    )}
 
                     <div className="min-w-0 flex-1 space-y-2 sm:self-center">
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-500 dark:text-gray-400">

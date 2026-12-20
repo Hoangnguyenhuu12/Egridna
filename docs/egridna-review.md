@@ -289,3 +289,10 @@ Mẫu dự án có sẵn (20/12/2026):
 - Đã bỏ: ô tìm riêng (dùng ô tìm trên cùng), đổi kiểu xem, sắp xếp (kéo thẻ để xếp), bánh răng, lọc trạng thái, lọc khu vực, nút nhập file (vẫn có trong Hồ sơ → Nhập/Xuất).
 - Mở từ một khu vực thì hiện tên khu vực đó, bấm để bỏ.
 - Trang chào mừng: chọn ít nhất 3 thói quen, không giới hạn.
+
+## Icon dự án (20/12/2026)
+
+- Dự án không còn ảnh bìa, thay bằng icon Twemoji. Chưa chọn thì icon tự lấy theo tên (tên có "Trung Quốc" ra cờ Trung Quốc), không đoán được thì là thư mục.
+- Bấm icon ở trang dự án để đổi. Danh sách hình và từ khoá ở `frontend/constants/projectIcons.ts`; thêm hình thì thêm cả SVG vào `public/twemoji`.
+- Cột `projects.icon` để trống nghĩa là tự chọn. Cột `image_url` vẫn giữ dữ liệu cũ nhưng không hiện nữa.
+- Hàng nút dưới thanh bên chia cột đều nhau, nên kéo rộng hẹp vẫn cách đều; khung trang chừa 1px bên trái để viền không bị thanh bên che.

@@ -81,6 +81,11 @@ module.exports = (sequelize) => {
                 type: DataTypes.TEXT,
                 allowNull: true,
             },
+            // Egridna: the Twemoji file picked for it, or null to go by name
+            icon: {
+                type: DataTypes.STRING(32),
+                allowNull: true,
+            },
             color: {
                 type: DataTypes.STRING,
                 allowNull: true,

@@ -133,6 +133,11 @@
  *               image_url:
  *                 type: string
  *                 description: Project image URL
+ *               icon:
+ *                 type: string
+ *                 nullable: true
+ *                 example: 1f1e8-1f1f3
+ *                 description: Twemoji file name for the project's picture; empty goes by the name
  *               tags:
  *                 type: array
  *                 items:
@@ -206,6 +211,11 @@
  *               image_url:
  *                 type: string
  *                 description: Project image URL
+ *               icon:
+ *                 type: string
+ *                 nullable: true
+ *                 example: 1f1e8-1f1f3
+ *                 description: Twemoji file name for the project's picture; empty goes by the name
  *               pin_to_sidebar:
  *                 type: boolean
  *                 description: Pin project to sidebar

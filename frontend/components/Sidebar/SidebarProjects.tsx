@@ -10,6 +10,7 @@ import { useStore } from '../../store/useStore';
 import { useCan } from '../../hooks/useCan';
 import { Project } from '../../entities/Project';
 import { useSidebarSectionExpanded } from '../../hooks/useSidebarSectionExpanded';
+import ProjectIcon from '../Project/ProjectIcon';
 
 interface SidebarProjectsProps {
     handleNavClick: (path: string, title: string, icon: JSX.Element) => void;
@@ -60,7 +61,7 @@ const SidebarProjects: React.FC<SidebarProjectsProps> = ({
     const isActive = (path: string) => location.pathname === path;
 
     const itemClass = (path: string) =>
-        `group flex justify-between items-center rounded-xl pl-[52px] pr-3 py-2 min-h-[44px] text-[15px] cursor-pointer text-gray-500 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 ${
+        `group flex items-center gap-2.5 rounded-xl pl-[42px] pr-3 py-2 min-h-[44px] text-[15px] cursor-pointer text-gray-500 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 ${
             isActive(path) ? 'bg-gray-100 dark:bg-gray-800' : ''
         }`;
 
@@ -151,6 +152,10 @@ const SidebarProjects: React.FC<SidebarProjectsProps> = ({
                                 className={itemClass(getProjectPath(project))}
                                 onClick={() => navigate(project)}
                             >
+                                <ProjectIcon
+                                    project={project}
+                                    className="h-5 w-5"
+                                />
                                 <span className="truncate min-w-0">
                                     {project.name}
                                 </span>

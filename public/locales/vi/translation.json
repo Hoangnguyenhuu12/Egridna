@@ -1238,7 +1238,6 @@
     "createError": "Tạo dự án không thành công",
     "viewProject": "Đi đến dự án",
     "editProject": "Chỉnh sửa dự án",
-    "editBanner": "Chỉnh sửa biểu ngữ dự án",
     "currentBanner": "Biểu ngữ hiện tại",
     "choosePreset": "Chọn một biểu ngữ đã định sẵn:",
     "orUploadOwn": "Hoặc tải lên của riêng bạn:",
@@ -1314,7 +1313,12 @@
     "memberCount": "{{count}} thành viên",
     "noCompletedTasks": "Chưa có công việc đã xong.",
     "noTasks": "Chưa có công việc.",
-    "noteCount": "{{count}} ghi chú"
+    "noteCount": "{{count}} ghi chú",
+    "icon": {
+      "title": "Chọn biểu tượng",
+      "suggested": "Hợp với dự án này",
+      "all": "Tất cả"
+    }
   },
   "errors": {
     "required": "Trường này là bắt buộc",
@@ -1469,7 +1473,6 @@
     "taskUpdated": "Công việc đã được cập nhật thành công!",
     "taskDeleted": "Công việc đã được xóa thành công!",
     "noteDeleted": "Ghi chú đã được xóa thành công!",
-    "bannerUpdated": "Biểu ngữ đã được cập nhật thành công!",
     "goalCreated": "Đã tạo mục tiêu!",
     "goalUpdated": "Đã cập nhật mục tiêu!",
     "goalDeleted": "Đã xóa mục tiêu!",

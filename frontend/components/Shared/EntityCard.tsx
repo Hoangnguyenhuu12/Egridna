@@ -16,6 +16,7 @@ export interface EntityCardPill {
 interface EntityCardProps {
     to: string;
     title: string;
+    picture?: React.ReactNode;
     description?: string | null;
     actions?: React.ReactNode;
     progress?: EntityCardProgress;
@@ -37,6 +38,7 @@ const pillStyle = (color?: string | null): React.CSSProperties | undefined =>
 const EntityCard: React.FC<EntityCardProps> = ({
     to,
     title,
+    picture,
     description,
     actions,
     progress,
@@ -55,7 +57,10 @@ const EntityCard: React.FC<EntityCardProps> = ({
             className="group relative flex h-full flex-col gap-2.5 rounded-lg bg-gray-50 p-5 shadow-sm transition-shadow duration-150 hover:shadow-md dark:bg-gray-900"
             data-testid={testId}
         >
-            <div className="flex min-w-0 items-start gap-2">
+            <div
+                className={`flex min-w-0 gap-2 ${picture ? 'items-center' : 'items-start'}`}
+            >
+                {picture}
                 <Link
                     to={to}
                     title={title}

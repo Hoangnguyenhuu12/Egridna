@@ -2,16 +2,16 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { differenceInCalendarDays, format } from 'date-fns';
-import { ArrowUturnLeftIcon, FolderIcon } from '@heroicons/react/24/outline';
+import { ArrowUturnLeftIcon } from '@heroicons/react/24/outline';
 import { Project } from '../../entities/Project';
 import { fetchProjects, updateProject } from '../../utils/projectsService';
 import { useStore } from '../../store/useStore';
 import { useToast } from '../Shared/ToastContext';
-import { getAssetPath } from '../../config/paths';
 import { getCurrentLocale } from '../../utils/dateUtils';
 import { formatDayShort } from '../../utils/intlLocale';
 import BlankSlate from '../Shared/BlankSlate';
 import LoadingScreen from '../Shared/LoadingScreen';
+import ProjectIcon from './ProjectIcon';
 
 const SHOW_CANCELLED_KEY = 'projectsHistoryShowCancelled';
 
@@ -246,7 +246,6 @@ const HistoryRow: React.FC<HistoryRowProps> = ({ project, onReopen }) => {
             : null;
     const area = project.area || (project as any).Area;
     const tasks = project.task_status;
-    const tint = project.color || '#66757f';
 
     const details = [
         area?.name,
@@ -268,23 +267,7 @@ const HistoryRow: React.FC<HistoryRowProps> = ({ project, onReopen }) => {
             className="group flex items-center gap-3 px-4 py-3 odd:bg-gray-50/60 dark:odd:bg-gray-800/40"
             data-testid={`history-row-${project.uid}`}
         >
-            <span
-                className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg"
-                style={{
-                    backgroundColor: `color-mix(in srgb, ${tint} 16%, transparent)`,
-                    color: tint,
-                }}
-            >
-                {project.image_url ? (
-                    <img
-                        src={getAssetPath(project.image_url)}
-                        alt=""
-                        className="h-full w-full object-cover"
-                    />
-                ) : (
-                    <FolderIcon className="h-5 w-5" />
-                )}
-            </span>
+            <ProjectIcon project={project} className="h-8 w-8" />
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                     <Link

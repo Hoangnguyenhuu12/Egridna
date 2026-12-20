@@ -45,6 +45,8 @@ export interface Project {
     // "blocks" links between this project's tasks, for the timeline
     task_links?: { from_uid: string; to_uid: string }[];
     image_url?: string;
+    // A Twemoji file name, or nothing to go by the project's name
+    icon?: string | null;
     color?: string;
     task_show_completed?: boolean;
     task_sort_order?: string;

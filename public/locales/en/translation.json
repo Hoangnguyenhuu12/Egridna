@@ -1193,7 +1193,6 @@
     "name": "Project Name",
     "projectImage": "Project image",
     "editProject": "Edit project",
-    "editBanner": "Edit project banner",
     "currentBanner": "Current banner",
     "choosePreset": "Choose a preset banner:",
     "orUploadOwn": "Or upload your own:",
@@ -1269,7 +1268,12 @@
     "completeOpenTasks": "This project still has open tasks. Mark them done too, or leave them open? Recurring tasks keep their schedule either way.",
     "leaveTasksOpen": "Leave them open",
     "completeTasksToo": "Mark them done too",
-    "startsOn": "Starts {{date}}"
+    "startsOn": "Starts {{date}}",
+    "icon": {
+      "title": "Pick an icon",
+      "suggested": "Fits this one",
+      "all": "All"
+    }
   },
   "errors": {
     "required": "This field is required",
@@ -1413,7 +1417,6 @@
     "tagCreated": "Tag created successfully!",
     "projectCreated": "Project created successfully!",
     "projectDeleted": "Project deleted successfully!",
-    "bannerUpdated": "Banner updated successfully!",
     "nextActionAdded": "Next action added successfully!",
     "taskCreated": "Task created successfully!",
     "taskUpdated": "Task updated successfully!",

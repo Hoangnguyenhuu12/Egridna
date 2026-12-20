@@ -218,7 +218,6 @@ const APP_SEGMENTS = new Set([
     'welcome',
     // Static folders
     'backgrounds',
-    'banners',
     'fonts',
     'locales',
 ]);

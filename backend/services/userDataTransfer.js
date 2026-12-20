@@ -1083,6 +1083,7 @@ async function importOwnData(
                         start_date_at: project.start_date_at ?? null,
                         start_has_time: !!project.start_has_time,
                         image_url: imageUrl,
+                        icon: project.icon ?? null,
                         color: project.color,
                         task_show_completed: project.task_show_completed,
                         task_sort_order: project.task_sort_order,

@@ -46,7 +46,6 @@ import { spreadsheetErrorText } from '../Spreadsheet/errorText';
 import NewItemButton from '../Shared/NewItemButton';
 import { onCaptureSaved, openCapture } from '../../utils/captureUi';
 import { formatTokenName } from '../../utils/inboxTokens';
-import BannerEditModal from './BannerEditModal';
 import ProjectShareModal from './ProjectShareModal';
 import ProjectModal from './ProjectModal';
 import ProjectTasksSection from './ProjectTasksSection';
@@ -107,7 +106,6 @@ const ProjectDetails: React.FC = () => {
             // The chosen view is only a convenience
         }
     };
-    const [isBannerEditModalOpen, setIsBannerEditModalOpen] = useState(false);
     const attachmentsApi = useMemo(
         () =>
             project?.uid ? ownerAttachmentsApi('project', project.uid) : null,
@@ -366,10 +364,6 @@ const ProjectDetails: React.FC = () => {
         setReloadKey((key) => key + 1);
     };
 
-    const handleEditBannerClick = () => {
-        setIsBannerEditModalOpen(true);
-    };
-
     const handleSaveAsTemplate = () => {
         setIsTemplateConfirmOpen(true);
     };
@@ -408,32 +402,6 @@ const ProjectDetails: React.FC = () => {
             currentProjects.map((p) =>
                 p.uid === project.uid ? { ...p, pin_to_sidebar: newValue } : p
             )
-        );
-    };
-
-    const handleSaveBanner = async (imageUrl: string) => {
-        if (!project || !project.uid) return;
-
-        const updatedProject = await updateProject(project.uid, {
-            ...project,
-            image_url: imageUrl,
-        });
-
-        setProject((prev) => ({
-            ...updatedProject,
-            area: updatedProject.area || prev?.area,
-            Area: (updatedProject as any).Area || (prev as any)?.Area,
-        }));
-
-        // Update the global projects store
-        const currentProjects = projectsStore.projects;
-        const updatedProjects = currentProjects.map((p) =>
-            p.id === updatedProject.id ? { ...p, image_url: imageUrl } : p
-        );
-        projectsStore.setProjects(updatedProjects);
-
-        showSuccessToast(
-            t('success.bannerUpdated', 'Banner updated successfully!')
         );
     };
 
@@ -763,7 +731,6 @@ const ProjectDetails: React.FC = () => {
                 onSaveAsTemplate={
                     templatesEnabled ? handleSaveAsTemplate : undefined
                 }
-                onEditBannerClick={handleEditBannerClick}
                 onEditClick={() => setIsEditPanelOpen(true)}
                 onTogglePin={handleTogglePin}
                 onImportClick={() => setIsImportOpen(true)}
@@ -1036,13 +1003,6 @@ const ProjectDetails: React.FC = () => {
                             }}
                         />
                     )}
-
-                    <BannerEditModal
-                        isOpen={isBannerEditModalOpen}
-                        onClose={() => setIsBannerEditModalOpen(false)}
-                        onSave={handleSaveBanner}
-                        currentImageUrl={project.image_url}
-                    />
 
                     {isEditPanelOpen && (
                         <ProjectModal

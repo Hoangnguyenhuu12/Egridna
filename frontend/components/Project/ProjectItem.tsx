@@ -12,7 +12,6 @@ import {
     CheckCircleIcon,
     XCircleIcon,
     ExclamationTriangleIcon,
-    FolderIcon,
 } from '@heroicons/react/24/outline';
 import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import { Project, ProjectStatus } from '../../entities/Project';
@@ -21,6 +20,7 @@ import { useToast } from '../Shared/ToastContext';
 import { getCurrentUser } from '../../utils/userUtils';
 import Tooltip from '../Shared/Tooltip';
 import EntityCard from '../Shared/EntityCard';
+import ProjectIcon from './ProjectIcon';
 import { PROJECT_TABLE_GRID } from './projectTableLayout';
 import { getProjectStatusTint } from './projectStatusStyles';
 import { avatarTint } from '../../utils/avatarTint';
@@ -520,6 +520,7 @@ const ProjectItem: React.FC<ProjectItemProps> = ({
             <EntityCard
                 to={projectPath}
                 title={project.name}
+                picture={<ProjectIcon project={project} className="h-9 w-9" />}
                 description={descriptionText}
                 testId={`project-card-${project.id}`}
                 actions={actionsMenu}
@@ -572,27 +573,11 @@ const ProjectItem: React.FC<ProjectItemProps> = ({
             <div className="flex min-w-0 items-center gap-3">
                 <Link
                     to={projectPath}
-                    className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
-                    style={
-                        !project.image_url && project.color
-                            ? {
-                                  backgroundColor: `color-mix(in srgb, ${project.color} 18%, transparent)`,
-                                  color: project.color,
-                              }
-                            : undefined
-                    }
+                    className="flex-shrink-0"
                     tabIndex={-1}
                     aria-hidden="true"
                 >
-                    {project.image_url ? (
-                        <img
-                            src={project.image_url}
-                            alt=""
-                            className="h-full w-full object-cover"
-                        />
-                    ) : (
-                        <FolderIcon className="h-5 w-5" />
-                    )}
+                    <ProjectIcon project={project} className="h-8 w-8" />
                 </Link>
                 <div className="min-w-0">
                     <Link
