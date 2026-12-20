@@ -265,3 +265,7 @@ Sửa thêm: nền sáng làm mất màu chữ của nhãn; mất mạng giờ c
 - Mẫu là trang Phần thưởng: tên trang bên trái, nút bên phải (hàng cao `min-h-11`, cách `mb-6`), thẻ đầu tiên ngay bên dưới.
 - Trang về một thứ (thẻ, mục tiêu, khu vực, dự án, chế độ xem, thói quen) dùng `Shared/DetailHeader.tsx`; đường quay lại là `BackChip` trong thẻ.
 - `Breadcrumbs` chỉ còn ở trang không có hàng tên riêng (ghi chú đang mở, việc, người, nhóm).
+
+## Lúc đang tải (2026-12-20)
+
+- Cả trang đang tải thì dùng `Shared/LoadingScreen.tsx` (con nhím cuộn tròn lăn sang phải), không tự viết chữ "Đang tải" riêng.

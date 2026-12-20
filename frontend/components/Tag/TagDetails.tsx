@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePersistedModal } from '../../hooks/usePersistedModal';
@@ -468,13 +469,7 @@ const TagDetails: React.FC = () => {
     const showCompletedTasks = taskStatusFilter !== 'active';
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
-                <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    {t('tags.loading')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     if (error) {

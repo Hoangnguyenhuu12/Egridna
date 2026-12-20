@@ -5,6 +5,7 @@ import React, {
     useRef,
     useState,
 } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
@@ -493,11 +494,7 @@ const TodayPage: React.FC = () => {
                     <p className="text-red-600 dark:text-red-400">{error}</p>
                 )}
 
-                {!planResponse && !error && (
-                    <p className="text-gray-500 dark:text-gray-400">
-                        {t('common.loading', 'Loading...')}
-                    </p>
-                )}
+                {!planResponse && !error && <LoadingScreen />}
 
                 {planResponse && !started && (
                     <TodayUnplanned

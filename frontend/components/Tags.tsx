@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import LoadingScreen from './Shared/LoadingScreen';
 import { useTranslation } from 'react-i18next';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import ConfirmDialog from './Shared/ConfirmDialog';
@@ -111,13 +112,7 @@ const Tags: React.FC = () => {
     });
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
-                <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    {t('tags.loadingTags', 'Loading tags...')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     if (isError) {

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
+import LoadingScreen from './Shared/LoadingScreen';
 import { SURFACE } from '../constants/colorPalette';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -922,7 +923,7 @@ const Tasks: React.FC = () => {
                 )}
 
                 {loading ? (
-                    <p>{t('common.loading', 'Loading...')}</p>
+                    <LoadingScreen />
                 ) : error ? (
                     <p className="text-red-500">{error}</p>
                 ) : (

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Goal, GoalStatus } from '../../entities/Goal';
@@ -143,11 +144,7 @@ const GoalDetails: React.FC = () => {
     };
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400">
-                {t('common.loading', 'Loading...')}
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     if (error || !goal) {

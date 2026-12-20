@@ -1,5 +1,6 @@
 import React from 'react';
 import i18n from 'i18next';
+import RollingHedgehog from './RollingHedgehog';
 
 interface LoadingScreenProps {
     fullScreen?: boolean;
@@ -11,12 +12,14 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
     fullScreen = false,
 }) => (
     <div
+        role="status"
         className={
             fullScreen
-                ? 'flex h-screen w-full items-center justify-center bg-gray-50 dark:bg-black'
-                : 'flex w-full items-center justify-center py-16'
+                ? 'flex h-screen w-full flex-col items-center justify-center gap-3 bg-gray-50 dark:bg-black'
+                : 'flex min-h-[50vh] w-full flex-col items-center justify-center gap-3 py-16'
         }
     >
+        <RollingHedgehog />
         <div className="text-lg text-gray-700 dark:text-gray-200">
             {fullScreen
                 ? i18n.t(

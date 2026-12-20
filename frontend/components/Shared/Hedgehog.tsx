@@ -250,10 +250,11 @@ const Extras: React.FC<{ mood: HedgehogMood }> = ({ mood }) => {
 
 const Nose = () => <ellipse cx={300} cy={362} rx={29} ry={21} fill={INK} />;
 
-const Drawing: React.FC<{ mood: HedgehogMood; curl?: number }> = ({
-    mood,
-    curl = 0,
-}) => {
+const Drawing: React.FC<{
+    mood: HedgehogMood;
+    curl?: number;
+    ground?: boolean;
+}> = ({ mood, curl = 0, ground = true }) => {
     const clip = `${useId().replace(/:/g, '')}-chin`;
     const shape = phase(curl, 0, 1);
     // First he tucks his head in and to the side, then he falls squeeze, and
@@ -263,7 +264,6 @@ const Drawing: React.FC<{ mood: HedgehogMood; curl?: number }> = ({
     const squeeze = phase(curl, 0.48, 0.7);
     const closed = phase(curl, 0.55, 1);
     const chin = 262 + 220 * (1 - closed);
-    const edge = phase(curl, 0.85, 1);
     // The ball is drawn larger, so he takes up as much room as before, and
     // sits where he sat.
     const size = 0.9 * (1 + 0.15 * shape);
@@ -281,14 +281,16 @@ const Drawing: React.FC<{ mood: HedgehogMood; curl?: number }> = ({
             {/* The ground he sits on: a round patch behind him, lighter than
                 the page in the dark theme. It stays put and shrinks as he
                 hops. */}
-            <ellipse
-                key={`shadow-${mood}`}
-                className={`fill-black/10 dark:fill-white/20 ${mood === 'done' ? 'spike-shadow' : ''}`}
-                cx={300}
-                cy={400}
-                rx={180}
-                ry={124}
-            />
+            {ground && (
+                <ellipse
+                    key={`shadow-${mood}`}
+                    className={`fill-black/10 dark:fill-white/20 ${mood === 'done' ? 'spike-shadow' : ''}`}
+                    cx={300}
+                    cy={400}
+                    rx={180}
+                    ry={124}
+                />
+            )}
             {/* A new mood starts its movement from the beginning. */}
             <g key={mood} className={mood === 'done' ? 'spike-hop' : undefined}>
                 <g className="spike-breathe">
@@ -364,15 +366,6 @@ const Drawing: React.FC<{ mood: HedgehogMood; curl?: number }> = ({
                                 <Nose />
                             </g>
                         </g>
-                        {edge > 0 && (
-                            <g opacity={edge}>
-                                <Line
-                                    d="M204 270Q300 378 396 270"
-                                    width={11}
-                                    color={BROWN_BACK}
-                                />
-                            </g>
-                        )}
                     </g>
                 </g>
                 <g opacity={1 - phase(curl, 0, 0.35)}>

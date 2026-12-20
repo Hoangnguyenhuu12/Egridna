@@ -5,6 +5,7 @@ import React, {
     useMemo,
     useCallback,
 } from 'react';
+import LoadingScreen from './Shared/LoadingScreen';
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -686,13 +687,7 @@ const ViewDetail: React.FC = () => {
     };
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
-                <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    {t('ui.loadingView', 'Loading view...')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     if (!view) {

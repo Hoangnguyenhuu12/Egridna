@@ -455,6 +455,74 @@ html.sidebar-resizing * {
     }
 }
 
+/* Egridna: the curled-up mascot rolling by while something loads
+   (components/Shared/RollingHedgehog.tsx). A trip is two turns: the ball is
+   0.774 of its box across, so a turn covers 2.43 boxes and a trip 4.86. The
+   track is one box shorter, as he starts and ends just outside it. */
+.spike-track {
+    --spike-box: 6rem;
+    display: flex;
+    justify-content: center;
+    width: calc(var(--spike-box) * 3.86);
+    max-width: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+.spike-roll {
+    position: relative;
+    flex: none;
+    width: var(--spike-box);
+    height: var(--spike-box);
+}
+.spike-ball {
+    position: relative;
+    height: 100%;
+    /* The middle of the ball, not of its box. */
+    transform-origin: 49.7% 52.8%;
+}
+.spike-ground {
+    position: absolute;
+    left: 21%;
+    bottom: 3%;
+    width: 58%;
+    height: 9%;
+    border-radius: 50%;
+}
+@keyframes spike-roll {
+    from {
+        transform: translateX(calc(var(--spike-box) * -1));
+    }
+    to {
+        transform: translateX(calc(var(--spike-box) * 3.86));
+    }
+}
+@keyframes spike-turn {
+    to {
+        transform: rotate(720deg);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .spike-track {
+        justify-content: flex-start;
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 18%,
+            #000 82%,
+            transparent
+        );
+    }
+    .spike-roll {
+        animation: spike-roll 2.6s linear infinite;
+    }
+    .spike-ball {
+        animation: spike-turn 2.6s linear infinite;
+    }
+    .spike-ball .spike-breathe {
+        animation: none;
+    }
+}
+
 /* Egridna: text that sits straight on the page's background photo is white with
    a thin dark shadow, in both themes, so it reads on any photo without a wash
    over it. What has a background of its own (cards, fields, buttons, menus)

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import LoadingScreen from './Shared/LoadingScreen';
 import {
     Bars3Icon,
     ChevronUpDownIcon,
@@ -783,13 +784,7 @@ const Projects: React.FC = () => {
         ) : null;
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
-                <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    {t('projects.loading')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     if (isError) {

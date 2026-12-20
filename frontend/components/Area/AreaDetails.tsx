@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -249,11 +250,7 @@ const AreaDetails: React.FC = () => {
     };
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400">
-                {t('areas.loading', 'Loading…')}
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     if (isError || !area) {

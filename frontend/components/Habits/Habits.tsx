@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../../store/useStore';
 import { Task, HabitTimeOfDay } from '../../entities/Task';
@@ -142,13 +143,7 @@ const Habits: React.FC = () => {
         })[group];
 
     if (isLoading && habits.length === 0) {
-        return (
-            <div className="flex justify-center items-center h-64">
-                <div className="text-lg dark:text-white">
-                    {t('common.loading', 'Loading...')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     const overview = [

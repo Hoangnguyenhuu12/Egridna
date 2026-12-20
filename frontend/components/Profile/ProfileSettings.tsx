@@ -6,6 +6,7 @@ import React, {
     useCallback,
 } from 'react';
 import type { TFunction } from 'i18next';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getApiPath } from '../../config/paths';
@@ -1330,13 +1331,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     };
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
-                <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    {t('common.loading')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     const tabs: TabConfig[] = [

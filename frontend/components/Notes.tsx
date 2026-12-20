@@ -6,6 +6,7 @@ import React, {
     useCallback,
     useLayoutEffect,
 } from 'react';
+import LoadingScreen from './Shared/LoadingScreen';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedCallback } from 'use-debounce';
 import { FolderIcon, PlusIcon } from '@heroicons/react/24/outline';
@@ -546,13 +547,7 @@ const Notes: React.FC = () => {
     }
 
     if ((isLoading || (!hasLoaded && !isError)) && !previewNote && !isEditing) {
-        return (
-            <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
-                <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    {t('notes.loading')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     if (isError) {

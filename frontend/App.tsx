@@ -392,17 +392,6 @@ const App: React.FC = () => {
         return () => mediaQuery.removeEventListener('change', mediaListener);
     }, [isDarkMode]);
 
-    const LoadingComponent = () => (
-        <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
-            <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                {i18n.t(
-                    'common.loading',
-                    'Loading application... Please wait.'
-                )}
-            </div>
-        </div>
-    );
-
     // Only after every hook above: returning earlier would change the hook
     // count between renders and React would tear the whole tree down.
     if (!i18n.isInitialized) {
@@ -410,11 +399,11 @@ const App: React.FC = () => {
     }
 
     if (loading) {
-        return <LoadingComponent />;
+        return <LoadingScreen fullScreen />;
     }
 
     return (
-        <Suspense fallback={<LoadingComponent />}>
+        <Suspense fallback={<LoadingScreen fullScreen />}>
             {/* Egridna: a hidden page sends the visitor home. */}
             {isHiddenPath(location.pathname) ? (
                 <Navigate to="/" replace />
@@ -537,16 +526,7 @@ const App: React.FC = () => {
                                 <Route
                                     path="/today/plan"
                                     element={
-                                        <Suspense
-                                            fallback={
-                                                <div className="p-4">
-                                                    {i18n.t(
-                                                        'common.loading',
-                                                        'Loading...'
-                                                    )}
-                                                </div>
-                                            }
-                                        >
+                                        <Suspense fallback={<LoadingScreen />}>
                                             <FeatureRoute flag="planningEnabled">
                                                 <PlanMyDay />
                                             </FeatureRoute>
@@ -564,16 +544,7 @@ const App: React.FC = () => {
                                 <Route
                                     path="/upcoming"
                                     element={
-                                        <Suspense
-                                            fallback={
-                                                <div className="p-4">
-                                                    {i18n.t(
-                                                        'common.loading',
-                                                        'Loading...'
-                                                    )}
-                                                </div>
-                                            }
-                                        >
+                                        <Suspense fallback={<LoadingScreen />}>
                                             <Tasks />
                                         </Suspense>
                                     }
@@ -581,16 +552,7 @@ const App: React.FC = () => {
                                 <Route
                                     path="/tasks"
                                     element={
-                                        <Suspense
-                                            fallback={
-                                                <div className="p-4">
-                                                    {i18n.t(
-                                                        'common.loading',
-                                                        'Loading...'
-                                                    )}
-                                                </div>
-                                            }
-                                        >
+                                        <Suspense fallback={<LoadingScreen />}>
                                             <Tasks />
                                         </Suspense>
                                     }

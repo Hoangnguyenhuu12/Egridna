@@ -37,7 +37,7 @@ import {
 } from '../../utils/tasksService';
 import { mergeVisibleOrder } from '../Shared/sortableList';
 import IconSortDropdown from '../Shared/IconSortDropdown';
-import LoadingSpinner from '../Shared/LoadingSpinner';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { getApiPath } from '../../config/paths';
 import ProjectHero from './ProjectHero';
 import ImportWizard from '../Spreadsheet/ImportWizard';
@@ -651,12 +651,7 @@ const ProjectDetails: React.FC = () => {
         showSuccessToast
     );
 
-    if (loading)
-        return (
-            <LoadingSpinner
-                message={t('ui.loadingProject', 'Loading project details...')}
-            />
-        );
+    if (loading) return <LoadingScreen />;
     if (error) return <ProjectUnavailable reason={error} />;
     if (!project) return <ProjectUnavailable reason="notFound" />;
 

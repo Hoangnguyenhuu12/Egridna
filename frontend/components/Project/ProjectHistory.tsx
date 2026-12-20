@@ -11,7 +11,7 @@ import { getAssetPath } from '../../config/paths';
 import { getCurrentLocale } from '../../utils/dateUtils';
 import { formatDayShort } from '../../utils/intlLocale';
 import BlankSlate from '../Shared/BlankSlate';
-import LoadingSpinner from '../Shared/LoadingSpinner';
+import LoadingScreen from '../Shared/LoadingScreen';
 
 const SHOW_CANCELLED_KEY = 'projectsHistoryShowCancelled';
 
@@ -155,7 +155,7 @@ const ProjectHistory: React.FC = () => {
     };
 
     if (loading && finished.length === 0) {
-        return <LoadingSpinner message={t('common.loading', 'Loading...')} />;
+        return <LoadingScreen />;
     }
 
     return (

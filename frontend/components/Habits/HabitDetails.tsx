@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
 import DetailHeader, { BackChip } from '../Shared/DetailHeader';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -210,11 +211,7 @@ const HabitDetails: React.FC = () => {
     };
 
     if (!habit) {
-        return (
-            <div className="flex items-center justify-center min-h-[50vh] text-gray-600 dark:text-gray-400">
-                {t('common.loading', 'Loading...')}
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     const quit = isQuitHabit(habit);
