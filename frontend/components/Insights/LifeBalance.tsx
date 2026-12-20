@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Project } from '../../entities/Project';
 import { Area } from '../../entities/Area';
 import { fetchAreas } from '../../utils/areasService';
+import { useTranslation } from 'react-i18next';
 
 interface AreaStats {
     name: string;
@@ -65,6 +66,7 @@ function generateConclusion(areas: AreaStats[]): string {
 }
 
 const LifeBalance: React.FC<Props> = ({ projects }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [areaMetaMap, setAreaMetaMap] = useState<
         Map<string, { color: string; uid: string }>
@@ -101,7 +103,7 @@ const LifeBalance: React.FC<Props> = ({ projects }) => {
 
         projects.forEach((p) => {
             const areaObj = (p as any).Area ?? p.area;
-            const name = areaObj?.name ?? 'No Area';
+            const name = areaObj?.name ?? t('ui.noArea', 'No Area');
             const meta = areaMetaMap.get(name);
             const color: string =
                 meta?.color ?? areaObj?.color ?? FALLBACK_COLOR;

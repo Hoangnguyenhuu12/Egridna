@@ -260,7 +260,7 @@ const PlanMyDay: React.FC = () => {
         return () => {
             cancelled = true;
         };
-    }, [t, focusId]);
+    }, [focusId]);
 
     // Calendar feeds belong to the Calendar feature; with it off the day
     // is planned without events.

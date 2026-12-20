@@ -490,7 +490,7 @@ const InboxItems: React.FC = () => {
         <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-8">
             <div className="w-full max-w-page mx-auto">
                 {/* ── Page header ─────────────────────────────────────────── */}
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex min-h-11 items-center justify-between mb-6">
                     <h1 className="text-2xl font-light text-gray-900 dark:text-gray-100">
                         {t('inbox.title')}
                     </h1>

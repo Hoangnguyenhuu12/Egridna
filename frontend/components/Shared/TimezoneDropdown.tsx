@@ -189,8 +189,13 @@ const TimezoneDropdown: React.FC<TimezoneDropdownProps> = ({
                             'utc'.includes(searchQuery.toLowerCase()) ===
                                 false && (
                                 <div className="px-3 py-8 text-center text-gray-500 dark:text-gray-400">
-                                    No timezones found matching &quot;
-                                    {searchQuery}&quot;
+                                    {t(
+                                        'ui.noTimezones',
+                                        'No timezones found matching "{{query}}"',
+                                        {
+                                            query: searchQuery,
+                                        }
+                                    )}
                                 </div>
                             )}
                     </div>

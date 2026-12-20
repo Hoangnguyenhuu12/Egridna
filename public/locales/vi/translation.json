@@ -275,7 +275,9 @@
     "aboutTasks": "Giới thiệu trang công việc",
     "hideSearch": "Ẩn ô tìm kiếm",
     "searchTasks": "Tìm công việc",
-    "createFirst": "Tạo công việc"
+    "createFirst": "Tạo công việc",
+    "overdueBy": "Quá hạn {{days}} ngày",
+    "dueInDays": "Còn {{days}} ngày"
   },
   "timeline": {
     "activityTimeline": "Dòng Thời Gian Hoạt Động",
@@ -1357,7 +1359,8 @@
     "failedToSaveProject": "Không lưu được dự án.",
     "failedToSaveTask": "Không lưu được công việc.",
     "failedToUpdateGoal": "Không cập nhật được mục tiêu.",
-    "permissionDenied": "Bạn không có quyền"
+    "permissionDenied": "Bạn không có quyền",
+    "projectNameTooLong": "Tên dự án tối đa {{max}} ký tự"
   },
   "inbox": {
     "title": "Hộp thư đến",
@@ -1598,7 +1601,19 @@
     "dueDateInPastWarning": "Cảnh báo: Bạn đang đặt ngày đến hạn trong quá khứ",
     "overview": "Tổng quan",
     "schedule": "Lịch trình",
-    "attachments": "Tệp đính kèm",
+    "attachments": {
+      "uploadSuccess": "Đã tải tệp lên",
+      "uploadError": "Không tải được tệp lên",
+      "deleteSuccess": "Đã xoá tệp đính kèm",
+      "deleteError": "Không xoá được tệp đính kèm",
+      "title": "Tệp đính kèm",
+      "uploading": "Đang tải lên...",
+      "clickToUpload": "Bấm để tải lên",
+      "maxSize": "Tối đa {{size}}MB",
+      "anyFormat": "Mọi loại tệp",
+      "deleteConfirmTitle": "Xoá tệp đính kèm",
+      "deleteConfirmMessage": "Bạn có chắc muốn xoá tệp này? Xoá rồi không lấy lại được."
+    },
     "attachmentsComingSoon": "Tính năng tệp đính kèm sẽ sớm ra mắt",
     "activity": "Hoạt động",
     "lastUpdatedAt": "Cập nhật lần cuối vào",
@@ -1847,7 +1862,8 @@
       "tasks": "Nhiều công việc nhất"
     },
     "tasks": "công việc",
-    "tasksInArea": "Công việc"
+    "tasksInArea": "Công việc",
+    "toggleDropdownMenu": "Mở menu"
   },
   "notes": {
     "loading": "Đang tải ghi chú...",
@@ -1934,7 +1950,8 @@
     "fileUploadError": "Không tải lên được {{name}}",
     "saveBeforeFiles": "Hãy đặt tiêu đề hoặc viết vài chữ trước, rồi mới thêm tệp.",
     "slashFile": "Ảnh hoặc tệp",
-    "slashFileHint": "Tải lên và đặt vào đây"
+    "slashFileHint": "Tải lên và đặt vào đây",
+    "toggleDropdownMenu": "Mở menu"
   },
   "tags": {
     "loading": "Đang tải thẻ...",
@@ -2019,7 +2036,10 @@
     "monthDayPlaceholder": "Chọn ngày trong tháng",
     "onDay": "Vào ngày",
     "recurring": "Lặp lại",
-    "until": "Đến"
+    "until": "Đến",
+    "everyNDays": "Mỗi {{count}} ngày",
+    "everyNWeeks": "Mỗi {{count}} tuần",
+    "everyNMonths": "Mỗi {{count}} tháng"
   },
   "weekdays": {
     "sunday": "CN",
@@ -4231,7 +4251,7 @@
     "balance": "Xu",
     "earnedToday": "Kiếm hôm nay",
     "spentToday": "Tiêu hôm nay",
-    "howToEarn": "Xong một task được {{low}} xu nếu ưu tiên thấp, {{medium}} xu nếu trung bình và {{high}} xu nếu cao. Bạn đổi được số xu cho từng task.",
+    "howToEarn": "Xong một việc được {{low}} xu nếu ưu tiên thấp, {{medium}} xu nếu trung bình và {{high}} xu nếu cao. Bạn đổi được số xu cho từng việc.",
     "redeemed": "Tận hưởng nhé: {{name}}",
     "confirmDelete": "Xoá \"{{name}}\"?",
     "icon": "Biểu tượng",
@@ -4244,13 +4264,13 @@
     "needMore": "Cần thêm {{count}} xu",
     "redeem": "Đổi",
     "history": "Lịch sử",
-    "noHistory": "Xong một task để kiếm những đồng xu đầu tiên.",
+    "noHistory": "Xong một việc để kiếm những đồng xu đầu tiên.",
     "taskCoins": "Xu thưởng",
-    "taskCoinsHint": "Từ 0 đến 5 xu, nhận khi xong task. Để trống thì lấy mức mặc định theo độ ưu tiên.",
+    "taskCoinsHint": "Từ 0 đến 5 xu, nhận khi xong việc. Để trống thì lấy mức mặc định theo độ ưu tiên.",
     "taskCoinsError": "Không cập nhật được số xu",
     "kind": {
-      "task_done": "Xong task",
-      "task_undone": "Mở lại task",
+      "task_done": "Xong việc",
+      "task_undone": "Mở lại việc",
       "checkin": "Điểm danh thói quen",
       "checkin_undone": "Bỏ điểm danh",
       "reward_redeemed": "Đổi thưởng",
@@ -4369,15 +4389,6 @@
     "sending": "Đang gửi...",
     "sent": "Cảm ơn bạn! Đã gửi góp ý.",
     "failed": "Không gửi được góp ý"
-  },
-  "onboarding": {
-    "starter": {
-      "kicker": "Chào mừng đến với Egridna",
-      "welcomeTitle": "Xem nhanh trong một phút bạn có thể làm gì với Egridna",
-      "videoTitle": "Một phút làm quen với Egridna",
-      "letsStart": "Xem xong rồi, bắt đầu thôi",
-      "settingUp": "Đang chuẩn bị..."
-    }
   },
   "oauthConsent": {
     "title": "{{app}} muốn dùng Egridna của bạn",
@@ -4526,7 +4537,9 @@
     },
     "task": {
       "done": "Đã xong: {{name}}",
-      "more": "Thêm"
+      "more": "Thêm",
+      "deleted": "Đã xoá: {{name}}",
+      "deleteFailed": "Chưa xoá được \"{{name}}\" nên việc đã hiện lại. Thử lại nhé."
     },
     "saveFailed": "Chưa lưu được. Kiểm tra mạng rồi thử lại nhé.",
     "avatarRemoved": "Đã gỡ ảnh.",
@@ -4534,6 +4547,293 @@
     "saved": "Đã lưu.",
     "deleted": "Đã xoá.",
     "copied": "Đã sao chép.",
-    "copyFailed": "Chưa sao chép được. Bạn chọn chữ rồi tự sao chép nhé."
+    "copyFailed": "Chưa sao chép được. Bạn chọn chữ rồi tự sao chép nhé.",
+    "welcome": {
+      "hello": "Chào bạn! Làm một việc nhỏ, nhận xu, rồi tự thưởng cho mình.",
+      "pick": "Mỗi ngày bạn muốn làm gì?",
+      "do": "Làm xong một việc",
+      "coins": "Nhận xu",
+      "treat": "Đổi phần thưởng",
+      "progress": "Hướng dẫn",
+      "skip": "Bỏ qua",
+      "start": "Bắt đầu",
+      "next": "Tiếp tục",
+      "upTo": "Chọn tối đa {{n}}. Lúc nào đổi cũng được.",
+      "again": "Xem lại hướng dẫn",
+      "habits": {
+        "water": "Uống nước",
+        "walk": "Đi bộ một chút",
+        "read": "Đọc vài trang sách",
+        "tidy": "Dọn dẹp 5 phút",
+        "study": "Học 15 phút",
+        "sleep": "Ngủ đúng giờ"
+      }
+    },
+    "settings": {
+      "connections": "Kết nối",
+      "features": "Trang và thanh bên",
+      "data": "Dữ liệu của bạn",
+      "more": "Thêm",
+      "morePhotos": "Thêm ảnh nền",
+      "notify": {
+        "tasks": "Việc cần làm",
+        "habits": "Thói quen",
+        "projects": "Dự án",
+        "more": "Chọn riêng từng loại"
+      }
+    }
+  },
+  "ui": {
+    "loading": "Đang tải...",
+    "deleteArea": "Bạn có chắc muốn xoá khu vực \"{{name}}\"?",
+    "deleteTag": "Bạn có chắc muốn xoá thẻ \"{{name}}\"?",
+    "deleteNote": "Bạn có chắc muốn xoá ghi chú \"{{name}}\"?",
+    "noTasksScheduled": "Không có việc nào",
+    "upcomingCount": "{{count}} lần sắp tới",
+    "instancesOf": "Các lần lặp: {{pattern}}",
+    "assignedTo": "Giao cho",
+    "parentTask": "VIỆC CHÍNH:",
+    "loadingParentRecurrence": "Đang tải cài đặt lặp lại của việc gốc...",
+    "recurringInstance": "Một lần của việc lặp lại",
+    "recurringInstanceHint": "Việc này được tạo từ một việc lặp lại. Cài đặt lặp lại bên dưới lấy từ việc gốc và không sửa được ở đây.",
+    "cancelEdit": "Huỷ sửa",
+    "editParentRecurrence": "Sửa lặp lại của việc gốc",
+    "editingParentRecurrence": "⚠️ Bạn đang sửa cài đặt lặp lại của việc gốc. Thay đổi sẽ áp dụng cho mọi lần sau của việc này.",
+    "noTasksAvailable": "Chưa có việc nào.",
+    "loadingTimeline": "Đang tải lịch sử...",
+    "timelineAfterSave": "Lịch sử sẽ hiện sau khi lưu",
+    "createTaskError": "Không tạo được việc.",
+    "updateTaskFailed": "Không cập nhật được việc.",
+    "taskNotFound": "Không tìm thấy việc này",
+    "viewSaved": "Đã lưu bộ lọc!",
+    "viewNow": "Xem ngay",
+    "searching": "Đang tìm...",
+    "loadingView": "Đang tải bộ lọc...",
+    "today": "Hôm nay",
+    "clear": "Xoá",
+    "time": "Giờ",
+    "now": "Bây giờ",
+    "apply": "Áp dụng",
+    "noGoal": "Không có mục tiêu",
+    "maintenance": "Duy trì",
+    "inactive": "Không hoạt động",
+    "noTimezones": "Không có múi giờ nào khớp \"{{query}}\"",
+    "noPreview": "Chưa có nội dung để xem trước...",
+    "photoBy": "Ảnh của {{name}}",
+    "bannerPreview": "Xem trước ảnh bìa",
+    "uploadImageFailed": "Không tải được ảnh lên",
+    "loadingProject": "Đang tải dự án...",
+    "collapseSearch": "Thu gọn ô tìm kiếm",
+    "showSearch": "Mở ô tìm kiếm",
+    "projectUpdated": "Đã cập nhật dự án!",
+    "projectCreated": "Đã tạo dự án!",
+    "saving": "Đang lưu...",
+    "savedTick": "✓ Đã lưu",
+    "saved": "Đã lưu",
+    "unsavedChanges": "• Chưa lưu",
+    "unsaved": "Chưa lưu",
+    "backgroundColor": "Màu nền",
+    "selectProject": "Chọn dự án",
+    "noProject": "Không có dự án",
+    "tags": "Thẻ",
+    "newNote": "Mới",
+    "changeProject": "Đổi dự án",
+    "addProject": "Thêm dự án",
+    "changeTags": "Đổi thẻ",
+    "addTags": "Thêm thẻ",
+    "setBackground": "Đổi màu nền: {{name}}",
+    "untitledNote": "Ghi chú chưa có tên",
+    "edit": "Sửa",
+    "preview": "Xem trước",
+    "noContentToPreview": "Chưa có nội dung. Bấm \"Sửa\" để viết.",
+    "markdownSupported": "(hỗ trợ Markdown)",
+    "noMatchingNotes": "Không có ghi chú nào khớp",
+    "bold": "Đậm",
+    "italic": "Nghiêng",
+    "strikethrough": "Gạch ngang",
+    "inlineCode": "Mã trong dòng",
+    "heading1": "Tiêu đề 1",
+    "heading2": "Tiêu đề 2",
+    "heading3": "Tiêu đề 3",
+    "link": "Liên kết",
+    "allDay": "Cả ngày",
+    "count_tasks": "việc",
+    "count_projects": "dự án",
+    "count_notes": "ghi chú",
+    "count_tags": "thẻ",
+    "count_areas": "khu vực",
+    "count_views": "bộ lọc",
+    "expandSidebar": "Mở thanh bên",
+    "collapseSidebar": "Thu gọn thanh bên",
+    "avatar": "Ảnh đại diện",
+    "remove": "Bỏ {{name}}",
+    "unpin": "Bỏ ghim {{name}}",
+    "editNamed": "Sửa {{name}}",
+    "deleteNamed": "Xoá {{name}}",
+    "toggleChannel": "{{label}}: {{channel}}",
+    "clearAssignment": "Bỏ người được giao",
+    "noPeople": "Chưa có ai",
+    "fileLoadFailed": "Không mở được tệp",
+    "previewUnavailable": "Không xem trước được",
+    "copyCode": "Chép mã",
+    "copied": "Đã chép!",
+    "copy": "Chép",
+    "noteNotFound": "Không tìm thấy ghi chú",
+    "tableHidden": "[Bảng được ẩn khi xem trước]",
+    "mermaidFailed": "Không vẽ được sơ đồ Mermaid",
+    "mermaidLoading": "Đang vẽ sơ đồ...",
+    "mermaid": "Sơ đồ Mermaid",
+    "noArea": "Không có khu vực",
+    "allHaveActions": "Cả {{total}} dự án đang chạy đều có việc kế tiếp.",
+    "callout": {
+      "NOTE": "Ghi chú",
+      "TIP": "Mẹo",
+      "WARNING": "Lưu ý",
+      "IMPORTANT": "Quan trọng",
+      "DANGER": "Nguy hiểm"
+    },
+    "slash": {
+      "h1": {
+        "label": "Tiêu đề 1",
+        "hint": "Tiêu đề lớn"
+      },
+      "h2": {
+        "label": "Tiêu đề 2",
+        "hint": "Tiêu đề vừa"
+      },
+      "h3": {
+        "label": "Tiêu đề 3",
+        "hint": "Tiêu đề nhỏ"
+      },
+      "bold": {
+        "label": "Đậm",
+        "hint": "Chữ đậm"
+      },
+      "italic": {
+        "label": "Nghiêng",
+        "hint": "Chữ nghiêng"
+      },
+      "strikethrough": {
+        "label": "Gạch ngang",
+        "hint": "Chữ bị gạch ngang"
+      },
+      "code": {
+        "label": "Mã trong dòng",
+        "hint": "Đoạn mã ngắn trong dòng"
+      },
+      "codeblock": {
+        "label": "Khối mã",
+        "hint": "Đoạn mã nhiều dòng"
+      },
+      "quote": {
+        "label": "Trích dẫn",
+        "hint": "Đoạn trích dẫn"
+      },
+      "checklist": {
+        "label": "Việc cần làm",
+        "hint": "Ô để tích"
+      },
+      "list": {
+        "label": "Danh sách chấm",
+        "hint": "Danh sách không đánh số"
+      },
+      "ordered": {
+        "label": "Danh sách số",
+        "hint": "Danh sách có đánh số"
+      },
+      "divider": {
+        "label": "Đường kẻ",
+        "hint": "Đường kẻ ngang"
+      },
+      "link": {
+        "label": "Liên kết",
+        "hint": "Đường dẫn tới trang web"
+      },
+      "wikilink": {
+        "label": "Liên kết ghi chú",
+        "hint": "Nối tới một ghi chú khác"
+      },
+      "callout_note": {
+        "label": "Khung ghi chú",
+        "hint": "Thông tin thêm"
+      },
+      "callout_tip": {
+        "label": "Khung mẹo",
+        "hint": "Một mẹo nhỏ"
+      },
+      "callout_warning": {
+        "label": "Khung lưu ý",
+        "hint": "Điều cần lưu ý"
+      },
+      "callout_important": {
+        "label": "Khung quan trọng",
+        "hint": "Điều quan trọng"
+      },
+      "callout_danger": {
+        "label": "Khung nguy hiểm",
+        "hint": "Điều cần tránh"
+      },
+      "mermaid": {
+        "label": "Sơ đồ",
+        "hint": "Sơ đồ khối Mermaid"
+      },
+      "date": {
+        "label": "Ngày hôm nay",
+        "hint": "Chèn ngày hôm nay"
+      },
+      "table": {
+        "label": "Bảng",
+        "hint": "Bảng 3x3"
+      }
+    },
+    "block": {
+      "paragraph": "Chữ thường",
+      "h1": "Tiêu đề 1",
+      "h2": "Tiêu đề 2",
+      "h3": "Tiêu đề 3",
+      "bullet": "Danh sách chấm",
+      "ordered": "Danh sách số",
+      "todo": "Việc cần làm",
+      "quote": "Trích dẫn",
+      "code": "Mã",
+      "callout": "Khung ghi chú"
+    },
+    "insertBelow": "Chèn bên dưới",
+    "dragBlock": "Kéo để di chuyển, bấm để xem thêm",
+    "turnInto": "Đổi thành",
+    "duplicate": "Nhân đôi",
+    "moveUp": "Chuyển lên",
+    "moveDown": "Chuyển xuống",
+    "deleteBlock": "Xoá",
+    "selectDate": "Chọn ngày",
+    "selectDateTime": "Chọn ngày và giờ",
+    "dateAtTime": "{{date}} lúc {{time}}",
+    "searchTasks": "Tìm việc...",
+    "everyHours": "{{count}} giờ",
+    "everyDay": "1 ngày",
+    "everyWeek": "1 tuần",
+    "weekdays": "Ngày trong tuần",
+    "notice": {
+      "taskOverdue": "Việc đã quá hạn",
+      "taskDue": "Việc sắp đến hạn",
+      "taskReminder": "Nhắc việc",
+      "taskActive": "Đến lúc làm việc này",
+      "projectOverdue": "Dự án đã quá hạn",
+      "projectDue": "Dự án sắp đến hạn",
+      "habitReminder": "Nhắc thói quen",
+      "habitCheck": "Xem lại thói quen",
+      "wasDueToday": "\"{{name}}\" đến hạn hôm nay",
+      "wasDueYesterday": "\"{{name}}\" đến hạn hôm qua",
+      "wasDueDays": "\"{{name}}\" quá hạn {{n}} ngày",
+      "dueWithinHour": "\"{{name}}\" còn chưa đến 1 giờ là đến hạn",
+      "dueHours": "\"{{name}}\" còn {{n}} giờ là đến hạn",
+      "dueTomorrow": "\"{{name}}\" đến hạn ngày mai",
+      "available": "\"{{name}}\" làm được rồi đó",
+      "reminder": "Nhắc bạn: \"{{name}}\"",
+      "timeFor": "Đến giờ \"{{name}}\" rồi.",
+      "keepGoing": "Cố lên: \"{{name}}\" đã giữ được {{n}} lần."
+    },
+    "diagramHidden": "[Sơ đồ được ẩn khi xem trước]",
+    "dragHelp": "Bấm phím cách để nhấc lên, phím mũi tên để di chuyển, phím cách lần nữa để thả, hoặc Escape để huỷ."
   }
 }

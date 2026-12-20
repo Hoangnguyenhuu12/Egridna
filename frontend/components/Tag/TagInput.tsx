@@ -252,7 +252,11 @@ const TagInput: React.FC<TagInputProps> = ({
                                   type="button"
                                   onClick={() => removeTag(index)}
                                   className="ml-1 text-gray-600 hover:text-gray-800 focus:outline-none"
-                                  aria-label={`Remove tag ${tag}`}
+                                  aria-label={t(
+                                      'ui.remove',
+                                      'Remove {{name}}',
+                                      { name: tag }
+                                  )}
                               >
                                   &times;
                               </button>

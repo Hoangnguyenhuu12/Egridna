@@ -571,7 +571,11 @@ const ReportsPage: React.FC = () => {
                                     <CheckCircleIcon className="h-5 w-5 text-emerald-400 flex-shrink-0" />
                                     <p className="text-sm text-emerald-500 dark:text-emerald-400">
                                         {total_projects > 0
-                                            ? `All ${total_projects} active projects have a next action.`
+                                            ? t(
+                                                  'ui.allHaveActions',
+                                                  'All {{total}} active projects have a next action.',
+                                                  { total: total_projects }
+                                              )
                                             : t(
                                                   'reports.allProjectsHaveActions',
                                                   'All active projects have at least one next action.'

@@ -10,11 +10,13 @@ import Hedgehog, { HedgehogMood } from '../Shared/Hedgehog';
 import DailyGiftDialog from './DailyGiftDialog';
 import RewardIcon from './RewardIcon';
 import StreakBadge from './StreakBadge';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 // Egridna: the small goal of the day. Finish a few things, open a gift.
 
 export function useWallet(): CoinWallet | null {
     const [wallet, setWallet] = useState<CoinWallet | null>(null);
+    useReadyMadeNames(setWallet);
     const refresh = useCallback(() => {
         fetchWallet()
             .then(setWallet)

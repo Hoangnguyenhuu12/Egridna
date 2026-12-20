@@ -163,16 +163,16 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 - [x] **Form công việc**: chỉ tên, ngày hạn, số xu, dự án; ô khác sau nút "Thêm tùy chọn". Bỏ "Giao cho". Trang dự án gọn tương tự.
 - [x] **Trang thói quen**: chuỗi ngày và lịch tháng; cài đặt chỉ còn ngày lặp, giờ nhắc, số xu, phần khác trong "Thêm tùy chọn".
 - [x] **Sidebar**: ẩn Thống kê/Báo cáo, Chế độ xem, Mẫu. Giữ Bảng, Mục tiêu, Khu vực.
-- [x] **Cài đặt**: 4 tab chính (Chung, Bảo mật, Giao diện, Thông báo), còn lại gom vào "Nâng cao" đóng sẵn.
+- [x] **Cài đặt**: 3 tab chính (Chung, Giao diện, Thông báo); "Nâng cao" đóng sẵn còn 5 mục: Bảo mật, Dữ liệu của bạn, Kết nối, Phím tắt, Trang và thanh bên. Link cũ tới từng tab vẫn mở đúng chỗ (`TAB_MOVED_TO`).
 - [x] **Người dùng khác**: các phần trên ẩn sẵn, tự bật lại được trong Cài đặt.
 - [x] **Phần thưởng** (mình đề xuất thêm): gom cờ, sửa, xóa vào nút "..."; đoạn giải thích xu thu vào dòng "Làm sao để có xu?" đóng sẵn.
 
 Ở đâu trong code:
-- Hôm nay: `DailyPlan/TodayList.tsx`. Trang theo giờ cũ bật lại ở Cài đặt > Nâng cao > Tính năng (`features.planning_enabled`, mặc định tắt).
+- Hôm nay: `DailyPlan/TodayList.tsx`. Trang theo giờ cũ bật lại ở Cài đặt > Nâng cao > Trang và thanh bên (`features.planning_enabled`, mặc định tắt).
 - Việc trễ: "Bỏ" chuyển việc sang đã hủy, không xóa; việc lặp lại chỉ bỏ qua lần đó. Có nút Hoàn tác.
 - "Thêm tùy chọn": `Shared/MoreOptions.tsx`, có số đếm khi bên trong đã điền gì đó.
 - Danh sách việc không có thói quen: `/api/tasks?exclude_habits=true`.
-- Mục ẩn sẵn ở sidebar: `OFF_BY_DEFAULT_SECTIONS` trong `frontend/constants/egridnaHidden.ts`; bật ở Cài đặt > Nâng cao > Thanh bên.
+- Mục ẩn sẵn ở sidebar: `OFF_BY_DEFAULT_SECTIONS` trong `frontend/constants/egridnaHidden.ts`; bật ở Cài đặt > Nâng cao > Trang và thanh bên.
 
 ## 10. Trải nghiệm kiểu Duolingo (19/12/2026)
 
@@ -246,7 +246,22 @@ không chạy công cụ quét `impeccable detect`, nên coi là ước lượng
 | 9 | Báo lỗi dễ hiểu | 4 | |
 | 10 | Trợ giúp | 3 | Chưa có hướng dẫn cho người mới |
 
+Sau lần chấm này (chưa chấm lại) đã làm thêm: nút Hoàn tác khi xoá việc (tiêu chí 3), hướng dẫn cho người mới ở `/welcome`
+(tiêu chí 10), trang Hồ sơ gọn lại (tiêu chí 8).
+
 Đã sửa đủ 8 lỗi lần trước: ngày theo ngôn ngữ đang dùng; nhãn "Quá hạn"; bảng sửa việc còn 3 nút có chữ và "Thêm";
 tương phản chữ và nút từ 4,5:1 ở các màu đã đo; mục Yêu thích giữ chỗ; ô tick luôn bên trái (thẻ Thói quen vẫn bên phải);
 điện thoại chừa chỗ cho nút "Thêm"; thẻ Thói quen chỉ còn tên, mức và chuỗi.
 Sửa thêm: nền sáng làm mất màu chữ của nhãn; mất mạng giờ có báo rõ ở Việc, Hôm nay, Thói quen.
+
+## Đổi ngôn ngữ (2026-12-20)
+
+- Chỉ đổi ngôn ngữ qua `frontend/utils/switchLanguage.ts`: nạp bản dịch và lưu trước, rồi đổi cả trang một lượt, không tải lại trang.
+- Tên có sẵn (thói quen, việc, phần thưởng) đổi tại chỗ bằng `useReadyMadeNames`; tên mới phải thêm vào `backend/modules/rewards/suggestionNames.json`.
+- `translationKeys.test.ts` báo lỗi khi một chữ trong app chưa có tiếng Việt.
+
+## Đầu trang giống nhau (2026-12-20)
+
+- Mẫu là trang Phần thưởng: tên trang bên trái, nút bên phải (hàng cao `min-h-11`, cách `mb-6`), thẻ đầu tiên ngay bên dưới.
+- Trang về một thứ (thẻ, mục tiêu, khu vực, dự án, chế độ xem, thói quen) dùng `Shared/DetailHeader.tsx`; đường quay lại là `BackChip` trong thẻ.
+- `Breadcrumbs` chỉ còn ở trang không có hàng tên riêng (ghi chú đang mở, việc, người, nhóm).

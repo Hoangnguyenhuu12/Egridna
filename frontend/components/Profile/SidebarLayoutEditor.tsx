@@ -244,6 +244,14 @@ const SortableGroup: React.FC<SortableGroupProps> = ({
 
     return (
         <DndContext
+            accessibility={{
+                screenReaderInstructions: {
+                    draggable: t(
+                        'ui.dragHelp',
+                        'Press space to pick it up, the arrow keys to move it, space again to drop it, or escape to cancel.'
+                    ),
+                },
+            }}
             sensors={sensors}
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}

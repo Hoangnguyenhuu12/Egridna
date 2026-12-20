@@ -116,7 +116,10 @@ const BannerEditModal: React.FC<BannerEditModalProps> = ({
             });
 
             if (!response.ok) {
-                let serverMessage = 'Failed to upload image';
+                let serverMessage = t(
+                    'ui.uploadImageFailed',
+                    'Failed to upload image'
+                );
                 try {
                     const errData = await response.json();
                     if (errData?.error) serverMessage = errData.error;
@@ -253,7 +256,10 @@ const BannerEditModal: React.FC<BannerEditModalProps> = ({
                                                                   imagePreview
                                                               )
                                                     }
-                                                    alt="Banner preview"
+                                                    alt={t(
+                                                        'ui.bannerPreview',
+                                                        'Banner preview'
+                                                    )}
                                                     className="w-full h-48 object-cover rounded-md border border-gray-300 dark:border-gray-600"
                                                 />
                                                 <button
@@ -295,7 +301,13 @@ const BannerEditModal: React.FC<BannerEditModalProps> = ({
                                                         src={getAssetPath(
                                                             banner.url
                                                         )}
-                                                        alt={`Banner by ${banner.creator}`}
+                                                        alt={t(
+                                                            'ui.photoBy',
+                                                            'Photo by {{name}}',
+                                                            {
+                                                                name: banner.creator,
+                                                            }
+                                                        )}
                                                         className="w-full h-24 object-cover"
                                                     />
                                                     <div className="absolute bottom-0 left-0 right-0 bg-black bg-opacity-60 text-white text-xs px-2 py-1 text-center">

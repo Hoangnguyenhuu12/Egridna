@@ -1,5 +1,6 @@
 import React from 'react';
 import { format, addHours, isToday, Locale } from 'date-fns';
+import { useTranslation } from 'react-i18next';
 
 interface CalendarEvent {
     id: string;
@@ -29,6 +30,7 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
     onEventDrop,
     locale,
 }) => {
+    const { t } = useTranslation();
     const hours = Array.from({ length: 24 }, (_, i) => i);
     const [draggedEventId, setDraggedEventId] = React.useState<string | null>(
         null
@@ -128,7 +130,7 @@ const CalendarDayView: React.FC<CalendarDayViewProps> = ({
             }).length > 0 && (
                 <div className="px-4 py-2 border-b border-gray-100 dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
                     <div className="text-xs font-semibold tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-2">
-                        All day
+                        {t('ui.allDay', 'All day')}
                     </div>
                     <div className="space-y-1">
                         {events

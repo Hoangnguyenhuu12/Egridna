@@ -407,6 +407,11 @@ html.sidebar-resizing * {
         opacity: 0;
     }
 }
+@keyframes start-bubble {
+    50% {
+        transform: translateY(-6px);
+    }
+}
 @media (prefers-reduced-motion: no-preference) {
     .spike-breathe,
     .spike-blink,
@@ -441,6 +446,9 @@ html.sidebar-resizing * {
     }
     .spike-drip {
         animation: spike-drip 2.6s ease-in infinite;
+    }
+    .start-bubble {
+        animation: start-bubble 1.6s ease-in-out infinite;
     }
     .spike-snore {
         animation: spike-snore 3s ease-in-out infinite backwards;

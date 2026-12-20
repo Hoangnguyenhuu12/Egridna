@@ -228,8 +228,12 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                             <button
                                 onClick={(e) => unpinProject(project, e)}
                                 className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none"
-                                aria-label={`Unpin ${project.name}`}
-                                title={`Unpin ${project.name}`}
+                                aria-label={t('ui.unpin', 'Unpin {{name}}', {
+                                    name: project.name,
+                                })}
+                                title={t('ui.unpin', 'Unpin {{name}}', {
+                                    name: project.name,
+                                })}
                             >
                                 <XMarkIcon className="h-5 w-5" />
                             </button>
@@ -254,8 +258,12 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                             <button
                                 onClick={(e) => unpinNote(note, e)}
                                 className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none"
-                                aria-label={`Unpin ${note.title}`}
-                                title={`Unpin ${note.title}`}
+                                aria-label={t('ui.unpin', 'Unpin {{name}}', {
+                                    name: note.title,
+                                })}
+                                title={t('ui.unpin', 'Unpin {{name}}', {
+                                    name: note.title,
+                                })}
                             >
                                 <XMarkIcon className="h-5 w-5" />
                             </button>
@@ -280,8 +288,12 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                             <button
                                 onClick={(e) => unpinTag(tag, e)}
                                 className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none"
-                                aria-label={`Unpin ${tag.name}`}
-                                title={`Unpin ${tag.name}`}
+                                aria-label={t('ui.unpin', 'Unpin {{name}}', {
+                                    name: tagLabel(tag.name),
+                                })}
+                                title={t('ui.unpin', 'Unpin {{name}}', {
+                                    name: tagLabel(tag.name),
+                                })}
                             >
                                 <XMarkIcon className="h-5 w-5" />
                             </button>

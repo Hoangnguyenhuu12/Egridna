@@ -74,7 +74,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({
             value={{ showSuccessToast, showErrorToast, showUndoToast }}
         >
             {children}
-            <div className="fixed top-20 right-4 z-[10060] space-y-2">
+            <div className="fixed top-20 right-4 z-[10060] max-w-[min(28rem,calc(100vw-2rem))] space-y-2">
                 {toasts.map((toast, index) => (
                     <ToastComponent
                         key={toast.id}
@@ -129,11 +129,13 @@ const ToastComponent: React.FC<{
                         <ExclamationTriangleIcon className="h-5 w-5" />
                     )}
                 </div>
-                <div className="flex-1 text-base">{message}</div>
+                <div className="min-w-0 flex-1 break-words text-base font-bold">
+                    {message}
+                </div>
                 {onUndo && (
                     <button
                         onClick={onUndo}
-                        className="flex-shrink-0 -my-3 min-h-11 px-2 text-base font-bold underline underline-offset-2 hover:opacity-80 transition-opacity"
+                        className="min-h-11 flex-shrink-0 rounded-xl bg-[#fdfefe] px-4 text-base font-extrabold uppercase tracking-wide text-green-800 shadow-[0_4px_0_#bfd9ae] transition-transform hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white active:translate-y-1 active:shadow-none"
                     >
                         {t('common.undo', 'Undo')}
                     </button>

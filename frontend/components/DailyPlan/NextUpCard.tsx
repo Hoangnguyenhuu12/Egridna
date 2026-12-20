@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BIG_BUTTON } from '../../constants/bigButton';
 import { SURFACE } from '../../constants/colorPalette';
+import StartBubble from '../Shared/StartBubble';
 import { CoinIcon } from '../Rewards/RewardIcon';
 
 interface NextUpCardProps {
@@ -15,6 +16,8 @@ interface NextUpCardProps {
     onSkip?: () => void;
     // Replaces the Done button, for habits that need an amount or a count.
     control?: React.ReactNode;
+    // Points a newcomer at the button.
+    hint?: boolean;
 }
 
 // Egridna: the one thing to do now. Give it a key per task: the button waits a
@@ -28,6 +31,7 @@ const NextUpCard: React.FC<NextUpCardProps> = ({
     onOpen,
     onSkip,
     control,
+    hint,
 }) => {
     const { t } = useTranslation();
     const [settled, setSettled] = useState(false);
@@ -71,6 +75,13 @@ const NextUpCard: React.FC<NextUpCardProps> = ({
                 )}
                 {detail && <span>{detail}</span>}
             </p>
+            {hint && (
+                <p className="mb-4 text-center">
+                    <StartBubble>
+                        {t('egridna.welcome.start', 'Start')}
+                    </StartBubble>
+                </p>
+            )}
             {control ?? (
                 <button
                     type="button"

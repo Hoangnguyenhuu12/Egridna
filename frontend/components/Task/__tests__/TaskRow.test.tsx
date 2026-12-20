@@ -15,12 +15,18 @@ import * as inboxService from '../../../utils/inboxService';
 import {
     useTaskPanel,
     TASK_PANEL_SAVED_EVENT,
-    TASK_PANEL_DELETED_EVENT,
 } from '../../../store/taskPanelStore';
 
 import { useStore } from '../../../store/useStore';
 
 const navigateMock = jest.fn();
+import {
+    scheduleTaskDelete,
+    undoTaskDelete,
+    UNDO_DELETE_MS,
+    useTaskDeletes,
+} from '../../../store/taskDeletes';
+import { deleteTask } from '../../../utils/tasksService';
 
 jest.mock('react-router-dom', () => ({
     useNavigate: () => navigateMock,
@@ -40,11 +46,12 @@ jest.mock('../../../i18n', () => ({
     default: { language: 'en' },
 }));
 
+const mockUndoToast = jest.fn();
 jest.mock('../../Shared/ToastContext', () => ({
     useToast: () => ({
         showSuccessToast: jest.fn(),
         showErrorToast: jest.fn(),
-        showUndoToast: jest.fn(),
+        showUndoToast: mockUndoToast,
     }),
 }));
 
@@ -185,6 +192,9 @@ const renderRow = (task: Task, props: any = {}) =>
 describe('TaskRow', () => {
     beforeEach(() => {
         navigateMock.mockClear();
+        undoTaskDelete('task-1');
+        undoTaskDelete('other');
+        useTaskDeletes.setState({ hidden: new Set() });
         useTaskPanel.getState().close();
     });
 
@@ -448,14 +458,31 @@ describe('TaskRow', () => {
             ).not.toBeInTheDocument();
         });
 
-        it('deletes the task after confirming', () => {
+        it('deletes at once, and tells the page when the time to undo is over', async () => {
+            jest.useFakeTimers();
+            (deleteTask as jest.Mock).mockResolvedValue(undefined);
             const onTaskDelete = jest.fn();
             renderRow(baseTask(), { onTaskDelete });
             fireEvent.click(screen.getByTestId('task-actions-menu-button'));
             fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+
+            expect(screen.queryByText('Buy tickets')).not.toBeInTheDocument();
             expect(onTaskDelete).not.toHaveBeenCalled();
-            fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+            await act(async () => {
+                await jest.advanceTimersByTimeAsync(UNDO_DELETE_MS);
+            });
+            expect(deleteTask).toHaveBeenCalledTimes(1);
             expect(onTaskDelete).toHaveBeenCalledWith('task-1');
+            jest.useRealTimers();
+        });
+
+        it('shows the row again when the delete is undone', () => {
+            renderRow(baseTask());
+            fireEvent.click(screen.getByTestId('task-actions-menu-button'));
+            fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+            expect(screen.queryByText('Buy tickets')).not.toBeInTheDocument();
+            act(() => mockUndoToast.mock.lastCall[1]());
+            expect(screen.getByText('Buy tickets')).toBeInTheDocument();
         });
 
         it('closes on a click outside the menu', () => {
@@ -518,21 +545,9 @@ describe('TaskRow', () => {
 
     it('hides the row when the side panel deletes its task', () => {
         renderRow(baseTask());
-        act(() => {
-            window.dispatchEvent(
-                new CustomEvent(TASK_PANEL_DELETED_EVENT, {
-                    detail: { uid: 'other' },
-                })
-            );
-        });
+        act(() => scheduleTaskDelete('other'));
         expect(screen.getByText('Buy tickets')).toBeInTheDocument();
-        act(() => {
-            window.dispatchEvent(
-                new CustomEvent(TASK_PANEL_DELETED_EVENT, {
-                    detail: { uid: 'task-1' },
-                })
-            );
-        });
+        act(() => scheduleTaskDelete('task-1'));
         expect(screen.queryByText('Buy tickets')).not.toBeInTheDocument();
     });
 

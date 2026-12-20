@@ -55,12 +55,21 @@ const Line: React.FC<{ d: string; width: number; color?: string }> = ({
     />
 );
 
-// Closed eyes: round arches, never pointed. A bend of 1 smiles, -1 sleeps and 0
-// is a straight line.
+// Closed eyes: round arches. A bend of 1 smiles, -1 sleeps and 0 is a straight
+// line.
 const lid = (x: number, bend: number) => {
     const middle = 268 - 28 * bend;
     const end = 268 + 6 * bend;
     return `M${x - 38} ${end}C${x - 28} ${middle} ${x + 28} ${middle} ${x + 38} ${end}`;
+};
+
+// Eyes squeezed shut, like > <. From 0, a flat line, to 1, fully pointed.
+const squeezed = (x: number, amount: number) => {
+    const side = x < 300 ? 1 : -1;
+    const open = x - 32 * side;
+    const point = x + 32 * side;
+    const rise = 30 * amount;
+    return `M${open} ${268 - rise}L${point} 268L${open} ${268 + rise}`;
 };
 
 // Where the pupils look and how large they are, in the moods with open eyes.
@@ -247,11 +256,11 @@ const Drawing: React.FC<{ mood: HedgehogMood; curl?: number }> = ({
 }) => {
     const clip = `${useId().replace(/:/g, '')}-chin`;
     const shape = phase(curl, 0, 1);
-    // First he tucks his head in and to the side, then he falls asleep, and
+    // First he tucks his head in and to the side, then he falls squeeze, and
     // last the ball closes around his face.
     const tuck = phase(curl, 0, 0.4);
     const shut = phase(curl, 0.25, 0.48);
-    const asleep = phase(curl, 0.48, 0.7);
+    const squeeze = phase(curl, 0.48, 0.7);
     const closed = phase(curl, 0.55, 1);
     const chin = 262 + 220 * (1 - closed);
     const edge = phase(curl, 0.85, 1);
@@ -336,14 +345,13 @@ const Drawing: React.FC<{ mood: HedgehogMood; curl?: number }> = ({
                                 transform={`translate(${faceX} ${faceY}) scale(${faceSize}) translate(-300 -290)`}
                             >
                                 <path d={FACE} fill={TAN} />
-                                {/* The lids close to a line, which bends as he
- sleeps. */}
-                                {asleep > 0 ? (
+                                {/* The lids close to a line, which folds into > <. */}
+                                {squeeze > 0 ? (
                                     EYES_X.map((x) => (
                                         <Line
                                             key={x}
                                             width={21}
-                                            d={lid(x, -asleep)}
+                                            d={squeezed(x, squeeze)}
                                         />
                                     ))
                                 ) : (

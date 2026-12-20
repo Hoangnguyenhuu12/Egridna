@@ -8,6 +8,7 @@ jest.mock('react-router-dom', () => ({
     useParams: () => ({ uidSlug: 'project-slug-123' }),
     useNavigate: () => jest.fn(),
     useLocation: () => ({ pathname: '/projects/project-slug-123', state: {} }),
+    Link: ({ to, children }: any) => <a href={to}>{children}</a>,
 }));
 
 jest.mock('react-i18next', () => ({

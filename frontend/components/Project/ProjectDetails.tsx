@@ -31,7 +31,6 @@ import {
     fetchProjects,
 } from '../../utils/projectsService';
 import {
-    deleteTask,
     fetchTaskOrder,
     saveTaskOrder,
     updateTask,
@@ -68,6 +67,7 @@ import {
 } from '../../constants/taskStatus';
 import { saveProjectAsTemplate } from '../../utils/templatesService';
 import TaskModal from '../Task/TaskModal';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 const ProjectDetails: React.FC = () => {
     const { uidSlug } = useParams<{ uidSlug: string }>();
@@ -80,6 +80,7 @@ const ProjectDetails: React.FC = () => {
     const [allProjects, setAllProjects] = useState<Project[]>([]);
     const [project, setProject] = useState<Project | null>(null);
     const [tasks, setTasks] = useState<Task[]>([]);
+    useReadyMadeNames(setTasks);
     const [panelTask, setPanelTask] = useState<Task | null>(null);
     const [notes, setNotes] = useState<Note[]>([]);
     const [loading, setLoading] = useState(false);
@@ -311,10 +312,8 @@ const ProjectDetails: React.FC = () => {
         }
     };
 
-    const handleTaskDelete = async (taskUid: string | undefined) => {
-        if (!taskUid) return;
-        await deleteTask(taskUid);
-        setTasks(tasks.filter((task) => task.uid !== taskUid));
+    const handleTaskDelete = (taskUid: string) => {
+        setTasks((prev) => prev.filter((task) => task.uid !== taskUid));
     };
 
     const handleTaskCompletionToggle = (updatedTask: Task) => {
@@ -652,7 +651,12 @@ const ProjectDetails: React.FC = () => {
         showSuccessToast
     );
 
-    if (loading) return <LoadingSpinner message="Loading project details..." />;
+    if (loading)
+        return (
+            <LoadingSpinner
+                message={t('ui.loadingProject', 'Loading project details...')}
+            />
+        );
     if (error) return <ProjectUnavailable reason={error} />;
     if (!project) return <ProjectUnavailable reason="notFound" />;
 
@@ -853,8 +857,14 @@ const ProjectDetails: React.FC = () => {
                                         aria-expanded={isSearchExpanded}
                                         aria-label={
                                             isSearchExpanded
-                                                ? 'Collapse search panel'
-                                                : 'Show search input'
+                                                ? t(
+                                                      'ui.collapseSearch',
+                                                      'Collapse search panel'
+                                                  )
+                                                : t(
+                                                      'ui.showSearch',
+                                                      'Show search input'
+                                                  )
                                         }
                                     >
                                         <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-200" />
@@ -1057,7 +1067,11 @@ const ProjectDetails: React.FC = () => {
                     {isConfirmDialogOpen && noteToDelete && (
                         <ConfirmDialog
                             title={t('modals.deleteNote.title')}
-                            message={`Are you sure you want to delete the note "${noteToDelete.title}"?`}
+                            message={t(
+                                'ui.deleteNote',
+                                'Are you sure you want to delete the note "{{name}}"?',
+                                { name: noteToDelete.title }
+                            )}
                             onConfirm={() => {
                                 const identifier =
                                     noteToDelete?.uid ??

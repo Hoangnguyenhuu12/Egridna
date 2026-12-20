@@ -25,7 +25,7 @@ import {
     fetchCalendarEvents,
     fetchCalendarFeeds,
 } from '../../utils/calendarFeedsService';
-import { deleteTask, toggleTaskCompletion } from '../../utils/tasksService';
+import { toggleTaskCompletion } from '../../utils/tasksService';
 import { getUserTimezone } from '../../utils/dateUtils';
 import { isTaskDone } from '../../constants/taskStatus';
 import { isHabitDoneForNow } from '../../utils/habitUtils';
@@ -49,6 +49,7 @@ import {
     intlLocale,
 } from './planUtils';
 import { useAiAllowed } from '../../hooks/useTrialStatus';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 const isRecurring = (task: Task): boolean =>
     !task.habit_mode &&
@@ -86,6 +87,7 @@ const TodayPage: React.FC = () => {
     const [hasFeeds, setHasFeeds] = useState(false);
     const [showsFeeds, setShowsFeeds] = useState(false);
     const [candidates, setCandidates] = useState<PlanCandidates | null>(null);
+    useReadyMadeNames(setPlanResponse, setCandidates);
     const [error, setError] = useState<string | null>(null);
     const [busyUid, setBusyUid] = useState<string | null>(null);
     const [now, setNow] = useState(() =>
@@ -124,7 +126,7 @@ const TodayPage: React.FC = () => {
         return () => {
             cancelled = true;
         };
-    }, [t, focusId]);
+    }, [focusId]);
 
     // Calendar feeds belong to the Calendar feature; with it off Today shows
     // no events and no prompt to connect a calendar.
@@ -315,8 +317,7 @@ const TodayPage: React.FC = () => {
     );
 
     const handleDeleteTask = useCallback(
-        async (taskUid: string) => {
-            await deleteTask(taskUid);
+        (taskUid: string) => {
             // The server drops the plan item along with the task.
             setPlanResponse((current) =>
                 current?.plan

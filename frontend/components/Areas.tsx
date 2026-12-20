@@ -417,6 +417,14 @@ const Areas: React.FC = () => {
                         </div>
 
                         <DndContext
+                            accessibility={{
+                                screenReaderInstructions: {
+                                    draggable: t(
+                                        'ui.dragHelp',
+                                        'Press space to pick it up, the arrow keys to move it, space again to drop it, or escape to cancel.'
+                                    ),
+                                },
+                            }}
                             sensors={sensors}
                             collisionDetection={closestCenter}
                             {...sortableCursorHandlers}
@@ -604,7 +612,11 @@ const Areas: React.FC = () => {
                 {isConfirmDialogOpen && areaToDelete && (
                     <ConfirmDialog
                         title={t('modals.deleteArea.title')}
-                        message={`Are you sure you want to delete the area "${areaToDelete.name}"?`}
+                        message={t(
+                            'ui.deleteArea',
+                            'Are you sure you want to delete the area "{{name}}"?',
+                            { name: areaToDelete.name }
+                        )}
                         onConfirm={handleDeleteArea}
                         onCancel={closeConfirmDialog}
                     />

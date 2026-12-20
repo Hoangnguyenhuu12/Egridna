@@ -61,7 +61,7 @@ const GoalDetails: React.FC = () => {
                 setError(err?.message || t('goals.notFound', 'Goal not found'))
             )
             .finally(() => setLoading(false));
-    }, [uidSlug, t]);
+    }, [uidSlug]);
 
     useEffect(() => {
         fetchProjects('all', '')

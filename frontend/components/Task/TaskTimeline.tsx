@@ -221,7 +221,9 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
         return (
             <div className="flex flex-col items-center justify-center h-32 text-gray-500 dark:text-gray-400">
                 <ClockIcon className="h-6 w-6 mb-2 animate-spin" />
-                <span className="text-sm">Loading timeline...</span>
+                <span className="text-sm">
+                    {t('ui.loadingTimeline', 'Loading timeline...')}
+                </span>
             </div>
         );
     }
@@ -240,7 +242,10 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
             <div className="flex flex-col items-center justify-center h-32 text-gray-500 dark:text-gray-400">
                 <SparklesIcon className="h-6 w-6 mb-2" />
                 <span className="text-sm text-center">
-                    Timeline will appear after saving
+                    {t(
+                        'ui.timelineAfterSave',
+                        'Timeline will appear after saving'
+                    )}
                 </span>
             </div>
         );

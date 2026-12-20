@@ -11,6 +11,9 @@ import {
     TASK_PANEL_SAVED_EVENT,
     openTaskPanel,
 } from '../../store/taskPanelStore';
+import { clearStartHint, hasStartHint } from '../../utils/startHint';
+import StartBubble from '../Shared/StartBubble';
+import { useTaskDeletes } from '../../store/taskDeletes';
 import { fetchPlanCandidates } from '../../utils/dailyPlanService';
 import {
     createTask,
@@ -41,6 +44,7 @@ import NextUpCard from './NextUpCard';
 import { coinsFor, pickNext } from './nextUp';
 import { intlLocale } from './planUtils';
 import { useDailyQuote } from './useDailyQuote';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 // Egridna: Today as a small goal, the one thing to do next, and then the rest
 // of the day to tick off: habits, then tasks.
@@ -79,10 +83,18 @@ const TodayList: React.FC = () => {
     const projects = useStore((state) => state.projectsStore.projects);
     const areas = useStore((state) => state.areasStore.areas);
 
-    const [tasks, setTasks] = useState<Task[] | null>(null);
-    const [overdue, setOverdue] = useState<Task[]>([]);
+    const [loadedTasks, setTasks] = useState<Task[] | null>(null);
+    const [loadedOverdue, setOverdue] = useState<Task[]>([]);
+    useReadyMadeNames(setTasks, setOverdue);
+    // Without what was just deleted, until it is undone.
+    const hidden = useTaskDeletes((state) => state.hidden);
+    const tasks = useMemo(
+        () => loadedTasks?.filter((task) => !hidden.has(task.uid!)) ?? null,
+        [loadedTasks, hidden]
+    );
+    const overdue = loadedOverdue.filter((task) => !hidden.has(task.uid!));
     const [showOverdue, setShowOverdue] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState(false);
     const [busy, setBusy] = useState<string | null>(null);
     // Things put off with "Something else", in order.
     const [later, setLater] = useState<string[]>([]);
@@ -121,13 +133,13 @@ const TodayList: React.FC = () => {
                     );
                     return [...fresh, ...ticked];
                 });
-                setError(null);
+                setError(false);
             } catch {
-                setError(t('dailyPlan.loadError', 'Could not load today.'));
+                setError(true);
             }
         },
         // focusId stands for focus, whose object changes on every save
-        [focusId, t]
+        [focusId]
     );
 
     useEffect(() => {
@@ -286,6 +298,15 @@ const TodayList: React.FC = () => {
         todayHabits.filter((habit) => isHabitDoneForNow(habit)).length +
         (tasks ?? []).filter((task) => isTaskDone(task.status)).length;
 
+    // The first thing done ends the pointing.
+    const [hint, setHint] = useState(hasStartHint);
+    useEffect(() => {
+        if (hint && doneCount > 0) {
+            clearStartHint();
+            setHint(false);
+        }
+    }, [hint, doneCount]);
+
     // Waits for the tasks, so the card does not change under the finger.
     const next = tasks
         ? pickNext(
@@ -423,7 +444,7 @@ const TodayList: React.FC = () => {
                             role="alert"
                             className="text-red-600 dark:text-red-400"
                         >
-                            {error}
+                            {t('dailyPlan.loadError', 'Could not load today.')}
                         </p>
                     </div>
                 )}
@@ -442,6 +463,7 @@ const TodayList: React.FC = () => {
                         {next && (
                             <NextUpCard
                                 key={next.uid}
+                                hint={hint}
                                 name={next.name}
                                 detail={
                                     nextCounted
@@ -517,6 +539,14 @@ const TodayList: React.FC = () => {
                                     {otherHabits.map(renderHabit)}
                                 </ul>
                             </section>
+                        )}
+
+                        {hint && tasks && total === 0 && (
+                            <p className="-mb-1 ml-2">
+                                <StartBubble>
+                                    {t('egridna.welcome.start', 'Start')}
+                                </StartBubble>
+                            </p>
                         )}
 
                         <section>

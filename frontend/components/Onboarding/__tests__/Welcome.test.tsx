@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import Welcome from '../Welcome';
+import { clearStartHint, hasStartHint } from '../../../utils/startHint';
 
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({
@@ -22,41 +23,68 @@ const result = {
 
 describe('Welcome', () => {
     beforeEach(() => {
+        clearStartHint();
         applyStarter.mockReset();
         applyStarter.mockResolvedValue(result);
     });
 
-    it('shows the welcome video and one button', () => {
-        render(<Welcome onDone={jest.fn()} />);
+    const openHabits = () =>
+        fireEvent.click(screen.getByTestId('welcome-next'));
 
-        expect(screen.getByTestId('welcome-video')).toHaveAttribute(
-            'src',
-            expect.stringContaining('youtube-nocookie.com/embed/hkwb9EmE4XE')
-        );
-        expect(screen.getByTestId('welcome-start')).toHaveTextContent(
-            "I'm done, let's start"
-        );
-    });
-
-    it("records the visit and reports back on Let's start", async () => {
+    it('starts with the habits picked, three at most', async () => {
         const onDone = jest.fn();
         render(<Welcome onDone={onDone} />);
+        openHabits();
+        expect(screen.getByTestId('welcome-start')).toBeDisabled();
 
+        for (const name of ['Drink water', 'Take a walk', 'Read a few pages'])
+            fireEvent.click(screen.getByRole('button', { name }));
+        expect(
+            screen.getByRole('button', { name: 'Go to bed on time' })
+        ).toBeDisabled();
+        fireEvent.click(screen.getByRole('button', { name: 'Take a walk' }));
         fireEvent.click(screen.getByTestId('welcome-start'));
+
+        await waitFor(() => expect(onDone).toHaveBeenCalledWith(result));
+        expect(applyStarter).toHaveBeenCalledWith({
+            key: 'empty',
+            habits: [
+                { name: 'Drink water', period: 'daily' },
+                { name: 'Read a few pages', period: 'daily' },
+            ],
+        });
+        expect(hasStartHint()).toBe(true);
+    });
+
+    it('records the visit when skipped', async () => {
+        const onDone = jest.fn();
+        render(<Welcome onDone={onDone} />);
+        fireEvent.click(screen.getByTestId('welcome-skip'));
 
         await waitFor(() => expect(onDone).toHaveBeenCalledWith(result));
         expect(applyStarter).toHaveBeenCalledWith({ key: 'empty' });
     });
 
+    it('saves nothing when a replay is skipped', () => {
+        const onDone = jest.fn();
+        render(<Welcome replay onDone={onDone} />);
+        fireEvent.click(screen.getByTestId('welcome-skip'));
+
+        expect(onDone).toHaveBeenCalledWith(null);
+        expect(applyStarter).not.toHaveBeenCalled();
+    });
+
     it('keeps the page and shows the error when it fails', async () => {
+        jest.spyOn(console, 'error').mockImplementation(() => undefined);
         applyStarter.mockRejectedValue(new Error('Network down'));
         const onDone = jest.fn();
         render(<Welcome onDone={onDone} />);
-
+        openHabits();
+        fireEvent.click(screen.getByRole('button', { name: 'Drink water' }));
         fireEvent.click(screen.getByTestId('welcome-start'));
 
         expect(await screen.findByRole('alert')).toHaveTextContent(
-            'Network down'
+            'Could not save'
         );
         expect(onDone).not.toHaveBeenCalled();
         expect(screen.getByTestId('welcome-start')).not.toBeDisabled();

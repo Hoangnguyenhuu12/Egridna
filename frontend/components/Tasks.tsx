@@ -34,24 +34,13 @@ import { isTaskActive } from '../constants/taskStatus';
 import { openTaskPanel } from '../store/taskPanelStore';
 import { openCapture } from '../utils/captureUi';
 import { getIntlLocale } from '../utils/intlLocale';
+import { useReadyMadeNames } from '../hooks/useReadyMadeNames';
+import { onLanguage } from '../utils/readyMadeNames';
 
 const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
-const getSearchPlaceholder = (language: string): string => {
-    const placeholders: Record<string, string> = {
-        en: 'Search tasks...',
-        el: 'Αναζήτηση εργασιών...',
-        es: 'Buscar tareas...',
-        de: 'Aufgaben suchen...',
-        jp: 'タスクを検索...',
-        ua: 'Пошук завдань...',
-    };
-
-    return placeholders[language] || 'Search tasks...';
-};
-
 const Tasks: React.FC = () => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const activeFocus = useFocus();
     const focusId = focusKey(activeFocus);
     const { showSuccessToast, showErrorToast } = useToast();
@@ -62,6 +51,7 @@ const Tasks: React.FC = () => {
     const latestFetchId = useRef(0);
     const projects = useStore((state: any) => state.projectsStore.projects);
     const [groupedTasks, setGroupedTasks] = useState<GroupedTasks | null>(null);
+    useReadyMadeNames(setTasks, setGroupedTasks);
     const [upcomingProjects, setUpcomingProjects] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -195,12 +185,14 @@ const Tasks: React.FC = () => {
             forceOffset?: number;
             disableHasMore?: boolean;
             disablePagination?: boolean;
+            // Keeps the list on screen while it loads again.
+            quiet?: boolean;
         }
     ) => {
         // The first render fetches before order_by is in the URL; a slower
         // earlier response must not overwrite a newer one.
         const fetchId = ++latestFetchId.current;
-        setLoading(resetPagination);
+        if (!options?.quiet) setLoading(resetPagination);
         setError(null);
         try {
             const tagId = query.get('tag');
@@ -303,6 +295,14 @@ const Tasks: React.FC = () => {
             }
         }
     };
+
+    // Egridna: the server writes the day headings of Upcoming, in the language
+    // of the profile.
+    const reloadQuietly = useRef(() => {});
+    reloadQuietly.current = () => {
+        if (isUpcomingView) void fetchData(true, { quiet: true });
+    };
+    useEffect(() => onLanguage(() => reloadQuietly.current()), []);
 
     const loadMore = async (all: boolean) => {
         if (isLoadingMore) return;
@@ -413,7 +413,7 @@ const Tasks: React.FC = () => {
             showSuccessToast(taskLink);
         } catch (error) {
             console.error('Error creating task:', error);
-            setError('Error creating task.');
+            setError(t('ui.createTaskError', 'Error creating task.'));
             throw error;
         }
     };
@@ -458,11 +458,11 @@ const Tasks: React.FC = () => {
             } else {
                 const errorData = await response.json();
                 console.error('Failed to update task:', errorData.error);
-                setError('Failed to update task.');
+                setError(t('ui.updateTaskFailed', 'Failed to update task.'));
             }
         } catch (error) {
             console.error('Error updating task:', error);
-            setError('Error updating task.');
+            setError(t('ui.updateTaskFailed', 'Failed to update task.'));
         }
     };
 
@@ -490,32 +490,9 @@ const Tasks: React.FC = () => {
         }
     };
 
-    const handleTaskDelete = async (taskUid: string) => {
-        try {
-            const response = await fetch(
-                getApiPath(`task/${encodeURIComponent(taskUid)}`),
-                {
-                    method: 'DELETE',
-                    headers: {
-                        'x-csrf-token': await getCsrfToken(),
-                    },
-                }
-            );
-
-            if (response.ok) {
-                setTasks((prevTasks) =>
-                    prevTasks.filter((task) => task.uid !== taskUid)
-                );
-                setTotalCount((prevCount) => prevCount - 1);
-            } else {
-                const errorData = await response.json();
-                console.error('Failed to delete task:', errorData.error);
-                setError('Failed to delete task.');
-            }
-        } catch (error) {
-            console.error('Error deleting task:', error);
-            setError('Error deleting task.');
-        }
+    const handleTaskDelete = (taskUid: string) => {
+        setTasks((prev) => prev.filter((task) => task.uid !== taskUid));
+        setTotalCount((prevCount) => prevCount - 1);
     };
 
     const handleSortChange = (order: string) => {
@@ -930,8 +907,9 @@ const Tasks: React.FC = () => {
                             <MagnifyingGlassIcon className="h-5 w-5 text-gray-600 dark:text-gray-400 mr-2" />
                             <input
                                 type="text"
-                                placeholder={getSearchPlaceholder(
-                                    i18n.language
+                                placeholder={t(
+                                    'ui.searchTasks',
+                                    'Search tasks...'
                                 )}
                                 value={taskSearchQuery}
                                 onChange={(e) =>

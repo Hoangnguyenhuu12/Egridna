@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { updateProfile } from '../../utils/profileService';
-import { getLocalesPath } from '../../config/paths';
+import { switchLanguage } from '../../utils/switchLanguage';
 
 // Egridna: switches between English and Vietnamese in one click, and saves
 // the choice to the profile so it stays after the next sign-in.
@@ -14,37 +13,15 @@ const LanguageToggle: React.FC<LanguageToggleProps> = ({ className = '' }) => {
     const current = i18n?.language?.startsWith('vi') ? 'vi' : 'en';
     const next = current === 'vi' ? 'en' : 'vi';
 
+    const [busy, setBusy] = useState(false);
+
     const handleClick = async () => {
-        if (!i18n) return;
-        // Load the strings first, so every part of the page redraws in the
-        // new language at once.
-        if (!i18n.hasResourceBundle(next, 'translation')) {
-            try {
-                const response = await fetch(
-                    getLocalesPath(`${next}/translation.json`)
-                );
-                if (response.ok) {
-                    i18n.addResourceBundle(
-                        next,
-                        'translation',
-                        await response.json(),
-                        true,
-                        true
-                    );
-                }
-            } catch (error) {
-                console.error('Failed to load language', error);
-            }
-        }
-        await i18n.changeLanguage(next);
-        document.documentElement.lang = next;
+        if (!i18n || busy) return;
+        setBusy(true);
         try {
-            const profile = await updateProfile({ language: next });
-            // Ready-made habits and rewards got their name in the new
-            // language; every list on the page still shows the old one.
-            if (profile?.renamed_items) window.location.reload();
-        } catch (error) {
-            console.error('Failed to save language', error);
+            await switchLanguage(i18n, next);
+        } finally {
+            setBusy(false);
         }
     };
 
@@ -57,6 +34,7 @@ const LanguageToggle: React.FC<LanguageToggleProps> = ({ className = '' }) => {
         <button
             type="button"
             onClick={handleClick}
+            aria-busy={busy}
             className={className}
             aria-label={label}
             title={label}

@@ -25,7 +25,6 @@ import {
     toggleTaskCompletion,
     updateTask,
     fetchSubtasks,
-    deleteTask,
     createTask,
     fetchTaskByUid,
     TASK_RELATIONS_CHANGED_EVENT,
@@ -41,9 +40,9 @@ import {
     openTaskPanel,
     TASK_PANEL_SAVED_EVENT,
     TaskPanelSavedDetail,
-    TASK_PANEL_DELETED_EVENT,
-    TaskPanelDeletedDetail,
 } from '../../../store/taskPanelStore';
+import { useTaskDeletes } from '../../../store/taskDeletes';
+import { useUndoableTaskDelete } from '../../../hooks/useUndoableTaskDelete';
 
 const getPriorityBorderClassName = (
     priority?: Task['priority'] | number
@@ -68,6 +67,7 @@ export interface TaskRowProps {
     task: Task;
     onTaskUpdate: (task: Task) => Promise<void>;
     onTaskCompletionToggle?: (task: Task) => void;
+    // The task is gone on the server: drop it from the list.
     onTaskDelete: (taskUid: string) => void;
     projects: Project[];
     hideProjectName?: boolean;
@@ -107,7 +107,6 @@ const TaskRow: React.FC<TaskRowProps> = ({
     const { showErrorToast, showUndoToast } = useToast();
 
     const [projectList, setProjectList] = useState<Project[]>(projects);
-    const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
     const [isBlockedConfirmOpen, setIsBlockedConfirmOpen] = useState(false);
     const [isAnimatingOut, setIsAnimatingOut] = useState(false);
     const [isActionsMenuOpen, setIsActionsMenuOpen] = useState(false);
@@ -183,25 +182,11 @@ const TaskRow: React.FC<TaskRowProps> = ({
         return () =>
             window.removeEventListener(TASK_PANEL_SAVED_EVENT, onPanelSaved);
     }, [task.uid, task.is_virtual_occurrence]);
-    // A delete from the side panel hides the row; the page's list drops it
-    // on its next load.
-    const [panelDeleted, setPanelDeleted] = useState(false);
-    useEffect(() => {
-        const uid = task.uid;
-        if (!uid) return;
-        setPanelDeleted(false);
-        const onPanelDeleted = (event: Event) => {
-            const detail = (event as CustomEvent<TaskPanelDeletedDetail>)
-                .detail;
-            if (detail?.uid === uid) setPanelDeleted(true);
-        };
-        window.addEventListener(TASK_PANEL_DELETED_EVENT, onPanelDeleted);
-        return () =>
-            window.removeEventListener(
-                TASK_PANEL_DELETED_EVENT,
-                onPanelDeleted
-            );
-    }, [task.uid]);
+    // Deleted here or in the side panel, and maybe about to be undone.
+    const isDeleted = useTaskDeletes((state) => state.hidden.has(task.uid));
+    const deleteWithUndo = useUndoableTaskDelete();
+    const onTaskDeleteRef = useRef(onTaskDelete);
+    onTaskDeleteRef.current = onTaskDelete;
     const displayTask = useMemo(
         () => ({
             ...task,
@@ -342,17 +327,12 @@ const TaskRow: React.FC<TaskRowProps> = ({
     const handleDeleteClick = (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        setIsConfirmDialogOpen(true);
-    };
-
-    const handleDelete = async () => {
         if (!task.uid) return;
-        try {
-            await onTaskDelete(task.uid);
-        } catch (error) {
-            console.error('Task delete failed:', error);
-            showErrorToast(saveFailed);
-        }
+        const uid = task.uid;
+        collapse();
+        deleteWithUndo({ uid, name: task.name }, () =>
+            onTaskDeleteRef.current(uid)
+        );
     };
 
     // Completing a blocked task is allowed, but asked about first.
@@ -467,7 +447,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
     const shouldShowSubtasksIcon =
         hasInitialSubtasks || subtasks.length > 0 || loadingSubtasks;
 
-    if (panelDeleted) return null;
+    if (isDeleted) return null;
 
     return (
         <div
@@ -608,24 +588,13 @@ const TaskRow: React.FC<TaskRowProps> = ({
                                             await refreshBlockedState();
                                         }
                                     }}
-                                    onTaskDelete={(subtaskUid) => {
-                                        deleteTask(subtaskUid)
-                                            .then(() =>
-                                                setSubtasks((prev) =>
-                                                    prev.filter(
-                                                        (st) =>
-                                                            st.uid !==
-                                                            subtaskUid
-                                                    )
-                                                )
+                                    onTaskDelete={(subtaskUid) =>
+                                        setSubtasks((prev) =>
+                                            prev.filter(
+                                                (st) => st.uid !== subtaskUid
                                             )
-                                            .catch((err) =>
-                                                console.error(
-                                                    'Error deleting subtask:',
-                                                    err
-                                                )
-                                            );
-                                    }}
+                                        )
+                                    }
                                     projects={projects}
                                     hideProjectName
                                     compact
@@ -655,21 +624,6 @@ const TaskRow: React.FC<TaskRowProps> = ({
                         void performToggleCompletion();
                     }}
                     onCancel={() => setIsBlockedConfirmOpen(false)}
-                />
-            )}
-
-            {isConfirmDialogOpen && (
-                <ConfirmDialog
-                    title={t('tasks.deleteConfirmTitle', 'Delete Task')}
-                    message={t(
-                        'tasks.deleteConfirmMessage',
-                        `Are you sure you want to delete "${task.name}"? This action cannot be undone.`
-                    )}
-                    onConfirm={() => {
-                        setIsConfirmDialogOpen(false);
-                        void handleDelete();
-                    }}
-                    onCancel={() => setIsConfirmDialogOpen(false)}
                 />
             )}
         </div>

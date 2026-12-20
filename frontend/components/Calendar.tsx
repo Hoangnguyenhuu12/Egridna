@@ -41,6 +41,7 @@ import { parseDateString } from '../utils/dateUtils';
 import { getStatusString, TaskStatusString } from '../constants/taskStatus';
 import { openTaskPanel } from '../store/taskPanelStore';
 import { tagLabel } from '../utils/tagLabel';
+import { useReadyMadeNames } from '../hooks/useReadyMadeNames';
 
 const getLocale = (language: string) => {
     switch (language) {
@@ -98,6 +99,7 @@ const Calendar: React.FC = () => {
     const [currentDate, setCurrentDate] = useState(new Date());
     const [view, setView] = useState<'month' | 'week' | 'day'>('month');
     const [events, setEvents] = useState<CalendarEvent[]>([]);
+    useReadyMadeNames(setEvents);
     const [isLoadingTasks, setIsLoadingTasks] = useState(false);
     const [selectedTask, setSelectedTask] = useState<Task | null>(null);
     const [allTasks, setAllTasks] = useState<any[]>([]);

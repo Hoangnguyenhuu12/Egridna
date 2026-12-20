@@ -9,6 +9,7 @@ import {
     CoinWallet,
     fetchWallet,
 } from '../../utils/rewardsService';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 // Egridna: the top of the Today page. Coins, today's earnings, the level bar
 // and the streak.
@@ -21,6 +22,7 @@ interface TodayCoinStripProps {
 const TodayCoinStrip: React.FC<TodayCoinStripProps> = ({ hideStreak }) => {
     const { t } = useTranslation();
     const [wallet, setWallet] = useState<CoinWallet | null>(null);
+    useReadyMadeNames(setWallet);
     // Egridna: how coins work, shown until the first coin is earned and
     // behind the ? button after that.
     const [showHelp, setShowHelp] = useState(false);

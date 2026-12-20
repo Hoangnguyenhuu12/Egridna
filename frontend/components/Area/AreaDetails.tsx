@@ -23,6 +23,7 @@ import ConfirmDialog from '../Shared/ConfirmDialog';
 import { useToast } from '../Shared/ToastContext';
 import { leaveShare } from '../../utils/sharesService';
 import { TASK_SHEET_CLASS } from '../Task/taskSheet';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 type AreaTab = 'projects' | 'goals' | 'tasks' | 'timeline';
 
@@ -41,6 +42,7 @@ const AreaDetails: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [isError, setIsError] = useState(false);
     const [areaTasks, setAreaTasks] = useState<Task[]>([]);
+    useReadyMadeNames(setAreaTasks);
     const [loadingTasks, setLoadingTasks] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
@@ -197,9 +199,8 @@ const AreaDetails: React.FC = () => {
 
     const handleTaskDelete = (taskUid: string) => {
         setAreaTasks((prev) => prev.filter((t) => t.uid !== taskUid));
-        tasksStore.setTasks(
-            tasksStore.tasks.filter((t: Task) => t.uid !== taskUid)
-        );
+        const store = useStore.getState().tasksStore;
+        store.setTasks(store.tasks.filter((t: Task) => t.uid !== taskUid));
     };
 
     const handleAreaSave = async (areaData: Partial<Area>) => {

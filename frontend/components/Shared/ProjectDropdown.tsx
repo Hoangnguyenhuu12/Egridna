@@ -188,7 +188,9 @@ const ProjectDropdown: React.FC<ProjectDropdownProps> = ({
                                 type="button"
                                 onClick={onClearProject}
                                 className="ml-1.5 text-blue-600 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-100 focus:outline-none"
-                                aria-label={`Remove project ${selectedProject.name}`}
+                                aria-label={t('ui.remove', 'Remove {{name}}', {
+                                    name: selectedProject.name,
+                                })}
                             >
                                 &times;
                             </button>

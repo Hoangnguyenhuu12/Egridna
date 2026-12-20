@@ -27,6 +27,7 @@ import {
     isQuitHabit,
 } from '../../utils/habitUtils';
 import { useToast } from '../Shared/ToastContext';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 type Group = HabitTimeOfDay | 'anytime';
 
@@ -43,6 +44,7 @@ const Habits: React.FC = () => {
     );
     const [showArchived, setShowArchived] = useState(false);
     const [archived, setArchived] = useState<Task[]>([]);
+    useReadyMadeNames(setArchived);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
 
     useEffect(() => {

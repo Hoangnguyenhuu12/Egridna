@@ -617,7 +617,7 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
                                     : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                             }`}
                         >
-                            {t('task.attachments', 'Attachments')}
+                            {t('task.attachments.title', 'Attachments')}
                             {attachmentCount > 0 && (
                                 <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full border border-white dark:border-gray-900"></span>
                             )}
@@ -671,7 +671,10 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
                                                 <ArrowUpIcon className="h-3 w-3" />
                                             </span>
                                             <span className="hidden sm:flex items-center px-1.5 text-[0.72em] font-bold uppercase tracking-wide text-blue-800 dark:text-blue-200 bg-blue-200/70 dark:bg-blue-700/60 select-none whitespace-nowrap flex-shrink-0">
-                                                PARENT TASK:
+                                                {t(
+                                                    'ui.parentTask',
+                                                    'PARENT TASK:'
+                                                )}
                                             </span>
                                             <span className="flex items-center gap-1 px-1.5 bg-blue-50/80 dark:bg-blue-900/30 overflow-hidden min-w-0">
                                                 {chain.map((ancestor, i) => (

@@ -9,6 +9,7 @@ import {
     CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 import { useTranslation } from 'react-i18next';
+import { notificationText } from '../../utils/notificationText';
 import { useNavigate } from 'react-router-dom';
 import { getApiPath } from '../../config/paths';
 import { fetchWithCsrf } from '../../utils/csrfService';
@@ -55,7 +56,7 @@ interface NotificationsDropdownProps {
 const NotificationsDropdown: React.FC<NotificationsDropdownProps> = ({
     isDarkMode,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const loadProjects = useStore((state) => state.projectsStore.loadProjects);
     const [isOpen, setIsOpen] = useState(false);
@@ -422,10 +423,22 @@ const NotificationsDropdown: React.FC<NotificationsDropdownProps> = ({
                                                     }
                                                 >
                                                     <p className="text-sm font-medium">
-                                                        {notification.title}
+                                                        {
+                                                            notificationText(
+                                                                notification,
+                                                                t,
+                                                                i18n.language
+                                                            ).title
+                                                        }
                                                     </p>
                                                     <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                                                        {notification.message}
+                                                        {
+                                                            notificationText(
+                                                                notification,
+                                                                t,
+                                                                i18n.language
+                                                            ).message
+                                                        }
                                                     </p>
                                                     <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
                                                         {formatTimestamp(

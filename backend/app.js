@@ -78,12 +78,9 @@ app.use(
                 fontSrc: ["'self'"],
                 objectSrc: ["'none'"],
                 mediaSrc: ["'self'"],
-                // youtube-nocookie.com plays the welcome video on the
-                // starter picker
                 frameSrc: [
                     "'self'",
                     'https://challenges.cloudflare.com',
-                    'https://www.youtube-nocookie.com',
                     'https://buy.paddle.com',
                     'https://sandbox-buy.paddle.com',
                 ],

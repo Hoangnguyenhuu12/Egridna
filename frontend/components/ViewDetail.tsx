@@ -24,6 +24,7 @@ import { updateProject } from '../utils/projectsService';
 import TaskList from './Task/TaskList';
 import GroupedTaskList from './Task/GroupedTaskList';
 import ProjectItem from './Project/ProjectItem';
+import DetailHeader, { BackChip } from './Shared/DetailHeader';
 import ConfirmDialog from './Shared/ConfirmDialog';
 import { searchUniversal, resolveViewFilters } from '../utils/searchService';
 import { getApiPath } from '../config/paths';
@@ -32,6 +33,7 @@ import IconSortDropdown from './Shared/IconSortDropdown';
 import { useStore } from '../store/useStore';
 import { getCsrfToken } from '../utils/csrfService';
 import { isTaskActive, isTaskCompleted } from '../constants/taskStatus';
+import { useReadyMadeNames } from '../hooks/useReadyMadeNames';
 
 interface View {
     id: number;
@@ -55,6 +57,7 @@ const ViewDetail: React.FC = () => {
     const location = useLocation();
     const [view, setView] = useState<View | null>(null);
     const [tasks, setTasks] = useState<Task[]>([]);
+    useReadyMadeNames(setTasks);
     const [notes, setNotes] = useState<Note[]>([]);
     const [projects, setProjects] = useState<Project[]>([]);
     const doneTaskCount = tasks.filter((task) =>
@@ -542,26 +545,8 @@ const ViewDetail: React.FC = () => {
         }
     };
 
-    const handleTaskDelete = async (taskUid: string) => {
-        try {
-            const response = await fetch(
-                getApiPath(`task/${encodeURIComponent(taskUid)}`),
-                {
-                    method: 'DELETE',
-                    headers: {
-                        'x-csrf-token': await getCsrfToken(),
-                    },
-                }
-            );
-
-            if (response.ok) {
-                setTasks((prevTasks) =>
-                    prevTasks.filter((task) => task.uid !== taskUid)
-                );
-            }
-        } catch (error) {
-            console.error('Error deleting task:', error);
-        }
+    const handleTaskDelete = (taskUid: string) => {
+        setTasks((prev) => prev.filter((task) => task.uid !== taskUid));
     };
 
     const handleTaskCompletionToggle = (updatedTask: Task) => {
@@ -704,7 +689,7 @@ const ViewDetail: React.FC = () => {
         return (
             <div className="flex items-center justify-center h-screen bg-gray-50 dark:bg-black">
                 <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    Loading view...
+                    {t('ui.loadingView', 'Loading view...')}
                 </div>
             </div>
         );
@@ -718,7 +703,77 @@ const ViewDetail: React.FC = () => {
         <div className="mx-auto w-full max-w-page-pad px-4 sm:px-6 lg:px-8 pt-4 pb-12">
             <div className="w-full">
                 {/* View header, same card as the other detail pages */}
-                <div className="mb-6 space-y-3">
+                <div className="mb-6">
+                    <DetailHeader
+                        title={
+                            <>
+                                {isEditingName ? (
+                                    <input
+                                        ref={titleInputRef}
+                                        type="text"
+                                        value={editedName}
+                                        onChange={(e) =>
+                                            setEditedName(e.target.value)
+                                        }
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter')
+                                                handleSaveName();
+                                            else if (e.key === 'Escape')
+                                                handleCancelEdit();
+                                        }}
+                                        className="text-2xl font-light bg-transparent border-b-2 border-blue-500 focus:outline-none w-full"
+                                        autoFocus
+                                    />
+                                ) : (
+                                    <h1
+                                        onClick={handleEditName}
+                                        className="text-2xl font-light cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                                    >
+                                        {view.name}
+                                    </h1>
+                                )}
+                            </>
+                        }
+                        actions={
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setIsSearchExpanded((v) => !v)
+                                    }
+                                    aria-expanded={isSearchExpanded}
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+                                >
+                                    <MagnifyingGlassIcon className="h-4 w-4" />
+                                    {t('common.search', 'Search')}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={togglePin}
+                                    aria-pressed={!!view.is_pinned}
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+                                >
+                                    {view.is_pinned ? (
+                                        <StarIconSolid className="h-4 w-4 text-yellow-400" />
+                                    ) : (
+                                        <StarIcon className="h-4 w-4" />
+                                    )}
+                                    {view.is_pinned
+                                        ? t('project.pinned', 'Pinned')
+                                        : t('project.pin', 'Pin')}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={openConfirmDialog}
+                                    title={t('views.deleteView')}
+                                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
+                                >
+                                    <TrashIcon className="h-4 w-4" />
+                                    {t('common.delete', 'Delete')}
+                                </button>
+                            </>
+                        }
+                    />
                     <div
                         className="space-y-5 rounded-2xl bg-white p-5 sm:p-6 dark:bg-gray-900"
                         style={{
@@ -730,11 +785,12 @@ const ViewDetail: React.FC = () => {
                             <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-white text-gray-500 shadow-sm ring-4 ring-white dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-900">
                                 <QueueListIcon className="h-7 w-7" />
                             </span>
-                            <div className="min-w-0 flex-1 space-y-2">
+                            <div className="min-w-0 flex-1 space-y-2 sm:self-center">
                                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-                                    <span className="rounded-md bg-gray-100 px-2 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                                        {t('views.view', 'View')}
-                                    </span>
+                                    <BackChip
+                                        to="/views"
+                                        label={t('sidebar.views', 'Views')}
+                                    />
                                     <span>
                                         {tasks.length}{' '}
                                         {t('tasks.title', 'tasks')}
@@ -750,31 +806,6 @@ const ViewDetail: React.FC = () => {
                                         {t('projects.title', 'projects')}
                                     </span>
                                 </div>
-                                {isEditingName ? (
-                                    <input
-                                        ref={titleInputRef}
-                                        type="text"
-                                        value={editedName}
-                                        onChange={(e) =>
-                                            setEditedName(e.target.value)
-                                        }
-                                        onKeyDown={(e) => {
-                                            if (e.key === 'Enter')
-                                                handleSaveName();
-                                            else if (e.key === 'Escape')
-                                                handleCancelEdit();
-                                        }}
-                                        className="text-xl font-semibold sm:text-2xl text-gray-900 dark:text-white bg-transparent border-b-2 border-blue-500 focus:outline-none w-full"
-                                        autoFocus
-                                    />
-                                ) : (
-                                    <h1
-                                        onClick={handleEditName}
-                                        className="text-xl font-semibold leading-tight sm:text-2xl text-gray-900 dark:text-gray-100 cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                                    >
-                                        {view.name}
-                                    </h1>
-                                )}
                                 {/* Filter chips */}
                                 {(view.tags.length > 0 ||
                                     view.filters.length > 0 ||
@@ -855,43 +886,6 @@ const ViewDetail: React.FC = () => {
                                             ))}
                                     </div>
                                 )}
-                            </div>
-                            <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setIsSearchExpanded((v) => !v)
-                                    }
-                                    aria-expanded={isSearchExpanded}
-                                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
-                                >
-                                    <MagnifyingGlassIcon className="h-4 w-4" />
-                                    {t('common.search', 'Search')}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={togglePin}
-                                    aria-pressed={!!view.is_pinned}
-                                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
-                                >
-                                    {view.is_pinned ? (
-                                        <StarIconSolid className="h-4 w-4 text-yellow-400" />
-                                    ) : (
-                                        <StarIcon className="h-4 w-4" />
-                                    )}
-                                    {view.is_pinned
-                                        ? t('project.pinned', 'Pinned')
-                                        : t('project.pin', 'Pin')}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={openConfirmDialog}
-                                    title={t('views.deleteView')}
-                                    className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
-                                >
-                                    <TrashIcon className="h-4 w-4" />
-                                    {t('common.delete', 'Delete')}
-                                </button>
                             </div>
                         </div>
                         <div className="space-y-2">
@@ -1364,8 +1358,16 @@ const ViewDetail: React.FC = () => {
                                                         () => {} // Edit functionality not implemented yet
                                                     }
                                                     className={`text-gray-500 hover:text-blue-700 dark:hover:text-blue-300 focus:outline-none transition-opacity ${hoveredNoteId === note.uid ? 'opacity-100' : 'opacity-0'}`}
-                                                    aria-label={`Edit ${note.title}`}
-                                                    title={`Edit ${note.title}`}
+                                                    aria-label={t(
+                                                        'ui.editNamed',
+                                                        'Edit {{name}}',
+                                                        { name: note.title }
+                                                    )}
+                                                    title={t(
+                                                        'ui.editNamed',
+                                                        'Edit {{name}}',
+                                                        { name: note.title }
+                                                    )}
                                                 >
                                                     <PencilSquareIcon className="h-5 w-5" />
                                                 </button>
@@ -1374,8 +1376,16 @@ const ViewDetail: React.FC = () => {
                                                         () => {} // Delete functionality not implemented yet
                                                     }
                                                     className={`text-gray-500 hover:text-red-700 dark:hover:text-red-300 focus:outline-none transition-opacity ${hoveredNoteId === note.uid ? 'opacity-100' : 'opacity-0'}`}
-                                                    aria-label={`Delete ${note.title}`}
-                                                    title={`Delete ${note.title}`}
+                                                    aria-label={t(
+                                                        'ui.deleteNamed',
+                                                        'Delete {{name}}',
+                                                        { name: note.title }
+                                                    )}
+                                                    title={t(
+                                                        'ui.deleteNamed',
+                                                        'Delete {{name}}',
+                                                        { name: note.title }
+                                                    )}
                                                 >
                                                     <TrashIcon className="h-5 w-5" />
                                                 </button>

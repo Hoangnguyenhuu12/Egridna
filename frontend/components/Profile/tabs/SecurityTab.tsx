@@ -2,7 +2,6 @@ import React, { ChangeEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ShieldCheckIcon,
-    UserIcon,
     EyeIcon,
     EyeSlashIcon,
     InformationCircleIcon,
@@ -11,6 +10,7 @@ import {
 import type { ProfileFormData } from '../types';
 import { deleteAccount } from '../../../utils/profileService';
 import { getCurrentUser } from '../../../utils/userUtils';
+import Fold from '../../Shared/Fold';
 import TwoFactorCard from './TwoFactorCard';
 
 interface SecurityTabProps {
@@ -69,14 +69,13 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
                 {t('profile.security', 'Security Settings')}
             </h3>
 
-            <div className="p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                <h4 className="text-lg font-medium text-gray-900 dark:text-white mb-3 flex items-center">
-                    <UserIcon className="w-5 h-5 mr-2 text-blue-500" />
-                    {hasPassword
+            <Fold
+                title={
+                    hasPassword
                         ? t('profile.changePassword', 'Change Password')
-                        : t('profile.setPassword', 'Set Password')}
-                </h4>
-
+                        : t('profile.setPassword', 'Set Password')
+                }
+            >
                 <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900 border border-blue-200 dark:border-blue-800 rounded text-blue-800 dark:text-blue-200">
                     <p className="text-sm">
                         <InformationCircleIcon className="w-4 h-4 inline mr-1" />
@@ -202,7 +201,7 @@ const SecurityTab: React.FC<SecurityTabProps> = ({
                         )}
                     </div>
                 </div>
-            </div>
+            </Fold>
 
             <TwoFactorCard />
 

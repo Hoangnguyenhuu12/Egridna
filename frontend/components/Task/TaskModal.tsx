@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import MoreOptions from '../Shared/MoreOptions';
 import { HIDE_ASSIGNEE } from '../../constants/egridnaHidden';
@@ -11,7 +10,6 @@ import {
     updateTask,
     fetchTaskByUid,
     fetchSubtasks,
-    deleteTask,
 } from '../../utils/tasksService';
 import {
     fetchPeople,
@@ -32,7 +30,7 @@ import {
     isStartAfterDue,
 } from '../../utils/dueDateTime';
 import EntitySidePanel from '../SidePanel/EntitySidePanel';
-import ConfirmDialog from '../Shared/ConfirmDialog';
+import { useUndoableTaskDelete } from '../../hooks/useUndoableTaskDelete';
 import CopyTaskLinkButton from './CopyTaskLinkButton';
 import MarkdownRenderer from '../Shared/MarkdownRenderer';
 import {
@@ -53,8 +51,6 @@ import {
     openTaskPanel,
     TASK_PANEL_SAVED_EVENT,
     TaskPanelSavedDetail,
-    TASK_PANEL_DELETED_EVENT,
-    TaskPanelDeletedDetail,
 } from '../../store/taskPanelStore';
 
 interface TaskModalProps {
@@ -162,6 +158,7 @@ const TaskModal: React.FC<TaskModalProps> = ({
 }) => {
     const { t } = useTranslation();
     const { showSuccessToast, showErrorToast } = useToast();
+    const deleteWithUndo = useUndoableTaskDelete();
     const projects = useStore(
         (state: any) => state.projectsStore.projects
     ) as any[];
@@ -181,7 +178,6 @@ const TaskModal: React.FC<TaskModalProps> = ({
     const [error, setError] = useState<string | null>(null);
     const [people, setPeople] = useState<Person[]>([]);
     const [subtasks, setSubtasks] = useState<Task[]>([]);
-    const [confirmDelete, setConfirmDelete] = useState(false);
 
     useEffect(() => {
         if (!isOpen || !task.uid) return;
@@ -200,7 +196,6 @@ const TaskModal: React.FC<TaskModalProps> = ({
         setNameSeed(task.name ?? '');
         setNoteTab(task.note ? 'preview' : 'edit');
         setError(null);
-        setConfirmDelete(false);
     }, [isOpen, task]);
 
     const selectedProjectUid =
@@ -407,14 +402,9 @@ const TaskModal: React.FC<TaskModalProps> = ({
         }
     };
 
-    const handleSubtaskDelete = async (subtaskUid: string) => {
-        try {
-            await deleteTask(subtaskUid);
-            setSubtasks((prev) => prev.filter((s) => s.uid !== subtaskUid));
-            void refreshParent();
-        } catch {
-            showErrorToast(t('task.deleteError', 'Failed to delete task'));
-        }
+    const handleSubtaskDelete = (subtaskUid: string) => {
+        setSubtasks((prev) => prev.filter((s) => s.uid !== subtaskUid));
+        void refreshParent();
     };
 
     const handleQuickAddSubtask = async (name: string) => {
@@ -441,26 +431,10 @@ const TaskModal: React.FC<TaskModalProps> = ({
         }
     };
 
-    const handleDeleteConfirm = async () => {
-        const uid = task.uid;
-        if (!uid) return;
-        try {
-            await deleteTask(uid);
-            setConfirmDelete(false);
-            showSuccessToast(
-                t('task.deleteSuccess', 'Task deleted successfully')
-            );
-            window.dispatchEvent(
-                new CustomEvent<TaskPanelDeletedDetail>(
-                    TASK_PANEL_DELETED_EVENT,
-                    { detail: { uid } }
-                )
-            );
-            onClose();
-        } catch {
-            setConfirmDelete(false);
-            showErrorToast(t('task.deleteError', 'Failed to delete task'));
-        }
+    const handleDelete = () => {
+        if (!task.uid) return;
+        deleteWithUndo({ uid: task.uid, name: task.name });
+        onClose();
     };
 
     const isRecurringInstance = !!task.recurring_parent_id;
@@ -563,8 +537,7 @@ const TaskModal: React.FC<TaskModalProps> = ({
             isDirty={isDirty}
             error={error}
             onSubmit={handleSubmit}
-            onDelete={task.uid ? () => setConfirmDelete(true) : undefined}
-            closeLocked={confirmDelete}
+            onDelete={task.uid ? handleDelete : undefined}
             headerActions={
                 task.uid ? (
                     <CopyTaskLinkButton
@@ -828,7 +801,7 @@ const TaskModal: React.FC<TaskModalProps> = ({
                         </SidePanelSection>
 
                         <SidePanelSection
-                            title={t('task.attachments', 'Attachments')}
+                            title={t('task.attachments.title', 'Attachments')}
                         >
                             <TaskAttachmentsCard
                                 taskUid={task.uid}
@@ -844,22 +817,6 @@ const TaskModal: React.FC<TaskModalProps> = ({
                     </>
                 )}
             </MoreOptions>
-            {confirmDelete &&
-                createPortal(
-                    // Above the panel, which sits at z-[60]
-                    <div className="relative z-[70]">
-                        <ConfirmDialog
-                            title={t('task.deleteConfirmTitle', 'Delete Task')}
-                            message={t(
-                                'task.deleteConfirmMessage',
-                                'Are you sure you want to delete this task? This action cannot be undone.'
-                            )}
-                            onConfirm={handleDeleteConfirm}
-                            onCancel={() => setConfirmDelete(false)}
-                        />
-                    </div>,
-                    document.body
-                )}
         </EntitySidePanel>
     );
 };

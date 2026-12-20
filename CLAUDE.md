@@ -320,7 +320,7 @@ See [docs/architecture.md](docs/architecture.md) for full diagrams; the essentia
     - One replica, PostgreSQL via `DATABASE_URL`, ingress and backup notes
 
 32. **[Onboarding](docs/24-onboarding.md)**
-    - The welcome page at `/welcome`: the welcome video and one button, seen once by every account
+    - The guide at `/welcome`: how coins work and a few habits to start with, seen once by every account
     - Empty-state starters on Areas and Habits
     - `users.onboarding_starter`, `POST /api/onboarding/starter`, admin onboarding numbers
 

@@ -24,10 +24,10 @@ interface TodayPlannedProps {
     projects: Project[];
     onPlannedTaskUpdate: (task: Task) => Promise<void>;
     onPlannedTaskComplete: (task: Task) => void;
-    onPlannedTaskDelete: (taskUid: string) => Promise<void>;
+    onPlannedTaskDelete: (taskUid: string) => void;
     onReorderUntimed: (orderedUids: string[]) => void;
     onCandidateUpdate: (task: Task) => Promise<void>;
-    onCandidateDelete: (taskUid: string) => Promise<void>;
+    onCandidateDelete: (taskUid: string) => void;
     tips: PlanTip[];
     onMoveMissed: () => void;
     onPlaceTip: (tip: Extract<PlanTip, { kind: 'gapFit' }>) => void;

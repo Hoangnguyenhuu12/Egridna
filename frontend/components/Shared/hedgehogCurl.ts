@@ -2,8 +2,8 @@ import { QUILLS, QUILLS_BACK } from './hedgehogShape';
 
 // Egridna: how Spike curls into a ball. Everything is drawn from one number,
 // from 0 (looking at you) to 1 (a ball), so he can stop and turn back at any
-// point without a jump: he tucks his head in, falls asleep, and the quills
-// roll closed around him.
+// point without a jump: he tucks his head in, squeezes his eyes shut, and the
+// quills roll closed around him.
 
 type Point = [number, number];
 

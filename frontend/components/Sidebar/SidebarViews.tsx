@@ -328,6 +328,14 @@ const SidebarViews: React.FC<SidebarViewsProps> = ({
                 <li className="p-0 list-none">
                     <div className="max-h-[336px] overflow-y-auto flex flex-col gap-0.5 mb-1.5">
                         <DndContext
+                            accessibility={{
+                                screenReaderInstructions: {
+                                    draggable: t(
+                                        'ui.dragHelp',
+                                        'Press space to pick it up, the arrow keys to move it, space again to drop it, or escape to cancel.'
+                                    ),
+                                },
+                            }}
                             sensors={sensors}
                             collisionDetection={closestCenter}
                             onDragEnd={handleDragEnd}

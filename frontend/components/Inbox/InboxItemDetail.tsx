@@ -282,7 +282,9 @@ const InboxItemDetail: React.FC<InboxItemDetailProps> = ({
                                 void removeTokenFromText(raw);
                             }}
                             className="ml-0.5 opacity-50 hover:opacity-100 transition-opacity"
-                            aria-label={`Remove tag ${tagName}`}
+                            aria-label={t('ui.remove', 'Remove {{name}}', {
+                                name: tagName,
+                            })}
                         >
                             ×
                         </button>
@@ -304,7 +306,9 @@ const InboxItemDetail: React.FC<InboxItemDetailProps> = ({
                                 void removeTokenFromText(raw);
                             }}
                             className="ml-0.5 opacity-50 hover:opacity-100 transition-opacity"
-                            aria-label={`Remove person ${personName}`}
+                            aria-label={t('ui.remove', 'Remove {{name}}', {
+                                name: personName,
+                            })}
                         >
                             ×
                         </button>
@@ -326,7 +330,9 @@ const InboxItemDetail: React.FC<InboxItemDetailProps> = ({
                                 void removeTokenFromText(raw);
                             }}
                             className="ml-0.5 opacity-50 hover:opacity-100 transition-opacity"
-                            aria-label={`Remove area ${areaName}`}
+                            aria-label={t('ui.remove', 'Remove {{name}}', {
+                                name: areaName,
+                            })}
                         >
                             ×
                         </button>
@@ -348,7 +354,9 @@ const InboxItemDetail: React.FC<InboxItemDetailProps> = ({
                                 void removeTokenFromText(raw);
                             }}
                             className="ml-0.5 opacity-50 hover:opacity-100 transition-opacity"
-                            aria-label={`Remove project ${projectName}`}
+                            aria-label={t('ui.remove', 'Remove {{name}}', {
+                                name: projectName,
+                            })}
                         >
                             ×
                         </button>

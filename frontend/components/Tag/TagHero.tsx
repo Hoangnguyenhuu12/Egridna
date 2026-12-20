@@ -6,6 +6,7 @@ import {
     TagIcon,
     TrashIcon,
 } from '@heroicons/react/24/outline';
+import DetailHeader, { BackChip } from '../Shared/DetailHeader';
 import { Tag } from '../../entities/Tag';
 import PushPinIcon from '../Shared/Icons/PushPinIcon';
 import { tagLabel } from '../../utils/tagLabel';
@@ -47,58 +48,20 @@ const TagHero: React.FC<TagHeroProps> = ({
         'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800';
 
     return (
-        <div className="mb-6 space-y-3">
-            <div
-                className="space-y-5 rounded-2xl bg-white p-5 sm:p-6 dark:bg-gray-900"
-                style={{
-                    backgroundImage: `linear-gradient(color-mix(in srgb, ${tint} 10%, transparent), color-mix(in srgb, ${tint} 10%, transparent))`,
-                }}
-            >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                    <span
-                        className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-4 ring-white dark:bg-gray-800 dark:ring-gray-900"
-                        style={{
-                            backgroundColor: `color-mix(in srgb, ${tint} 18%, transparent)`,
-                            color: tint,
-                        }}
-                    >
-                        <TagIcon className="h-7 w-7" />
-                    </span>
-
-                    <div className="min-w-0 flex-1 space-y-2">
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-                            <span className="rounded-md bg-gray-100 px-2 py-0.5 font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                                {isSystem
-                                    ? t('tags.systemTag', 'System tag')
-                                    : t('tags.tag', 'Tag')}
-                            </span>
-                            <span>
-                                {tasksCount} {t('tags.stats.tasks', 'tasks')}
-                            </span>
-                            <span>·</span>
-                            <span>
-                                {notesCount} {t('tags.stats.notes', 'notes')}
-                            </span>
-                            {projectsCount > 0 && (
-                                <>
-                                    <span>·</span>
-                                    <span>
-                                        {projectsCount}{' '}
-                                        {t('tags.stats.projects', 'projects')}
-                                    </span>
-                                </>
-                            )}
-                        </div>
-
+        <div className="mb-6">
+            <DetailHeader
+                title={
+                    <>
                         <h1
-                            className="line-clamp-2 text-xl font-semibold leading-tight text-gray-900 sm:text-2xl dark:text-gray-100"
+                            className="line-clamp-2 text-2xl font-light"
                             data-testid="tag-name"
                         >
                             {tagLabel(tag.name)}
                         </h1>
-                    </div>
-
-                    <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
+                    </>
+                }
+                actions={
+                    <>
                         <button
                             type="button"
                             onClick={onSearchToggle}
@@ -162,6 +125,49 @@ const TagHero: React.FC<TagHeroProps> = ({
                                 {t('common.delete', 'Delete')}
                             </button>
                         )}
+                    </>
+                }
+            />
+            <div
+                className="space-y-5 rounded-2xl bg-white p-5 sm:p-6 dark:bg-gray-900"
+                style={{
+                    backgroundImage: `linear-gradient(color-mix(in srgb, ${tint} 10%, transparent), color-mix(in srgb, ${tint} 10%, transparent))`,
+                }}
+            >
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                    <span
+                        className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-4 ring-white dark:bg-gray-800 dark:ring-gray-900"
+                        style={{
+                            backgroundColor: `color-mix(in srgb, ${tint} 18%, transparent)`,
+                            color: tint,
+                        }}
+                    >
+                        <TagIcon className="h-7 w-7" />
+                    </span>
+
+                    <div className="min-w-0 flex-1 space-y-2 sm:self-center">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                            <BackChip
+                                to="/tags"
+                                label={t('sidebar.tags', 'Tags')}
+                            />
+                            <span>
+                                {tasksCount} {t('tags.stats.tasks', 'tasks')}
+                            </span>
+                            <span>·</span>
+                            <span>
+                                {notesCount} {t('tags.stats.notes', 'notes')}
+                            </span>
+                            {projectsCount > 0 && (
+                                <>
+                                    <span>·</span>
+                                    <span>
+                                        {projectsCount}{' '}
+                                        {t('tags.stats.projects', 'projects')}
+                                    </span>
+                                </>
+                            )}
+                        </div>
                     </div>
                 </div>
 

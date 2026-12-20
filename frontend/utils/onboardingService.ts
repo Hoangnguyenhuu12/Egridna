@@ -14,11 +14,12 @@ export interface StarterResult {
     };
 }
 
-// Records the welcome page as seen. The page sends the "empty" starter,
-// which creates nothing; the same endpoint accepts a full starter (areas,
+// Records the welcome page as seen. The page sends the "empty" starter with the
+// habits picked there, if any; the same endpoint accepts a full starter (areas,
 // habits, note) for API clients that want to seed an account.
 export const applyStarter = async (payload: {
     key: string;
+    habits?: { name: string; period: 'daily' | 'weekly' }[];
 }): Promise<StarterResult> => {
     const response = await fetch(getApiPath('onboarding/starter'), {
         method: 'POST',

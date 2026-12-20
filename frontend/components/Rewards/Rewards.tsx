@@ -32,6 +32,7 @@ import {
     refundPurchase,
     updateReward,
 } from '../../utils/rewardsService';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 // Egridna: spend the coins earned from tasks on rewards you set yourself.
 
@@ -54,6 +55,7 @@ const Rewards: React.FC = () => {
     const { t, i18n } = useTranslation();
     const [wallet, setWallet] = useState<CoinWallet | null>(null);
     const [rewards, setRewards] = useState<Reward[]>([]);
+    useReadyMadeNames(setWallet, setRewards);
     const [history, setHistory] = useState<CoinTransaction[]>([]);
     const [form, setForm] = useState<FormState | null>(null);
     const [error, setError] = useState<string | null>(null);

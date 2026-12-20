@@ -168,6 +168,8 @@ const NotesOverview: React.FC<NotesOverviewProps> = ({ onNewNote }) => {
             ),
         [projectParams.join('\n'), projectOptions]
     );
+    const showFilters =
+        isSearchExpanded || activeTags.length > 0 || activeProjects.length > 0;
 
     const rows = useMemo(
         () =>
@@ -466,123 +468,132 @@ const NotesOverview: React.FC<NotesOverviewProps> = ({ onNewNote }) => {
                         </div>
                     </div>
 
-                    <div className="mb-6 flex items-center gap-3 sm:justify-end">
-                        {!isPhone && (
-                            <div className="relative" ref={columnsMenuRef}>
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setIsColumnsMenuOpen(!isColumnsMenuOpen)
-                                    }
-                                    aria-haspopup="menu"
-                                    aria-expanded={isColumnsMenuOpen}
-                                    data-testid="notes-columns-button"
-                                    className="inline-flex items-center gap-2 rounded-md bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-900/70"
-                                >
-                                    <ViewColumnsIcon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-                                    {t('notes.overview.columns', 'Columns')}
-                                </button>
-                                {isColumnsMenuOpen && (
-                                    <div
-                                        role="menu"
-                                        className="absolute left-0 z-30 mt-1 w-48 rounded-lg bg-white py-1 shadow-lg ring-1 ring-black/5 dark:bg-gray-800 dark:ring-white/10"
+                    {/* Egridna: the filters open with search, so the notes start right
+under the title like on the other pages. */}
+                    {showFilters && (
+                        <div className="mb-6 flex items-center gap-3 sm:justify-end">
+                            {!isPhone && (
+                                <div className="relative" ref={columnsMenuRef}>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setIsColumnsMenuOpen(
+                                                !isColumnsMenuOpen
+                                            )
+                                        }
+                                        aria-haspopup="menu"
+                                        aria-expanded={isColumnsMenuOpen}
+                                        data-testid="notes-columns-button"
+                                        className="inline-flex items-center gap-2 rounded-md bg-white px-3 py-2 text-sm text-gray-900 shadow-sm transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-900/70"
                                     >
-                                        {HIDEABLE_COLUMNS.map((id) => {
-                                            const [key, fallback] =
-                                                COLUMN_LABELS[id];
-                                            const shown = !hidden.includes(id);
-                                            return (
-                                                <button
-                                                    key={id}
-                                                    type="button"
-                                                    role="menuitemcheckbox"
-                                                    aria-checked={shown}
-                                                    onClick={() =>
-                                                        toggleColumn(id)
-                                                    }
-                                                    data-testid={`notes-columns-toggle-${id}`}
-                                                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700/60"
-                                                >
-                                                    <span className="flex h-4 w-4 flex-shrink-0 items-center justify-center">
-                                                        {shown && (
-                                                            <CheckIcon className="h-4 w-4 text-blue-500 dark:text-blue-400" />
-                                                        )}
-                                                    </span>
-                                                    {t(key, fallback)}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                )}
+                                        <ViewColumnsIcon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                                        {t('notes.overview.columns', 'Columns')}
+                                    </button>
+                                    {isColumnsMenuOpen && (
+                                        <div
+                                            role="menu"
+                                            className="absolute left-0 z-30 mt-1 w-48 rounded-lg bg-white py-1 shadow-lg ring-1 ring-black/5 dark:bg-gray-800 dark:ring-white/10"
+                                        >
+                                            {HIDEABLE_COLUMNS.map((id) => {
+                                                const [key, fallback] =
+                                                    COLUMN_LABELS[id];
+                                                const shown =
+                                                    !hidden.includes(id);
+                                                return (
+                                                    <button
+                                                        key={id}
+                                                        type="button"
+                                                        role="menuitemcheckbox"
+                                                        aria-checked={shown}
+                                                        onClick={() =>
+                                                            toggleColumn(id)
+                                                        }
+                                                        data-testid={`notes-columns-toggle-${id}`}
+                                                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700/60"
+                                                    >
+                                                        <span className="flex h-4 w-4 flex-shrink-0 items-center justify-center">
+                                                            {shown && (
+                                                                <CheckIcon className="h-4 w-4 text-blue-500 dark:text-blue-400" />
+                                                            )}
+                                                        </span>
+                                                        {t(key, fallback)}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                            <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+                                <MultiPickerDropdown
+                                    values={activeTags}
+                                    onChange={(next) =>
+                                        setListParam('tag', next)
+                                    }
+                                    options={tagOptions.map((tag) => ({
+                                        value: tag.name,
+                                        label: tag.name,
+                                    }))}
+                                    emptyLabel={t(
+                                        'notes.overview.allTags',
+                                        'All tags'
+                                    )}
+                                    ariaLabel={t(
+                                        'notes.overview.columnTags',
+                                        'Tags'
+                                    )}
+                                    searchPlaceholder={t(
+                                        'tags.searchPlaceholder',
+                                        'Search tags...'
+                                    )}
+                                    Icon={TagIcon}
+                                    tone="page"
+                                    searchable
+                                    testId="notes-tag-filter"
+                                    searchTestId="notes-tag-filter-search"
+                                />
                             </div>
-                        )}
-                        <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
-                            <MultiPickerDropdown
-                                values={activeTags}
-                                onChange={(next) => setListParam('tag', next)}
-                                options={tagOptions.map((tag) => ({
-                                    value: tag.name,
-                                    label: tag.name,
-                                }))}
-                                emptyLabel={t(
-                                    'notes.overview.allTags',
-                                    'All tags'
-                                )}
-                                ariaLabel={t(
-                                    'notes.overview.columnTags',
-                                    'Tags'
-                                )}
-                                searchPlaceholder={t(
-                                    'tags.searchPlaceholder',
-                                    'Search tags...'
-                                )}
-                                Icon={TagIcon}
-                                tone="page"
-                                searchable
-                                testId="notes-tag-filter"
-                                searchTestId="notes-tag-filter-search"
-                            />
+                            <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+                                <MultiPickerDropdown
+                                    values={activeProjects}
+                                    onChange={(next) =>
+                                        setListParam('project', next)
+                                    }
+                                    options={[
+                                        {
+                                            value: NO_PROJECT_FILTER,
+                                            label: t(
+                                                'notes.overview.noProject',
+                                                'No project'
+                                            ),
+                                        },
+                                        ...projectOptions.map((project) => ({
+                                            value: project.uid,
+                                            label: project.name,
+                                        })),
+                                    ]}
+                                    mutedValues={[NO_PROJECT_FILTER]}
+                                    emptyLabel={t(
+                                        'notes.overview.allProjects',
+                                        'All projects'
+                                    )}
+                                    ariaLabel={t(
+                                        'notes.overview.columnProject',
+                                        'Project'
+                                    )}
+                                    searchPlaceholder={t(
+                                        'projects.searchPlaceholder',
+                                        'Search projects...'
+                                    )}
+                                    Icon={FolderIcon}
+                                    tone="page"
+                                    searchable
+                                    testId="notes-project-filter"
+                                    searchTestId="notes-project-filter-search"
+                                />
+                            </div>
                         </div>
-                        <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
-                            <MultiPickerDropdown
-                                values={activeProjects}
-                                onChange={(next) =>
-                                    setListParam('project', next)
-                                }
-                                options={[
-                                    {
-                                        value: NO_PROJECT_FILTER,
-                                        label: t(
-                                            'notes.overview.noProject',
-                                            'No project'
-                                        ),
-                                    },
-                                    ...projectOptions.map((project) => ({
-                                        value: project.uid,
-                                        label: project.name,
-                                    })),
-                                ]}
-                                mutedValues={[NO_PROJECT_FILTER]}
-                                emptyLabel={t(
-                                    'notes.overview.allProjects',
-                                    'All projects'
-                                )}
-                                ariaLabel={t(
-                                    'notes.overview.columnProject',
-                                    'Project'
-                                )}
-                                searchPlaceholder={t(
-                                    'projects.searchPlaceholder',
-                                    'Search projects...'
-                                )}
-                                Icon={FolderIcon}
-                                tone="page"
-                                searchable
-                                testId="notes-project-filter"
-                                searchTestId="notes-project-filter-search"
-                            />
-                        </div>
-                    </div>
+                    )}
 
                     <div
                         className={`transition-all duration-300 ease-in-out overflow-hidden ${

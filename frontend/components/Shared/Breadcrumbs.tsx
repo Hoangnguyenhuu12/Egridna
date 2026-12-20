@@ -24,84 +24,21 @@ const labelFromSlug = (uidSlug: string): string => {
 const Breadcrumbs: React.FC = () => {
     const { t } = useTranslation();
     const { pathname, state } = useLocation();
-    const areas = useStore((s) => s.areasStore.areas);
     const projects = useStore((s) => s.projectsStore.projects);
-    const tags = useStore((s) => s.tagsStore.tags);
     const notes = useStore((s) => s.notesStore.notes);
-    const goals = useStore((s) => s.goalsStore.goals);
     const people = useStore((s) => s.peopleStore.people);
-    const habits = useStore((s) => s.habitsStore.habits);
     const tasks = useStore((s) => s.tasksStore.tasks);
 
     const [, section, param] = pathname.split('/');
-    // Notes keeps its trail on the table too, so the top of the page doesn't
-    // jump between the table and a note.
+    // Egridna: only pages without a title row have a trail above them. The
+    // others name themselves there and link back from their first card.
     const isNotesRoot = section === 'notes' && !param;
-    if (!section || (!param && !isNotesRoot)) return null;
+    const isBlankNote = isNotesRoot && !!(state as any)?.blankNote;
+    if (!section || (!param && !isBlankNote)) return null;
 
     const uid = param ? extractUidFromSlug(param) : '';
-    // Entities link their area by uid or by numeric id, depending on
-    // which endpoint loaded them.
-    const areaCrumbs = (
-        areaUid?: string | null,
-        areaId?: number | null
-    ): Crumb[] => {
-        const area = areas.find(
-            (a) => (areaUid && a.uid === areaUid) || (areaId && a.id === areaId)
-        );
-        if (!area?.uid) return [];
-        return [
-            { label: t('sidebar.areas', 'Areas'), to: '/areas' },
-            {
-                label: area.name,
-                to: `/area/${createUidSlug(area.uid, area.name)}`,
-            },
-        ];
-    };
-
     let crumbs: Crumb[] = [];
     switch (section) {
-        case 'area': {
-            const area = areas.find((a) => a.uid === uid);
-            crumbs = [
-                { label: t('sidebar.areas', 'Areas'), to: '/areas' },
-                { label: area?.name || labelFromSlug(param) },
-            ];
-            break;
-        }
-        case 'project': {
-            const project = projects.find((p) => p.uid === uid);
-            const parents = areaCrumbs(
-                project?.area_uid ?? project?.area?.uid,
-                project?.area_id ?? project?.area?.id
-            );
-            crumbs = [
-                ...(parents.length
-                    ? parents
-                    : [
-                          {
-                              label: t('sidebar.projects', 'Projects'),
-                              to: '/projects',
-                          },
-                      ]),
-                { label: project?.name || labelFromSlug(param) },
-            ];
-            break;
-        }
-        case 'goal': {
-            const goal = goals.find((g) => g.uid === uid);
-            const parents = areaCrumbs(
-                goal?.Area?.uid,
-                goal?.area_id ?? goal?.Area?.id
-            );
-            crumbs = [
-                ...(parents.length
-                    ? parents
-                    : [{ label: t('sidebar.goals', 'Goals'), to: '/goals' }]),
-                { label: goal?.title || labelFromSlug(param) },
-            ];
-            break;
-        }
         case 'task': {
             const task = tasks.find((x) => x.uid === uid);
             const project = task?.project_uid
@@ -118,20 +55,8 @@ const Breadcrumbs: React.FC = () => {
             ];
             break;
         }
-        case 'tag': {
-            const tag = tags.find((x) => x.uid === uid);
-            crumbs = [
-                { label: t('sidebar.tags', 'Tags'), to: '/tags' },
-                { label: tag?.name || labelFromSlug(param) },
-            ];
-            break;
-        }
         case 'note':
         case 'notes': {
-            if (isNotesRoot && !(state as any)?.blankNote) {
-                crumbs = [{ label: t('sidebar.notes', 'Notes') }];
-                break;
-            }
             const note = notes.find((n) => n.uid === uid);
             crumbs = [
                 { label: t('sidebar.notes', 'Notes'), to: '/notes' },
@@ -140,14 +65,6 @@ const Breadcrumbs: React.FC = () => {
                         ? t('notes.new', 'New Note')
                         : note?.title || labelFromSlug(param),
                 },
-            ];
-            break;
-        }
-        case 'habit': {
-            const habit = habits.find((h) => h.uid === uid);
-            crumbs = [
-                { label: t('sidebar.habits', 'Habits'), to: '/habits' },
-                { label: habit?.name || '' },
             ];
             break;
         }
@@ -164,9 +81,6 @@ const Breadcrumbs: React.FC = () => {
                 { label: t('sidebar.everyone', 'Everyone'), to: '/everyone' },
                 { label: t('groupPage.title', 'Group') },
             ];
-            break;
-        case 'views':
-            crumbs = [{ label: t('sidebar.views', 'Views'), to: '/views' }];
             break;
         default:
             return null;

@@ -229,66 +229,70 @@ const Goals: React.FC = () => {
                     <h2 className="text-2xl font-light">
                         {t('goals.title', 'Goals')}
                     </h2>
-                    {canCreateGoals && (
-                        <NewItemButton
-                            label={t('goals.newGoal', 'New Goal')}
-                            onClick={() => setIsCreateOpen(true)}
-                            testId="new-goal-button"
-                        />
-                    )}
+                    <div className="flex items-center gap-3">
+                        {goals.length > 1 && (
+                            <IconSortDropdown
+                                options={sortOptions}
+                                value={orderBy}
+                                onChange={setOrderBy}
+                                ariaLabel={t('goals.sort.label', 'Sort goals')}
+                                title={t('goals.sort.label', 'Sort goals')}
+                                dropdownLabel={t(
+                                    'goals.sort.label',
+                                    'Sort goals'
+                                )}
+                                align="right"
+                            />
+                        )}
+                        {canCreateGoals && (
+                            <NewItemButton
+                                label={t('goals.newGoal', 'New Goal')}
+                                onClick={() => setIsCreateOpen(true)}
+                                testId="new-goal-button"
+                            />
+                        )}
+                    </div>
                 </div>
 
-                {/* Area filter tabs and sort */}
-                {goals.length > 0 && (
-                    <div className="flex items-start justify-between gap-2 mb-6">
-                        <div className="flex flex-wrap gap-2">
+                {/* Area filter tabs, only when there is an area to pick */}
+                {areasWithGoals.length > 0 && (
+                    <div className="mb-6 flex flex-wrap gap-2">
+                        <button
+                            onClick={() => setSelectedAreaUid(null)}
+                            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                                selectedAreaUid === null
+                                    ? 'bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900'
+                                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
+                            }`}
+                        >
+                            {t('common.all', 'All')}
+                        </button>
+                        {areasWithGoals.map((area) => (
                             <button
-                                onClick={() => setSelectedAreaUid(null)}
+                                key={area.uid}
+                                onClick={() =>
+                                    setSelectedAreaUid(
+                                        area.uid === selectedAreaUid
+                                            ? null
+                                            : area.uid!
+                                    )
+                                }
                                 className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                                    selectedAreaUid === null
-                                        ? 'bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900'
+                                    selectedAreaUid === area.uid
+                                        ? 'text-white'
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
                                 }`}
+                                style={
+                                    selectedAreaUid === area.uid && area.color
+                                        ? { backgroundColor: area.color }
+                                        : selectedAreaUid === area.uid
+                                          ? { backgroundColor: '#66757f' }
+                                          : {}
+                                }
                             >
-                                {t('common.all', 'All')}
+                                {area.name}
                             </button>
-                            {areasWithGoals.map((area) => (
-                                <button
-                                    key={area.uid}
-                                    onClick={() =>
-                                        setSelectedAreaUid(
-                                            area.uid === selectedAreaUid
-                                                ? null
-                                                : area.uid!
-                                        )
-                                    }
-                                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                                        selectedAreaUid === area.uid
-                                            ? 'text-white'
-                                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
-                                    }`}
-                                    style={
-                                        selectedAreaUid === area.uid &&
-                                        area.color
-                                            ? { backgroundColor: area.color }
-                                            : selectedAreaUid === area.uid
-                                              ? { backgroundColor: '#66757f' }
-                                              : {}
-                                    }
-                                >
-                                    {area.name}
-                                </button>
-                            ))}
-                        </div>
-                        <IconSortDropdown
-                            options={sortOptions}
-                            value={orderBy}
-                            onChange={setOrderBy}
-                            ariaLabel={t('goals.sort.label', 'Sort goals')}
-                            title={t('goals.sort.label', 'Sort goals')}
-                            dropdownLabel={t('goals.sort.label', 'Sort goals')}
-                            align="right"
-                        />
+                        ))}
                     </div>
                 )}
 
@@ -327,6 +331,14 @@ const Goals: React.FC = () => {
                     )
                 ) : (
                     <DndContext
+                        accessibility={{
+                            screenReaderInstructions: {
+                                draggable: t(
+                                    'ui.dragHelp',
+                                    'Press space to pick it up, the arrow keys to move it, space again to drop it, or escape to cancel.'
+                                ),
+                            },
+                        }}
                         sensors={sensors}
                         collisionDetection={closestCenter}
                         {...sortableCursorHandlers}

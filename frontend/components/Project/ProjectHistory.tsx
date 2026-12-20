@@ -2,11 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { differenceInCalendarDays, format } from 'date-fns';
-import {
-    ArrowUturnLeftIcon,
-    ChevronLeftIcon,
-    FolderIcon,
-} from '@heroicons/react/24/outline';
+import { ArrowUturnLeftIcon, FolderIcon } from '@heroicons/react/24/outline';
 import { Project } from '../../entities/Project';
 import { fetchProjects, updateProject } from '../../utils/projectsService';
 import { useStore } from '../../store/useStore';
@@ -165,24 +161,10 @@ const ProjectHistory: React.FC = () => {
     return (
         <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-8">
             <div className="w-full max-w-page mx-auto">
-                <Link
-                    to="/projects"
-                    className="mb-3 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-                >
-                    <ChevronLeftIcon className="h-4 w-4" />
-                    {t('projects.title')}
-                </Link>
-                <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h2 className="text-2xl font-light">
-                            {t('projects.historyTitle', 'Completed projects')}
-                        </h2>
-                        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                            {t('projects.historyCount', '{{count}} finished', {
-                                count: finished.length,
-                            })}
-                        </p>
-                    </div>
+                <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-2xl font-light">
+                        {t('projects.historyTitle', 'Completed projects')}
+                    </h2>
                     <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                         <input
                             type="checkbox"

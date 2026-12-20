@@ -16,7 +16,13 @@ import { useScreenCovered } from './useScreenCovered';
 
 // The Inbox page has this same box inline, and the editors need the screen
 // for typing, so the phone button stays out of their way.
-const PHONE_BUTTON_HIDDEN_ON = ['/inbox', '/task/', '/note/'];
+const PHONE_BUTTON_HIDDEN_ON = [
+    '/welcome',
+    '/profile',
+    '/inbox',
+    '/task/',
+    '/note/',
+];
 
 const NAVBAR_BUTTON = '[data-testid="capture-navbar-button"]';
 const SCRIM = '[data-testid="capture-scrim"]';

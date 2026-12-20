@@ -1092,6 +1092,14 @@ const Projects: React.FC = () => {
                     )
                 ) : displayProjects.every((p) => p.uid) ? (
                     <DndContext
+                        accessibility={{
+                            screenReaderInstructions: {
+                                draggable: t(
+                                    'ui.dragHelp',
+                                    'Press space to pick it up, the arrow keys to move it, space again to drop it, or escape to cancel.'
+                                ),
+                            },
+                        }}
                         sensors={sensors}
                         collisionDetection={closestCenter}
                         {...sortableCursorHandlers}
