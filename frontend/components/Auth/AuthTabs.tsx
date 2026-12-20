@@ -11,16 +11,18 @@ export const backToLoginClass =
 // register pages.
 const AuthTabs: React.FC = () => {
     const { t } = useTranslation();
+    // No shadow class: chunky.css would draw the picked tab as a card, with a
+    // second frame on top of the track.
     const tabClass = ({ isActive }: { isActive: boolean }) =>
-        `flex-1 h-9 flex items-center justify-center rounded-md text-sm font-medium transition-colors ${
+        `flex-1 h-9 flex items-center justify-center rounded-lg text-sm font-medium transition-colors ${
             isActive
-                ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white'
+                ? 'bg-white text-gray-900 dark:bg-gray-700 dark:text-white'
                 : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
         }`;
 
     return (
         <div
-            className="mb-8 flex gap-1 p-1 rounded-lg bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
+            className="mb-8 flex gap-1 p-1 rounded-xl bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
             role="tablist"
             data-testid="auth-tabs"
         >
