@@ -194,5 +194,57 @@
     "demo-project-room": {
         "vi": "Dọn phòng cuối tuần",
         "en": "Weekend room tidy"
+    },
+    "survey-screen": {
+        "vi": "Cất điện thoại trước khi ngủ",
+        "en": "Put the phone away before bed"
+    },
+    "survey-music": {
+        "vi": "Tập nhạc 10 phút",
+        "en": "Practise music for 10 minutes"
+    },
+    "survey-money": {
+        "vi": "Ghi lại tiền đã tiêu",
+        "en": "Write down what you spent"
+    },
+    "survey-message": {
+        "vi": "Nhắn hỏi thăm một người",
+        "en": "Message someone you care about"
+    },
+    "survey-nap": {
+        "vi": "Nằm nghỉ 20 phút",
+        "en": "Lie down for 20 minutes"
+    },
+    "survey-task-study": {
+        "vi": "Ghi lại các hạn nộp sắp tới",
+        "en": "Write down your next deadlines"
+    },
+    "survey-task-move": {
+        "vi": "Để sẵn giày ở cửa",
+        "en": "Put your shoes by the door"
+    },
+    "survey-task-home": {
+        "vi": "Dọn một ngăn kéo",
+        "en": "Clear out one drawer"
+    },
+    "survey-task-rest": {
+        "vi": "Đặt chuông nhắc đi ngủ",
+        "en": "Set a bedtime alarm"
+    },
+    "survey-task-read": {
+        "vi": "Chọn một cuốn sách để đọc",
+        "en": "Choose a book to read"
+    },
+    "survey-task-music": {
+        "vi": "Chọn một bài để tập",
+        "en": "Choose a song to practise"
+    },
+    "survey-task-money": {
+        "vi": "Xem lại tiền tháng này",
+        "en": "Look over this month's money"
+    },
+    "survey-task-people": {
+        "vi": "Hẹn gặp một người bạn",
+        "en": "Arrange to meet a friend"
     }
 }

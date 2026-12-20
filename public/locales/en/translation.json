@@ -4284,7 +4284,6 @@
     "copyFailed": "Could not copy. Select the text and copy it yourself.",
     "welcome": {
       "hello": "Hi! Do something small, get coins, buy yourself a treat.",
-      "pick": "What do you want to do every day?",
       "do": "Finish one thing",
       "coins": "Get coins",
       "treat": "Buy a treat",
@@ -4294,13 +4293,38 @@
       "next": "Continue",
       "atLeast": "Pick at least {{n}}. You can change them any time.",
       "again": "See the guide again",
-      "habits": {
-        "water": "Drink water",
-        "walk": "Take a walk",
-        "read": "Read a few pages",
-        "tidy": "Tidy up for 5 minutes",
-        "study": "Study for 15 minutes",
-        "sleep": "Go to bed on time"
+      "back": "Back",
+      "askInterests": "What do you want to take care of?",
+      "askTime": "When are you usually free?",
+      "askTreats": "How do you like to treat yourself?",
+      "ready": "All picked for you. Tap anything you do not want.",
+      "pickAny": "Pick as many as you like.",
+      "everyDay": "Habits",
+      "first": "First things to do",
+      "rewards": "Rewards",
+      "interests": {
+        "study": "Studying",
+        "move": "Moving more",
+        "home": "A tidy home",
+        "rest": "Sleep and rest",
+        "read": "Reading",
+        "music": "Music",
+        "money": "Money",
+        "people": "Family and friends"
+      },
+      "times": {
+        "morning": "Morning",
+        "afternoon": "Afternoon",
+        "evening": "Evening",
+        "any": "It varies"
+      },
+      "treats": {
+        "games": "Games",
+        "watch": "Films and videos",
+        "food": "Food and milk tea",
+        "shop": "Shopping",
+        "friends": "Going out with friends",
+        "scroll": "Scrolling my phone"
       }
     },
     "settings": {

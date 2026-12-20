@@ -4621,7 +4621,6 @@
     "copyFailed": "Chưa sao chép được. Bạn chọn chữ rồi tự sao chép nhé.",
     "welcome": {
       "hello": "Chào bạn! Làm một việc nhỏ, nhận xu, rồi tự thưởng cho mình.",
-      "pick": "Mỗi ngày bạn muốn làm gì?",
       "do": "Làm xong một việc",
       "coins": "Nhận xu",
       "treat": "Đổi phần thưởng",
@@ -4631,13 +4630,38 @@
       "next": "Tiếp tục",
       "atLeast": "Chọn ít nhất {{n}}. Lúc nào đổi cũng được.",
       "again": "Xem lại hướng dẫn",
-      "habits": {
-        "water": "Uống nước",
-        "walk": "Đi bộ một chút",
-        "read": "Đọc vài trang sách",
-        "tidy": "Dọn dẹp 5 phút",
-        "study": "Học 15 phút",
-        "sleep": "Ngủ đúng giờ"
+      "back": "Quay lại",
+      "askInterests": "Bạn muốn chăm chút điều gì?",
+      "askTime": "Bạn hay rảnh lúc nào?",
+      "askTreats": "Bạn thích tự thưởng gì?",
+      "ready": "Mình chọn sẵn rồi nè. Không thích cái nào thì chạm để bỏ.",
+      "pickAny": "Chọn bao nhiêu cũng được.",
+      "everyDay": "Thói quen",
+      "first": "Việc đầu tiên",
+      "rewards": "Phần thưởng",
+      "interests": {
+        "study": "Học tập",
+        "move": "Vận động",
+        "home": "Nhà cửa gọn gàng",
+        "rest": "Ngủ nghỉ",
+        "read": "Đọc sách",
+        "music": "Âm nhạc",
+        "money": "Tiền bạc",
+        "people": "Gia đình, bạn bè"
+      },
+      "times": {
+        "morning": "Buổi sáng",
+        "afternoon": "Buổi chiều",
+        "evening": "Buổi tối",
+        "any": "Tuỳ hôm"
+      },
+      "treats": {
+        "games": "Chơi game",
+        "watch": "Xem phim, video",
+        "food": "Đồ ăn, trà sữa",
+        "shop": "Mua sắm",
+        "friends": "Đi chơi với bạn",
+        "scroll": "Lướt điện thoại"
       }
     },
     "settings": {

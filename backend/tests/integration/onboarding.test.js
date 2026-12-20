@@ -78,6 +78,7 @@ describe('Onboarding starters', () => {
             tasks: 3,
             habits: 2,
             notes: 1,
+            rewards: 0,
         });
 
         const areas = await Area.findAll({ where: { user_id: user.id } });
@@ -157,6 +158,68 @@ describe('Onboarding starters', () => {
         const row = await User.findByPk(user.id);
         expect(row.onboarding_starter).toBe('empty');
         expect(row.onboarded_at).not.toBeNull();
+    });
+
+    it('adds the habits, tasks and rewards picked in the survey, once', async () => {
+        const { Reward } = require('../../models');
+        const survey = {
+            key: 'empty',
+            habits: [
+                {
+                    name: 'Do homework',
+                    period: 'weekly',
+                    times: 3,
+                    time_of_day: 'evening',
+                    coins: 3,
+                },
+            ],
+            tasks: [{ name: 'Clear out one drawer', due: 'today' }],
+            rewards: [{ name: 'Milk tea', cost: 20, icon: 'drink' }],
+        };
+        const res = await agent.post('/api/onboarding/starter').send(survey);
+        expect(res.status).toBe(200);
+        expect(res.body.created).toMatchObject({
+            habits: 1,
+            tasks: 1,
+            rewards: 1,
+        });
+
+        const habit = await Task.findOne({
+            where: { user_id: user.id, habit_mode: true },
+        });
+        expect(habit.habit_frequency_period).toBe('weekly');
+        expect(habit.habit_target_count).toBe(3);
+        expect(habit.habit_time_of_day).toBe('evening');
+        expect(habit.reward_coins).toBe(3);
+        const task = await Task.findOne({
+            where: { user_id: user.id, name: 'Clear out one drawer' },
+        });
+        expect(task.due_date).not.toBeNull();
+        expect(task.example_of).toBeNull();
+        const reward = await Reward.findOne({ where: { user_id: user.id } });
+        expect(reward.cost).toBe(20);
+        expect(reward.icon).toBe('drink');
+
+        const again = await agent.post('/api/onboarding/starter').send(survey);
+        expect(again.body.created).toMatchObject({
+            habits: 0,
+            tasks: 0,
+            rewards: 0,
+        });
+    });
+
+    it('rejects coins and prices out of range', async () => {
+        const send = (body) =>
+            agent
+                .post('/api/onboarding/starter')
+                .send({ key: 'empty', ...body });
+        expect(
+            (await send({ habits: [{ name: 'Gym', coins: 6 }] })).status
+        ).toBe(400);
+        expect(
+            (await send({ rewards: [{ name: 'Car', cost: 0 }] })).status
+        ).toBe(400);
+        expect(await Task.count({ where: { user_id: user.id } })).toBe(0);
     });
 
     it('rejects an unknown starter and oversized payloads', async () => {

@@ -120,8 +120,9 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 - [x] **Gợi ý sẵn** ở trang Phần thưởng: 15 thói quen, 3 việc làm một lần, 11 phần thưởng; bỏ chọn, sửa tên, sửa xu trước khi
   thêm (`frontend/constants/egridnaSuggestions.ts`, `Rewards/SuggestionsPanel.tsx`). Lịch theo khảo sát: thứ 4 và 7 đi học,
   thứ 3 và 6 làm bài, chuẩn bị bài. Số xu mỗi lần điểm danh chỉnh được trong cài đặt thói quen.
-- [ ] **Để sau: khảo sát khi tạo tài khoản** (sở thích, thói quen, giờ giấc) ở trang `/welcome` để gợi ý task và phần
-  thưởng riêng cho từng người, dùng lại danh sách gợi ý trên. Danh sách hiện tại theo câu trả lời của chủ trang.
+- [x] **Khảo sát khi tạo tài khoản** (20/12/2026) ở trang `/welcome`: 3 câu chạm (quan tâm gì, rảnh lúc nào, thích tự thưởng gì),
+  rồi một trang gợi ý chọn sẵn thói quen, việc đầu tiên và phần thưởng. Không lưu câu trả lời. Danh sách ở
+  `frontend/constants/welcomeSurvey.ts`. Làm lại được từ trang Giới thiệu.
 - [ ] Xem lại mức xu sau khoảng 2 tuần dùng (khoảng 2027-01-02).
 
 ## 6. Cài đặt Hồ sơ — đã quyết 2026-12-19
