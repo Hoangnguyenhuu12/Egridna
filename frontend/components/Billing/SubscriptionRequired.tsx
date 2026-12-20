@@ -16,6 +16,7 @@ import {
     planPrice,
     purchasablePlans,
 } from '../../utils/billingPlans';
+import { getIntlLocale } from '../../utils/intlLocale';
 
 type Interval = 'month' | 'year';
 
@@ -122,7 +123,7 @@ const SubscriptionRequired: React.FC = () => {
     const onTrial = status?.reason === 'trial';
     const readOnly = !!status?.read_only;
     const formatDate = (value?: string | null) =>
-        value ? new Date(value).toLocaleDateString() : '';
+        value ? new Date(value).toLocaleDateString(getIntlLocale()) : '';
 
     // What the trial left out, when the visitor was sent here by trying it.
     const lockedFeature = new URLSearchParams(window.location.search).get(

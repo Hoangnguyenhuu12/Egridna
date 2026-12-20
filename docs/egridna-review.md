@@ -227,3 +227,26 @@ Bảng màu và chữ (theo nhím và Twemoji, trong `tailwind.config.js`):
 Đợt 3, cửa hàng hai kệ (19/12/2026), ở `Rewards/Rewards.tsx`:
 - [x] Kệ "Phần thưởng của bạn" là thưởng thật tự đặt; kệ "Giữ chuỗi" bán khiên.
 - [x] "Làm sao để có xu?" chuyển xuống dưới hai kệ, trên Lịch sử.
+
+## Chấm điểm theo bộ tiêu chí impeccable (20/12/2026)
+
+35/40, mức "Tốt", sát mức "Xuất sắc" (36). Các lần trước: 27, khoảng 32, 31. Một người chấm, cũng là người sửa,
+không chạy công cụ quét `impeccable detect`, nên coi là ước lượng.
+
+| # | Tiêu chí | Điểm | Còn vướng |
+|---|---|---|---|
+| 1 | Thấy được trạng thái | 4 | |
+| 2 | Giống đời thật | 4 | |
+| 3 | Người dùng làm chủ | 3 | Xoá việc thì hỏi lại, chưa có Hoàn tác |
+| 4 | Nhất quán | 3 | Trang Ghi chú có thêm dòng đường dẫn, tên trang thấp hơn |
+| 5 | Ngăn lỗi | 3 | Chưa thử các trường hợp hiếm |
+| 6 | Nhận ra thay vì nhớ | 4 | |
+| 7 | Linh hoạt | 4 | |
+| 8 | Gọn, đẹp | 3 | Ảnh nền gỗ nhiều vân; trang Hồ sơ còn dày |
+| 9 | Báo lỗi dễ hiểu | 4 | |
+| 10 | Trợ giúp | 3 | Chưa có hướng dẫn cho người mới |
+
+Đã sửa đủ 8 lỗi lần trước: ngày theo ngôn ngữ đang dùng; nhãn "Quá hạn"; bảng sửa việc còn 3 nút có chữ và "Thêm";
+tương phản chữ và nút từ 4,5:1 ở các màu đã đo; mục Yêu thích giữ chỗ; ô tick luôn bên trái (thẻ Thói quen vẫn bên phải);
+điện thoại chừa chỗ cho nút "Thêm"; thẻ Thói quen chỉ còn tên, mức và chuỗi.
+Sửa thêm: nền sáng làm mất màu chữ của nhãn; mất mạng giờ có báo rõ ở Việc, Hôm nay, Thói quen.

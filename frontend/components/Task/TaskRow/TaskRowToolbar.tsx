@@ -16,6 +16,7 @@ import {
     ChatBubbleLeftIcon,
     ArrowTopRightOnSquareIcon,
     TrashIcon,
+    EllipsisHorizontalIcon,
 } from '@heroicons/react/24/outline';
 import { Task } from '../../../entities/Task';
 import { Project } from '../../../entities/Project';
@@ -90,6 +91,22 @@ const TaskRowToolbar: React.FC<TaskRowToolbarProps> = ({
         mergedPeople.find((p) => p.uid === task.assigned_to) ||
         null;
 
+    // Egridna: three buttons everyone needs, the rest behind "More", which
+    // says how many of them hold something.
+    const [showMore, setShowMore] = useState(false);
+    const filled = [
+        task.start_date,
+        task.defer_until,
+        project,
+        tagCount,
+        !HIDE_ASSIGNEE && assignedPerson,
+        task.note,
+        task.subtasks?.length,
+        task.attachments?.length,
+        relationCount || task.is_blocked,
+        commentCount,
+    ].filter(Boolean).length;
+
     return (
         <div className="flex flex-wrap items-center gap-1 border-t border-gray-100 dark:border-gray-800 pt-2 mt-2">
             {/* Priority */}
@@ -117,29 +134,10 @@ const TaskRowToolbar: React.FC<TaskRowToolbarProps> = ({
                             onClick={onClick}
                             open={isOpen}
                             label={t('forms.task.labels.priority', 'Priority')}
-                            icon={<FlagIcon className="h-4 w-4" />}
+                            icon={<FlagIcon className="h-5 w-5" />}
                         />
                     )
                 }
-            />
-
-            {/* Start */}
-            <DateTimePicker
-                value={fromDueParts(task.start_date, task.start_time)}
-                onChange={(iso) => {
-                    const parts = toDueParts(iso);
-                    void setters.setStart(parts.date, parts.time);
-                }}
-                renderTrigger={({ onClick, isOpen, displayValue }) => (
-                    <ToolbarButton
-                        onClick={onClick}
-                        open={isOpen}
-                        active={!!task.start_date}
-                        label={t('forms.startDate', 'Start')}
-                        badge={displayValue}
-                        icon={<PlayIcon className="h-4 w-4" />}
-                    />
-                )}
             />
 
             {/* Due date */}
@@ -159,45 +157,9 @@ const TaskRowToolbar: React.FC<TaskRowToolbarProps> = ({
                         active={!!task.due_date}
                         label={t('forms.task.labels.dueDate', 'Due date')}
                         badge={displayValue}
-                        icon={<CalendarIcon className="h-4 w-4" />}
+                        icon={<CalendarIcon className="h-5 w-5" />}
                     />
                 )}
-            />
-
-            {/* Defer until */}
-            <DateTimePicker
-                value={task.defer_until || ''}
-                onChange={(v) => void setters.setDeferUntil(v || null)}
-                renderTrigger={({ onClick, isOpen, displayValue }) => (
-                    <ToolbarButton
-                        onClick={onClick}
-                        open={isOpen}
-                        active={!!task.defer_until}
-                        label={t('forms.task.labels.deferUntil', 'Defer until')}
-                        badge={displayValue}
-                        icon={<ClockIcon className="h-4 w-4" />}
-                    />
-                )}
-            />
-
-            {/* Project (inline section) */}
-            <ToolbarButton
-                onClick={() => onToggleSection('project')}
-                open={openSection === 'project'}
-                active={!!project}
-                label={t('forms.task.labels.project', 'Project')}
-                badge={project?.name}
-                icon={<FolderIcon className="h-4 w-4" />}
-            />
-
-            {/* Tags (inline section) */}
-            <ToolbarButton
-                onClick={() => onToggleSection('tags')}
-                open={openSection === 'tags'}
-                active={tagCount > 0}
-                label={t('forms.task.labels.tags', 'Tags')}
-                badge={tagCount > 0 ? String(tagCount) : undefined}
-                icon={<TagIcon className="h-4 w-4" />}
             />
 
             {/* Recurrence (inline section) */}
@@ -206,96 +168,175 @@ const TaskRowToolbar: React.FC<TaskRowToolbarProps> = ({
                 open={openSection === 'recurrence'}
                 active={isRecurring}
                 label={t('forms.task.labels.recurrence', 'Repeat')}
-                icon={<ArrowPathIcon className="h-4 w-4" />}
+                icon={<ArrowPathIcon className="h-5 w-5" />}
             />
 
-            {/* Assignee */}
-            {!HIDE_ASSIGNEE && (
-                <PersonDropdown
-                    personUid={task.assigned_to ?? null}
-                    people={mergedPeople}
-                    onChange={(uid) => void setters.setAssignee(uid)}
-                    renderTrigger={({ onClick, isOpen, person }) => (
-                        <ToolbarButton
-                            onClick={onClick}
-                            open={isOpen}
-                            active={!!assignedPerson}
-                            label={t('tasks.assignedTo', 'Assigned to')}
-                            badge={(person || assignedPerson)?.name}
-                            icon={
-                                assignedPerson?.color ? (
-                                    <span
-                                        className="h-3.5 w-3.5 rounded-full inline-block border border-gray-300 dark:border-gray-600"
-                                        style={{
-                                            backgroundColor:
-                                                assignedPerson.color,
-                                        }}
-                                    />
-                                ) : (
-                                    <UserIcon className="h-4 w-4" />
-                                )
-                            }
+            {showMore ? (
+                <>
+                    {/* Start */}
+                    <DateTimePicker
+                        value={fromDueParts(task.start_date, task.start_time)}
+                        onChange={(iso) => {
+                            const parts = toDueParts(iso);
+                            void setters.setStart(parts.date, parts.time);
+                        }}
+                        renderTrigger={({ onClick, isOpen, displayValue }) => (
+                            <ToolbarButton
+                                onClick={onClick}
+                                open={isOpen}
+                                active={!!task.start_date}
+                                label={t('forms.startDate', 'Start')}
+                                badge={displayValue}
+                                icon={<PlayIcon className="h-5 w-5" />}
+                            />
+                        )}
+                    />
+
+                    {/* Defer until */}
+                    <DateTimePicker
+                        value={task.defer_until || ''}
+                        onChange={(v) => void setters.setDeferUntil(v || null)}
+                        renderTrigger={({ onClick, isOpen, displayValue }) => (
+                            <ToolbarButton
+                                onClick={onClick}
+                                open={isOpen}
+                                active={!!task.defer_until}
+                                label={t(
+                                    'forms.task.labels.deferUntil',
+                                    'Defer until'
+                                )}
+                                badge={displayValue}
+                                icon={<ClockIcon className="h-5 w-5" />}
+                            />
+                        )}
+                    />
+
+                    {/* Project (inline section) */}
+                    <ToolbarButton
+                        onClick={() => onToggleSection('project')}
+                        open={openSection === 'project'}
+                        active={!!project}
+                        label={t('forms.task.labels.project', 'Project')}
+                        badge={project?.name}
+                        icon={<FolderIcon className="h-5 w-5" />}
+                    />
+
+                    {/* Tags (inline section) */}
+                    <ToolbarButton
+                        onClick={() => onToggleSection('tags')}
+                        open={openSection === 'tags'}
+                        active={tagCount > 0}
+                        label={t('forms.task.labels.tags', 'Tags')}
+                        badge={tagCount > 0 ? String(tagCount) : undefined}
+                        icon={<TagIcon className="h-5 w-5" />}
+                    />
+
+                    {/* Assignee */}
+                    {!HIDE_ASSIGNEE && (
+                        <PersonDropdown
+                            personUid={task.assigned_to ?? null}
+                            people={mergedPeople}
+                            onChange={(uid) => void setters.setAssignee(uid)}
+                            renderTrigger={({ onClick, isOpen, person }) => (
+                                <ToolbarButton
+                                    onClick={onClick}
+                                    open={isOpen}
+                                    active={!!assignedPerson}
+                                    label={t('tasks.assignedTo', 'Assigned to')}
+                                    badge={(person || assignedPerson)?.name}
+                                    icon={
+                                        assignedPerson?.color ? (
+                                            <span
+                                                className="h-3.5 w-3.5 rounded-full inline-block border border-gray-300 dark:border-gray-600"
+                                                style={{
+                                                    backgroundColor:
+                                                        assignedPerson.color,
+                                                }}
+                                            />
+                                        ) : (
+                                            <UserIcon className="h-5 w-5" />
+                                        )
+                                    }
+                                />
+                            )}
                         />
                     )}
+
+                    {/* Note toggle */}
+                    <ToolbarButton
+                        onClick={() => onToggleSection('note')}
+                        open={openSection === 'note'}
+                        active={!!task.note}
+                        label={t('forms.task.labels.note', 'Note')}
+                        icon={<DocumentTextIcon className="h-5 w-5" />}
+                    />
+
+                    {/* Subtasks toggle */}
+                    <ToolbarButton
+                        onClick={() => onToggleSection('subtasks')}
+                        open={openSection === 'subtasks'}
+                        active={(task.subtasks?.length ?? 0) > 0}
+                        label={t('tasks.subtasks', 'Subtasks')}
+                        badge={
+                            task.subtasks && task.subtasks.length > 0
+                                ? String(task.subtasks.length)
+                                : undefined
+                        }
+                        icon={<ListBulletIcon className="h-5 w-5" />}
+                    />
+
+                    {/* Attachments */}
+                    <ToolbarButton
+                        onClick={() => onToggleSection('attachments')}
+                        open={openSection === 'attachments'}
+                        active={(task.attachments?.length ?? 0) > 0}
+                        label={t(
+                            'forms.task.labels.attachments',
+                            'Attachments'
+                        )}
+                        badge={
+                            task.attachments && task.attachments.length > 0
+                                ? String(task.attachments.length)
+                                : undefined
+                        }
+                        icon={<PaperClipIcon className="h-5 w-5" />}
+                    />
+
+                    {/* Relations */}
+                    <ToolbarButton
+                        onClick={() => onToggleSection('relations')}
+                        open={openSection === 'relations'}
+                        active={relationCount > 0 || !!task.is_blocked}
+                        label={t('relations.title', 'Relations')}
+                        badge={
+                            relationCount > 0
+                                ? String(relationCount)
+                                : undefined
+                        }
+                        icon={<LinkIcon className="h-5 w-5" />}
+                    />
+
+                    {/* Comments */}
+                    <ToolbarButton
+                        onClick={() => onToggleSection('comments')}
+                        open={openSection === 'comments'}
+                        active={commentCount > 0}
+                        label={t('task.comments', 'Comments')}
+                        badge={
+                            commentCount > 0 ? String(commentCount) : undefined
+                        }
+                        icon={<ChatBubbleLeftIcon className="h-5 w-5" />}
+                    />
+                </>
+            ) : (
+                <ToolbarButton
+                    onClick={() => setShowMore(true)}
+                    open={false}
+                    label={t('egridna.task.more', 'More')}
+                    badge={filled > 0 ? String(filled) : undefined}
+                    icon={<EllipsisHorizontalIcon className="h-5 w-5" />}
                 />
             )}
-
-            {/* Note toggle */}
-            <ToolbarButton
-                onClick={() => onToggleSection('note')}
-                open={openSection === 'note'}
-                active={!!task.note}
-                label={t('forms.task.labels.note', 'Note')}
-                icon={<DocumentTextIcon className="h-4 w-4" />}
-            />
-
-            {/* Subtasks toggle */}
-            <ToolbarButton
-                onClick={() => onToggleSection('subtasks')}
-                open={openSection === 'subtasks'}
-                active={(task.subtasks?.length ?? 0) > 0}
-                label={t('tasks.subtasks', 'Subtasks')}
-                badge={
-                    task.subtasks && task.subtasks.length > 0
-                        ? String(task.subtasks.length)
-                        : undefined
-                }
-                icon={<ListBulletIcon className="h-4 w-4" />}
-            />
-
-            {/* Attachments */}
-            <ToolbarButton
-                onClick={() => onToggleSection('attachments')}
-                open={openSection === 'attachments'}
-                active={(task.attachments?.length ?? 0) > 0}
-                label={t('forms.task.labels.attachments', 'Attachments')}
-                badge={
-                    task.attachments && task.attachments.length > 0
-                        ? String(task.attachments.length)
-                        : undefined
-                }
-                icon={<PaperClipIcon className="h-4 w-4" />}
-            />
-
-            {/* Relations */}
-            <ToolbarButton
-                onClick={() => onToggleSection('relations')}
-                open={openSection === 'relations'}
-                active={relationCount > 0 || !!task.is_blocked}
-                label={t('relations.title', 'Relations')}
-                badge={relationCount > 0 ? String(relationCount) : undefined}
-                icon={<LinkIcon className="h-4 w-4" />}
-            />
-
-            {/* Comments */}
-            <ToolbarButton
-                onClick={() => onToggleSection('comments')}
-                open={openSection === 'comments'}
-                active={commentCount > 0}
-                label={t('task.comments', 'Comments')}
-                badge={commentCount > 0 ? String(commentCount) : undefined}
-                icon={<ChatBubbleLeftIcon className="h-4 w-4" />}
-            />
 
             <div className="flex-1" />
 
@@ -309,9 +350,9 @@ const TaskRowToolbar: React.FC<TaskRowToolbarProps> = ({
                 title={t('tasks.openPanel', 'Open in side panel')}
                 aria-label={t('tasks.openPanel', 'Open in side panel')}
                 data-testid="task-row-open-panel"
-                className="inline-flex items-center h-8 px-1.5 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="inline-flex items-center h-11 px-3 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
             >
-                <ArrowTopRightOnSquareIcon className="h-4 w-4" />
+                <ArrowTopRightOnSquareIcon className="h-5 w-5" />
             </button>
 
             {/* Delete */}
@@ -319,7 +360,7 @@ const TaskRowToolbar: React.FC<TaskRowToolbarProps> = ({
                 onClick={onDelete}
                 tone="danger"
                 label={t('common.delete', 'Delete')}
-                icon={<TrashIcon className="h-4 w-4" />}
+                icon={<TrashIcon className="h-5 w-5" />}
             />
         </div>
     );

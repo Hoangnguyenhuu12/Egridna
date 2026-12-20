@@ -2590,12 +2590,12 @@ const QuickCaptureInput = React.forwardRef<
             (openTaskModal || openProjectModal || openNoteModal) ? (
                 <div className="mt-2 flex items-center gap-3.5 h-5 overflow-hidden">
                     {!inputText.trim() ? (
-                        <span className="text-[10px] text-gray-300 dark:text-gray-600">
+                        <span className="text-xs text-gray-300 dark:text-gray-600">
                             {t('inbox.shiftEnterHint')}
                         </span>
                     ) : (
                         <>
-                            <span className="text-[11px] text-gray-400 dark:text-gray-500">
+                            <span className="text-xs text-gray-400 dark:text-gray-500">
                                 {t('inbox.saveAs')}
                             </span>
                             {openTaskModal && (
@@ -2633,7 +2633,7 @@ const QuickCaptureInput = React.forwardRef<
                                         void openTaskModal(newTask);
                                         composerFooterContext.clearText();
                                     }}
-                                    className="text-[12px] text-blue-600 dark:text-blue-400 hover:underline transition-colors focus:outline-none"
+                                    className="text-xs text-blue-600 dark:text-blue-400 hover:underline transition-colors focus:outline-none"
                                 >
                                     {t('inbox.createTask', 'Task')}
                                 </button>
@@ -2676,7 +2676,7 @@ const QuickCaptureInput = React.forwardRef<
                                         openNoteModal(newNote);
                                         composerFooterContext.clearText();
                                     }}
-                                    className="text-[12px] text-purple-600 dark:text-purple-400 hover:underline transition-colors focus:outline-none"
+                                    className="text-xs text-purple-600 dark:text-purple-400 hover:underline transition-colors focus:outline-none"
                                 >
                                     {t('inbox.createNote', 'Note')}
                                 </button>
@@ -2702,7 +2702,7 @@ const QuickCaptureInput = React.forwardRef<
                                         openProjectModal(newProject);
                                         composerFooterContext.clearText();
                                     }}
-                                    className="text-[12px] text-green-600 dark:text-green-400 hover:underline transition-colors focus:outline-none"
+                                    className="text-xs text-green-600 dark:text-green-400 hover:underline transition-colors focus:outline-none"
                                 >
                                     {t('inbox.createProject', 'Project')}
                                 </button>
@@ -3449,7 +3449,7 @@ const QuickCaptureInput = React.forwardRef<
                                 onClick={() => handleSubmit(false)}
                                 disabled={isSaving}
                                 title={t('inbox.addToInbox')}
-                                className={`flex-shrink-0 self-start mt-3 text-[13px] font-medium px-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none transition-opacity ${
+                                className={`flex-shrink-0 self-start mt-3 text-sm font-medium px-1 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none transition-opacity ${
                                     inputText.trim() && !isSaving
                                         ? 'opacity-100'
                                         : 'opacity-0 pointer-events-none'

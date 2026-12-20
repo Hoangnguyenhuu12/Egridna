@@ -45,7 +45,9 @@ const PeopleList: React.FC = () => {
             const all = await fetchPeople({ archived: false } as any);
             setPeople(all);
         } catch {
-            showErrorToast('Failed to load people');
+            showErrorToast(
+                t('egridna.loadFailed', 'Could not load this. Try again.')
+            );
         } finally {
             setIsLoading(false);
         }
@@ -63,7 +65,7 @@ const PeopleList: React.FC = () => {
                     p.uid === editingPerson.uid ? result.person : p
                 )
             );
-            showSuccessToast('Person updated');
+            showSuccessToast(t('egridna.saved', 'Saved.'));
         } else {
             const result = await createPerson(data as any);
             setPeople((prev) =>
@@ -71,7 +73,7 @@ const PeopleList: React.FC = () => {
                     a.name.localeCompare(b.name)
                 )
             );
-            showSuccessToast('Person created');
+            showSuccessToast(t('egridna.saved', 'Saved.'));
         }
     };
 
@@ -125,7 +127,7 @@ const PeopleList: React.FC = () => {
     });
 
     return (
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
+        <div className="w-full max-w-page-pad mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
             <div className="w-full">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-8">

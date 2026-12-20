@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import TaskStatusControl from '../TaskStatusControl';
+import TaskStatusControl, { TaskStatusLabel } from '../TaskStatusControl';
 import { Task } from '../../../entities/Task';
 
 jest.mock('react-i18next', () => ({
@@ -56,11 +56,9 @@ describe('TaskStatusControl', () => {
         expect(tick()).toBeChecked();
     });
 
-    it('names a status that was set, where there is room', () => {
+    it('names a status that was set', () => {
         const waiting: Task = { ...task, status: 'waiting' };
-        const { rerender } = render(<TaskStatusControl task={waiting} />);
+        render(<TaskStatusLabel task={waiting} />);
         expect(screen.getByText('Waiting')).toBeInTheDocument();
-        rerender(<TaskStatusControl task={waiting} hideLabel />);
-        expect(screen.queryByText('Waiting')).toBeNull();
     });
 });

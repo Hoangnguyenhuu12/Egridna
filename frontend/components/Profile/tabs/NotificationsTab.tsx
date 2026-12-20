@@ -387,7 +387,7 @@ const NotificationsTab: React.FC<NotificationsTabProps> = ({
                                             'notifications.channels.email',
                                             'Email'
                                         )}
-                                        <span className="text-[10px] text-gray-500 dark:text-gray-500 font-normal">
+                                        <span className="text-xs text-gray-500 dark:text-gray-500 font-normal">
                                             (
                                             {t(
                                                 'common.comingSoon',

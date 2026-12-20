@@ -107,6 +107,20 @@ module.exports = {
                     'monospace',
                 ],
             },
+            // Egridna: one step larger than Tailwind, easy to read at a glance.
+            // Egridna: every page is this wide, so nothing jumps sideways
+            // from one page to the next. `page-pad` is for pages that have
+            // their side padding on the same element.
+            maxWidth: {
+                page: '66rem',
+                'page-pad': '70rem',
+            },
+            fontSize: {
+                '2xl': ['1.75rem', { lineHeight: '2.25rem' }],
+                xs: ['0.8125rem', { lineHeight: '1.125rem' }],
+                sm: ['0.9375rem', { lineHeight: '1.375rem' }],
+                base: ['1.0625rem', { lineHeight: '1.625rem' }],
+            },
             fontWeight: {
                 // Page titles ask for light; Duolingo-like titles are bold.
                 light: '700',
@@ -134,8 +148,8 @@ module.exports = {
                 ...onYellows(text.yellow),
             },
             spacing: {
-                sidebar: 'var(--sidebar-width, 22rem)',
-                rail: '3.5rem',
+                sidebar: 'var(--sidebar-width, 17rem)',
+                rail: '5rem',
             },
             keyframes: {
                 'scale-in': {

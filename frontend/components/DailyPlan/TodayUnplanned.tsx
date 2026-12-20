@@ -83,7 +83,7 @@ const TodayUnplanned: React.FC<TodayUnplannedProps> = ({
                               "You haven't planned today yet"
                           )}
                 </h2>
-                <p className="max-w-xl text-[15px] leading-relaxed text-gray-600 dark:text-gray-400">
+                <p className="max-w-xl text-[17px] leading-relaxed text-gray-600 dark:text-gray-400">
                     {calendarEnabled
                         ? t(
                               'dailyPlan.unplannedBody',

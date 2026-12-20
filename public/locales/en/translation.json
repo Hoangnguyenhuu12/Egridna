@@ -1380,9 +1380,9 @@
     "todayHeader": "dddd, MMMM do, yyyy"
   },
   "dateIndicators": {
-    "today": "today",
-    "tomorrow": "tomorrow",
-    "yesterday": "yesterday",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "yesterday": "Yesterday",
     "nextWeek": "next week",
     "nextMonth": "next month"
   },
@@ -4185,6 +4185,17 @@
     "spike": {
       "aboutTitle": "Meet Spike",
       "about": "Spike is the Egridna hedgehog. He puts on his glasses when you start, shows off a coin when you reach your daily goal, and goes to sleep once your gift is open. After that, you can rest too."
-    }
+    },
+    "task": {
+      "done": "Done: {{name}}",
+      "more": "More"
+    },
+    "saveFailed": "Could not save. Check your connection and try again.",
+    "avatarRemoved": "Picture removed.",
+    "loadFailed": "Could not load this. Try again.",
+    "saved": "Saved.",
+    "deleted": "Deleted.",
+    "copied": "Copied.",
+    "copyFailed": "Could not copy. Select the text and copy it yourself."
   }
 }

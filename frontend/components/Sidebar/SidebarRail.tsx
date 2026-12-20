@@ -137,7 +137,7 @@ const SidebarRail: React.FC<SidebarRailProps> = ({
                 <img
                     src={getAssetPath('brand/egridna-mark.svg')}
                     alt="Egridna"
-                    className="h-7 w-7 rounded-md"
+                    className="h-8 w-8 rounded-md"
                 />
             </Link>
             <button
@@ -179,13 +179,13 @@ const SidebarRail: React.FC<SidebarRailProps> = ({
                                     title={title}
                                     aria-label={title}
                                     data-testid={`sidebar-rail-${id}`}
-                                    className={`flex items-center justify-center h-9 w-9 rounded-[8px] transition-colors duration-150 ${
+                                    className={`flex items-center justify-center h-12 w-12 rounded-xl transition-colors duration-150 ${
                                         active
                                             ? 'bg-blue-50 text-blue-600 dark:bg-gray-700 dark:text-gray-400'
                                             : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
                                     }`}
                                 >
-                                    <section.Icon className="h-[18px] w-[18px]" />
+                                    <section.Icon className="h-7 w-7" />
                                 </button>
                             </li>
                         );

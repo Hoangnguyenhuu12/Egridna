@@ -40,6 +40,7 @@ import {
     getRegionDisplayName,
 } from '../../utils/timezoneUtils';
 import { setUserTimezone } from '../../utils/dateUtils';
+import { getIntlLocale } from '../../utils/intlLocale';
 import type { ApiKeySummary } from '../../utils/apiKeysService';
 import {
     fetchApiKeys,
@@ -532,7 +533,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         if (Number.isNaN(parsed.getTime())) {
             return value;
         }
-        return parsed.toLocaleString();
+        return parsed.toLocaleString(getIntlLocale());
     };
 
     useEffect(() => {
@@ -1004,7 +1005,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 setProfile({ ...profile, avatar_image: null });
             }
 
-            showSuccessToast('Avatar removed successfully');
+            showSuccessToast(t('egridna.avatarRemoved', 'Picture removed.'));
         } catch (error) {
             showErrorToast(
                 (error as Error).message || 'Failed to remove avatar'
@@ -1576,16 +1577,16 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         <>
             {reverifyModal}
             <div
-                className="w-full p-4 sm:p-6"
+                className="mx-auto w-full max-w-page-pad px-4 pb-8 pt-4 sm:px-6 lg:px-8"
                 key={`profile-settings-${updateKey}`}
             >
                 <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4 sm:mb-6">
                     {t('profile.title')}
                 </h2>
 
-                <div className="flex flex-col lg:flex-row gap-4 sm:gap-8">
+                <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
                     {/* Left Sidebar */}
-                    <aside className="w-full lg:w-80 lg:flex-shrink-0">
+                    <aside className="w-full lg:w-64 lg:flex-shrink-0">
                         <div className="lg:sticky lg:top-6 bg-white dark:bg-gray-900 rounded-lg shadow-md p-4">
                             <TabsNav
                                 tabs={visibleTabs}

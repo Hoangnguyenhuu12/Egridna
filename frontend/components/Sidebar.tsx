@@ -240,7 +240,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             {isSidebarOpen && (
                 <div className="flex flex-col h-full">
                     <SidebarResizeHandle />
-                    <div className="h-14 mt-2 flex-shrink-0 flex items-center justify-between pl-5 pr-3">
+                    <div className="h-16 mt-2 flex-shrink-0 flex items-center justify-between pl-5 pr-3">
                         <Link to="/" className="flex items-center no-underline">
                             <img
                                 src={getAssetPath(
@@ -249,7 +249,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                                         : 'wide-logo-dark.svg'
                                 )}
                                 alt="Egridna"
-                                className="h-8 w-auto"
+                                className="h-9 w-auto"
                             />
                         </Link>
                         <button
@@ -259,12 +259,12 @@ const Sidebar: React.FC<SidebarProps> = ({
                             aria-label="Collapse Sidebar"
                             data-testid="sidebar-collapse"
                         >
-                            <SidebarPanelIcon className="h-5 w-5 max-sm:h-7 max-sm:w-7" />
+                            <SidebarPanelIcon className="h-6 w-6" />
                         </button>
                     </div>
                     <div className="flex-1 min-h-0 overflow-y-auto px-2.5 pt-3 pb-4">
                         {/* Sidebar Contents */}
-                        <div className="mb-[22px]">
+                        <div className="mb-1">
                             <SidebarNav
                                 handleNavClick={handleNavClick}
                                 location={location}
@@ -283,7 +283,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                                 return !HIDDEN_SIDEBAR_SECTIONS.includes(id);
                             });
                             const render = (id: string) => (
-                                <div key={id} className="mb-[6px]">
+                                <div key={id} className="mb-1">
                                     {sectionElements[id as SidebarSectionId]}
                                 </div>
                             );
@@ -301,11 +301,11 @@ const Sidebar: React.FC<SidebarProps> = ({
                                             type="button"
                                             onClick={toggleMore}
                                             aria-expanded={showMore}
-                                            className="mt-1 mb-[6px] flex w-full items-center gap-[6px] rounded-md px-[10px] py-[4px] max-sm:min-h-[44px] text-[10.5px] max-sm:text-[13px] font-semibold uppercase tracking-[0.01em] text-gray-400 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                                            className="mt-1 mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-2 min-h-[52px] text-[15px] font-extrabold uppercase tracking-[0.03em] text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
                                             data-testid="sidebar-more"
                                         >
                                             <ChevronRightIcon
-                                                className="h-3 w-3 transition-transform duration-150"
+                                                className="mx-1.5 h-4 w-4 transition-transform duration-150"
                                                 style={{
                                                     transform: showMore
                                                         ? 'rotate(90deg)'
@@ -321,7 +321,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                                 </>
                             );
                         })()}
-                        <div className="mb-[6px]">
+                        <div className="mb-1">
                             <SidebarAdmin
                                 handleNavClick={handleNavClick}
                                 location={location}

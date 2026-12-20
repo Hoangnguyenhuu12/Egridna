@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-    fetchMemberHandoff,
-    MemberHandoff,
-} from '../../utils/membersService';
+import { fetchMemberHandoff, MemberHandoff } from '../../utils/membersService';
 import { sidePanelInputClass } from '../SidePanel/SidePanelParts';
 
 interface MemberRemoveDialogProps {

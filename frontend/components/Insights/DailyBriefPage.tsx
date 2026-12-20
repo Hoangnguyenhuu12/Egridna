@@ -12,7 +12,7 @@ const DailyBriefPage: React.FC = () => {
     const aiLocked = isTrialLocked(status, 'ai');
 
     return (
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
+        <div className="w-full max-w-page-pad mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
             <div className="w-full">
                 <div className="flex items-center gap-3 mb-8">
                     <h2 className="text-2xl font-light">

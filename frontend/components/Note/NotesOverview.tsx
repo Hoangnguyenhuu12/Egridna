@@ -433,10 +433,10 @@ const NotesOverview: React.FC<NotesOverviewProps> = ({ onNewNote }) => {
     };
 
     return (
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto [scrollbar-gutter:stable]">
             <div className="w-full px-4 pb-8 pt-4 sm:px-6 lg:px-8">
-                <div className="mx-auto w-full max-w-7xl">
-                    <div className="mb-8 flex items-center justify-between gap-3">
+                <div className="mx-auto w-full max-w-page">
+                    <div className="mb-6 flex min-h-11 items-center justify-between gap-3">
                         <h2 className="text-2xl font-light">
                             {t('notes.title', 'Notes')}
                         </h2>
@@ -643,7 +643,7 @@ const NotesOverview: React.FC<NotesOverviewProps> = ({ onNewNote }) => {
                                     {!flexColumn && <col />}
                                 </colgroup>
                                 <thead>
-                                    <tr className="text-left text-[11px] uppercase tracking-wide text-gray-500 dark:text-gray-400 [&>th:first-child]:rounded-l-md [&>th:last-child]:rounded-r-md">
+                                    <tr className="text-left text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 [&>th:first-child]:rounded-l-md [&>th:last-child]:rounded-r-md">
                                         {columns.map(renderHeader)}
                                         {!flexColumn && (
                                             <th

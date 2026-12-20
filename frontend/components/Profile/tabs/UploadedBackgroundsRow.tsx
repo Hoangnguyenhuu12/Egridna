@@ -247,7 +247,7 @@ const UploadedBackgroundsRow: React.FC<UploadedBackgroundsRowProps> = ({
                     ({pictures.length}/{MAX_UPLOADED_BACKGROUNDS})
                 </span>
             </h5>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-2">
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
                 {t(
                     'profile.backgroundUploadHint',
                     'Upload up to 5 pictures from your computer, 5MB each. Only you can see them.'
@@ -300,7 +300,7 @@ const UploadedBackgroundsRow: React.FC<UploadedBackgroundsRowProps> = ({
                                 />
                                 {blurry[picture.id] && (
                                     <span
-                                        className="absolute bottom-1 left-1 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white"
+                                        className="absolute bottom-1 left-1 rounded bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white"
                                         title={t(
                                             'profile.backgroundBlurryHint',
                                             'This picture looks blurry on the page. Delete it and upload a sharper or original photo.'
@@ -345,7 +345,7 @@ const UploadedBackgroundsRow: React.FC<UploadedBackgroundsRowProps> = ({
                         data-testid="upload-background"
                     >
                         <ArrowUpTrayIcon className="h-5 w-5" />
-                        <span className="text-[11px] font-medium">
+                        <span className="text-xs font-medium">
                             {busy
                                 ? t('profile.backgroundUploading', 'Uploading…')
                                 : t(

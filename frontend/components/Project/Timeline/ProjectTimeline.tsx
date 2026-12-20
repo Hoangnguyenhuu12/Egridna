@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TFunction } from 'i18next';
-import { format } from 'date-fns';
 import { Task } from '../../../entities/Task';
 import { Project } from '../../../entities/Project';
 import {
@@ -18,6 +17,8 @@ import {
     todayDay,
     weekdayOf,
 } from './timelineLayout';
+import { formatLocalizedDate } from '../../../utils/dateUtils';
+import { formatDayShort } from '../../../utils/intlLocale';
 
 type Zoom = 'days' | 'weeks' | 'months';
 
@@ -158,7 +159,10 @@ const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
         if (day === first || date.getDate() === 1) {
             months.push({
                 x: x(day),
-                label: format(date, day === first ? 'MMM yyyy' : 'MMM'),
+                label: formatLocalizedDate(
+                    date,
+                    day === first ? 'MMM yyyy' : 'MMM'
+                ),
             });
         }
         const weekday = weekdayOf(day);
@@ -172,7 +176,7 @@ const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
         } else if (zoom === 'weeks' && weekday === 1) {
             ticks.push({
                 x: x(day),
-                label: format(date, 'd MMM'),
+                label: formatDayShort(date),
                 strong: false,
             });
         }
@@ -269,7 +273,7 @@ const ProjectTimeline: React.FC<ProjectTimelineProps> = ({
     const formatDay = (day: number | null, time?: string | null) =>
         day === null
             ? ''
-            : `${format(dateOf(day), 'MMM d')}${time ? ` ${time}` : ''}`;
+            : `${formatDayShort(dateOf(day))}${time ? ` ${time}` : ''}`;
 
     const describe = (item: TimelineItem) => {
         const task = item.task;

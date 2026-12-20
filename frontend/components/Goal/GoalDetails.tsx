@@ -179,7 +179,7 @@ const GoalDetails: React.FC = () => {
         }`;
 
     return (
-        <div className="w-full px-2 sm:px-4 lg:px-6 pt-4 pb-12">
+        <div className="mx-auto w-full max-w-page-pad px-4 sm:px-6 lg:px-8 pt-4 pb-12">
             <GoalHero
                 goal={goal}
                 t={t}

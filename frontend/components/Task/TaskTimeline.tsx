@@ -11,7 +11,12 @@ import {
     ExclamationTriangleIcon,
     SparklesIcon,
 } from '@heroicons/react/24/outline';
-import { getTodayDateString, getTomorrowDateString, getYesterdayDateString } from '../../utils/dateUtils';
+import {
+    getTodayDateString,
+    getTomorrowDateString,
+    getYesterdayDateString,
+} from '../../utils/dateUtils';
+import { getIntlLocale } from '../../utils/intlLocale';
 
 interface TaskTimelineProps {
     taskUid: string | undefined;
@@ -189,7 +194,7 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
         if (dateOnly === yesterday) return t('dateIndicators.yesterday');
 
         // Return formatted date (e.g., "Jul 15, 2025")
-        return date.toLocaleDateString(undefined, {
+        return date.toLocaleDateString(getIntlLocale(), {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -209,7 +214,7 @@ const TaskTimeline: React.FC<TaskTimelineProps> = ({ taskUid, refreshKey }) => {
         if (diffHours < 24) return `${diffHours}h ago`;
         if (diffDays < 7) return `${diffDays}d ago`;
 
-        return date.toLocaleDateString();
+        return date.toLocaleDateString(getIntlLocale());
     };
 
     if (loading) {

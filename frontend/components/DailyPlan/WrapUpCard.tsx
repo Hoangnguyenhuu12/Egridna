@@ -120,7 +120,7 @@ const WrapUpCard: React.FC<WrapUpCardProps> = ({
                 <MoonIcon className="h-4 w-4" />
                 {t('dailyPlan.ai.wrapUpHeading', 'Day wrap-up')}
             </p>
-            <p className="text-[15px] text-gray-900 dark:text-gray-100">
+            <p className="text-[17px] text-gray-900 dark:text-gray-100">
                 {wrapUp.summary}
             </p>
             {wrapUp.wins.length > 0 && (

@@ -63,14 +63,14 @@ const PriorityBadge: React.FC<PriorityBadgeProps> = ({
     const { Icon, tone, labelKey, label } = STYLES[level];
     const sizing =
         size === 'md'
-            ? 'h-8 px-2 gap-1 rounded-md text-xs'
-            : 'h-[18px] px-1.5 gap-0.5 rounded-full text-[10.5px]';
+            ? 'h-11 px-3 gap-1.5 rounded-xl text-sm'
+            : 'h-[22px] px-2 gap-0.5 rounded-full text-xs';
     return (
         <span
             className={`inline-flex items-center font-medium whitespace-nowrap ${sizing} ${tone} ${className}`}
         >
             <Icon
-                className={size === 'md' ? 'h-4 w-4' : 'h-3 w-3'}
+                className={size === 'md' ? 'h-5 w-5' : 'h-3 w-3'}
                 aria-hidden="true"
             />
             {t(labelKey, label)}

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { differenceInCalendarDays, format, Locale } from 'date-fns';
+import { differenceInCalendarDays, format } from 'date-fns';
 import {
     ArrowUturnLeftIcon,
     ChevronLeftIcon,
@@ -13,6 +13,7 @@ import { useStore } from '../../store/useStore';
 import { useToast } from '../Shared/ToastContext';
 import { getAssetPath } from '../../config/paths';
 import { getCurrentLocale } from '../../utils/dateUtils';
+import { formatDayShort } from '../../utils/intlLocale';
 import BlankSlate from '../Shared/BlankSlate';
 import LoadingSpinner from '../Shared/LoadingSpinner';
 
@@ -130,7 +131,6 @@ const ProjectHistory: React.FC = () => {
         [projects, showCancelled]
     );
     const years = useMemo(() => groupByFinish(finished), [finished]);
-    const locale = getCurrentLocale();
 
     const reopen = async (project: Project) => {
         if (!project.uid) return;
@@ -164,7 +164,7 @@ const ProjectHistory: React.FC = () => {
 
     return (
         <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-8">
-            <div className="w-full max-w-7xl mx-auto">
+            <div className="w-full max-w-page mx-auto">
                 <Link
                     to="/projects"
                     className="mb-3 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
@@ -232,7 +232,6 @@ const ProjectHistory: React.FC = () => {
                                                         <HistoryRow
                                                             key={project.uid}
                                                             project={project}
-                                                            locale={locale}
                                                             onReopen={reopen}
                                                         />
                                                     )
@@ -252,15 +251,10 @@ const ProjectHistory: React.FC = () => {
 
 interface HistoryRowProps {
     project: Project;
-    locale: Locale;
     onReopen: (project: Project) => void;
 }
 
-const HistoryRow: React.FC<HistoryRowProps> = ({
-    project,
-    locale,
-    onReopen,
-}) => {
+const HistoryRow: React.FC<HistoryRowProps> = ({ project, onReopen }) => {
     const { t } = useTranslation();
     const at = finishedAt(project);
     const started = project.created_at ? new Date(project.created_at) : null;
@@ -338,7 +332,7 @@ const HistoryRow: React.FC<HistoryRowProps> = ({
                     dateTime={at.toISOString()}
                     className="flex-shrink-0 text-xs tabular-nums text-gray-500 dark:text-gray-400"
                 >
-                    {format(at, 'MMM d', { locale })}
+                    {formatDayShort(at)}
                 </time>
             )}
             <button

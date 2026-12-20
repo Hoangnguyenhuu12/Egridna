@@ -756,7 +756,7 @@ const Projects: React.FC = () => {
     const tableHeader =
         viewMode === 'list' ? (
             <div
-                className={`${PROJECT_TABLE_GRID} px-4 py-2.5 mb-1 rounded-md bg-gray-100 dark:bg-gray-800/60 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400`}
+                className={`${PROJECT_TABLE_GRID} px-4 py-2.5 mb-1 rounded-md bg-gray-100 dark:bg-gray-800/60 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400`}
                 role="row"
             >
                 {sortHeader(t('projects.table.name', 'Name'), 'name:asc')}
@@ -804,76 +804,81 @@ const Projects: React.FC = () => {
 
     return (
         <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-8">
-            <div className="w-full max-w-7xl mx-auto">
-                <div className="flex items-center justify-between gap-3 mb-8">
-                    <h2 className="text-2xl font-light">
+            <div className="w-full max-w-page mx-auto">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <h2 className="whitespace-nowrap text-2xl font-light">
                         {t('projects.title')}
                     </h2>
-                    <div className="flex items-center gap-3">
-                        <button
-                            onClick={() =>
-                                setIsSearchExpanded(!isSearchExpanded)
-                            }
-                            className={`flex items-center transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset rounded-lg p-1.5 sm:p-2 ${
-                                isSearchExpanded
-                                    ? 'bg-blue-50/70 dark:bg-blue-900/20'
-                                    : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'
-                            }`}
-                            aria-expanded={isSearchExpanded}
-                            aria-label={t('common.search', 'Search')}
-                            title={t('common.search', 'Search')}
-                        >
-                            <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-200" />
-                        </button>
-                        <div
-                            className="flex items-center rounded-lg bg-gray-100 dark:bg-gray-800 p-0.5"
-                            role="group"
-                            aria-label={t('projects.viewAs', 'View')}
-                        >
-                            {(
-                                [
-                                    [
-                                        'cards',
-                                        GridIcon,
-                                        t('projects.cardViewAriaLabel'),
-                                    ],
-                                    [
-                                        'list',
-                                        Bars3Icon,
-                                        t('projects.listViewAriaLabel'),
-                                    ],
-                                ] as const
-                            ).map(([mode, Icon, label]) => (
+                    <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+                        {/* Egridna: nothing to search, sort or filter yet. */}
+                        {projects.length > 0 && (
+                            <>
                                 <button
-                                    key={mode}
-                                    type="button"
-                                    onClick={() => setViewMode(mode)}
-                                    className={`p-1 sm:p-1.5 rounded-md focus:outline-none transition-colors ${
-                                        viewMode === mode
-                                            ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
-                                            : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                                    onClick={() =>
+                                        setIsSearchExpanded(!isSearchExpanded)
+                                    }
+                                    className={`flex items-center transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset rounded-lg p-1.5 sm:p-2 ${
+                                        isSearchExpanded
+                                            ? 'bg-blue-50/70 dark:bg-blue-900/20'
+                                            : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'
                                     }`}
-                                    aria-label={label}
-                                    aria-pressed={viewMode === mode}
-                                    title={label}
+                                    aria-expanded={isSearchExpanded}
+                                    aria-label={t('common.search', 'Search')}
+                                    title={t('common.search', 'Search')}
                                 >
-                                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                                    <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-200" />
                                 </button>
-                            ))}
-                        </div>
-                        <IconSortDropdown
-                            options={sortOptions}
-                            value={orderBy}
-                            onChange={handleSortChange}
-                            ariaLabel={t('tasks.sortBy', 'Sort by')}
-                            title={t('tasks.sortBy', 'Sort by')}
-                            dropdownLabel={t('tasks.sortBy', 'Sort by')}
-                            align="right"
-                        />
-                        <ProjectsListSettings
-                            value={listFilters}
-                            onChange={handleListFiltersChange}
-                        />
+                                <div
+                                    className="flex items-center rounded-lg bg-gray-100 dark:bg-gray-800 p-0.5"
+                                    role="group"
+                                    aria-label={t('projects.viewAs', 'View')}
+                                >
+                                    {(
+                                        [
+                                            [
+                                                'cards',
+                                                GridIcon,
+                                                t('projects.cardViewAriaLabel'),
+                                            ],
+                                            [
+                                                'list',
+                                                Bars3Icon,
+                                                t('projects.listViewAriaLabel'),
+                                            ],
+                                        ] as const
+                                    ).map(([mode, Icon, label]) => (
+                                        <button
+                                            key={mode}
+                                            type="button"
+                                            onClick={() => setViewMode(mode)}
+                                            className={`p-1 sm:p-1.5 rounded-md focus:outline-none transition-colors ${
+                                                viewMode === mode
+                                                    ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
+                                                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                                            }`}
+                                            aria-label={label}
+                                            aria-pressed={viewMode === mode}
+                                            title={label}
+                                        >
+                                            <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                                        </button>
+                                    ))}
+                                </div>
+                                <IconSortDropdown
+                                    options={sortOptions}
+                                    value={orderBy}
+                                    onChange={handleSortChange}
+                                    ariaLabel={t('tasks.sortBy', 'Sort by')}
+                                    title={t('tasks.sortBy', 'Sort by')}
+                                    dropdownLabel={t('tasks.sortBy', 'Sort by')}
+                                    align="right"
+                                />
+                                <ProjectsListSettings
+                                    value={listFilters}
+                                    onChange={handleListFiltersChange}
+                                />
+                            </>
+                        )}
                         <Link
                             to="/projects/completed"
                             aria-label={t('projects.history', 'History')}
@@ -881,7 +886,7 @@ const Projects: React.FC = () => {
                                 'projects.historyHint',
                                 'Completed projects, newest first'
                             )}
-                            className="flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-2 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 shadow-sm text-sm font-medium text-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                            className="flex items-center gap-1.5 whitespace-nowrap p-1.5 sm:px-3 sm:py-2 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 shadow-sm text-sm font-medium text-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                             data-testid="projects-history-link"
                         >
                             <ClockIcon className="h-5 w-5 sm:h-4 sm:w-4" />
@@ -900,7 +905,7 @@ const Projects: React.FC = () => {
                                     'projects.fromTemplate',
                                     'From Template'
                                 )}
-                                className="flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-2 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 shadow-sm text-sm font-medium text-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                                className="flex items-center gap-1.5 whitespace-nowrap p-1.5 sm:px-3 sm:py-2 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 shadow-sm text-sm font-medium text-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                             >
                                 <RectangleStackIcon className="h-5 w-5 sm:h-4 sm:w-4" />
                                 <span className="hidden sm:inline">
@@ -923,7 +928,7 @@ const Projects: React.FC = () => {
                                     'spreadsheet.menu.importHint',
                                     'Import projects and tasks from Excel or CSV'
                                 )}
-                                className="flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-2 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 shadow-sm text-sm font-medium text-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                                className="flex items-center gap-1.5 whitespace-nowrap p-1.5 sm:px-3 sm:py-2 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 shadow-sm text-sm font-medium text-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                                 data-testid="projects-import-button"
                             >
                                 <ArrowUpTrayIcon className="h-5 w-5 sm:h-4 sm:w-4" />
@@ -946,38 +951,40 @@ const Projects: React.FC = () => {
                 </div>
 
                 {/* Status and area filters: one row, sharing it on phones */}
-                <div className="flex items-center gap-3 mb-6 sm:justify-end">
-                    <FilterDropdown
-                        options={statusOptions}
-                        value={statusFilter}
-                        onChange={handleStatusFilterChange}
-                        size="desktop"
-                        autoWidth={true}
-                        fill
-                    />
-                    {focusAreaUid ? (
-                        <span
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-blue-50 px-3 text-sm text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
-                            title={t(
-                                'focus.locked',
-                                'Set by your Focus. Clear it from the chip in the top bar.'
-                            )}
-                            data-testid="projects-area-locked"
-                        >
-                            {areas.find((area) => area.uid === focusAreaUid)
-                                ?.name ?? t('focus.chip', 'Focus')}
-                        </span>
-                    ) : (
+                {projects.length > 0 && (
+                    <div className="flex items-center gap-3 mb-6 sm:justify-end">
                         <FilterDropdown
-                            options={areaOptions}
-                            value={actualAreaFilter}
-                            onChange={handleAreaFilterChange}
+                            options={statusOptions}
+                            value={statusFilter}
+                            onChange={handleStatusFilterChange}
                             size="desktop"
                             autoWidth={true}
                             fill
                         />
-                    )}
-                </div>
+                        {focusAreaUid ? (
+                            <span
+                                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-blue-50 px-3 text-sm text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+                                title={t(
+                                    'focus.locked',
+                                    'Set by your Focus. Clear it from the chip in the top bar.'
+                                )}
+                                data-testid="projects-area-locked"
+                            >
+                                {areas.find((area) => area.uid === focusAreaUid)
+                                    ?.name ?? t('focus.chip', 'Focus')}
+                            </span>
+                        ) : (
+                            <FilterDropdown
+                                options={areaOptions}
+                                value={actualAreaFilter}
+                                onChange={handleAreaFilterChange}
+                                size="desktop"
+                                autoWidth={true}
+                                fill
+                            />
+                        )}
+                    </div>
+                )}
 
                 {/* Collapsible Search Bar */}
                 <div

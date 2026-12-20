@@ -57,12 +57,11 @@ const nameClass = (done: boolean) =>
             : 'text-gray-900 dark:text-gray-100'
     }`;
 
-const rowClass = 'flex min-h-[52px] items-center gap-3 px-4 py-2';
+const rowClass = 'flex min-h-[56px] items-center gap-3 px-4 py-2';
 
 const listClass = `${SURFACE.card} divide-y divide-gray-100 rounded-xl shadow-sm dark:divide-gray-700`;
 
-const headingClass =
-    'mb-2 text-sm font-medium text-gray-500 dark:text-gray-400';
+const headingClass = 'mb-2 text-lg font-bold text-gray-500 dark:text-gray-400';
 
 const TodayList: React.FC = () => {
     const { t, i18n } = useTranslation();
@@ -90,12 +89,15 @@ const TodayList: React.FC = () => {
     const [draft, setDraft] = useState('');
     const [adding, setAdding] = useState(false);
 
-    const fail = (err: unknown) =>
+    const fail = (err: unknown) => {
+        console.error('Today could not save:', err);
         showErrorToast(
-            err instanceof Error
-                ? err.message
-                : t('egridna.today.saveError', 'Could not save that.')
+            t(
+                'egridna.saveFailed',
+                'Could not save. Check your connection and try again.'
+            )
         );
+    };
 
     // Tasks ticked since the page opened stay on the list, struck through.
     const load = useCallback(
@@ -120,12 +122,8 @@ const TodayList: React.FC = () => {
                     return [...fresh, ...ticked];
                 });
                 setError(null);
-            } catch (err) {
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : t('dailyPlan.loadError', 'Could not load today.')
-                );
+            } catch {
+                setError(t('dailyPlan.loadError', 'Could not load today.'));
             }
         },
         // focusId stands for focus, whose object changes on every save
@@ -402,8 +400,8 @@ const TodayList: React.FC = () => {
 
     return (
         <div className="w-full px-4 pb-10 pt-4 sm:px-6 lg:px-8">
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-                <div className="flex flex-wrap items-baseline gap-x-2">
+            <div className="mx-auto flex w-full max-w-page flex-col gap-5">
+                <div className="flex min-h-11 flex-wrap items-baseline gap-x-2 pt-1">
                     <h2 className="text-2xl font-light">
                         {t('tasks.today', 'Today')},
                     </h2>
@@ -430,168 +428,188 @@ const TodayList: React.FC = () => {
                     </div>
                 )}
 
-                {wallet?.daily && (
-                    <DailyGoal daily={wallet.daily} streak={wallet.streak} />
-                )}
-
-                {next && (
-                    <NextUpCard
-                        key={next.uid}
-                        name={next.name}
-                        detail={
-                            nextCounted
-                                ? `${nextProgress?.progress ?? 0}/${nextProgress?.goal ?? 1}`
-                                : next.due_has_time
-                                  ? next.due_time
-                                  : null
-                        }
-                        coins={coinsFor(next, wallet?.defaults)}
-                        disabled={busy !== null}
-                        onDone={() =>
-                            nextIsHabit ? toggleHabit(next) : toggleTask(next)
-                        }
-                        onOpen={() =>
-                            nextIsHabit
-                                ? navigate(`/habit/${next.uid}`)
-                                : openTaskPanel(next.uid!)
-                        }
-                        onSkip={
-                            total - doneCount > 1
-                                ? () =>
-                                      setLater((uids) => [
-                                          ...uids.filter(
-                                              (uid) => uid !== next.uid
-                                          ),
-                                          next.uid!,
-                                      ])
-                                : undefined
-                        }
-                        control={
-                            nextCounted ? (
-                                <HabitCheckIn
-                                    habit={next}
-                                    size="lg"
-                                    onCheckIn={(options) =>
-                                        logCompletion(
-                                            next.uid!,
-                                            undefined,
-                                            options
-                                        ).catch(fail)
-                                    }
-                                />
-                            ) : undefined
-                        }
-                    />
-                )}
-
-                {tasks && total > 0 && doneCount === total && (
-                    <div
-                        className={`${SURFACE.card} flex flex-col items-center gap-3 rounded-2xl p-6`}
-                    >
-                        <Hedgehog mood="done" className="h-36 w-36" />
-                        <p className="text-center text-lg font-medium text-gray-900 dark:text-gray-100">
-                            {t(
-                                'egridna.today.allDone',
-                                'All done for today. Go rest!'
-                            )}
-                        </p>
-                    </div>
-                )}
-
-                {otherHabits.length > 0 && (
-                    <section>
-                        <h3 className={headingClass}>
-                            {t('sidebar.habits', 'Habits')}
-                        </h3>
-                        <ul className={listClass} data-testid="today-habits">
-                            {otherHabits.map(renderHabit)}
-                        </ul>
-                    </section>
-                )}
-
-                <section>
-                    <h3 className={headingClass}>
-                        {t('tasks.title', 'Tasks')}
-                    </h3>
-                    <div className={listClass}>
-                        {tasks === null && !error && (
-                            <p className="px-4 py-3 text-gray-500 dark:text-gray-400">
-                                {t('common.loading', 'Loading...')}
-                            </p>
+                {/* On a wide screen the day's goal stands beside the list. */}
+                <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-6">
+                    {wallet?.daily && (
+                        <div className="xl:sticky xl:top-0 xl:col-start-2 xl:row-start-1">
+                            <DailyGoal
+                                daily={wallet.daily}
+                                streak={wallet.streak}
+                            />
+                        </div>
+                    )}
+                    <div className="flex min-w-0 flex-col gap-5 xl:col-start-1 xl:row-start-1">
+                        {next && (
+                            <NextUpCard
+                                key={next.uid}
+                                name={next.name}
+                                detail={
+                                    nextCounted
+                                        ? `${nextProgress?.progress ?? 0}/${nextProgress?.goal ?? 1}`
+                                        : next.due_has_time
+                                          ? next.due_time
+                                          : null
+                                }
+                                coins={coinsFor(next, wallet?.defaults)}
+                                disabled={busy !== null}
+                                onDone={() =>
+                                    nextIsHabit
+                                        ? toggleHabit(next)
+                                        : toggleTask(next)
+                                }
+                                onOpen={() =>
+                                    nextIsHabit
+                                        ? navigate(`/habit/${next.uid}`)
+                                        : openTaskPanel(next.uid!)
+                                }
+                                onSkip={
+                                    total - doneCount > 1
+                                        ? () =>
+                                              setLater((uids) => [
+                                                  ...uids.filter(
+                                                      (uid) => uid !== next.uid
+                                                  ),
+                                                  next.uid!,
+                                              ])
+                                        : undefined
+                                }
+                                control={
+                                    nextCounted ? (
+                                        <HabitCheckIn
+                                            habit={next}
+                                            size="lg"
+                                            onCheckIn={(options) =>
+                                                logCompletion(
+                                                    next.uid!,
+                                                    undefined,
+                                                    options
+                                                ).catch(fail)
+                                            }
+                                        />
+                                    ) : undefined
+                                }
+                            />
                         )}
-                        {otherTasks.length > 0 && (
-                            <ul
-                                className="divide-y divide-gray-100 dark:divide-gray-700"
-                                data-testid="today-tasks"
+
+                        {tasks && total > 0 && doneCount === total && (
+                            <div
+                                className={`${SURFACE.card} flex flex-col items-center gap-3 rounded-2xl p-6`}
                             >
-                                {otherTasks.map(renderTask)}
-                            </ul>
+                                <Hedgehog mood="done" className="h-36 w-36" />
+                                <p className="text-center text-lg font-medium text-gray-900 dark:text-gray-100">
+                                    {t(
+                                        'egridna.today.allDone',
+                                        'All done for today. Go rest!'
+                                    )}
+                                </p>
+                            </div>
                         )}
-                        <form onSubmit={add} className={rowClass}>
-                            <input
-                                value={draft}
-                                onChange={(e) => setDraft(e.target.value)}
-                                maxLength={255}
-                                data-testid="today-add"
-                                aria-label={addLabel}
-                                placeholder={addLabel}
-                                className="min-w-0 flex-1 bg-transparent py-1 text-base text-gray-900 placeholder-gray-400 focus:outline-none dark:text-gray-100 dark:placeholder-gray-500"
-                            />
-                            {draft.trim() && (
-                                <button
-                                    type="submit"
-                                    disabled={adding}
-                                    className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+
+                        {otherHabits.length > 0 && (
+                            <section>
+                                <h3 className={headingClass}>
+                                    {t('sidebar.habits', 'Habits')}
+                                </h3>
+                                <ul
+                                    className={listClass}
+                                    data-testid="today-habits"
                                 >
-                                    {t('capture.add', 'Add')}
-                                </button>
-                            )}
-                        </form>
-                    </div>
-                </section>
-
-                {overdue.length > 0 && (
-                    <section>
-                        <button
-                            type="button"
-                            aria-expanded={showOverdue}
-                            data-testid="today-overdue"
-                            onClick={() => setShowOverdue((open) => !open)}
-                            className="flex min-h-[40px] items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
-                        >
-                            {t(
-                                'egridna.today.overdue',
-                                '{{total}} left from earlier days',
-                                { total: overdue.length }
-                            )}
-                            <ChevronDownIcon
-                                className={`h-4 w-4 transition-transform ${showOverdue ? 'rotate-180' : ''}`}
-                            />
-                        </button>
-                        {showOverdue && (
-                            <>
-                                <ul className={`${listClass} mt-2`}>
-                                    {overdue.map(renderOverdue)}
+                                    {otherHabits.map(renderHabit)}
                                 </ul>
-                                {overdue.length > 1 && (
-                                    <button
-                                        type="button"
-                                        disabled={busy === 'overdue'}
-                                        onClick={() => moveToToday(overdue)}
-                                        className="mt-2 min-h-[40px] text-sm font-medium text-gray-700 hover:underline disabled:opacity-50 dark:text-gray-200"
-                                    >
-                                        {t(
-                                            'egridna.today.moveAll',
-                                            'Move them all to today'
-                                        )}
-                                    </button>
-                                )}
-                            </>
+                            </section>
                         )}
-                    </section>
-                )}
 
-                <TodayCoinStrip hideStreak />
+                        <section>
+                            <h3 className={headingClass}>
+                                {t('tasks.title', 'Tasks')}
+                            </h3>
+                            <div className={listClass}>
+                                {tasks === null && !error && (
+                                    <p className="px-4 py-3 text-gray-500 dark:text-gray-400">
+                                        {t('common.loading', 'Loading...')}
+                                    </p>
+                                )}
+                                {otherTasks.length > 0 && (
+                                    <ul
+                                        className="divide-y divide-gray-100 dark:divide-gray-700"
+                                        data-testid="today-tasks"
+                                    >
+                                        {otherTasks.map(renderTask)}
+                                    </ul>
+                                )}
+                                <form onSubmit={add} className={rowClass}>
+                                    <input
+                                        value={draft}
+                                        onChange={(e) =>
+                                            setDraft(e.target.value)
+                                        }
+                                        maxLength={255}
+                                        data-testid="today-add"
+                                        aria-label={addLabel}
+                                        placeholder={addLabel}
+                                        className="min-w-0 flex-1 bg-transparent py-1 text-base text-gray-900 placeholder-gray-400 focus:outline-none dark:text-gray-100 dark:placeholder-gray-500"
+                                    />
+                                    {draft.trim() && (
+                                        <button
+                                            type="submit"
+                                            disabled={adding}
+                                            className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                                        >
+                                            {t('capture.add', 'Add')}
+                                        </button>
+                                    )}
+                                </form>
+                            </div>
+                        </section>
+
+                        {overdue.length > 0 && (
+                            <section>
+                                <button
+                                    type="button"
+                                    aria-expanded={showOverdue}
+                                    data-testid="today-overdue"
+                                    onClick={() =>
+                                        setShowOverdue((open) => !open)
+                                    }
+                                    className="flex min-h-[40px] items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                                >
+                                    {t(
+                                        'egridna.today.overdue',
+                                        '{{total}} left from earlier days',
+                                        { total: overdue.length }
+                                    )}
+                                    <ChevronDownIcon
+                                        className={`h-4 w-4 transition-transform ${showOverdue ? 'rotate-180' : ''}`}
+                                    />
+                                </button>
+                                {showOverdue && (
+                                    <>
+                                        <ul className={`${listClass} mt-2`}>
+                                            {overdue.map(renderOverdue)}
+                                        </ul>
+                                        {overdue.length > 1 && (
+                                            <button
+                                                type="button"
+                                                disabled={busy === 'overdue'}
+                                                onClick={() =>
+                                                    moveToToday(overdue)
+                                                }
+                                                className="mt-2 min-h-[40px] text-sm font-medium text-gray-700 hover:underline disabled:opacity-50 dark:text-gray-200"
+                                            >
+                                                {t(
+                                                    'egridna.today.moveAll',
+                                                    'Move them all to today'
+                                                )}
+                                            </button>
+                                        )}
+                                    </>
+                                )}
+                            </section>
+                        )}
+
+                        <TodayCoinStrip hideStreak />
+                    </div>
+                </div>
             </div>
         </div>
     );

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Location } from 'react-router-dom';
 import {
     FolderIcon,
@@ -18,6 +18,8 @@ import { Project } from '../../entities/Project';
 import { Note } from '../../entities/Note';
 import { Tag } from '../../entities/Tag';
 import { tagLabel } from '../../utils/tagLabel';
+
+const HAD_PINS = 'sidebarHadPins';
 
 interface SidebarBookmarksProps {
     handleNavClick: (path: string, title: string, icon: JSX.Element) => void;
@@ -64,6 +66,25 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
     const tags = useStore((state) => state.tagsStore.tags);
     const setTags = useStore((state) => state.tagsStore.setTags);
 
+    // Egridna: the pins are known as soon as the sidebar is there, not only
+    // after a page that happens to load projects, notes or tags, and the row
+    // keeps its place while they load.
+    const ready = useStore(
+        (state) =>
+            state.projectsStore.hasLoaded &&
+            state.notesStore.hasLoaded &&
+            state.tagsStore.hasLoaded
+    );
+    useEffect(() => {
+        const { projectsStore, notesStore, tagsStore } = useStore.getState();
+        if (!projectsStore.hasLoaded && !projectsStore.isLoading)
+            void projectsStore.loadProjects?.();
+        if (!notesStore.hasLoaded && !notesStore.isLoading)
+            void notesStore.loadNotes?.();
+        if (!tagsStore.hasLoaded && !tagsStore.isLoading)
+            void tagsStore.loadTags?.();
+    }, []);
+
     const pinnedProjects = projects.filter((p) => p.pin_to_sidebar);
     const pinnedNotes = notes.filter((n) => n.pin_to_sidebar);
     const pinnedTags = tags.filter((t) => t.pinned);
@@ -73,12 +94,17 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
         pinnedNotes.length > 0 ||
         pinnedTags.length > 0;
 
-    if (!hasBookmarks) return null;
+    useEffect(() => {
+        if (ready) localStorage.setItem(HAD_PINS, String(hasBookmarks));
+    }, [ready, hasBookmarks]);
+    const expected = !ready && localStorage.getItem(HAD_PINS) === 'true';
+
+    if (!hasBookmarks && !expected) return null;
 
     const isActive = (path: string) => location.pathname === path;
 
     const itemClass = (path: string) =>
-        `group flex justify-between items-center rounded-[8px] pl-[30px] pr-[10px] py-[4px] max-sm:min-h-[44px] text-[13.5px] max-sm:text-[16px] cursor-pointer text-gray-500 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 ${
+        `group flex justify-between items-center rounded-xl pl-[52px] pr-3 py-2 min-h-[44px] text-[15px] cursor-pointer text-gray-500 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 ${
             isActive(path) ? 'bg-gray-100 dark:bg-gray-800' : ''
         }`;
 
@@ -140,7 +166,7 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
     return (
         <div className="flex flex-col">
             <div
-                className="flex justify-between items-center px-[10px] py-[4px] max-sm:min-h-[44px] rounded-md cursor-pointer"
+                className="flex justify-between items-center px-3 py-2 min-h-[52px] rounded-xl cursor-pointer"
                 onClick={() => {
                     const next = !isExpanded;
                     setIsExpanded(next);
@@ -150,12 +176,12 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                     );
                 }}
             >
-                <span className="flex items-center gap-[6px] text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase text-gray-400 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
-                    <PushPinIcon className="h-[14px] w-[14px]" />
+                <span className="flex items-center gap-3 text-[15px] tracking-[0.03em] font-extrabold uppercase text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white">
+                    <PushPinIcon className="h-7 w-7 shrink-0" />
                     {t('sidebar.bookmarks', 'Favorites')}
                 </span>
                 <div className="flex items-center gap-1">
-                    <span className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="h-5 w-5" aria-hidden="true" />
                     <button
                         className="text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white focus:outline-none"
                         aria-label={
@@ -171,7 +197,7 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                         }
                     >
                         <ChevronRightIcon
-                            className="h-3 w-3 transition-transform duration-150"
+                            className="h-4 w-4 transition-transform duration-150"
                             style={{
                                 transform: isExpanded
                                     ? 'rotate(90deg)'
@@ -183,7 +209,7 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
             </div>
 
             {isExpanded && (
-                <div className="max-h-[168px] max-sm:max-h-[336px] overflow-y-auto flex flex-col gap-0.5 mb-1.5">
+                <div className="max-h-[336px] overflow-y-auto flex flex-col gap-0.5 mb-1.5">
                     {pinnedProjects.map((project) => (
                         <div
                             key={project.uid}
@@ -205,7 +231,7 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                                 aria-label={`Unpin ${project.name}`}
                                 title={`Unpin ${project.name}`}
                             >
-                                <XMarkIcon className="h-3.5 w-3.5" />
+                                <XMarkIcon className="h-5 w-5" />
                             </button>
                         </div>
                     ))}
@@ -231,7 +257,7 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                                 aria-label={`Unpin ${note.title}`}
                                 title={`Unpin ${note.title}`}
                             >
-                                <XMarkIcon className="h-3.5 w-3.5" />
+                                <XMarkIcon className="h-5 w-5" />
                             </button>
                         </div>
                     ))}
@@ -257,7 +283,7 @@ const SidebarBookmarks: React.FC<SidebarBookmarksProps> = ({
                                 aria-label={`Unpin ${tag.name}`}
                                 title={`Unpin ${tag.name}`}
                             >
-                                <XMarkIcon className="h-3.5 w-3.5" />
+                                <XMarkIcon className="h-5 w-5" />
                             </button>
                         </div>
                     ))}

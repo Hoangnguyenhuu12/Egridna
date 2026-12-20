@@ -18,14 +18,14 @@ const SidebarHabits: React.FC<SidebarHabitsProps> = ({
     const isActiveHabit = (path: string) => {
         return location.pathname.startsWith(path)
             ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white'
-            : 'text-gray-400 dark:text-gray-400';
+            : 'text-gray-600 dark:text-gray-300';
     };
 
     return (
         <>
             <ul className="flex flex-col">
                 <li
-                    className={`group flex items-center rounded-[8px] px-[10px] py-[4px] max-sm:min-h-[44px] text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white ${isActiveHabit(
+                    className={`group flex items-center rounded-xl px-3 py-2 min-h-[52px] text-[15px] tracking-[0.03em] font-extrabold uppercase cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white ${isActiveHabit(
                         '/habits'
                     )}`}
                     onClick={() =>
@@ -36,7 +36,7 @@ const SidebarHabits: React.FC<SidebarHabitsProps> = ({
                         )
                     }
                 >
-                    <FireIcon className="h-[14px] w-[14px] mr-[6px] shrink-0" />
+                    <FireIcon className="h-7 w-7 mr-3 shrink-0" />
                     {t('sidebar.habits', 'Habits')}
                 </li>
             </ul>

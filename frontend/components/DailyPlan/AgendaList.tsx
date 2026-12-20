@@ -195,7 +195,7 @@ const AgendaList: React.FC<AgendaListProps> = ({
                                             'Done for today'
                                         )}
                                     />
-                                    <span className="min-w-0 flex-1 truncate text-[15px] font-medium tracking-tight text-gray-400 line-through dark:text-gray-500">
+                                    <span className="min-w-0 flex-1 truncate text-[17px] font-medium tracking-tight text-gray-400 line-through dark:text-gray-500">
                                         {item.task.name}
                                     </span>
                                     {item.task.due_date && (

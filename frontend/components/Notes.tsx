@@ -569,7 +569,7 @@ const Notes: React.FC = () => {
         navigate('/notes', { state: { newNote: Date.now() } });
 
     const notesHeader = (
-        <div className="flex items-center justify-between gap-2 mb-8">
+        <div className="flex items-center justify-between gap-2 mb-6">
             <h2 className="text-2xl font-light">{t('notes.title', 'Notes')}</h2>
             <NewItemButton
                 label={t('notes.new', 'New Note')}
@@ -625,9 +625,9 @@ const Notes: React.FC = () => {
                         ) : previewNote ? null : sortedNotes.length > 0 ? (
                             <NotesOverview onNewNote={openNewNote} />
                         ) : hasLoaded ? (
-                            <div className="flex-1 overflow-y-auto">
+                            <div className="flex-1 overflow-y-auto [scrollbar-gutter:stable]">
                                 <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-8">
-                                    <div className="w-full max-w-7xl mx-auto">
+                                    <div className="w-full max-w-page mx-auto">
                                         {notesHeader}
                                         <BlankSlate
                                             title={t(

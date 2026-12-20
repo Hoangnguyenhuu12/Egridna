@@ -5,6 +5,7 @@ import { es } from 'date-fns/locale/es';
 import { el } from 'date-fns/locale/el';
 import { vi } from 'date-fns/locale/vi';
 import i18n from '../i18n';
+export { getIntlLocale } from './intlLocale';
 import {
     isTaskInProgress,
     isTaskPlanned,
@@ -100,15 +101,6 @@ const localeMap: Record<string, Locale> = {
 export const getCurrentLocale = (): Locale => {
     const language = i18n.language || 'en';
     return localeMap[language] || enUS;
-};
-
-// The app's own language codes are not all valid locales (jp, ua), so map
-// them before handing them to Intl / toLocale*String.
-const INTL_LOCALE: Record<string, string> = { jp: 'ja', ua: 'uk' };
-
-export const getIntlLocale = (): string => {
-    const language = i18n.language || 'en';
-    return INTL_LOCALE[language] || language;
 };
 
 /**

@@ -13,7 +13,7 @@ const StreakBadge: React.FC<{ streak: CoinWallet['streak'] }> = ({
     return (
         <div
             data-testid="streak-badge"
-            className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-700 dark:text-gray-200"
+            className="flex flex-wrap items-center gap-x-4 xl:justify-center xl:text-base gap-y-1 text-sm text-gray-700 dark:text-gray-200"
         >
             <span className="flex items-center gap-1.5 font-semibold tabular-nums">
                 <StreakIcon

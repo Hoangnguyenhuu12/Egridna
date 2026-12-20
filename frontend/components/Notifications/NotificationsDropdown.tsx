@@ -19,6 +19,7 @@ import {
 } from '../../utils/sharesService';
 import { useStore } from '../../store/useStore';
 import { openTaskPanel } from '../../store/taskPanelStore';
+import { getIntlLocale } from '../../utils/intlLocale';
 
 // Direct share invitations carry a numeric id; ones that came through a group
 // carry a string such as "g12".
@@ -284,7 +285,7 @@ const NotificationsDropdown: React.FC<NotificationsDropdownProps> = ({
             return t('notifications.daysAgo', '{{count}}d ago', {
                 count: days,
             });
-        return date.toLocaleDateString();
+        return date.toLocaleDateString(getIntlLocale());
     };
 
     const handleNotificationClick = (notification: Notification) => {
@@ -326,12 +327,12 @@ const NotificationsDropdown: React.FC<NotificationsDropdownProps> = ({
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={handleToggle}
-                className="relative flex items-center justify-center max-md:h-11 max-md:w-11 focus:outline-none"
+                className="relative flex items-center justify-center h-11 w-11 focus:outline-none"
                 aria-label={t('profile.notifications')}
             >
-                <BellIcon className="h-6 w-6 text-gray-700 dark:text-gray-300" />
+                <BellIcon className="h-7 w-7 text-gray-700 dark:text-gray-300" />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] rounded-full h-4 min-w-4 px-1 flex items-center justify-center font-medium">
+                    <span className="absolute top-1 right-1 bg-red-700 text-white text-xs rounded-full h-[18px] min-w-[18px] px-1 flex items-center justify-center font-medium">
                         {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
                 )}

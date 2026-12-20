@@ -3,17 +3,23 @@ import {
     BROWN,
     BROWN_BACK,
     FACE,
-    FACE_TRANSFORM,
     INK,
     QUILL_STROKE,
-    QUILLS,
-    QUILLS_BACK,
     TAN,
 } from './hedgehogShape';
+import {
+    MARKS_PATH,
+    phase,
+    quillsAt,
+    quillsBackAt,
+    RING_PATH,
+} from './hedgehogCurl';
+import { useCurl } from '../../hooks/useCurl';
 
 // Egridna: the mascot, Spike the hedgehog: a flat drawing that breathes,
-// blinks and hops (the spike-* rules in styles/tailwind.css; he keeps still
-// when the device asks for less motion). He only decorates the words next to
+// blinks and hops (the spike-* rules in styles/tailwind.css) and curls into a
+// ball under the pointer (hedgehogCurl.ts); he keeps still when the device
+// asks for less motion. He only decorates the words next to
 // him, so screen readers skip him.
 
 export type HedgehogMood =
@@ -49,6 +55,14 @@ const Line: React.FC<{ d: string; width: number; color?: string }> = ({
     />
 );
 
+// Closed eyes: round arches, never pointed. A bend of 1 smiles, -1 sleeps and 0
+// is a straight line.
+const lid = (x: number, bend: number) => {
+    const middle = 268 - 28 * bend;
+    const end = 268 + 6 * bend;
+    return `M${x - 38} ${end}C${x - 28} ${middle} ${x + 28} ${middle} ${x + 38} ${end}`;
+};
+
 // Where the pupils look and how large they are, in the moods with open eyes.
 const LOOK: Partial<
     Record<HedgehogMood, { dx: number; dy: number; r: number }>
@@ -69,11 +83,7 @@ const Eyes: React.FC<{ mood: HedgehogMood }> = ({ mood }) => {
                     <Line
                         key={x}
                         width={21}
-                        d={
-                            mood === 'done'
-                                ? `M${x - 36} 280Q${x} 214 ${x + 36} 280`
-                                : `M${x - 36} 260Q${x} 304 ${x + 36} 260`
-                        }
+                        d={lid(x, mood === 'done' ? 1 : -1)}
                     />
                 ))}
             </>
@@ -229,117 +239,159 @@ const Extras: React.FC<{ mood: HedgehogMood }> = ({ mood }) => {
     }
 };
 
-const polar = (x: number, y: number, r: number, angle: number) =>
-    `${Math.round(x + r * Math.sin(angle))} ${Math.round(y - r * Math.cos(angle))}`;
+const Nose = () => <ellipse cx={300} cy={362} rx={29} ry={21} fill={INK} />;
 
-// A circle of quills.
-const ring = (count: number, outer: number, inner: number) =>
-    `M${Array.from({ length: count * 2 }, (_, i) =>
-        polar(300, 258, i % 2 ? inner : outer, (i * Math.PI) / count)
-    ).join('L')}Z`;
-
-const BALL_BACK = ring(17, 226, 182);
-const BALL = ring(17, 186, 168);
-// Short quills on his back, pointing away from the face.
-const BALL_QUILLS = [
-    { r: 118, count: 11 },
-    { r: 168, count: 15 },
-    { r: 218, count: 19 },
-]
-    .flatMap(({ r, count }, row) =>
-        Array.from({ length: count }, (_, i) => {
-            const angle = (((i + (row % 2) / 2) * 2) / count) * Math.PI;
-            return { angle, r };
-        })
-    )
-    // Only those that land on the ball.
-    .filter(
-        ({ angle, r }) =>
-            Math.hypot(r * Math.sin(angle), 82 - r * Math.cos(angle)) < 158
-    )
-    .map(
-        ({ angle, r }) =>
-            `M${polar(300, 340, r - 13, angle)}L${polar(300, 340, r + 13, angle)}`
-    )
-    .join('');
-
-// Curled up, as hedgehogs do when something comes near: under the pointer.
-const Ball: React.FC = () => (
-    <g className="spike-ball">
-        <g>
-            <g strokeWidth={QUILL_STROKE} strokeLinejoin="round">
-                <path d={BALL_BACK} fill={BROWN_BACK} stroke={BROWN_BACK} />
-                <path d={BALL} fill={BROWN} stroke={BROWN} />
-            </g>
-            <Line d={BALL_QUILLS} width={13} color={BROWN_BACK} />
-            <ellipse cx={300} cy={340} rx={84} ry={64} fill={TAN} />
-            <Line d="M246 314L272 328L246 342" width={13} />
-            <Line d="M354 314L328 328L354 342" width={13} />
-            <ellipse cx={300} cy={364} rx={21} ry={15} fill={INK} />
-        </g>
-    </g>
-);
-
-const Drawing: React.FC<{ mood: HedgehogMood }> = ({ mood }) => (
-    <svg viewBox="-30 -150 680 680" className="h-full w-full overflow-visible">
-        {/* The ground he sits on: a round patch behind him, lighter than the
-            page in the dark theme. It stays put and shrinks as he hops. */}
-        <ellipse
-            key={`shadow-${mood}`}
-            className={`fill-black/10 dark:fill-white/20 ${mood === 'done' ? 'spike-shadow' : ''}`}
-            cx={300}
-            cy={400}
-            rx={180}
-            ry={124}
-        />
-        {/* A new mood starts its movement from the beginning. */}
-        <g key={mood} className={mood === 'done' ? 'spike-hop' : undefined}>
-            <g className="spike-breathe">
-                <g className="spike-head">
+const Drawing: React.FC<{ mood: HedgehogMood; curl?: number }> = ({
+    mood,
+    curl = 0,
+}) => {
+    const clip = `${useId().replace(/:/g, '')}-chin`;
+    const shape = phase(curl, 0, 1);
+    // First he tucks his head in and to the side, then he falls asleep, and
+    // last the ball closes around his face.
+    const tuck = phase(curl, 0, 0.4);
+    const shut = phase(curl, 0.25, 0.48);
+    const asleep = phase(curl, 0.48, 0.7);
+    const closed = phase(curl, 0.55, 1);
+    const chin = 262 + 220 * (1 - closed);
+    const edge = phase(curl, 0.85, 1);
+    // The ball is drawn larger, so he takes up as much room as before, and
+    // sits where he sat.
+    const size = 0.9 * (1 + 0.15 * shape);
+    const lean = TILT[mood] * (1 - tuck) + 9 * tuck;
+    const faceX = 300 + 26 * tuck - 26 * closed;
+    const faceY = 290 + 24 * tuck - 46 * closed;
+    const faceSize = 0.94 - 0.06 * tuck - 0.36 * closed;
+    // The quills roll the way he leans.
+    const roll = `rotate(${-70 * (1 - shape)} 300 250)`;
+    return (
+        <svg
+            viewBox="-30 -150 680 680"
+            className="h-full w-full overflow-visible"
+        >
+            {/* The ground he sits on: a round patch behind him, lighter than
+                the page in the dark theme. It stays put and shrinks as he
+                hops. */}
+            <ellipse
+                key={`shadow-${mood}`}
+                className={`fill-black/10 dark:fill-white/20 ${mood === 'done' ? 'spike-shadow' : ''}`}
+                cx={300}
+                cy={400}
+                rx={180}
+                ry={124}
+            />
+            {/* A new mood starts its movement from the beginning. */}
+            <g key={mood} className={mood === 'done' ? 'spike-hop' : undefined}>
+                <g className="spike-breathe">
                     <g
-                        transform={`rotate(${TILT[mood]} 300 300) translate(300 300) scale(0.9) translate(-300 -300)`}
+                        transform={`translate(0 ${-40 * shape}) rotate(${lean} 300 300) translate(300 300) scale(${size}) translate(-300 -300)`}
                     >
                         <g strokeWidth={QUILL_STROKE} strokeLinejoin="round">
+                            {curl > 0 && (
+                                <path
+                                    d={RING_PATH}
+                                    fill={BROWN_BACK}
+                                    stroke={BROWN_BACK}
+                                    transform={`${roll} translate(300 250) scale(${0.6 + 0.4 * shape}) translate(-300 -250)`}
+                                />
+                            )}
                             <path
-                                d={QUILLS_BACK}
+                                d={quillsBackAt(shape)}
                                 fill={BROWN_BACK}
                                 stroke={BROWN_BACK}
                             />
-                            <path d={QUILLS} fill={BROWN} stroke={BROWN} />
-                        </g>
-                        <g transform={FACE_TRANSFORM}>
-                            <path d={FACE} fill={TAN} />
-                            <Eyes mood={mood} />
-                            <ellipse
-                                cx={300}
-                                cy={362}
-                                rx={29}
-                                ry={21}
-                                fill={INK}
+                            <path
+                                d={quillsAt(shape)}
+                                fill={BROWN}
+                                stroke={BROWN}
                             />
+                            {curl > 0 && (
+                                <circle
+                                    cx={300}
+                                    cy={250}
+                                    r={130 + 74 * shape}
+                                    fill={BROWN}
+                                />
+                            )}
                         </g>
+                        {curl > 0 && (
+                            <g opacity={closed} transform={roll}>
+                                <Line
+                                    d={MARKS_PATH}
+                                    width={11}
+                                    color={BROWN_BACK}
+                                />
+                            </g>
+                        )}
+                        {/* The edge of the ball closes over his chin from below. */}
+                        {closed > 0 && (
+                            <clipPath id={clip}>
+                                <path
+                                    d={`M-100 -200H700V${chin}H404Q300 ${chin + 116} 196 ${chin}H-100Z`}
+                                />
+                            </clipPath>
+                        )}
+                        <g clipPath={closed > 0 ? `url(#${clip})` : undefined}>
+                            <g
+                                transform={`translate(${faceX} ${faceY}) scale(${faceSize}) translate(-300 -290)`}
+                            >
+                                <path d={FACE} fill={TAN} />
+                                {/* The lids close to a line, which bends as he
+ sleeps. */}
+                                {asleep > 0 ? (
+                                    EYES_X.map((x) => (
+                                        <Line
+                                            key={x}
+                                            width={21}
+                                            d={lid(x, -asleep)}
+                                        />
+                                    ))
+                                ) : (
+                                    <g
+                                        transform={`translate(0 ${268 * shut * 0.85}) scale(1 ${1 - shut * 0.85})`}
+                                    >
+                                        <Eyes mood={mood} />
+                                    </g>
+                                )}
+                                <Nose />
+                            </g>
+                        </g>
+                        {edge > 0 && (
+                            <g opacity={edge}>
+                                <Line
+                                    d="M204 270Q300 378 396 270"
+                                    width={11}
+                                    color={BROWN_BACK}
+                                />
+                            </g>
+                        )}
                     </g>
                 </g>
-                <Ball />
+                <g opacity={1 - phase(curl, 0, 0.35)}>
+                    <Extras mood={mood} />
+                </g>
             </g>
-            <g className="spike-extras">
-                <Extras mood={mood} />
-            </g>
-        </g>
-    </svg>
-);
+        </svg>
+    );
+};
 
 const Hedgehog: React.FC<{ className?: string; mood?: HedgehogMood }> = ({
     className = 'h-16 w-16',
     mood = 'idle',
-}) => (
-    <div
-        aria-hidden="true"
-        data-mood={mood}
-        className={`spike aspect-square shrink-0 ${className}`}
-    >
-        <Drawing mood={mood} />
-    </div>
-);
+}) => {
+    const [curl, setCurled] = useCurl();
+    return (
+        <div
+            aria-hidden="true"
+            data-mood={mood}
+            className={`spike aspect-square shrink-0 ${className}`}
+            onPointerEnter={() => setCurled(true)}
+            onPointerLeave={() => setCurled(false)}
+        >
+            <Drawing mood={mood} curl={curl} />
+        </div>
+    );
+};
 
+export { Drawing as HedgehogDrawing };
 export default Hedgehog;

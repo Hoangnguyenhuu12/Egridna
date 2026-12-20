@@ -11,15 +11,16 @@
    A task list (.task-sheet) is one card, not a card per row.
    Add data-flat to a button that must stay flat. */
 
-/* The colors are Twemoji's, as in tailwind.config.js. */
+/* The colors are Twemoji's, as in tailwind.config.js; the two button fills are
+   deeper, so that white words on them read well (4.5:1). */
 :root {
     --egr-card: #fdfefe;
     --egr-line: #e1e8ed;
     --egr-line-strong: #ccd6dd;
-    --egr-go: #77b255;
-    --egr-go-edge: #5c913b;
-    --egr-stop: #ea596e;
-    --egr-stop-edge: #be2439;
+    --egr-go: #4d8130;
+    --egr-go-edge: #365f20;
+    --egr-stop: #cc2840;
+    --egr-stop-edge: #931f30;
     --egr-depth: 3px;
 }
 
@@ -201,10 +202,10 @@ button:is(
 
 /* The one that is picked. */
 :is(div, section, article, li, a):is(
-        [class~='border-blue-500'],
-        [class~='border-blue-600'],
-        [class~='ring-blue-500']
-    ) {
+    [class~='border-blue-500'],
+    [class~='border-blue-600'],
+    [class~='ring-blue-500']
+) {
     --egr-line: var(--egr-go);
 }
 

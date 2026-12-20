@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { TFunction } from 'i18next';
-import { differenceInCalendarDays, format } from 'date-fns';
+import { differenceInCalendarDays } from 'date-fns';
 import {
     ArrowUturnLeftIcon,
     CameraIcon,
@@ -18,6 +18,7 @@ import { Project, ProjectStatus } from '../../entities/Project';
 import { Area } from '../../entities/Area';
 import { getAssetPath } from '../../config/paths';
 import { getProjectStatusTint } from './projectStatusStyles';
+import { formatShortDate } from '../../utils/dateUtils';
 
 const PROJECT_STATUSES: ProjectStatus[] = [
     'not_started',
@@ -320,9 +321,8 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                                         'project.completedOn',
                                         'Completed {{date}}',
                                         {
-                                            date: format(
-                                                completedDate,
-                                                'MMM d, yyyy'
+                                            date: formatShortDate(
+                                                completedDate
                                             ),
                                         }
                                     )}
@@ -339,9 +339,8 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                                                   'project.startsOn',
                                                   'Starts {{date}}',
                                                   {
-                                                      date: format(
-                                                          startDate,
-                                                          'MMM d, yyyy'
+                                                      date: formatShortDate(
+                                                          startDate
                                                       ),
                                                   }
                                               )
@@ -349,9 +348,8 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                                                   'project.startedOn',
                                                   'Started {{date}}',
                                                   {
-                                                      date: format(
-                                                          startDate,
-                                                          'MMM d, yyyy'
+                                                      date: formatShortDate(
+                                                          startDate
                                                       ),
                                                   }
                                               )}

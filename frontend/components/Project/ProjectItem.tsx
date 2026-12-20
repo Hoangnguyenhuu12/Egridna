@@ -533,7 +533,7 @@ const ProjectItem: React.FC<ProjectItemProps> = ({
                 details={
                     <>
                         {dueInfo.isOverdue ? (
-                            <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300">
+                            <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-900/40 dark:text-red-300">
                                 <ExclamationTriangleIcon className="h-3 w-3 flex-shrink-0" />
                                 <span className="truncate">{dueInfo.text}</span>
                             </span>

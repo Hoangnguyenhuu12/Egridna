@@ -182,7 +182,7 @@ const Rewards: React.FC = () => {
         });
 
     return (
-        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
+        <div className="w-full max-w-page-pad mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
             <div className="flex items-center justify-between gap-2 mb-6">
                 <h2 className="text-2xl font-light dark:text-white">
                     {t('rewards.title', 'Rewards')}
@@ -216,7 +216,7 @@ const Rewards: React.FC = () => {
                     <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
                         {t('rewards.balance', 'Coins')}
                     </div>
-                    <div className="flex items-center gap-1.5 text-3xl font-semibold text-amber-600 dark:text-amber-300 tabular-nums">
+                    <div className="flex items-center gap-1.5 text-2xl font-semibold text-amber-600 dark:text-amber-300 tabular-nums">
                         <CoinIcon className="h-7 w-7" />
                         {balance}
                     </div>
@@ -362,7 +362,7 @@ const Rewards: React.FC = () => {
             <section aria-labelledby="shelf-rewards">
                 <h3
                     id="shelf-rewards"
-                    className="text-sm font-semibold tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-3"
+                    className="text-lg font-bold text-gray-500 dark:text-gray-400 mb-3"
                 >
                     {t('egridna.shop.rewards', 'Your rewards')}
                 </h3>
@@ -488,7 +488,7 @@ const Rewards: React.FC = () => {
                 <section aria-labelledby="shelf-streak">
                     <h3
                         id="shelf-streak"
-                        className="text-sm font-semibold tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-3"
+                        className="text-lg font-bold text-gray-500 dark:text-gray-400 mb-3"
                     >
                         {t('egridna.shop.streak', 'Keep your streak')}
                     </h3>
@@ -521,7 +521,7 @@ const Rewards: React.FC = () => {
                 </MoreOptions>
             </div>
 
-            <h3 className="text-sm font-semibold tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-3">
+            <h3 className="text-lg font-bold text-gray-500 dark:text-gray-400 mb-3">
                 {t('rewards.history', 'History')}
             </h3>
             {history.length === 0 ? (

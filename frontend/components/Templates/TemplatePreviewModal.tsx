@@ -13,6 +13,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { Template } from '../../entities/Template';
 import { Task } from '../../entities/Task';
+import { getIntlLocale } from '../../utils/intlLocale';
 
 interface TemplatePreviewModalProps {
     template: Template;
@@ -39,7 +40,9 @@ const TaskTree: React.FC<{ task: Task }> = ({ task }) => {
                 </span>
                 {(task as any).due_date && (
                     <span className="text-xs text-gray-400 dark:text-gray-500 ml-auto whitespace-nowrap">
-                        {new Date((task as any).due_date).toLocaleDateString()}
+                        {new Date((task as any).due_date).toLocaleDateString(
+                            getIntlLocale()
+                        )}
                     </span>
                 )}
             </div>

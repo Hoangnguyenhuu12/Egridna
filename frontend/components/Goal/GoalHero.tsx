@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TFunction } from 'i18next';
-import { format } from 'date-fns';
 import {
     CheckIcon,
     ChevronDownIcon,
@@ -12,6 +11,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import { Goal, GoalStatus } from '../../entities/Goal';
+import { formatShortDate } from '../../utils/dateUtils';
 
 const GOAL_STATUSES: GoalStatus[] = ['active', 'paused', 'achieved', 'dropped'];
 
@@ -187,7 +187,7 @@ const GoalHero: React.FC<GoalHeroProps> = ({
                                     <span>·</span>
                                     <span>
                                         {t('goals.targetDate', 'Target')}{' '}
-                                        {format(targetDate, 'MMM d, yyyy')}
+                                        {formatShortDate(targetDate)}
                                     </span>
                                 </>
                             )}

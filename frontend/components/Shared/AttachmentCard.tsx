@@ -7,6 +7,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { FileAttachment } from '../../entities/Attachment';
 import FileIcon from './Icons/FileIcon';
+import { getIntlLocale } from '../../utils/intlLocale';
 
 interface AttachmentCardProps {
     attachment: FileAttachment;
@@ -122,7 +123,9 @@ const AttachmentCard: React.FC<AttachmentCardProps> = ({
 
                 {/* Date */}
                 <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-                    {new Date(attachment.created_at).toLocaleDateString()}
+                    {new Date(attachment.created_at).toLocaleDateString(
+                        getIntlLocale()
+                    )}
                 </p>
             </div>
         </div>

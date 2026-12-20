@@ -146,6 +146,7 @@ jest.mock('../../Shared/MarkdownRenderer', () => ({
 // focused on row layout + expansion.
 jest.mock('../TaskStatusControl', () => ({
     __esModule: true,
+    TaskStatusLabel: () => null,
     default: ({ task, onToggleCompletion }: any) => (
         <div data-testid="status-control">
             {onToggleCompletion && (

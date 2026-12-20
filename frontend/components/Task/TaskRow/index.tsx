@@ -292,6 +292,11 @@ const TaskRow: React.FC<TaskRowProps> = ({
         }
     }, [task.uid]);
 
+    const saveFailed = t(
+        'egridna.saveFailed',
+        'Could not save. Check your connection and try again.'
+    );
+
     const handleActivate = () => {
         if (canExpand) {
             toggle();
@@ -346,7 +351,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
             await onTaskDelete(task.uid);
         } catch (error) {
             console.error('Task delete failed:', error);
-            showErrorToast(t('errors.permissionDenied', 'Permission denied'));
+            showErrorToast(saveFailed);
         }
     };
 
@@ -386,13 +391,9 @@ const TaskRow: React.FC<TaskRowProps> = ({
 
             if (isCompletingTask) {
                 showUndoToast(
-                    <>
-                        Task{' '}
-                        <span className="font-semibold">
-                            &apos;{task.name}&apos;
-                        </span>{' '}
-                        completed.
-                    </>,
+                    t('egridna.task.done', 'Done: {{name}}', {
+                        name: task.name,
+                    }),
                     async () => {
                         try {
                             // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -412,7 +413,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
                                 });
                             }
                         } catch {
-                            showErrorToast('Failed to undo task completion.');
+                            showErrorToast(saveFailed);
                         }
                     }
                 );
@@ -444,6 +445,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
             }
         } catch (error) {
             console.error('Error toggling task completion:', error);
+            showErrorToast(saveFailed);
             setIsAnimatingOut(false);
         }
     };
@@ -561,7 +563,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
                         );
                     return (
                         <div
-                            className="flex items-center gap-2 ml-4 px-3 py-1.5 rounded-b-lg text-[11px] select-none"
+                            className="flex items-center gap-2 ml-4 px-3 py-1.5 rounded-b-lg text-xs select-none"
                             style={{
                                 backgroundColor: `${reasonColor}12`,
                                 color: `${reasonColor}cc`,

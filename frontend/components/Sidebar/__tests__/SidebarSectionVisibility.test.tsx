@@ -198,14 +198,14 @@ describe('Sidebar section visibility', () => {
 
         expect(
             document.documentElement.style.getPropertyValue('--sidebar-width')
-        ).toBe('20.9rem');
+        ).toBe('16.15rem');
 
         act(() => {
             useStore.getState().userSettingsStore.setSidebarWidthPercent(100);
         });
         expect(
             document.documentElement.style.getPropertyValue('--sidebar-width')
-        ).toBe('22rem');
+        ).toBe('17rem');
     });
 
     it('offers a resize handle while the sidebar is open', () => {

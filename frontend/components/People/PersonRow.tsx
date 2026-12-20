@@ -38,7 +38,7 @@ const PersonRow: React.FC<PersonRowProps> = ({ person }) => {
                 to={`/person/${person.uid}`}
                 className="flex flex-1 min-w-0 items-center gap-2"
             >
-                <h4 className="text-[15px] font-normal tracking-tight text-gray-900 dark:text-gray-100 truncate">
+                <h4 className="text-[17px] font-normal tracking-tight text-gray-900 dark:text-gray-100 truncate">
                     {person.name}
                 </h4>
                 {person.linked_user_id != null && (
@@ -56,7 +56,7 @@ const PersonRow: React.FC<PersonRowProps> = ({ person }) => {
                     </span>
                 )}
                 {person.archived && (
-                    <span className="text-[10px] uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                    <span className="text-xs uppercase tracking-wide text-gray-400 dark:text-gray-500">
                         {t('people.archivedBadge', 'archived')}
                     </span>
                 )}

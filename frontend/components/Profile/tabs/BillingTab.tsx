@@ -25,6 +25,7 @@ import {
 } from '../../../utils/billingPlans';
 import { useToast } from '../../Shared/ToastContext';
 import UsageBar from '../../Shared/UsageBar';
+import { getIntlLocale } from '../../../utils/intlLocale';
 
 interface BillingTabProps {
     isActive: boolean;
@@ -135,7 +136,7 @@ const BillingTab: React.FC<BillingTabProps> = ({ isActive }) => {
     };
 
     const formatDate = (value?: string | null) =>
-        value ? new Date(value).toLocaleDateString() : '';
+        value ? new Date(value).toLocaleDateString(getIntlLocale()) : '';
 
     const proPlan = catalog?.plans.find((p) => p.key === 'pro');
     const isPro = isPaidPlan(status?.plan);

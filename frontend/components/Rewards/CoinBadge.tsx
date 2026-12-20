@@ -65,9 +65,9 @@ const CoinBadge: React.FC = () => {
                 defaultValue: '{{count}} coins',
                 count: balance ?? 0,
             })}
-            className="relative flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 px-3 py-1.5 max-md:h-11 text-sm font-semibold hover:bg-amber-200 dark:hover:bg-amber-900/70 transition-colors"
+            className="relative flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 px-3 py-1.5 h-11 text-base font-semibold hover:bg-amber-200 dark:hover:bg-amber-900/70 transition-colors"
         >
-            <CoinIcon className="h-[18px] w-[18px]" />
+            <CoinIcon className="h-5 w-5" />
             <span className="tabular-nums">{balance ?? '…'}</span>
             {bursts.map((burst) => (
                 <span

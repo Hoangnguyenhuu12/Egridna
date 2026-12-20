@@ -81,12 +81,15 @@ const DailyGoal: React.FC<DailyGoalProps> = ({ daily, streak }) => {
         <section
             data-testid="daily-goal"
             aria-label={t('egridna.goal.title', "Today's goal")}
-            className={`${SURFACE.card} flex items-center gap-4 rounded-xl p-4`}
+            className={`${SURFACE.card} flex items-center gap-4 rounded-xl p-4 xl:flex-col xl:gap-3 xl:p-5 xl:text-center`}
         >
-            <Hedgehog mood={mood} className="h-24 w-24 -my-2 -ml-2" />
-            <div className="min-w-0 flex-1">
+            <Hedgehog
+                mood={mood}
+                className="h-24 w-24 -my-2 -ml-2 xl:m-0 xl:h-40 xl:w-40"
+            />
+            <div className="min-w-0 flex-1 xl:w-full">
                 {streak && <StreakBadge streak={streak} />}
-                <p className="mb-2 mt-1 text-sm text-gray-700 dark:text-gray-200">
+                <p className="mb-2 mt-1 text-sm xl:mb-3 xl:text-base text-gray-700 dark:text-gray-200">
                     {line}
                 </p>
                 <div

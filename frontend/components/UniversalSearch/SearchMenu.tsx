@@ -258,7 +258,12 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
             window.dispatchEvent(new CustomEvent('viewUpdated'));
         } catch (err) {
             setSaveError(t('search.failedToSave'));
-            showErrorToast('Failed to save view. Please try again.');
+            showErrorToast(
+                t(
+                    'egridna.saveFailed',
+                    'Could not save. Check your connection and try again.'
+                )
+            );
             console.error('Error saving view:', err);
         } finally {
             setIsSaving(false);

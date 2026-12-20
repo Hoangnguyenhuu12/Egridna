@@ -132,8 +132,8 @@ const PreviewRow = React.forwardRef<
                         checked ? '' : 'opacity-40'
                     } ${
                         isSection
-                            ? 'text-[10.5px] font-semibold uppercase tracking-[0.01em] text-gray-400 dark:text-gray-400'
-                            : 'text-[13.5px] text-gray-700 dark:text-gray-300'
+                            ? 'text-xs font-semibold uppercase tracking-[0.01em] text-gray-400 dark:text-gray-400'
+                            : 'text-sm text-gray-700 dark:text-gray-300'
                     }`}
                 >
                     <Icon
@@ -146,7 +146,7 @@ const PreviewRow = React.forwardRef<
                     <span className="truncate">{row.label}</span>
                 </span>
                 {row.note && (
-                    <span className="flex-shrink-0 rounded-full bg-gray-200/70 px-2 py-0.5 text-[10px] text-gray-500 dark:bg-white/10 dark:text-gray-400">
+                    <span className="flex-shrink-0 rounded-full bg-gray-200/70 px-2 py-0.5 text-xs text-gray-500 dark:bg-white/10 dark:text-gray-400">
                         {row.note}
                     </span>
                 )}

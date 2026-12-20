@@ -1510,7 +1510,12 @@ const TaskDetails: React.FC = () => {
             }
         } catch (error) {
             console.error('Error assigning person:', error);
-            showErrorToast('Failed to update assignment');
+            showErrorToast(
+                t(
+                    'egridna.saveFailed',
+                    'Could not save. Check your connection and try again.'
+                )
+            );
         }
     };
 

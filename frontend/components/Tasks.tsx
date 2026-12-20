@@ -33,6 +33,7 @@ import { isQueuedOfflineResponse } from '../utils/authUtils';
 import { isTaskActive } from '../constants/taskStatus';
 import { openTaskPanel } from '../store/taskPanelStore';
 import { openCapture } from '../utils/captureUi';
+import { getIntlLocale } from '../utils/intlLocale';
 
 const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
@@ -581,17 +582,15 @@ const Tasks: React.FC = () => {
 
     return (
         <div className="w-full pt-4 pb-8 px-4 sm:px-6 lg:px-8">
-            <div className="w-full max-w-7xl mx-auto">
+            <div className="w-full max-w-page mx-auto">
                 {/* Title row with info button and filters dropdown on the right */}
                 <div
-                    className={`flex items-center justify-between gap-2 min-w-0 ${
-                        isUpcomingView ? 'mb-4 sm:mb-6' : 'mb-8'
+                    className={`flex min-h-11 items-center justify-between gap-2 min-w-0 ${
+                        isUpcomingView ? 'mb-4 sm:mb-6' : 'mb-6'
                     }`}
                 >
                     <div className="flex items-center flex-1 min-w-0 gap-2">
-                        <h2
-                            className={`${isUpcomingView ? 'text-lg sm:text-xl' : 'text-2xl'} font-light truncate`}
-                        >
+                        <h2 className={`text-2xl font-light truncate`}>
                             {title}
                         </h2>
                         {tag && (
@@ -610,13 +609,7 @@ const Tasks: React.FC = () => {
                         )}
                     </div>
                     {/* Info expand/collapse button, search button, show completed toggle, and sort dropdown */}
-                    <div
-                        className={`flex items-center gap-2 flex-shrink-0 ${
-                            isUpcomingView
-                                ? 'md:fixed md:right-4 md:top-20 md:px-3 md:py-2 md:z-20'
-                                : ''
-                        }`}
-                    >
+                    <div className={`flex items-center gap-2 flex-shrink-0`}>
                         <button
                             onClick={() => setIsInfoExpanded((v) => !v)}
                             className={`flex items-center hover:bg-blue-100/50 dark:hover:bg-blue-800/20 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset rounded-lg${isInfoExpanded ? ' bg-blue-50/70 dark:bg-blue-900/20' : ''} p-2`}
@@ -1025,7 +1018,9 @@ const Tasks: React.FC = () => {
                                                                         <span className="font-medium">
                                                                             {new Date(
                                                                                 project.due_date_at
-                                                                            ).toLocaleDateString()}
+                                                                            ).toLocaleDateString(
+                                                                                getIntlLocale()
+                                                                            )}
                                                                         </span>
                                                                     </div>
                                                                 </div>

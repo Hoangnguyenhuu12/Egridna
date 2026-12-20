@@ -62,7 +62,7 @@ const LanguageToggle: React.FC<LanguageToggleProps> = ({ className = '' }) => {
             title={label}
             data-testid="language-toggle"
         >
-            <span className="text-[10px] font-semibold leading-none max-sm:text-xs">
+            <span className="text-sm font-extrabold leading-none">
                 {current.toUpperCase()}
             </span>
         </button>

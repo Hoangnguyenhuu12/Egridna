@@ -52,7 +52,7 @@ const SidebarNotes: React.FC<SidebarNotesProps> = ({
     return (
         <div className="flex flex-col">
             <div
-                className={`group flex justify-between items-center px-[10px] py-[4px] max-sm:min-h-[44px] rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-white/5 ${
+                className={`group flex justify-between items-center px-3 py-2 min-h-[52px] rounded-xl cursor-pointer hover:bg-gray-100 dark:hover:bg-white/5 ${
                     location.pathname.startsWith('/notes')
                         ? 'bg-gray-100 dark:bg-white/5'
                         : ''
@@ -62,10 +62,10 @@ const SidebarNotes: React.FC<SidebarNotesProps> = ({
                 }}
             >
                 <span
-                    className={`flex items-center gap-[6px] text-[10.5px] max-sm:text-[13px] tracking-[0.01em] font-semibold uppercase cursor-pointer hover:text-black dark:hover:text-white ${
+                    className={`flex items-center gap-3 text-[15px] tracking-[0.03em] font-extrabold uppercase cursor-pointer hover:text-black dark:hover:text-white ${
                         location.pathname.startsWith('/notes')
                             ? 'text-black dark:text-white'
-                            : 'text-gray-400 dark:text-gray-400'
+                            : 'text-gray-600 dark:text-gray-300'
                     }`}
                     onClick={(e) => {
                         e.stopPropagation();
@@ -76,7 +76,7 @@ const SidebarNotes: React.FC<SidebarNotesProps> = ({
                         );
                     }}
                 >
-                    <BookOpenIcon className="h-[14px] w-[14px]" />
+                    <BookOpenIcon className="h-7 w-7 shrink-0" />
                     {t('sidebar.notes')}
                 </span>
                 <div className="flex items-center gap-1">
@@ -85,15 +85,15 @@ const SidebarNotes: React.FC<SidebarNotesProps> = ({
                             e.stopPropagation();
                             onCreateNote();
                         }}
-                        className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white focus:outline-none"
+                        className="-my-2 flex h-11 w-11 items-center justify-center rounded-xl opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white focus:outline-none"
                         aria-label={t('notes.addNote', 'Add Note')}
                         title={t('notes.addNote', 'Add Note')}
                     >
-                        <PlusIcon className="h-3.5 w-3.5" />
+                        <PlusIcon className="h-5 w-5" />
                     </button>
                     {notes.length > 0 && (
                         <>
-                            <span className="text-[10.5px] max-sm:text-[13px] text-gray-400 dark:text-gray-500 tabular-nums">
+                            <span className="text-[14px] font-bold text-gray-400 dark:text-gray-500 tabular-nums">
                                 {notes.length}
                             </span>
                             <button
@@ -102,10 +102,10 @@ const SidebarNotes: React.FC<SidebarNotesProps> = ({
                                     setIsExpanded((v) => !v);
                                 }}
                                 aria-expanded={isExpanded}
-                                className="p-2 -m-2 text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white focus:outline-none"
+                                className="-my-2 -mr-3 flex h-11 w-11 items-center justify-center text-gray-400 dark:text-gray-500 hover:text-black dark:hover:text-white focus:outline-none"
                             >
                                 <ChevronRightIcon
-                                    className="h-3 w-3 transition-transform duration-150"
+                                    className="h-4 w-4 transition-transform duration-150"
                                     style={{
                                         transform: isExpanded
                                             ? 'rotate(90deg)'

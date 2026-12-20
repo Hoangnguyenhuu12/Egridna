@@ -54,32 +54,32 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
             id: 'inbox',
             path: '/inbox',
             title: t('sidebar.inbox', 'Inbox'),
-            icon: <InboxIcon className="h-[15px] w-[15px]" />,
+            icon: <InboxIcon className="h-7 w-7" />,
         },
         {
             id: 'today',
             path: '/today',
             title: t('sidebar.today', 'Today'),
-            icon: <CalendarDaysIcon className="h-[15px] w-[15px]" />,
+            icon: <CalendarDaysIcon className="h-7 w-7" />,
             query: 'type=today',
         },
         {
             id: 'upcomingTasks',
             path: '/upcoming?status=active',
             title: t('sidebar.upcoming', 'Upcoming'),
-            icon: <ClockIcon className="h-[15px] w-[15px]" />,
+            icon: <ClockIcon className="h-7 w-7" />,
         },
         {
             id: 'calendar',
             path: '/calendar',
             title: t('sidebar.calendar', 'Calendar'),
-            icon: <CalendarIcon className="h-[15px] w-[15px]" />,
+            icon: <CalendarIcon className="h-7 w-7" />,
         },
         {
             id: 'allTasks',
             path: '/tasks?status=active',
             title: t('sidebar.allTasks', 'All Tasks'),
-            icon: <ListBulletIcon className="h-[15px] w-[15px]" />,
+            icon: <ListBulletIcon className="h-7 w-7" />,
             query: 'status=active',
         },
     ];
@@ -96,7 +96,7 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
         id: 'rewards',
         path: '/rewards',
         title: t('rewards.title', 'Rewards'),
-        icon: <GiftIcon className="h-[15px] w-[15px]" />,
+        icon: <GiftIcon className="h-7 w-7" />,
     });
 
     const activeClass =
@@ -147,10 +147,10 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
                             title={link.title}
                             aria-label={link.title}
                             data-testid={`sidebar-rail-${link.id}`}
-                            className={`relative flex items-center justify-center h-9 w-9 rounded-[8px] transition-colors duration-150 ${isActive(link.path, link.query)}`}
+                            className={`relative flex items-center justify-center h-12 w-12 rounded-xl transition-colors duration-150 ${isActive(link.path, link.query)}`}
                         >
                             <span
-                                className={`[&>svg]:h-[18px] [&>svg]:w-[18px] ${isActiveLink(link.path, link.query) ? 'text-blue-600 dark:text-gray-400' : 'text-gray-500 dark:text-gray-400'}`}
+                                className={`[&>svg]:h-8 [&>svg]:w-8 ${isActiveLink(link.path, link.query) ? 'text-blue-600 dark:text-gray-400' : 'text-gray-500 dark:text-gray-400'}`}
                             >
                                 {link.icon}
                             </span>
@@ -165,7 +165,7 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
     }
 
     return (
-        <ul className="flex flex-col gap-px">
+        <ul className="flex flex-col gap-1">
             {navLinks.map((link) => (
                 <li key={link.path}>
                     <button
@@ -173,19 +173,19 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
                             handleNavClick(link.path, link.title, link.icon)
                         }
                         data-testid={`sidebar-nav-${link.path.replace(/^\//, '').replace(/\?.*$/, '')}`}
-                        className={`w-full flex items-center gap-[5px] max-sm:gap-3 px-[10px] py-[4px] max-sm:min-h-[44px] rounded-[8px] transition-colors duration-150 ${isActive(link.path, link.query)}`}
+                        className={`w-full flex items-center gap-3 px-3 py-2 min-h-[52px] rounded-xl transition-colors duration-150 ${isActive(link.path, link.query)}`}
                     >
                         <span
-                            className={`flex-shrink-0 max-sm:[&>svg]:h-5 max-sm:[&>svg]:w-5 ${isActiveLink(link.path, link.query) ? 'text-blue-600 dark:text-gray-400' : 'text-gray-400 dark:text-gray-400'}`}
+                            className={`flex-shrink-0 ${isActiveLink(link.path, link.query) ? 'text-blue-600 dark:text-gray-400' : 'text-gray-400 dark:text-gray-400'}`}
                         >
                             {link.icon}
                         </span>
-                        <span className="flex-1 text-left text-[13.5px] max-sm:text-[16px]">
+                        <span className="flex-1 text-left text-[15px] font-extrabold uppercase tracking-[0.03em]">
                             {link.title}
                         </span>
                         {link.path === '/today' && planProgress && (
                             <span
-                                className="text-[12px] text-gray-400 dark:text-gray-400"
+                                className="text-[14px] font-bold text-gray-400 dark:text-gray-400"
                                 aria-label={t(
                                     'dailyPlan.sidebarProgress',
                                     '{{done}} of {{total}} planned tasks done',
@@ -196,7 +196,7 @@ const SidebarNav: React.FC<SidebarNavProps> = ({
                             </span>
                         )}
                         {link.path === '/inbox' && inboxItemsCount > 0 && (
-                            <span className="text-[12px] text-gray-400 dark:text-gray-400">
+                            <span className="text-[14px] font-bold text-gray-400 dark:text-gray-400">
                                 {inboxItemsCount > 99 ? '99+' : inboxItemsCount}
                             </span>
                         )}

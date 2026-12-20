@@ -115,13 +115,9 @@ const TodayPage: React.FC = () => {
                 ).catch(() => null);
                 if (cancelled) return;
                 setCandidates(candidateList);
-            } catch (err) {
+            } catch {
                 if (!cancelled) {
-                    setError(
-                        err instanceof Error
-                            ? err.message
-                            : t('dailyPlan.loadError', 'Could not load today.')
-                    );
+                    setError(t('dailyPlan.loadError', 'Could not load today.'));
                 }
             }
         })();
@@ -192,12 +188,10 @@ const TodayPage: React.FC = () => {
                     toPlanItemInputs(next)
                 );
                 setPlanResponse(saved);
-            } catch (err) {
+            } catch {
                 setPlanResponse(previous);
                 showErrorToast(
-                    err instanceof Error
-                        ? err.message
-                        : t('dailyPlan.saveError', 'Could not save the plan.')
+                    t('dailyPlan.saveError', 'Could not save the plan.')
                 );
             }
         },
@@ -256,11 +250,9 @@ const TodayPage: React.FC = () => {
                     item.task
                 );
                 syncCompletedTask(updated);
-            } catch (err) {
+            } catch {
                 showErrorToast(
-                    err instanceof Error
-                        ? err.message
-                        : t('dailyPlan.saveError', 'Could not save the plan.')
+                    t('dailyPlan.saveError', 'Could not save the plan.')
                 );
             } finally {
                 setBusyUid(null);

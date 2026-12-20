@@ -20,6 +20,7 @@ import {
     TrashIcon,
     ArrowPathIcon,
 } from '@heroicons/react/24/outline';
+import { getIntlLocale } from '../../utils/intlLocale';
 
 interface BackupRestoreProps {
     onImportSuccess?: () => void;
@@ -253,7 +254,7 @@ const BackupRestore: React.FC<BackupRestoreProps> = ({
 
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
-        return date.toLocaleString();
+        return date.toLocaleString(getIntlLocale());
     };
 
     const formatFileSize = (bytes: number) => {

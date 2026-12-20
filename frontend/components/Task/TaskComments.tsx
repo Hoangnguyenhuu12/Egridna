@@ -27,6 +27,7 @@ import {
 import { useToast } from '../Shared/ToastContext';
 import ConfirmDialog from '../Shared/ConfirmDialog';
 import CommentComposer from './CommentComposer';
+import { getIntlLocale } from '../../utils/intlLocale';
 
 interface TaskCommentsProps {
     task: Task;
@@ -217,7 +218,7 @@ function formatTimeAgo(dateString: string) {
     if (diffMinutes < 60) return `${diffMinutes}m ago`;
     if (diffHours < 24) return `${diffHours}h ago`;
     if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleDateString();
+    return date.toLocaleDateString(getIntlLocale());
 }
 
 interface CommentRowProps {

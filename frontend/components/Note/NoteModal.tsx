@@ -458,7 +458,7 @@ const NoteModal: React.FC<NoteModalProps> = ({
     return (
         <>
             <div
-                className={`fixed top-16 left-0 right-0 bottom-0 bg-gray-900 bg-opacity-80 z-40 transition-opacity duration-300 overflow-hidden sm:overflow-y-auto ${
+                className={`fixed top-16 sm:top-[72px] left-0 right-0 bottom-0 bg-gray-900 bg-opacity-80 z-40 transition-opacity duration-300 overflow-hidden sm:overflow-y-auto ${
                     isClosing ? 'opacity-0' : 'opacity-100'
                 }`}
                 onClick={(e) => {
@@ -580,12 +580,29 @@ const NoteModal: React.FC<NoteModalProps> = ({
                                                     {activeTab === 'edit' ? (
                                                         <div className="block w-full min-h-[200px] sm:border sm:border-gray-300 sm:dark:border-gray-600 sm:rounded-md shadow-sm py-2 sm:py-3 px-3 text-sm bg-white dark:bg-gray-900">
                                                             <MarkdownEditor
-                                                                noteUid={formData.uid}
-                                                                value={formData.content || ''}
-                                                                onChange={(val) =>
-                                                                    setFormData((prev) => ({ ...prev, content: val }))
+                                                                noteUid={
+                                                                    formData.uid
                                                                 }
-                                                                placeholder={t('notes.contentPlaceholderMarkdown')}
+                                                                value={
+                                                                    formData.content ||
+                                                                    ''
+                                                                }
+                                                                onChange={(
+                                                                    val
+                                                                ) =>
+                                                                    setFormData(
+                                                                        (
+                                                                            prev
+                                                                        ) => ({
+                                                                            ...prev,
+                                                                            content:
+                                                                                val,
+                                                                        })
+                                                                    )
+                                                                }
+                                                                placeholder={t(
+                                                                    'notes.contentPlaceholderMarkdown'
+                                                                )}
                                                                 minHeight="200px"
                                                                 data-testid="note-content-textarea"
                                                             />

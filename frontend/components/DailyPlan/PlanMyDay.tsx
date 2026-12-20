@@ -927,7 +927,7 @@ const PlanMyDay: React.FC = () => {
 
                     {candidates && (
                         <div
-                            className="flex flex-col items-end gap-1 text-[13px]"
+                            className="flex flex-col items-end gap-1 text-sm"
                             data-testid="capacity"
                         >
                             <span
@@ -1311,7 +1311,7 @@ const PlanMyDay: React.FC = () => {
 
             <DragOverlay dropAnimation={null}>
                 {dragLabel ? (
-                    <div className="pointer-events-none max-w-xs truncate rounded-md bg-blue-100 px-3 py-2 text-[13px] font-medium text-blue-950 shadow-lg dark:bg-blue-900 dark:text-blue-50">
+                    <div className="pointer-events-none max-w-xs truncate rounded-md bg-blue-100 px-3 py-2 text-sm font-medium text-blue-950 shadow-lg dark:bg-blue-900 dark:text-blue-50">
                         {dragLabel}
                     </div>
                 ) : null}
