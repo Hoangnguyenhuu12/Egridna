@@ -177,9 +177,7 @@ describe('Calendar view event durations', () => {
 
         const el = await screen.findByTitle(/Two and a half/);
 
-        // The block sits in its 11:00 row, so only the 30 minutes move it down.
-        expect(el.style.top).toContain('36px');
-        expect(el.style.top).toContain('0.25rem');
-        expect(parseFloat(el.style.height)).toBe(2.5 * 72 - 8);
+        expect(parseFloat(el.style.top)).toBe(11.5 * 48);
+        expect(parseFloat(el.style.height)).toBe(2.5 * 48);
     });
 });

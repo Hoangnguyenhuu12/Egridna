@@ -1690,7 +1690,9 @@
       "failedTitle": "Failed to load project details.",
       "failedHint": "Check your connection and reload the page.",
       "backToProjects": "Back to Projects"
-    }
+    },
+    "finished": "Finished projects",
+    "hiddenHint": "Finished ones and ones set aside are hidden."
   },
   "projectStatus": {
     "not_started": "Not Started",
@@ -2130,7 +2132,14 @@
     "manageDescription": "Connect read-only calendars and choose which ones appear here. Egridna never changes them.",
     "hideCalendar": "Hide {{name}}",
     "showCalendar": "Show {{name}}",
-    "feedError": "Could not load: {{names}}"
+    "feedError": "Could not load: {{names}}",
+    "newTask": "New task",
+    "newTaskName": "What is it?",
+    "noProject": "No project",
+    "moveError": "Could not save the change",
+    "createError": "Could not add the task",
+    "loadError": "Could not load your tasks",
+    "add": "Add"
   },
   "pages": {
     "notFound": {
@@ -3640,7 +3649,66 @@
     "title": "Templates",
     "myTemplates": "My Templates",
     "confirmDelete": "Delete Template",
-    "confirmDeleteMessage": "Delete \"{{name}}\"? Projects created from it will not be affected."
+    "confirmDeleteMessage": "Delete \"{{name}}\"? Projects created from it will not be affected.",
+    "starterTasks": "{{number}} tasks ready",
+    "startersHint": "Pick one and choose a date. The tasks fill themselves in.",
+    "starters": {
+      "tour": {
+        "name": "Guided tour",
+        "date": "Departure day",
+        "tasks": {
+          "papers": "Hand in passport and visa photos",
+          "pay": "Pay the rest, ask when to meet",
+          "cash": "Change some cash",
+          "sim": "Get a SIM or eSIM",
+          "pack": "Pack, passport in the hand bag",
+          "go": "Head to the airport"
+        }
+      },
+      "getaway": {
+        "name": "Weekend getaway",
+        "date": "Departure day",
+        "tasks": {
+          "place": "Pick a place and invite people",
+          "book": "Book the ride and the stay",
+          "pack": "Pack",
+          "go": "Set off"
+        }
+      },
+      "exam": {
+        "name": "Exam revision",
+        "date": "Exam day",
+        "tasks": {
+          "gather": "Gather notes and the syllabus",
+          "first": "Study the first half",
+          "rest": "Study the second half",
+          "practice": "Try one past paper",
+          "review": "Review weak spots, sleep early",
+          "exam": "Sit the exam"
+        }
+      },
+      "tidy": {
+        "name": "Quick home tidy",
+        "date": "Tidy day",
+        "tasks": {
+          "trash": "Take out the trash",
+          "laundry": "Put the laundry on",
+          "desk": "Clear the desk",
+          "floor": "Sweep and mop the floor"
+        }
+      },
+      "party": {
+        "name": "Birthday party",
+        "date": "Party day",
+        "tasks": {
+          "guests": "Settle the guests and the place",
+          "cake": "Order the cake",
+          "gift": "Buy a present",
+          "food": "Buy food and drinks",
+          "decorate": "Decorate"
+        }
+      }
+    }
   },
   "feedback": {
     "title": "Send feedback",
@@ -4221,7 +4289,7 @@
       "skip": "Skip",
       "start": "Start",
       "next": "Continue",
-      "upTo": "Pick up to {{n}}. You can change them any time.",
+      "atLeast": "Pick at least {{n}}. You can change them any time.",
       "again": "See the guide again",
       "habits": {
         "water": "Drink water",

@@ -31,18 +31,22 @@ describe('Welcome', () => {
     const openHabits = () =>
         fireEvent.click(screen.getByTestId('welcome-next'));
 
-    it('starts with the habits picked, three at most', async () => {
+    it('starts with the habits picked, three or more', async () => {
         const onDone = jest.fn();
         render(<Welcome onDone={onDone} />);
         openHabits();
         expect(screen.getByTestId('welcome-start')).toBeDisabled();
 
-        for (const name of ['Drink water', 'Take a walk', 'Read a few pages'])
+        const pick = (name: string) =>
             fireEvent.click(screen.getByRole('button', { name }));
-        expect(
-            screen.getByRole('button', { name: 'Go to bed on time' })
-        ).toBeDisabled();
-        fireEvent.click(screen.getByRole('button', { name: 'Take a walk' }));
+        pick('Drink water');
+        pick('Take a walk');
+        expect(screen.getByTestId('welcome-start')).toBeDisabled();
+        pick('Read a few pages');
+        pick('Tidy up for 5 minutes');
+        pick('Go to bed on time');
+        pick('Take a walk');
+        expect(screen.getByTestId('welcome-start')).toBeEnabled();
         fireEvent.click(screen.getByTestId('welcome-start'));
 
         await waitFor(() => expect(onDone).toHaveBeenCalledWith(result));
@@ -51,6 +55,8 @@ describe('Welcome', () => {
             habits: [
                 { name: 'Drink water', period: 'daily' },
                 { name: 'Read a few pages', period: 'daily' },
+                { name: 'Tidy up for 5 minutes', period: 'daily' },
+                { name: 'Go to bed on time', period: 'daily' },
             ],
         });
         expect(hasStartHint()).toBe(true);
@@ -80,7 +86,8 @@ describe('Welcome', () => {
         const onDone = jest.fn();
         render(<Welcome onDone={onDone} />);
         openHabits();
-        fireEvent.click(screen.getByRole('button', { name: 'Drink water' }));
+        for (const name of ['Drink water', 'Take a walk', 'Read a few pages'])
+            fireEvent.click(screen.getByRole('button', { name }));
         fireEvent.click(screen.getByTestId('welcome-start'));
 
         expect(await screen.findByRole('alert')).toHaveTextContent(

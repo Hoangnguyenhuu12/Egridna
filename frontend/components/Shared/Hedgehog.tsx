@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useId, useRef } from 'react';
 import {
     BROWN,
     BROWN_BACK,
@@ -15,12 +15,13 @@ import {
     RING_PATH,
 } from './hedgehogCurl';
 import { useCurl } from '../../hooks/useCurl';
+import { useGaze } from '../../hooks/useGaze';
 
 // Egridna: the mascot, Spike the hedgehog: a flat drawing that breathes,
-// blinks and hops (the spike-* rules in styles/tailwind.css) and curls into a
-// ball under the pointer (hedgehogCurl.ts); he keeps still when the device
-// asks for less motion. He only decorates the words next to
-// him, so screen readers skip him.
+// blinks, hops and follows the pointer with his eyes (the spike-* rules in
+// styles/tailwind.css) and curls into a ball under the pointer
+// (hedgehogCurl.ts); he keeps still when the device asks for less motion. He
+// only decorates the words next to him, so screen readers skip him.
 
 export type HedgehogMood =
     'idle' | 'thinking' | 'working' | 'done' | 'limit' | 'sleepy';
@@ -102,7 +103,8 @@ const Eyes: React.FC<{ mood: HedgehogMood }> = ({ mood }) => {
     return (
         <>
             {EYES_X.map((x) => {
-                const pupil = x + (x < 300 ? 9 : -9) + dx;
+                const inward = x < 300 ? 9 : -9;
+                const pupil = x + inward + dx;
                 return (
                     <g key={x} className="spike-blink">
                         <clipPath id={`${id}-${x}`}>
@@ -110,21 +112,35 @@ const Eyes: React.FC<{ mood: HedgehogMood }> = ({ mood }) => {
                         </clipPath>
                         <ellipse cx={x} cy={262} rx={44} ry={51} fill="#fff" />
                         <g clipPath={`url(#${id}-${x})`}>
-                            <ellipse
-                                cx={pupil}
-                                cy={268 + dy}
-                                rx={r}
-                                ry={r * 1.18}
-                                fill={INK}
-                            />
-                            {r > 20 && (
-                                <circle
-                                    cx={pupil + 11}
-                                    cy={254 + dy}
-                                    r={9}
-                                    fill="#fff"
+                            {/* Deep in thought he looks up, whatever the pointer does. */}
+                            <g
+                                className={
+                                    mood === 'thinking'
+                                        ? undefined
+                                        : 'spike-gaze'
+                                }
+                                style={
+                                    {
+                                        '--inward': inward,
+                                    } as React.CSSProperties
+                                }
+                            >
+                                <ellipse
+                                    cx={pupil}
+                                    cy={268 + dy}
+                                    rx={r}
+                                    ry={r * 1.18}
+                                    fill={INK}
                                 />
-                            )}
+                                {r > 20 && (
+                                    <circle
+                                        cx={pupil + 11}
+                                        cy={254 + dy}
+                                        r={9}
+                                        fill="#fff"
+                                    />
+                                )}
+                            </g>
                         </g>
                     </g>
                 );
@@ -381,8 +397,11 @@ const Hedgehog: React.FC<{ className?: string; mood?: HedgehogMood }> = ({
     mood = 'idle',
 }) => {
     const [curl, setCurled] = useCurl();
+    const box = useRef<HTMLDivElement>(null);
+    useGaze(box);
     return (
         <div
+            ref={box}
             aria-hidden="true"
             data-mood={mood}
             className={`spike aspect-square shrink-0 ${className}`}

@@ -15,7 +15,7 @@ import StartBubble from '../Shared/StartBubble';
 // page opens it again (replay), where nothing is recorded unless habits were
 // picked.
 
-const MAX_PICKS = 3;
+const MIN_PICKS = 3;
 
 interface WelcomeProps {
     replay?: boolean;
@@ -45,9 +45,7 @@ const Welcome: React.FC<WelcomeProps> = ({ replay = false, onDone }) => {
         setPicked((current) =>
             current.includes(name)
                 ? current.filter((other) => other !== name)
-                : current.length < MAX_PICKS
-                  ? [...current, name]
-                  : current
+                : [...current, name]
         );
 
     const finish = async (names: string[]) => {
@@ -203,9 +201,6 @@ const Welcome: React.FC<WelcomeProps> = ({ replay = false, onDone }) => {
                                         key={name}
                                         type="button"
                                         aria-pressed={on}
-                                        disabled={
-                                            !on && picked.length >= MAX_PICKS
-                                        }
                                         onClick={() => toggle(name)}
                                         className={`flex min-h-[56px] items-center justify-between gap-2 border-2 px-4 py-2 text-left text-base ${
                                             on
@@ -226,9 +221,9 @@ const Welcome: React.FC<WelcomeProps> = ({ replay = false, onDone }) => {
                         </div>
                         <p className="-mt-2 text-sm text-gray-500 dark:text-gray-400">
                             {t(
-                                'egridna.welcome.upTo',
-                                'Pick up to {{n}}. You can change them any time.',
-                                { n: MAX_PICKS }
+                                'egridna.welcome.atLeast',
+                                'Pick at least {{n}}. You can change them any time.',
+                                { n: MIN_PICKS }
                             )}
                         </p>
                         {failed && (
@@ -245,7 +240,7 @@ const Welcome: React.FC<WelcomeProps> = ({ replay = false, onDone }) => {
                         <button
                             type="button"
                             onClick={() => finish(picked)}
-                            disabled={busy || picked.length === 0}
+                            disabled={busy || picked.length < MIN_PICKS}
                             data-testid="welcome-start"
                             className={`${BIG_BUTTON} uppercase tracking-wide`}
                         >

@@ -455,6 +455,22 @@ html.sidebar-resizing * {
     }
 }
 
+/* Egridna: the pupils follow the pointer (hooks/useGaze.ts). They sit a little
+   inward, and even out the harder he looks to one side. */
+.spike-gaze {
+    transform: translate(
+        calc(
+            (
+                    var(--gaze-x, 0) - var(--inward, 0) * 0.7 *
+                        var(--gaze-strength, 0)
+                ) *
+                1px
+        ),
+        calc(var(--gaze-y, 0) * 1px)
+    );
+    transition: transform var(--gaze-time, 0.15s) ease-out;
+}
+
 /* Egridna: the curled-up mascot rolling by while something loads
    (components/Shared/RollingHedgehog.tsx). A trip is two turns: the ball is
    0.774 of its box across, so a turn covers 2.43 boxes and a trip 4.86. The
@@ -630,4 +646,9 @@ html:not(.dark)
 .dark .dark\:placeholder-gray-500::placeholder,
 .dark .dark\:placeholder-gray-400::placeholder {
     color: #a1a4a9;
+}
+
+/* Egridna: the closed hand while something is being dragged. */
+.grabbing * {
+    cursor: grabbing !important;
 }

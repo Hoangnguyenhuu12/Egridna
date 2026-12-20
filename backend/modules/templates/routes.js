@@ -3,6 +3,7 @@
 const express = require('express');
 const router = express.Router();
 const templatesService = require('./service');
+const { startProject } = require('./starter');
 const { requireAuth } = require('../../middleware/auth');
 const { getAuthenticatedUserId } = require('../../utils/request-utils');
 const { UnauthorizedError } = require('../../shared/errors');
@@ -74,6 +75,21 @@ router.post(
             const userId = getUserId(req);
             const template = await templatesService.create(userId, req.body);
             res.status(201).json(template);
+        } catch (err) {
+            handleError(res, next, err);
+        }
+    }
+);
+
+// POST /template/start - new project from a ready-made template
+router.post(
+    '/template/start',
+    requireAuth,
+    requireTemplatesEnabled,
+    async (req, res, next) => {
+        try {
+            getUserId(req);
+            res.status(201).json(await startProject(req.currentUser, req.body));
         } catch (err) {
             handleError(res, next, err);
         }

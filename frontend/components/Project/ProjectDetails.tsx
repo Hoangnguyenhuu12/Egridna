@@ -552,6 +552,10 @@ const ProjectDetails: React.FC = () => {
                     ? new Date(b.due_date).getTime()
                     : Number.MAX_SAFE_INTEGER;
                 if (dueA !== dueB) return dueA - dueB;
+                // Within a day: by the clock, then the ones without a time.
+                const timeA = a.due_time || '24:00';
+                const timeB = b.due_time || '24:00';
+                if (timeA !== timeB) return timeA < timeB ? -1 : 1;
                 return (a.id || 0) - (b.id || 0);
             }
             const [field, direction] = orderBy.split(':');

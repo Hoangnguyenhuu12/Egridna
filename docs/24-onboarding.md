@@ -8,7 +8,7 @@ How an account's first visit works. For technical details see `/backend/modules/
 
 Until an account has been through it, every signed-in page redirects to `/welcome`, a page inside the normal layout (navbar and sidebar stay). The column that records the visit starts null for everyone.
 
-Egridna: the page is a guide in two taps, with Spike talking. First the loop of the app (finish one thing, get coins, buy a treat), then six habits of which up to three can be picked. **Start** sends the `empty` starter with the picked habits (daily) and opens Today; **Skip** sends it with none. Once recorded, `/welcome` redirects to Today, unless it is opened with `?replay` (the button on the About page), where skipping saves nothing. The demo account never sees it.
+Egridna: the page is a guide in two taps, with Spike talking. First the loop of the app (finish one thing, get coins, buy a treat), then six habits of which at least three have to be picked. **Start** sends the `empty` starter with the picked habits (daily) and opens Today; **Skip** sends it with none. Once recorded, `/welcome` redirects to Today, unless it is opened with `?replay` (the button on the About page), where skipping saves nothing. The demo account never sees it.
 
 After the guide, Today shows a hopping "Start" sign over the first thing to press until one thing has been done (`utils/startHint.ts`, kept on the device).
 

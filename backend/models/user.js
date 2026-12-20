@@ -158,7 +158,7 @@ module.exports = (sequelize) => {
                     eisenhower_enabled: false,
                     kanban_enabled: false,
                     habits_enabled: true,
-                    calendar_enabled: false,
+                    calendar_enabled: true,
                 },
             },
             today_settings: {

@@ -1,22 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import LoadingScreen from './Shared/LoadingScreen';
-import {
-    Bars3Icon,
-    ChevronUpDownIcon,
-    MagnifyingGlassIcon,
-    Squares2X2Icon,
-} from '@heroicons/react/24/solid';
-import GridIcon from '@heroicons/react/24/solid/Squares2X2Icon';
+import { Squares2X2Icon } from '@heroicons/react/24/solid';
 import ConfirmDialog from './Shared/ConfirmDialog';
 import ProjectModal from './Project/ProjectModal';
-import IconSortDropdown from './Shared/IconSortDropdown';
-import FilterDropdown, { FilterOption } from './Shared/FilterDropdown';
 import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core';
 import {
     arrayMove,
     SortableContext,
     rectSortingStrategy,
-    verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { useStore } from '../store/useStore';
 import {
@@ -28,7 +19,6 @@ import {
 } from '../utils/projectsService';
 import { fetchAreas } from '../utils/areasService';
 import { useTranslation } from 'react-i18next';
-import { SortOption } from './Shared/SortFilterButton';
 
 import { Project, ProjectStatus } from '../entities/Project';
 import { useSearchParams, Link } from 'react-router-dom';
@@ -36,14 +26,11 @@ import {
     FunnelIcon,
     PlusIcon,
     RectangleStackIcon,
-    ClockIcon,
-    ArrowUpTrayIcon,
+    XMarkIcon,
 } from '@heroicons/react/24/outline';
 import ProjectItem from './Project/ProjectItem';
-import { PROJECT_TABLE_GRID } from './Project/projectTableLayout';
 import SortableItem from './Shared/SortableItem';
 import NewItemButton from './Shared/NewItemButton';
-import ImportWizard from './Spreadsheet/ImportWizard';
 import BlankSlate from './Shared/BlankSlate';
 import { projectMatchesFocus, useFocus } from '../utils/focus';
 import FocusEmptyHint from './Focus/FocusEmptyHint';
@@ -55,21 +42,17 @@ import {
     swallowNextClick,
     useSortableSensors,
 } from './Shared/sortableList';
-import { HIDE_SHARING } from '../constants/egridnaHidden';
 import ProjectShareModal from './Project/ProjectShareModal';
 import useCompleteProject, {
     countOpenTasks,
 } from './Project/useCompleteProject';
 import { useToast } from './Shared/ToastContext';
 import { saveProjectAsTemplate } from '../utils/templatesService';
-import { fetchProfile, updateUiSettings } from '../utils/profileService';
-import ProjectsListSettings, {
-    ProjectsListFilters,
-} from './Project/ProjectsListSettings';
+import ProjectsMenu from './Project/ProjectsMenu';
 
-// Custom order: projects without a position (new ones) come first, newest
+// Projects without a position (new ones) come first, newest
 // first, then the rest by the position the user dragged them to.
-const compareCustomOrder = (a: Project, b: Project) => {
+const compareProjects = (a: Project, b: Project) => {
     const posA = a.sort_position ?? null;
     const posB = b.sort_position ?? null;
     if (posA === null || posB === null) {
@@ -79,69 +62,6 @@ const compareCustomOrder = (a: Project, b: Project) => {
         return createdB - createdA;
     }
     return posA - posB;
-};
-
-const compareProjects = (a: Project, b: Project, orderBy: string) => {
-    const [field, direction] = orderBy.split(':');
-    if (field === 'custom') return compareCustomOrder(a, b);
-    const isAsc = direction === 'asc';
-
-    let valueA, valueB;
-
-    switch (field) {
-        case 'name':
-            valueA = a.name?.toLowerCase() || '';
-            valueB = b.name?.toLowerCase() || '';
-            break;
-        case 'due_date_at':
-            valueA = a.due_date_at ? new Date(a.due_date_at).getTime() : 0;
-            valueB = b.due_date_at ? new Date(b.due_date_at).getTime() : 0;
-            break;
-        case 'updated_at':
-            valueA = a.updated_at ? new Date(a.updated_at).getTime() : 0;
-            valueB = b.updated_at ? new Date(b.updated_at).getTime() : 0;
-            break;
-        case 'created_at':
-        default:
-            valueA = a.created_at ? new Date(a.created_at).getTime() : 0;
-            valueB = b.created_at ? new Date(b.created_at).getTime() : 0;
-            break;
-    }
-
-    if (valueA < valueB) return isAsc ? -1 : 1;
-    if (valueA > valueB) return isAsc ? 1 : -1;
-    return 0;
-};
-
-const LIST_FILTERS_KEY = 'projectsListFilters';
-
-const readCachedListFilters = (): ProjectsListFilters => {
-    const defaults = { showSomeday: false, showCompleted: false };
-    try {
-        const cached = localStorage.getItem(LIST_FILTERS_KEY);
-        if (cached) {
-            const { showSomeday, showCompleted } = JSON.parse(cached);
-            return {
-                showSomeday: showSomeday === true,
-                showCompleted: showCompleted === true,
-            };
-        }
-        // Carry over the older someday-only toggle
-        if (localStorage.getItem('projectsSomedayFilter') === '1') {
-            return { ...defaults, showSomeday: true };
-        }
-    } catch {
-        // ignore storage errors
-    }
-    return defaults;
-};
-
-const cacheListFilters = (filters: ProjectsListFilters) => {
-    try {
-        localStorage.setItem(LIST_FILTERS_KEY, JSON.stringify(filters));
-    } catch {
-        // ignore storage errors
-    }
 };
 
 const Projects: React.FC = () => {
@@ -183,99 +103,15 @@ const Projects: React.FC = () => {
         useState<Project | null>(null);
     const [isTemplateConfirmOpen, setIsTemplateConfirmOpen] =
         useState<boolean>(false);
-    const [isImportOpen, setIsImportOpen] = useState(false);
     const [shareModal, setShareModal] = useState<{
         isOpen: boolean;
         project: Project | null;
     }>({ isOpen: false, project: null });
     const [activeDropdown, setActiveDropdown] = useState<number | null>(null);
-    const [searchQuery, setSearchQuery] = useState<string>('');
-    const [viewMode, setViewMode] = useState<'cards' | 'list'>(() => {
-        const saved = localStorage.getItem('projectsViewMode');
-        return saved === 'list' || saved === 'cards' ? saved : 'cards';
-    });
-    const [isSearchExpanded, setIsSearchExpanded] = useState<boolean>(false);
-    const [orderBy, setOrderBy] = useState<string>(() => {
-        const saved = localStorage.getItem('projectsSortOrder');
-        return saved || 'created_at:desc';
-    });
-
     const [searchParams, setSearchParams] = useSearchParams();
-    const statusFilter = searchParams.get('status') || 'not_completed';
-    const [listFilters, setListFilters] = useState<ProjectsListFilters>(
-        readCachedListFilters
-    );
-    const somedayFilter = listFilters.showSomeday;
-    const completedFilter = listFilters.showCompleted;
-
-    // The saved settings live on the user; the local copy only avoids a
-    // flash of hidden projects before the profile loads.
-    useEffect(() => {
-        let cancelled = false;
-        fetchProfile()
-            .then((profile) => {
-                const saved = profile.ui_settings?.project?.list;
-                if (cancelled || !saved) return;
-                setListFilters((current) => {
-                    const next = {
-                        showSomeday:
-                            typeof saved.showSomeday === 'boolean'
-                                ? saved.showSomeday
-                                : current.showSomeday,
-                        showCompleted:
-                            typeof saved.showCompleted === 'boolean'
-                                ? saved.showCompleted
-                                : current.showCompleted,
-                    };
-                    cacheListFilters(next);
-                    return next;
-                });
-            })
-            .catch(() => {});
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-    const handleListFiltersChange = (next: ProjectsListFilters) => {
-        setListFilters(next);
-        cacheListFilters(next);
-        updateUiSettings({ project: { list: next } }).catch((error) => {
-            console.error('Error saving projects settings:', error);
-            showErrorToast(
-                t(
-                    'projects.listSettings.saveError',
-                    'Failed to save projects settings'
-                )
-            );
-        });
-    };
-
-    // Restore persisted filters from localStorage on first mount (URL params take precedence)
-    useEffect(() => {
-        const params = new URLSearchParams(searchParams);
-        let changed = false;
-
-        if (!params.has('status')) {
-            const saved = localStorage.getItem('projectsStatusFilter');
-            if (saved && saved !== 'not_completed') {
-                params.set('status', saved);
-                changed = true;
-            }
-        }
-
-        if (!params.has('area')) {
-            const saved = localStorage.getItem('projectsAreaFilter');
-            if (saved) {
-                params.set('area', saved);
-                changed = true;
-            }
-        }
-
-        if (changed) {
-            setSearchParams(params, { replace: true });
-        }
-    }, []);
+    // Egridna: what is being worked on, or everything (finished, cancelled and
+    // "someday" projects too). Always starts short.
+    const [showAll, setShowAll] = useState(false);
 
     // Get area UID from URL parameters
     const getAreaUidFromParams = () => {
@@ -289,57 +125,7 @@ const Projects: React.FC = () => {
         return '';
     };
 
-    // Sort options for the filter button
-    const sortOptions: SortOption[] = [
-        { value: 'created_at:desc', label: t('sort.created_at', 'Created At') },
-        { value: 'name:asc', label: t('sort.name', 'Name') },
-        { value: 'due_date_at:asc', label: t('sort.due_date', 'Due Date') },
-        { value: 'updated_at:desc', label: t('common.updated', 'Updated') },
-        { value: 'custom:asc', label: t('sort.custom', 'Custom') },
-    ];
-    const isCustomOrder = orderBy.startsWith('custom:');
     const sensors = useSortableSensors();
-
-    // Filter options for dropdowns
-    const statusOptions: FilterOption[] = [
-        { value: 'all', label: t('projects.filters.all') },
-        {
-            value: 'not_started',
-            label: t('projectStatus.not_started', 'Not Started'),
-        },
-        { value: 'planned', label: t('projectStatus.planned', 'Planned') },
-        {
-            value: 'in_progress',
-            label: t('projectStatus.in_progress', 'In Progress'),
-        },
-        { value: 'waiting', label: t('projectStatus.waiting', 'Waiting') },
-        { value: 'done', label: t('projectStatus.done', 'Completed') },
-        {
-            value: 'cancelled',
-            label: t('projectStatus.cancelled', 'Cancelled'),
-        },
-        { value: 'divider', label: '' },
-        {
-            value: 'not_completed',
-            label: t('projects.filters.notCompleted', 'Not Completed'),
-        },
-        ...(HIDE_SHARING
-            ? []
-            : [
-                  {
-                      value: 'shared',
-                      label: t('projects.filters.shared', 'Shared'),
-                  },
-              ]),
-    ];
-
-    const areaOptions: FilterOption[] = [
-        { value: '', label: t('projects.filters.allAreas') },
-        ...areas.map((area) => ({
-            value: area.uid,
-            label: area.name,
-        })),
-    ];
 
     useEffect(() => {
         const loadAreas = async () => {
@@ -354,11 +140,6 @@ const Projects: React.FC = () => {
 
         loadAreas();
     }, []);
-
-    // Persist viewMode to localStorage
-    useEffect(() => {
-        localStorage.setItem('projectsViewMode', viewMode);
-    }, [viewMode]);
 
     // Projects are now loaded by Layout component into global store
 
@@ -396,16 +177,6 @@ const Projects: React.FC = () => {
         };
     }, [activeDropdown]);
 
-    // Persist sort order to localStorage
-    useEffect(() => {
-        localStorage.setItem('projectsSortOrder', orderBy);
-    }, [orderBy]);
-
-    // Handle sort change
-    const handleSortChange = (newOrderBy: string) => {
-        setOrderBy(newOrderBy);
-    };
-
     const handleSaveProject = async (project: Project) => {
         try {
             if (project.uid) {
@@ -429,18 +200,10 @@ const Projects: React.FC = () => {
         setModalState({ isOpen: true, projectToEdit: null });
     };
 
-    // Clears every filter that can hide a project, including search.
-    const handleShowAllProjects = () => {
+    const clearArea = () => {
         const params = new URLSearchParams(searchParams);
-        params.set('status', 'all');
         params.delete('area');
-        localStorage.setItem('projectsStatusFilter', 'all');
-        localStorage.setItem('projectsAreaFilter', '');
         setSearchParams(params);
-        setSearchQuery('');
-        if (!listFilters.showSomeday || !listFilters.showCompleted) {
-            handleListFiltersChange({ showSomeday: true, showCompleted: true });
-        }
     };
 
     const handleEditProject = (project: Project) => {
@@ -558,30 +321,6 @@ const Projects: React.FC = () => {
         return (project as any).completion_percentage || 0;
     };
 
-    const handleStatusFilterChange = (value: string) => {
-        const params = new URLSearchParams(searchParams);
-
-        if (value === 'not_completed') {
-            params.delete('status');
-        } else {
-            params.set('status', value);
-        }
-        localStorage.setItem('projectsStatusFilter', value);
-        setSearchParams(params);
-    };
-
-    const handleAreaFilterChange = (value: string) => {
-        const params = new URLSearchParams(searchParams);
-
-        params.delete('area');
-
-        if (value !== '') {
-            params.set('area', value);
-        }
-        localStorage.setItem('projectsAreaFilter', value);
-        setSearchParams(params);
-    };
-
     // Update the area filter when areas are loaded (to handle area UID lookups).
     // While a Focus names an area, the page is locked to it.
     const focusAreaUid = focus?.area_uid ?? '';
@@ -593,19 +332,14 @@ const Projects: React.FC = () => {
     const displayProjects = useMemo(() => {
         let filteredProjects = [...projects];
 
-        // Apply status filter
-        if (statusFilter === 'not_completed') {
+        if (!showAll) {
             filteredProjects = filteredProjects.filter(
                 (project) =>
-                    project.status !== 'done' && project.status !== 'cancelled'
-            );
-        } else if (statusFilter === 'shared') {
-            filteredProjects = filteredProjects.filter(
-                (project) => project.is_shared
-            );
-        } else if (statusFilter !== 'all') {
-            filteredProjects = filteredProjects.filter(
-                (project) => project.status === statusFilter
+                    project.status !== 'done' &&
+                    project.status !== 'cancelled' &&
+                    !project.tags?.some(
+                        (tag) => tag.name.toLowerCase() === 'someday'
+                    )
             );
         }
 
@@ -628,52 +362,10 @@ const Projects: React.FC = () => {
             );
         }
 
-        // Hide someday-tagged projects unless the setting shows them
-        if (!somedayFilter) {
-            filteredProjects = filteredProjects.filter(
-                (project) =>
-                    !project.tags?.some(
-                        (tag) => tag.name.toLowerCase() === 'someday'
-                    )
-            );
-        }
-
-        // Hide completed projects unless the setting shows them or the
-        // status filter asks for them
-        if (!completedFilter && statusFilter !== 'done') {
-            filteredProjects = filteredProjects.filter(
-                (project) => project.status !== 'done'
-            );
-        }
-
-        // Apply search filter
-        if (searchQuery.trim()) {
-            filteredProjects = filteredProjects.filter(
-                (project) =>
-                    project.name
-                        .toLowerCase()
-                        .includes(searchQuery.toLowerCase()) ||
-                    (project.description &&
-                        project.description
-                            .toLowerCase()
-                            .includes(searchQuery.toLowerCase()))
-            );
-        }
-
-        // Apply sorting
-        filteredProjects.sort((a, b) => compareProjects(a, b, orderBy));
+        filteredProjects.sort(compareProjects);
 
         return filteredProjects;
-    }, [
-        projects,
-        statusFilter,
-        actualAreaFilter,
-        focus,
-        somedayFilter,
-        completedFilter,
-        searchQuery,
-        orderBy,
-    ]);
+    }, [projects, actualAreaFilter, focus, showAll]);
 
     const handleDragEnd = async ({ active, over }: DragEndEvent) => {
         resetSortableCursor();
@@ -688,7 +380,7 @@ const Projects: React.FC = () => {
 
         const fullOrder = projects
             .filter((p) => p.uid)
-            .sort((a, b) => compareProjects(a, b, orderBy))
+            .sort(compareProjects)
             .map((p) => p.uid as string);
         const newOrder = mergeVisibleOrder(fullOrder, movedVisible);
 
@@ -701,16 +393,11 @@ const Projects: React.FC = () => {
                     : p
             )
         );
-        // Dragging under another sort starts a custom order from what is
-        // on screen.
-        const prevOrderBy = orderBy;
-        if (!isCustomOrder) setOrderBy('custom:asc');
         try {
             await reorderProjects(newOrder);
         } catch (error) {
             console.error('Error saving project order:', error);
             setProjects(prevProjects);
-            setOrderBy(prevOrderBy);
             showErrorToast(
                 t('projects.reorderError', 'Failed to save project order')
             );
@@ -720,7 +407,7 @@ const Projects: React.FC = () => {
     const renderProjectItem = (project: Project) => (
         <ProjectItem
             project={project}
-            viewMode={viewMode}
+            viewMode="cards"
             getCompletionPercentage={() => getCompletionPercentage(project)}
             activeDropdown={activeDropdown}
             setActiveDropdown={setActiveDropdown}
@@ -736,52 +423,11 @@ const Projects: React.FC = () => {
     );
 
     const projectsContainerClass =
-        viewMode === 'cards'
-            ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'
-            : 'flex flex-col rounded-lg bg-gray-50 dark:bg-gray-900 shadow-sm p-1.5';
+        'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
 
-    const sortHeader = (label: string, value: string) => (
-        <button
-            type="button"
-            onClick={() => handleSortChange(value)}
-            className={`flex items-center gap-1 uppercase tracking-wide hover:text-gray-800 dark:hover:text-gray-200 transition-colors ${
-                orderBy === value ? 'text-gray-800 dark:text-gray-200' : ''
-            }`}
-            aria-pressed={orderBy === value}
-        >
-            {label}
-            <ChevronUpDownIcon className="h-3.5 w-3.5" />
-        </button>
-    );
-
-    const tableHeader =
-        viewMode === 'list' ? (
-            <div
-                className={`${PROJECT_TABLE_GRID} px-4 py-2.5 mb-1 rounded-md bg-gray-100 dark:bg-gray-800/60 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400`}
-                role="row"
-            >
-                {sortHeader(t('projects.table.name', 'Name'), 'name:asc')}
-                <span>{t('projects.table.status', 'Status')}</span>
-                <span className="hidden xl:block">
-                    {t('projects.table.summary', 'Summary')}
-                </span>
-                {!HIDE_SHARING && (
-                    <span className="hidden lg:block">
-                        {t('projects.table.members', 'Members')}
-                    </span>
-                )}
-                <span className="hidden md:block">
-                    {sortHeader(
-                        t('projects.table.due', 'Due'),
-                        'due_date_at:asc'
-                    )}
-                </span>
-                <span className="hidden md:block">
-                    {t('projects.table.progress', 'Progress')}
-                </span>
-                <span />
-            </div>
-        ) : null;
+    const filteredArea = focusAreaUid
+        ? undefined
+        : areas.find((area) => area.uid === actualAreaFilter);
 
     if (isLoading) {
         return <LoadingScreen />;
@@ -800,96 +446,18 @@ const Projects: React.FC = () => {
     return (
         <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-8">
             <div className="w-full max-w-page mx-auto">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div className="flex items-center justify-between gap-3 mb-6">
                     <h2 className="whitespace-nowrap text-2xl font-light">
                         {t('projects.title')}
                     </h2>
-                    <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-                        {/* Egridna: nothing to search, sort or filter yet. */}
+                    <div className="flex items-center gap-2 sm:gap-3">
                         {projects.length > 0 && (
-                            <>
-                                <button
-                                    onClick={() =>
-                                        setIsSearchExpanded(!isSearchExpanded)
-                                    }
-                                    className={`flex items-center transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset rounded-lg p-1.5 sm:p-2 ${
-                                        isSearchExpanded
-                                            ? 'bg-blue-50/70 dark:bg-blue-900/20'
-                                            : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'
-                                    }`}
-                                    aria-expanded={isSearchExpanded}
-                                    aria-label={t('common.search', 'Search')}
-                                    title={t('common.search', 'Search')}
-                                >
-                                    <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-200" />
-                                </button>
-                                <div
-                                    className="flex items-center rounded-lg bg-gray-100 dark:bg-gray-800 p-0.5"
-                                    role="group"
-                                    aria-label={t('projects.viewAs', 'View')}
-                                >
-                                    {(
-                                        [
-                                            [
-                                                'cards',
-                                                GridIcon,
-                                                t('projects.cardViewAriaLabel'),
-                                            ],
-                                            [
-                                                'list',
-                                                Bars3Icon,
-                                                t('projects.listViewAriaLabel'),
-                                            ],
-                                        ] as const
-                                    ).map(([mode, Icon, label]) => (
-                                        <button
-                                            key={mode}
-                                            type="button"
-                                            onClick={() => setViewMode(mode)}
-                                            className={`p-1 sm:p-1.5 rounded-md focus:outline-none transition-colors ${
-                                                viewMode === mode
-                                                    ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
-                                                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
-                                            }`}
-                                            aria-label={label}
-                                            aria-pressed={viewMode === mode}
-                                            title={label}
-                                        >
-                                            <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
-                                        </button>
-                                    ))}
-                                </div>
-                                <IconSortDropdown
-                                    options={sortOptions}
-                                    value={orderBy}
-                                    onChange={handleSortChange}
-                                    ariaLabel={t('tasks.sortBy', 'Sort by')}
-                                    title={t('tasks.sortBy', 'Sort by')}
-                                    dropdownLabel={t('tasks.sortBy', 'Sort by')}
-                                    align="right"
-                                />
-                                <ProjectsListSettings
-                                    value={listFilters}
-                                    onChange={handleListFiltersChange}
-                                />
-                            </>
+                            <ProjectsMenu
+                                showAll={showAll}
+                                onShowAllChange={setShowAll}
+                            />
                         )}
-                        <Link
-                            to="/projects/completed"
-                            aria-label={t('projects.history', 'History')}
-                            title={t(
-                                'projects.historyHint',
-                                'Completed projects, newest first'
-                            )}
-                            className="flex items-center gap-1.5 whitespace-nowrap p-1.5 sm:px-3 sm:py-2 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 shadow-sm text-sm font-medium text-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
-                            data-testid="projects-history-link"
-                        >
-                            <ClockIcon className="h-5 w-5 sm:h-4 sm:w-4" />
-                            <span className="hidden sm:inline">
-                                {t('projects.history', 'History')}
-                            </span>
-                        </Link>
-                        {templatesEnabled && (
+                        {canCreateProjects && templatesEnabled && (
                             <Link
                                 to="/templates"
                                 aria-label={t(
@@ -900,9 +468,9 @@ const Projects: React.FC = () => {
                                     'projects.fromTemplate',
                                     'From Template'
                                 )}
-                                className="flex items-center gap-1.5 whitespace-nowrap p-1.5 sm:px-3 sm:py-2 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 shadow-sm text-sm font-medium text-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                                className="flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-white px-3 text-base font-medium text-gray-700 shadow-sm hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 sm:px-4"
                             >
-                                <RectangleStackIcon className="h-5 w-5 sm:h-4 sm:w-4" />
+                                <RectangleStackIcon className="h-5 w-5" />
                                 <span className="hidden sm:inline">
                                     {t(
                                         'projects.fromTemplate',
@@ -910,30 +478,6 @@ const Projects: React.FC = () => {
                                     )}
                                 </span>
                             </Link>
-                        )}
-                        {canCreateProjects && (
-                            <button
-                                type="button"
-                                onClick={() => setIsImportOpen(true)}
-                                aria-label={t(
-                                    'spreadsheet.menu.importShort',
-                                    'Import'
-                                )}
-                                title={t(
-                                    'spreadsheet.menu.importHint',
-                                    'Import projects and tasks from Excel or CSV'
-                                )}
-                                className="flex items-center gap-1.5 whitespace-nowrap p-1.5 sm:px-3 sm:py-2 rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 shadow-sm text-sm font-medium text-gray-700 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
-                                data-testid="projects-import-button"
-                            >
-                                <ArrowUpTrayIcon className="h-5 w-5 sm:h-4 sm:w-4" />
-                                <span className="hidden sm:inline">
-                                    {t(
-                                        'spreadsheet.menu.importShort',
-                                        'Import'
-                                    )}
-                                </span>
-                            </button>
                         )}
                         {canCreateProjects && (
                             <NewItemButton
@@ -945,61 +489,18 @@ const Projects: React.FC = () => {
                     </div>
                 </div>
 
-                {/* Status and area filters: one row, sharing it on phones */}
-                {projects.length > 0 && (
-                    <div className="flex items-center gap-3 mb-6 sm:justify-end">
-                        <FilterDropdown
-                            options={statusOptions}
-                            value={statusFilter}
-                            onChange={handleStatusFilterChange}
-                            size="desktop"
-                            autoWidth={true}
-                            fill
-                        />
-                        {focusAreaUid ? (
-                            <span
-                                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-blue-50 px-3 text-sm text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
-                                title={t(
-                                    'focus.locked',
-                                    'Set by your Focus. Clear it from the chip in the top bar.'
-                                )}
-                                data-testid="projects-area-locked"
-                            >
-                                {areas.find((area) => area.uid === focusAreaUid)
-                                    ?.name ?? t('focus.chip', 'Focus')}
-                            </span>
-                        ) : (
-                            <FilterDropdown
-                                options={areaOptions}
-                                value={actualAreaFilter}
-                                onChange={handleAreaFilterChange}
-                                size="desktop"
-                                autoWidth={true}
-                                fill
-                            />
-                        )}
-                    </div>
+                {/* Opened from an area: say so, and let it go with a tap. */}
+                {filteredArea && (
+                    <button
+                        type="button"
+                        onClick={clearArea}
+                        data-testid="projects-area-chip"
+                        className="mb-4 flex min-h-11 items-center gap-2 rounded-xl bg-gray-100 px-4 text-sm font-bold text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
+                    >
+                        {filteredArea.name}
+                        <XMarkIcon className="h-4 w-4" />
+                    </button>
                 )}
-
-                {/* Collapsible Search Bar */}
-                <div
-                    className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                        isSearchExpanded
-                            ? 'max-h-20 opacity-100 mb-4'
-                            : 'max-h-0 opacity-0 mb-0'
-                    }`}
-                >
-                    <div className="flex items-center bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-md shadow-sm p-2">
-                        <MagnifyingGlassIcon className="h-5 w-5 text-gray-500 dark:text-gray-400 mr-2" />
-                        <input
-                            type="text"
-                            placeholder={t('projects.searchPlaceholder')}
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full bg-transparent border-none focus:ring-0 focus:outline-none dark:text-white"
-                        />
-                    </div>
-                </div>
 
                 {/* Projects Grid/List */}
                 {displayProjects.length === 0 ? (
@@ -1056,8 +557,8 @@ const Projects: React.FC = () => {
                                     'No projects found'
                                 )}
                                 hint={t(
-                                    'projects.blankSlateFilteredHint',
-                                    'Try changing your filters or search.'
+                                    'projects.hiddenHint',
+                                    'Finished ones and ones set aside are hidden.'
                                 )}
                                 actions={[
                                     {
@@ -1066,7 +567,10 @@ const Projects: React.FC = () => {
                                             'Show all projects'
                                         ),
                                         icon: FunnelIcon,
-                                        onClick: handleShowAllProjects,
+                                        onClick: () => {
+                                            setShowAll(true);
+                                            clearArea();
+                                        },
                                     },
                                     ...(canCreateProjects
                                         ? [
@@ -1102,14 +606,9 @@ const Projects: React.FC = () => {
                     >
                         <SortableContext
                             items={displayProjects.map((p) => p.uid as string)}
-                            strategy={
-                                viewMode === 'cards'
-                                    ? rectSortingStrategy
-                                    : verticalListSortingStrategy
-                            }
+                            strategy={rectSortingStrategy}
                         >
                             <div className={projectsContainerClass}>
-                                {tableHeader}
                                 {displayProjects.map((project) => (
                                     <SortableItem
                                         key={project.id}
@@ -1129,7 +628,6 @@ const Projects: React.FC = () => {
                     </DndContext>
                 ) : (
                     <div className={projectsContainerClass}>
-                        {tableHeader}
                         {displayProjects.map((project) => (
                             <React.Fragment key={project.id}>
                                 {renderProjectItem(project)}
@@ -1208,15 +706,6 @@ const Projects: React.FC = () => {
                         setShareModal({ isOpen: false, project: null })
                     }
                     project={shareModal.project}
-                />
-            )}
-
-            {isImportOpen && (
-                <ImportWizard
-                    onClose={() => setIsImportOpen(false)}
-                    onImported={async () =>
-                        setProjects(await fetchProjects('all', ''))
-                    }
                 />
             )}
 

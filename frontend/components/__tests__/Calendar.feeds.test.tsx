@@ -34,7 +34,7 @@ jest.mock('../Shared/ToastContext', () => ({
 jest.mock('../../utils/tasksService', () => ({ updateTask: jest.fn() }));
 jest.mock('../../utils/calendarFeedsService');
 
-jest.mock('../Calendar/CalendarMonthView', () => ({
+jest.mock('../Calendar/CalendarWeekView', () => ({
     __esModule: true,
     default: ({ events }: { events: { id: string; title: string }[] }) => (
         <ul>

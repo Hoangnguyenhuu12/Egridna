@@ -1788,7 +1788,9 @@
     "shared": "Được chia sẻ",
     "sortTasks": "Sắp xếp công việc",
     "status": "Trạng thái dự án",
-    "upcomingProjects": "Dự án sắp tới"
+    "upcomingProjects": "Dự án sắp tới",
+    "finished": "Dự án đã xong",
+    "hiddenHint": "Dự án đã xong hoặc để dành đang được ẩn."
   },
   "projectItem": {
     "edit": "Chỉnh sửa",
@@ -2070,7 +2072,7 @@
     "dayView": "Chế độ xem Ngày",
     "loadingTasks": "Đang tải công việc...",
     "noEvents": "Không có sự kiện cho ngày này",
-    "moreEvents": "thêm",
+    "moreEvents": "nữa",
     "googleIntegration": "Tích hợp Google Calendar",
     "googleDescription": "Kết nối Google Calendar của bạn để đồng bộ sự kiện và xem chúng cùng với công việc của bạn.",
     "googleStatus": "Trạng thái",
@@ -2106,7 +2108,14 @@
     "hideCalendar": "Ẩn {{name}}",
     "showCalendar": "Hiện {{name}}",
     "feedError": "Không tải được: {{names}}",
-    "task": "Công việc"
+    "task": "Công việc",
+    "newTask": "Việc mới",
+    "newTaskName": "Bạn sẽ làm gì?",
+    "noProject": "Không thuộc dự án nào",
+    "moveError": "Chưa lưu được thay đổi",
+    "createError": "Chưa thêm được việc",
+    "loadError": "Chưa tải được việc của bạn",
+    "add": "Thêm"
   },
   "pages": {
     "notFound": {
@@ -3876,7 +3885,66 @@
     "title": "Mẫu",
     "myTemplates": "Mẫu của tôi",
     "confirmDelete": "Xóa mẫu",
-    "confirmDeleteMessage": "Xóa \"{{name}}\"? Các dự án đã tạo từ mẫu này không bị ảnh hưởng."
+    "confirmDeleteMessage": "Xóa \"{{name}}\"? Các dự án đã tạo từ mẫu này không bị ảnh hưởng.",
+    "starterTasks": "{{number}} việc có sẵn",
+    "startersHint": "Chọn một mẫu, chọn ngày, các việc tự điền sẵn cho bạn.",
+    "starters": {
+      "tour": {
+        "name": "Đi du lịch theo tour",
+        "date": "Ngày đi",
+        "tasks": {
+          "papers": "Nộp hộ chiếu và ảnh làm visa",
+          "pay": "Đóng nốt tiền tour, hỏi giờ tập trung",
+          "cash": "Đổi ít tiền mặt",
+          "sim": "Mua SIM hoặc eSIM",
+          "pack": "Xếp hành lý, để hộ chiếu vào túi xách",
+          "go": "Ra sân bay"
+        }
+      },
+      "getaway": {
+        "name": "Đi chơi cuối tuần",
+        "date": "Ngày đi",
+        "tasks": {
+          "place": "Chọn chỗ đi và rủ người",
+          "book": "Đặt xe và chỗ ngủ",
+          "pack": "Xếp đồ",
+          "go": "Lên đường"
+        }
+      },
+      "exam": {
+        "name": "Ôn thi",
+        "date": "Ngày thi",
+        "tasks": {
+          "gather": "Gom tài liệu và đề cương",
+          "first": "Học nửa đầu",
+          "rest": "Học nửa còn lại",
+          "practice": "Làm thử một đề cũ",
+          "review": "Xem lại chỗ hay sai, ngủ sớm",
+          "exam": "Đi thi"
+        }
+      },
+      "tidy": {
+        "name": "Dọn nhà nhanh",
+        "date": "Ngày dọn",
+        "tasks": {
+          "trash": "Vứt rác",
+          "laundry": "Gom đồ đi giặt",
+          "desk": "Dọn mặt bàn",
+          "floor": "Quét và lau sàn"
+        }
+      },
+      "party": {
+        "name": "Tổ chức sinh nhật",
+        "date": "Ngày tiệc",
+        "tasks": {
+          "guests": "Chốt khách và chỗ tổ chức",
+          "cake": "Đặt bánh",
+          "gift": "Mua quà",
+          "food": "Mua đồ ăn và nước",
+          "decorate": "Trang trí"
+        }
+      }
+    }
   },
   "publicNote": {
     "linkedNoteNotShared": "Ghi chú này không được chia sẻ công khai.",
@@ -4558,7 +4626,7 @@
       "skip": "Bỏ qua",
       "start": "Bắt đầu",
       "next": "Tiếp tục",
-      "upTo": "Chọn tối đa {{n}}. Lúc nào đổi cũng được.",
+      "atLeast": "Chọn ít nhất {{n}}. Lúc nào đổi cũng được.",
       "again": "Xem lại hướng dẫn",
       "habits": {
         "water": "Uống nước",

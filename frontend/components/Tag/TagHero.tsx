@@ -85,10 +85,7 @@ const TagHero: React.FC<TagHeroProps> = ({
                                     : t('tags.pinToSidebar', 'Pin to sidebar')
                             }
                         >
-                            <PushPinIcon
-                                className={`h-4 w-4 ${tag.pinned ? 'text-red-500 dark:text-red-400' : ''}`}
-                                filled={!!tag.pinned}
-                            />
+                            <PushPinIcon className="h-4 w-4" />
                             {tag.pinned
                                 ? t('project.pinned', 'Pinned')
                                 : t('project.pin', 'Pin')}

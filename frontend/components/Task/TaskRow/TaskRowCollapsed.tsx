@@ -265,7 +265,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
 
     return (
         <div
-            className={`group flex items-center px-4 gap-3 ${hasMeta ? 'py-3' : 'py-4'} cursor-pointer`}
+            className={`group relative flex items-center px-4 gap-3 ${hasMeta ? 'py-3' : 'py-4'} cursor-pointer`}
             role="button"
             tabIndex={0}
             onClick={onActivate}
@@ -348,13 +348,17 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                             {currentName}
                         </span>
                     )}
-                    {!editable && task.uid && !task.is_virtual_occurrence && (
-                        <CopyTaskLinkButton
-                            path={`/${task.habit_mode ? 'habit' : 'task'}/${encodeURIComponent(task.uid)}`}
-                            className="hidden [@media(hover:hover)]:block opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                            iconClassName="h-3.5 w-3.5"
-                        />
-                    )}
+                    {/* Egridna: narrow cards keep no room for it. */}
+                    {!editable &&
+                        !condenseStatusControl &&
+                        task.uid &&
+                        !task.is_virtual_occurrence && (
+                            <CopyTaskLinkButton
+                                path={`/${task.habit_mode ? 'habit' : 'task'}/${encodeURIComponent(task.uid)}`}
+                                className="hidden [@media(hover:hover)]:block opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                                iconClassName="h-3.5 w-3.5"
+                            />
+                        )}
                     {task.is_blocked && !isTaskCompleted(task.status) && (
                         <span
                             className="ml-1 flex items-center gap-0.5 h-5 px-1.5 rounded-full bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 flex-shrink-0"
@@ -417,7 +421,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                         <PriorityBadge priority={task.priority} />
                         {task.parent_task && (
-                            <span className="flex items-center">
+                            <span className="flex min-w-0 max-w-full items-center">
                                 <ArrowUpIcon className="h-3 w-3 mr-1 flex-shrink-0" />
                                 <button
                                     type="button"
@@ -425,19 +429,19 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                                         stop(e);
                                         openTaskPanel(task.parent_task!.uid!);
                                     }}
-                                    className="hover:underline max-w-[12rem] truncate"
+                                    className="hover:underline min-w-0 max-w-[12rem] truncate"
                                 >
                                     {task.parent_task.name}
                                 </button>
                             </span>
                         )}
                         {showProject && (
-                            <span className="flex items-center">
-                                <FolderIcon className="h-3 w-3 mr-1" />
+                            <span className="flex min-w-0 max-w-full items-center">
+                                <FolderIcon className="h-3 w-3 mr-1 flex-shrink-0" />
                                 <Link
                                     to={projectHref}
                                     onClick={stop}
-                                    className="hover:underline max-w-[12rem] truncate"
+                                    className="hover:underline min-w-0 max-w-[12rem] truncate"
                                 >
                                     {project!.name}
                                 </Link>
@@ -445,20 +449,20 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                         )}
                         {showArea && (
                             <span
-                                className="flex items-center"
+                                className="flex min-w-0 max-w-full items-center"
                                 data-testid="task-row-area"
                             >
-                                <Squares2X2Icon className="h-3 w-3 mr-1" />
+                                <Squares2X2Icon className="h-3 w-3 mr-1 flex-shrink-0" />
                                 {area!.uid ? (
                                     <Link
                                         to={`/area/${area!.uid}-${slug(area!.name)}`}
                                         onClick={stop}
-                                        className="hover:underline max-w-[12rem] truncate"
+                                        className="hover:underline min-w-0 max-w-[12rem] truncate"
                                     >
                                         {area!.name}
                                     </Link>
                                 ) : (
-                                    <span className="max-w-[12rem] truncate">
+                                    <span className="min-w-0 max-w-[12rem] truncate">
                                         {area!.name}
                                     </span>
                                 )}
@@ -544,7 +548,11 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
             {!editable && (onEdit || onDelete) && (
                 <div
                     ref={actionsMenuRef}
-                    className="relative flex-shrink-0"
+                    className={
+                        condenseStatusControl
+                            ? 'relative flex-shrink-0 [@media(hover:hover)]:absolute [@media(hover:hover)]:right-1 [@media(hover:hover)]:top-4'
+                            : 'relative flex-shrink-0'
+                    }
                     onClick={stop}
                     onKeyDown={(e) => e.stopPropagation()}
                 >
@@ -558,7 +566,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                         data-testid="task-actions-menu-button"
                         className={`-my-2 flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-opacity focus-visible:opacity-100 ${
                             isActionsMenuOpen
-                                ? 'opacity-100'
+                                ? 'opacity-100 bg-gray-100 dark:bg-gray-800'
                                 : '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100'
                         }`}
                     >

@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
-    FolderIcon,
-    PlusIcon,
     RectangleStackIcon,
     ShoppingBagIcon,
 } from '@heroicons/react/24/outline';
@@ -21,11 +19,11 @@ import { useToast } from '../Shared/ToastContext';
 import { useStore } from '../../store/useStore';
 import ConfirmDialog from '../Shared/ConfirmDialog';
 import NewItemButton from '../Shared/NewItemButton';
-import BlankSlate from '../Shared/BlankSlate';
 import TemplateCard from './TemplateCard';
 import TemplateCloneModal from './TemplateCloneModal';
 import TemplatePreviewModal from './TemplatePreviewModal';
 import MarketplaceTemplates from './MarketplaceTemplates';
+import StarterTemplates from './StarterTemplates';
 import { HIDE_MARKETPLACE } from '../../constants/egridnaHidden';
 type Tab = 'my' | 'marketplace';
 
@@ -308,58 +306,20 @@ const Templates: React.FC = () => {
                         </div>
                     )}
 
+                    {activeTab === 'my' && <StarterTemplates />}
+
                     <div>
+                        {activeTab === 'my' && templates.length > 0 && (
+                            <h3 className="mb-4 text-xl font-extrabold text-gray-900 dark:text-gray-100">
+                                {t('templates.myTemplates', 'My Templates')}
+                            </h3>
+                        )}
                         {activeTab === 'my' &&
                             (loading ? (
                                 <div className="flex items-center justify-center py-16">
                                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" />
                                 </div>
-                            ) : templates.length === 0 ? (
-                                <BlankSlate
-                                    title={t(
-                                        'templates.noTemplatesYet',
-                                        'No templates yet.'
-                                    )}
-                                    hint={t(
-                                        'templates.blankSlateHint',
-                                        'A template is a project you can start again and again, with its tasks ready to go, like a trip checklist or onboarding a new client. Create one here, or save a project you repeat.'
-                                    )}
-                                    actions={[
-                                        {
-                                            label: t(
-                                                'templates.createFirst',
-                                                'Create your first template'
-                                            ),
-                                            icon: PlusIcon,
-                                            onClick: () =>
-                                                setEditingTemplate({}),
-                                        },
-                                        ...(HIDE_MARKETPLACE
-                                            ? []
-                                            : [
-                                                  {
-                                                      label: t(
-                                                          'templates.browseMarketplace',
-                                                          'Browse the marketplace'
-                                                      ),
-                                                      icon: ShoppingBagIcon,
-                                                      onClick: () =>
-                                                          setActiveTab(
-                                                              'marketplace'
-                                                          ),
-                                                  },
-                                              ]),
-                                        {
-                                            label: t(
-                                                'templates.fromProject',
-                                                'Save a project as a template'
-                                            ),
-                                            icon: FolderIcon,
-                                            to: '/projects',
-                                        },
-                                    ]}
-                                />
-                            ) : (
+                            ) : templates.length === 0 ? null : (
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {templates.map((tpl) => (
                                         <TemplateCard

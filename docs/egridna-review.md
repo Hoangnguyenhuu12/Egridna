@@ -269,3 +269,23 @@ Sửa thêm: nền sáng làm mất màu chữ của nhãn; mất mạng giờ c
 ## Lúc đang tải (2026-12-20)
 
 - Cả trang đang tải thì dùng `Shared/LoadingScreen.tsx` (con nhím cuộn tròn lăn sang phải), không tự viết chữ "Đang tải" riêng.
+
+Mẫu dự án có sẵn (20/12/2026):
+- [x] Trang Mẫu có 5 mẫu dùng ngay: đi tour, đi chơi cuối tuần, ôn thi, dọn nhà, sinh nhật. Chọn mẫu, chọn ngày là xong. Danh sách ở `frontend/constants/starterTemplates.ts`, chữ ở `templates.starters` trong file dịch, máy chủ ở `backend/modules/templates/starter.js`.
+- [x] Việc có giờ thì hạn là giờ bắt đầu, vì danh sách hiện giờ của hạn.
+- [ ] Mẫu tự lưu từ dự án vẫn nằm chung bảng với dự án thật, nên có thể hiện lẫn trong Dự án và Hôm nay.
+
+## Lịch (20/12/2026)
+
+- Lịch bật sẵn cho tài khoản mới; tài khoản cũ bật trong Hồ sơ → Tính năng.
+- Mở ra là tuần (điện thoại: ngày). Việc có giờ nằm đúng giờ và dài theo thời lượng ước tính (chưa có thì 1 tiếng); việc chỉ có ngày nằm ở hàng "Cả ngày".
+- Kéo để đổi giờ hoặc ngày (bước 15 phút), kéo mép dưới để đổi độ dài, kéo lên hàng "Cả ngày" để bỏ giờ, Esc để thôi. Điện thoại: giữ một chút rồi kéo. Chế độ tháng: đổi ngày, giữ nguyên giờ.
+- Bấm chỗ trống để thêm việc; nếu các việc hôm đó cùng một dự án thì dự án ấy được chọn sẵn.
+- Code: `frontend/components/Calendar/` (`CalendarTimeGrid`, `calendarEvents`), `frontend/hooks/usePointerDrag.ts`.
+
+## Trang Dự án gọn lại (20/12/2026)
+
+- Đầu trang chỉ còn: nút ⋮ (Hiện tất cả dự án, Dự án đã xong), Từ mẫu, Dự án mới.
+- Đã bỏ: ô tìm riêng (dùng ô tìm trên cùng), đổi kiểu xem, sắp xếp (kéo thẻ để xếp), bánh răng, lọc trạng thái, lọc khu vực, nút nhập file (vẫn có trong Hồ sơ → Nhập/Xuất).
+- Mở từ một khu vực thì hiện tên khu vực đó, bấm để bỏ.
+- Trang chào mừng: chọn ít nhất 3 thói quen, không giới hạn.

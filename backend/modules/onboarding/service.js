@@ -25,7 +25,7 @@ const {
 // resolves relative dates in the user's timezone and writes it in one
 // transaction. "empty" records that the person chose to start with nothing.
 const STARTER_KEYS = ['household', 'work-side', 'studying', 'simple', 'empty'];
-const LIMITS = { areas: 6, projects: 8, tasks: 15, habits: 4 };
+const LIMITS = { areas: 6, projects: 8, tasks: 15, habits: 12 };
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const DONE_STATUSES = [Task.STATUS.DONE, Task.STATUS.ARCHIVED];
 
