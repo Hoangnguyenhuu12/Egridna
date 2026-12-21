@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CoinIcon } from '../../Rewards/RewardIcon';
 import { Task } from '../../../entities/Task';
+import NumberInput from '../../Shared/NumberInput';
 
 // Egridna: how many coins finishing this task earns. Empty means the
 // default for its priority (low 1, medium 3, high 5).
@@ -31,8 +32,8 @@ const TaskCoinsCard: React.FC<TaskCoinsCardProps> = ({ task, onChange }) => {
         setDraft(saved === null ? '' : String(saved));
     }, [saved]);
 
-    const commit = () => {
-        const trimmed = draft.trim();
+    const commit = (text: string = draft) => {
+        const trimmed = text.trim();
         const next = trimmed === '' ? null : Number(trimmed);
         if (
             next !== null &&
@@ -51,22 +52,17 @@ const TaskCoinsCard: React.FC<TaskCoinsCardProps> = ({ task, onChange }) => {
             </h4>
             <div className="rounded-lg shadow-sm bg-white dark:bg-gray-900 border-2 border-gray-50 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700 p-4 transition-colors flex flex-wrap items-center gap-3">
                 <CoinIcon className="h-5 w-5" />
-                <input
-                    type="number"
+                <NumberInput
                     min={0}
                     max={MAX_COINS}
-                    inputMode="numeric"
-                    data-testid="task-coins-input"
-                    aria-label={t('rewards.taskCoins', 'Coins')}
+                    size="sm"
+                    testId="task-coins-input"
+                    ariaLabel={t('rewards.taskCoins', 'Coins')}
                     placeholder={String(defaultFor(task.priority))}
                     value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    onBlur={commit}
-                    onKeyDown={(e) => {
-                        if (e.key === 'Enter')
-                            (e.target as HTMLInputElement).blur();
-                    }}
-                    className="w-24 rounded-md border border-gray-300 dark:border-gray-600 bg-transparent px-2 py-1 text-sm dark:text-white"
+                    onChange={setDraft}
+                    onCommit={commit}
+                    className="w-28"
                 />
                 <span className="text-xs text-gray-500 dark:text-gray-400">
                     {t(

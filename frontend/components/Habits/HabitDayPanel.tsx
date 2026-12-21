@@ -20,6 +20,7 @@ import {
 } from '../../utils/habitUtils';
 import { FORM } from '../../constants/formClasses';
 import { getIntlLocale } from '../../utils/intlLocale';
+import NumberInput from '../Shared/NumberInput';
 
 interface HabitDayPanelProps {
     habit: Task;
@@ -204,19 +205,17 @@ const HabitDayPanel: React.FC<HabitDayPanelProps> = ({
                 {canAdd && (
                     <>
                         {measurable && (
-                            <input
-                                type="number"
-                                inputMode="decimal"
-                                min="0"
-                                step="any"
+                            <NumberInput
+                                decimal
+                                min={0}
                                 value={amount}
-                                onChange={(e) => setAmount(e.target.value)}
+                                onChange={setAmount}
                                 placeholder={
                                     habit.habit_unit ||
                                     t('habits.amount', 'Amount')
                                 }
-                                aria-label={t('habits.amount', 'Amount')}
-                                className={`${FORM.input} w-24`}
+                                ariaLabel={t('habits.amount', 'Amount')}
+                                className="w-32"
                             />
                         )}
                         <input

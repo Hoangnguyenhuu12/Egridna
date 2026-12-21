@@ -9,7 +9,7 @@ import {
     isMeasurableHabit,
     isQuitHabit,
 } from '../../utils/habitUtils';
-import { FORM } from '../../constants/formClasses';
+import NumberInput from '../Shared/NumberInput';
 
 interface HabitCheckInProps {
     habit: Task;
@@ -129,20 +129,19 @@ const HabitCheckIn: React.FC<HabitCheckInProps> = ({
                             if (value > 0) run({ value });
                         }}
                     >
-                        <input
-                            ref={inputRef}
-                            type="number"
-                            inputMode="decimal"
-                            min="0"
-                            step="any"
+                        <NumberInput
+                            inputRef={inputRef}
+                            decimal
+                            min={0}
+                            size="sm"
                             value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            onChange={setAmount}
                             onKeyDown={(e) => {
                                 if (e.key === 'Escape') setOpen(false);
                             }}
-                            className={`${FORM.input} w-20`}
+                            className="w-28"
                             placeholder={habit.habit_unit || '0'}
-                            aria-label={t('habits.amount', 'Amount')}
+                            ariaLabel={t('habits.amount', 'Amount')}
                         />
                         <button
                             type="submit"

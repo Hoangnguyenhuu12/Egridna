@@ -9,6 +9,7 @@ import { FORM } from '../../constants/formClasses';
 
 import Select from '../Shared/Select';
 import TimeInput from '../Shared/TimeInput';
+import NumberInput from '../Shared/NumberInput';
 export type HabitSettingsValues = Pick<
     Task,
     | 'habit_polarity'
@@ -230,10 +231,9 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                     <span className="text-sm text-gray-500 dark:text-gray-400">
                         {t('habits.every', 'every')}
                     </span>
-                    <DraftInput
-                        type="number"
+                    <NumberInput
                         min={2}
-                        className="w-20"
+                        className="w-28"
                         ariaLabel={t('habits.settings.intervalDays', 'Days')}
                         value={String(values.habit_interval_days || 2)}
                         onCommit={(v) => {
@@ -426,10 +426,10 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                         />
                         {measurable ? (
                             <>
-                                <DraftInput
-                                    type="number"
+                                <NumberInput
                                     min={0}
-                                    className="w-24"
+                                    decimal
+                                    className="w-32"
                                     ariaLabel={t(
                                         'habits.settings.targetAmount',
                                         'Target amount'
@@ -463,10 +463,9 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                             </>
                         ) : (
                             <>
-                                <DraftInput
-                                    type="number"
+                                <NumberInput
                                     min={1}
-                                    className="w-20"
+                                    className="w-28"
                                     ariaLabel={t(
                                         'habits.settings.targetCount',
                                         'Times'

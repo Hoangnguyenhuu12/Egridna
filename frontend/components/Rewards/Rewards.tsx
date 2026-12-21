@@ -33,6 +33,7 @@ import {
     updateReward,
 } from '../../utils/rewardsService';
 import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
+import NumberInput from '../Shared/NumberInput';
 
 // Egridna: spend the coins earned from tasks on rewards you set yourself.
 
@@ -318,17 +319,14 @@ const Rewards: React.FC = () => {
                         }
                         className="rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent px-3 py-2 dark:text-white"
                     />
-                    <input
-                        aria-label={t('rewards.cost', 'Cost')}
-                        type="number"
+                    <NumberInput
+                        ariaLabel={t('rewards.cost', 'Cost')}
                         min={1}
                         max={100000}
                         required
                         value={form.cost}
-                        onChange={(e) =>
-                            setForm({ ...form, cost: e.target.value })
-                        }
-                        className="rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent px-3 py-2 dark:text-white"
+                        onChange={(cost) => setForm({ ...form, cost })}
+                        className="w-full"
                     />
                     <input
                         aria-label={t('rewards.description', 'Note')}
