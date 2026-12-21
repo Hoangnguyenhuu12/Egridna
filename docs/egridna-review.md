@@ -86,10 +86,11 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 - [x] **Notes**: giữ nguyên, kể cả link chia sẻ công khai.
 - [x] **Habits**: giữ, đưa lên ngay dưới Yêu thích (`DEFAULT_SECTION_ORDER` trong
   `frontend/utils/sidebarLayout.ts`). Lưu ý: ai đã lưu thứ tự sidebar riêng thì giữ thứ tự cũ.
-- [ ] **Chuyển Gym, Thể dục, Cờ vua, Piano từ dự án sang thói quen** trên egridna.vercel.app
+- [x] **Chuyển Gym, Thể dục, Cờ vua, Piano từ dự án sang thói quen** trên egridna.vercel.app
   (dữ liệu, không phải code). Lịch: Gym 3 buổi/tuần, Thể dục mỗi ngày, Piano 3 buổi/tuần,
   Cờ vua 2 buổi/tuần; thêm thói quen "Xem lại buổi tối" mỗi ngày, nhắc 21:00.
   Trước khi làm: xem dự án có task nào không.
+  → 2026-12-21: xong trên trang thật (thêm từ Gợi ý: Gym, Exercise, Piano, Chess, Evening review 21:00); 4 dự án cũ đã xoá.
 - [x] **Thưởng xu khi xong dự án / đạt mục tiêu** (hiện chỉ task và thói quen có xu,
   `backend/modules/rewards/coins.js`).
   Đã làm: dự án 50 xu, mục tiêu 200 xu (mục 5 đổi còn 10 và 30); mở lại thì trừ lại. Dự án/mục tiêu xong từ trước không được cộng bù.
