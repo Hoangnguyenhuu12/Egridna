@@ -1041,6 +1041,7 @@ module.exports = {
     extractMessageContent,
     extractJSON,
     unusableResponseError,
+    languageName,
     generateDailyBrief,
     getCachedBrief,
     generateTaskInsights,

@@ -14,6 +14,18 @@ The AI Assistant adds three context-aware intelligence features to Tududi:
 
 All three features call an OpenAI-compatible API and cache results in the database. Results persist until the user explicitly regenerates them.
 
+
+### Egridna: chat with AI
+
+The ✨ button at the bottom of the sidebar opens a chat (`frontend/components/AI/AIChatPanel.tsx`). `POST /api/ai-chat` (`backend/modules/ai-chat/service.js`) sends the talk so far to the same provider as the features above, with 40 of the MCP tools (`backend/modules/mcp/tools`) as function tools, and runs the calls the model makes as the signed-in user, up to 6 rounds per message. Each message counts as one `ai_requests` use in hosted mode.
+
+- Reading, creating, changing and completing run straight away; completing a task earns the usual coins, since the coin hooks sit on the Task model.
+- Deletes (`delete_task`, `delete_project`, `delete_note`, `delete_habit`, `delete_area`, `delete_goal`, `delete_habit_completion`) are never run by the model. They come back in `pending`, the panel shows a button, and `POST /api/ai-chat/confirm` runs the delete when the user taps it. The tool handlers still check ownership.
+- Tool schemas are cleaned for Gemini's OpenAI-compatible endpoint (one type per field, no defaults).
+- The talk is kept in `sessionStorage` for the browser tab. When the AI changed anything, closing the panel reloads the page so every view shows it.
+
+Gemini: set `LLM_API_KEY` (a key from aistudio.google.com), `LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/` and `LLM_MODEL=gemini-2.5-flash`. `LLM_MAX_TOKENS_CHAT` caps each reply (default 4000).
+
 ---
 
 ## Setup
