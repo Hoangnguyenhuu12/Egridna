@@ -7,17 +7,14 @@
 const { Op } = require('sequelize');
 const { Task } = require('../../models');
 
-// Lower case without Vietnamese marks, one character for one, so a match
-// found here points at the same place in the original text.
-function fold(text) {
-    return [...String(text)]
-        .map((ch) => {
-            if (ch === 'đ' || ch === 'Đ') return 'd';
-            const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-            return (base.length === 1 ? base : ch).toLowerCase();
-        })
-        .join('');
-}
+const {
+    knowledge,
+    fold,
+    wordPattern,
+    isOffTopic,
+    refusal,
+    looksVietnamese,
+} = require('./guardrails');
 
 const VI = (language) => String(language || '').startsWith('vi');
 
@@ -28,81 +25,143 @@ const DONE =
     /^(?:minh |toi |em )?(?:da )?(?:xong|hoan thanh|lam xong|danh dau xong|done|finish(?:ed)?|complete(?:d)?|check(?:ed)? off)(?: (?:viec|task|thoi quen|habit))?\s*[:-]?\s+/;
 const TODAY = /\b(hom nay|today|hnay|ngay hom nay)\b/;
 
-// The written answers. Each has the folded words that point to it.
-const FAQ = [
-    {
-        words: ['xu', 'coin', 'kiem', 'earn', 'diem'],
-        vi: 'Mỗi việc làm xong cho 1–5 xu (việc quan trọng cho nhiều hơn), mỗi lần điểm danh thói quen cho xu, giữ chuỗi ngày có thưởng thêm. Xu dùng để đổi phần thưởng bạn tự đặt ở trang Rewards.',
-        en: 'Each finished task earns 1–5 coins (more for important ones), each habit check-in earns coins, and keeping a streak adds a bonus. Spend coins on rewards you set yourself on the Rewards page.',
-    },
-    {
-        words: ['phan thuong', 'reward', 'doi', 'mua', 'buy', 'redeem'],
-        vi: 'Vào trang Rewards, thêm phần thưởng bạn thích (xem phim, ăn món ngon…) với giá bằng xu. Đủ xu thì bấm Mua. Mua nhầm thì bấm Undo trong 24 giờ để lấy lại xu.',
-        en: 'Open Rewards and add treats you like (a film, a nice meal…) with a price in coins. Press Buy when you have enough. Bought one by mistake? Press Undo within 24 hours to get the coins back.',
-    },
-    {
-        words: ['thoi quen', 'habit'],
-        vi: 'Thói quen là việc làm đi làm lại (đánh răng, tập thể dục…). Thêm ở trang Habits, mỗi ngày bấm vào để điểm danh và nhận xu. Làm đều đặn sẽ có chuỗi ngày và thưởng thêm.',
-        en: 'Habits are things you repeat (brushing teeth, exercise…). Add them on the Habits page and tap one each day to check in and earn coins. Keep it up for a streak bonus.',
-    },
-    {
-        words: ['chuoi', 'streak', 'khien', 'shield', 'lua', 'fire'],
-        vi: 'Chuỗi ngày tăng mỗi ngày bạn làm đủ mục tiêu. Khiên giữ chuỗi khi bạn lỡ một ngày: cứ 7 ngày được tặng một cái, hoặc mua ở trang Rewards.',
-        en: 'Your streak grows each day you reach your goal. A shield keeps it when you miss a day: you get one free every 7 days, or buy one on the Rewards page.',
-    },
-    {
-        words: [
-            'nham',
-            'lo tay',
-            'hoan tac',
-            'undo',
-            'mistake',
-            'xoa lich su',
-            'bam nham',
-        ],
-        vi: 'Lỡ bấm xong nhầm? Vào trang Rewards, kéo xuống History, bấm thùng rác ở dòng đó: việc trở lại chưa xong và xu được trừ lại.',
-        en: 'Marked something done by mistake? Open Rewards, scroll to History and press the bin on that line: it is open again and the coins go back.',
-    },
-    {
-        words: ['du an', 'project', 'khu vuc', 'area', 'muc tieu', 'goal'],
-        vi: 'Dự án gom các việc cho một chuyện lớn (ví dụ "Chuyến đi Trung Quốc"). Khu vực là mảng lớn của cuộc sống (Học, Sức khoẻ…) chứa nhiều dự án. Không bắt buộc dùng: việc lẻ vẫn ổn.',
-        en: 'A project groups the tasks for one bigger thing (like a trip). An area is a part of your life (Study, Health…) that holds projects. Both are optional: single tasks are fine.',
-    },
-    {
-        words: [
-            'key',
-            'api',
-            'online',
-            'gemini',
-            'openai',
-            'groq',
-            'ai that',
-            'ai day du',
-            'full ai',
-            'nang cap',
-        ],
-        vi: 'Để dùng AI đầy đủ: lấy một API key (ví dụ miễn phí ở aistudio.google.com → Get API key), rồi vào Cài đặt → AI, dán key và Lưu. Mình sẽ chuyển sang online và làm được mọi việc bạn nhờ.',
-        en: 'To use the full AI: get an API key (for example free at aistudio.google.com → Get API key), then open Settings → AI, paste it and Save. I switch to online and can do whatever you ask.',
-    },
-    {
-        words: ['sao luu', 'backup', 'xuat', 'export', 'du lieu', 'data'],
-        vi: 'Vào Cài đặt → Your data → Backup & Restore để tải bản sao dữ liệu của bạn, hoặc nhập lại từ file.',
-        en: 'Open Settings → Your data → Backup & Restore to download a copy of your data, or bring one back from a file.',
-    },
-    {
-        words: [
-            'ten dang nhap',
-            'username',
-            'mat khau',
-            'password',
-            'dang nhap',
-            'login',
-            'email',
-        ],
-        vi: 'Bạn đăng nhập bằng email hoặc tên đăng nhập. Đổi tên đăng nhập ở Cài đặt → General. Quên mật khẩu thì dùng "Forgot password?" ở trang đăng nhập (cần có email trong tài khoản).',
-        en: 'Sign in with your email or your username. Change the username in Settings → General. Forgot the password? Use "Forgot password?" on the sign-in page (your account needs an email).',
-    },
-];
+// The written answers live in chatbotKnowledge.json (faqs).
+const FAQ = knowledge.faqs.map((entry) => ({
+    ...entry,
+    // English plurals still count: "habits" finds "habit".
+    patterns: entry.words.map((w) => wordPattern(w, { plural: true })),
+}));
+
+// Page actions, found by the words in chatbotKnowledge.json (actions).
+const { actions: ACTIONS } = knowledge;
+const POLITE =
+    '(?:hay |giup (?:minh|toi|em) |cho (?:minh|toi|em) |please |can you |toi muon |minh muon |em muon )?';
+const NAV = new RegExp(
+    `^${POLITE}(?:mo|vao|di toi|di den|chuyen sang|chuyen toi|chuyen den|qua|open|go to|take me to|show me|show) (.+)$`
+);
+// Words that may come between "open" and the page's name.
+const FILLER = /^(?:trang|muc|tab|phan|man hinh|the|my|page) /;
+const CREATE = new RegExp(
+    `^${POLITE}(?:mo |bat |open )?(?:(?:o|form|bang|cua so|khung|the) )?(?:tao|them|lap|new|create|add|make)(?: (?:mot|1|a|an|new))? (.+)$`
+);
+const THEME =
+    /(?:che do|giao dien|nen|mode|theme) (toi|dem|dark|night|sang|light)(?![a-z])|(?<![a-z])(dark|light|night) (?:mode|theme)/;
+const TRAILING =
+    /(?:\s+(?:di|nhe|nha|voi|giup|duoc khong|please|page|trang))+$|[\s?!.]+$/g;
+
+function strip(rest) {
+    let out = rest.trim();
+    let before;
+    do {
+        before = out;
+        out = out.replace(TRAILING, '').trim();
+    } while (out !== before);
+    return out;
+}
+
+// Which entry of a { name: [words] } list the text is, word for word.
+function exactly(text, lists) {
+    return (
+        Object.keys(lists).find((name) => lists[name].includes(text)) || null
+    );
+}
+
+function pageAction(rest) {
+    const text = strip(rest);
+    // "mở phần thưởng" is the Rewards page, "mở trang thói quen" Habits.
+    return (
+        pageActionFor(text) ||
+        (FILLER.test(text) ? pageActionFor(text.replace(FILLER, '')) : null)
+    );
+}
+
+function pageActionFor(text) {
+    const page = exactly(text, ACTIONS.pages);
+    if (page) return { name: 'navigate', params: { page } };
+    // "settings ai", "cài đặt giao diện", "settings → appearance"
+    for (const word of ACTIONS.pages.settings) {
+        if (!text.startsWith(`${word} `)) continue;
+        const sectionText = strip(
+            text
+                .slice(word.length)
+                .replace(/^[\s>→:-]*(?:phan |muc |tab )?/, '')
+        );
+        const section = exactly(sectionText, ACTIONS.settingsSections);
+        if (section)
+            return { name: 'navigate', params: { page: 'settings', section } };
+    }
+    return null;
+}
+
+const SECTION_NAMES = {
+    general: ['Chung', 'General'],
+    appearance: ['Giao diện', 'Appearance'],
+    security: ['Bảo mật', 'Security'],
+    notifications: ['Thông báo', 'Notifications'],
+    ai: ['AI', 'AI'],
+    features: ['Tính năng', 'Features'],
+};
+
+function label(group, name, vi) {
+    const entry = ACTIONS[group][name];
+    return entry ? (vi ? entry.vi : entry.en) : name;
+}
+
+function actionReply(action, vi) {
+    if (action.name === 'navigate') {
+        let page = label('pageLabels', action.params.page, vi);
+        if (action.params.section) {
+            const names = SECTION_NAMES[action.params.section];
+            page += ` → ${vi ? names[0] : names[1]}`;
+        }
+        return vi ? `Mình mở trang ${page} cho bạn nhé.` : `Opening ${page}.`;
+    }
+    if (action.name === 'open_create') {
+        const kind = label('createLabels', action.params.kind, vi);
+        return vi
+            ? `Mình mở ô tạo ${kind} mới cho bạn.`
+            : `Opening the new ${kind} form.`;
+    }
+    return action.params.mode === 'dark'
+        ? vi
+            ? 'Đã chuyển sang giao diện tối 🌙'
+            : 'Dark mode on 🌙'
+        : vi
+          ? 'Đã chuyển sang giao diện sáng ☀️'
+          : 'Light mode on ☀️';
+}
+
+// A page action asked for in plain words, or null.
+function findAction(folded) {
+    const theme = folded.match(THEME);
+    if (theme) {
+        const word = theme[1] || theme[2];
+        const mode = ACTIONS.themes.dark.includes(word) ? 'dark' : 'light';
+        return { action: { name: 'set_theme', params: { mode } } };
+    }
+    const create = folded.match(CREATE);
+    if (create) {
+        const rest = strip(create[1]);
+        for (const kind of Object.keys(ACTIONS.createKinds)) {
+            for (const word of ACTIONS.createKinds[kind]) {
+                const bare = [word, `${word} moi`, `new ${word}`].includes(
+                    rest
+                );
+                const named = rest.startsWith(`${word} `);
+                if (!bare && !named) continue;
+                // "add task buy milk" adds it straight away (below).
+                if (kind === 'task' && !bare) return null;
+                return { action: { name: 'open_create', params: { kind } } };
+            }
+        }
+    }
+    const nav = folded.match(NAV);
+    if (nav) {
+        const action = pageAction(nav[1]);
+        if (action) return { action };
+    }
+    return null;
+}
 
 const GREETING = /^(xin chao|chao|hello|hi|hey|alo|yo)\b/;
 const HELP = /\b(giup|help|lam duoc gi|biet gi|what can you)\b/;
@@ -221,9 +280,7 @@ function faqAnswer(folded, vi) {
     let best = null;
     let bestScore = 0;
     for (const entry of FAQ) {
-        const score = entry.words.filter((w) =>
-            new RegExp(`\\b${w}`).test(folded)
-        ).length;
+        const score = entry.patterns.filter((re) => re.test(folded)).length;
         if (score > bestScore) {
             best = entry;
             bestScore = score;
@@ -234,15 +291,21 @@ function faqAnswer(folded, vi) {
 
 // Returns { reply, actions } for one message.
 async function answer({ userId, user, byName, text }) {
-    const vi =
-        VI(user.language) ||
-        /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(text);
+    const vi = VI(user.language) || looksVietnamese(text);
     const original = String(text || '').trim();
     const folded = fold(original);
     const wrap = (result) =>
         typeof result === 'string'
-            ? { reply: result, actions: [] }
-            : { actions: [], ...result };
+            ? { reply: result, actions: [], action: null }
+            : { actions: [], action: null, ...result };
+
+    const found = findAction(folded);
+    if (found) {
+        return wrap({
+            reply: actionReply(found.action, vi),
+            action: found.action,
+        });
+    }
 
     const add = folded.match(ADD);
     if (add) {
@@ -272,6 +335,7 @@ async function answer({ userId, user, byName, text }) {
         );
     }
     if (HELP.test(folded)) return wrap(capabilities(vi));
+    if (isOffTopic(original)) return wrap(refusal('offTopic', vi, original));
     return wrap(
         (vi ? 'Câu này mình chưa hiểu. ' : 'I did not understand that one. ') +
             capabilities(vi)

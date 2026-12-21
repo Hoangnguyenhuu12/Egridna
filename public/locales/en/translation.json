@@ -4269,7 +4269,13 @@
     "offlineExample2": "Add task buy milk",
     "offlineExample3": "How do I earn coins?",
     "offlineNote": "This is the offline assistant: it answers common questions and simple commands. Paste your own AI key to turn on the full AI.",
-    "addKey": "Add my AI key"
+    "addKey": "Add my AI key",
+    "actionNotAllowed": "I can’t do that on the page.",
+    "actionUnavailable": "That can’t be done from here. Open the page from the menu and try again.",
+    "quickWhatCanYouDo": "What can you do?",
+    "quickGuide": "How do I use this?",
+    "quickToday": "What do I have today?",
+    "quickRewards": "Open rewards"
   },
   "egridna": {
     "shop": {

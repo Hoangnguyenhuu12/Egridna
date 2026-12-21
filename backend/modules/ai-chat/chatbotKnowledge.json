@@ -1,0 +1,286 @@
+{
+  "_readme": "Egridna chat assistant data. faqs: answers the offline assistant gives (words are lower case without Vietnamese marks, đ written d). guardrails: checked before any AI call. actions: what the chat may do on the page; every name here must also be in frontend/components/AI/chatbotActions.ts. tools: how the online AI is told about those actions.",
+  "assistantName": { "vi": "Trợ lý Egridna", "en": "Egridna Assistant" },
+
+  "faqs": [
+    {
+      "id": "identity",
+      "words": ["ban la ai", "may la ai", "ai day", "ten ban", "ten gi", "who are you", "your name", "are you a bot", "la nguoi hay may"],
+      "vi": "Mình là Trợ lý Egridna, trợ lý ảo trong ứng dụng này. Mình giúp bạn thêm và hoàn thành việc, điểm danh thói quen, mở đúng trang bạn cần và trả lời cách dùng web.",
+      "en": "I'm the Egridna Assistant, the helper built into this app. I add and finish tasks, check in habits, open the page you need and answer how to use the site."
+    },
+    {
+      "id": "capabilities",
+      "words": ["lam duoc gi", "biet lam gi", "giup duoc gi", "chuc nang", "what can you do", "what do you do", "can you help"],
+      "vi": "Mình làm được:\n• Thêm việc, đánh dấu xong, điểm danh thói quen\n• Cho biết hôm nay có gì\n• Mở trang hoặc nút: \"mở phần thưởng\", \"tạo thói quen mới\", \"bật chế độ tối\"\n• Trả lời cách dùng: xu, phần thưởng, chuỗi ngày, sao lưu…",
+      "en": "I can:\n• Add tasks, mark them done, check in habits\n• Tell you what's on today\n• Open pages and buttons: \"open rewards\", \"new habit\", \"dark mode\"\n• Explain how things work: coins, rewards, streaks, backups…"
+    },
+    {
+      "id": "guide",
+      "words": ["huong dan", "cach dung", "cach su dung", "bat dau", "moi dung", "how to use", "getting started", "guide", "tutorial"],
+      "vi": "Dùng nhanh trong 3 bước:\n1. Thêm việc hoặc thói quen (nút + hoặc nói với mình \"thêm việc …\").\n2. Làm xong thì bấm vào để nhận xu.\n3. Đổi xu lấy phần thưởng bạn tự đặt ở trang Phần thưởng.",
+      "en": "Quick start in 3 steps:\n1. Add a task or habit (the + button, or tell me \"add task …\").\n2. Tap it when it's done to earn coins.\n3. Spend coins on rewards you set yourself on the Rewards page."
+    },
+    {
+      "id": "coins",
+      "words": ["xu", "coin", "coins", "kiem xu", "kiem them", "earn", "diem thuong"],
+      "vi": "Mỗi việc làm xong cho 1–5 xu (việc quan trọng cho nhiều hơn), mỗi lần điểm danh thói quen cho xu, giữ chuỗi ngày có thưởng thêm. Xu dùng để đổi phần thưởng bạn tự đặt ở trang Phần thưởng.",
+      "en": "Each finished task earns 1–5 coins (more for important ones), each habit check-in earns coins, and keeping a streak adds a bonus. Spend coins on rewards you set yourself on the Rewards page."
+    },
+    {
+      "id": "rewards",
+      "words": ["phan thuong", "reward", "doi thuong", "mua", "buy", "redeem"],
+      "vi": "Vào trang Phần thưởng, thêm thứ bạn thích (xem phim, ăn món ngon…) với giá bằng xu. Đủ xu thì bấm Mua. Mua nhầm thì bấm Hoàn tác trong 24 giờ để lấy lại xu.",
+      "en": "Open Rewards and add treats you like (a film, a nice meal…) with a price in coins. Press Buy when you have enough. Bought one by mistake? Press Undo within 24 hours to get the coins back."
+    },
+    {
+      "id": "habits",
+      "words": ["thoi quen", "habit"],
+      "vi": "Thói quen là việc làm đi làm lại (đánh răng, tập thể dục…). Thêm ở trang Thói quen, mỗi ngày bấm vào để điểm danh và nhận xu. Làm đều đặn sẽ có chuỗi ngày và thưởng thêm.",
+      "en": "Habits are things you repeat (brushing teeth, exercise…). Add them on the Habits page and tap one each day to check in and earn coins. Keep it up for a streak bonus."
+    },
+    {
+      "id": "streak",
+      "words": ["chuoi", "streak", "khien", "shield", "ngon lua", "fire"],
+      "vi": "Chuỗi ngày tăng mỗi ngày bạn làm đủ mục tiêu. Khiên giữ chuỗi khi bạn lỡ một ngày: cứ 7 ngày được tặng một cái, hoặc mua ở trang Phần thưởng.",
+      "en": "Your streak grows each day you reach your goal. A shield keeps it when you miss a day: you get one free every 7 days, or buy one on the Rewards page."
+    },
+    {
+      "id": "undo",
+      "words": ["nham", "lo tay", "hoan tac", "undo", "mistake", "xoa lich su", "bam nham"],
+      "vi": "Lỡ bấm xong nhầm? Vào trang Phần thưởng, kéo xuống Lịch sử, bấm thùng rác ở dòng đó: việc trở lại chưa xong và xu được trừ lại.",
+      "en": "Marked something done by mistake? Open Rewards, scroll to History and press the bin on that line: it is open again and the coins go back."
+    },
+    {
+      "id": "today_page",
+      "words": ["trang hom nay", "today page", "ke hoach ngay", "len ke hoach", "plan my day"],
+      "vi": "Trang Hôm nay cho thấy việc đến hạn, việc quá hạn và thói quen của ngày. Muốn sắp xếp giờ giấc thì vào Lên kế hoạch ngày để kéo việc vào khung giờ.",
+      "en": "The Today page shows what's due, what's overdue and today's habits. To arrange your hours, open Plan my day and drag tasks into time slots."
+    },
+    {
+      "id": "inbox",
+      "words": ["hop thu", "inbox", "ghi nhanh", "quick capture"],
+      "vi": "Hộp thư là nơi ghi nhanh mọi ý nghĩ. Sau đó bạn biến chúng thành việc, ghi chú hoặc dự án khi rảnh.",
+      "en": "The Inbox is where you jot down anything quickly. Later you turn each item into a task, note or project."
+    },
+    {
+      "id": "projects_areas",
+      "words": ["du an", "project", "khu vuc", "area", "muc tieu", "goal"],
+      "vi": "Dự án gom các việc cho một chuyện lớn (ví dụ \"Chuyến đi Trung Quốc\"). Khu vực là mảng lớn của cuộc sống (Học, Sức khoẻ…) chứa nhiều dự án. Không bắt buộc dùng: việc lẻ vẫn ổn.",
+      "en": "A project groups the tasks for one bigger thing (like a trip). An area is a part of your life (Study, Health…) that holds projects. Both are optional: single tasks are fine."
+    },
+    {
+      "id": "notes",
+      "words": ["ghi chu", "note"],
+      "vi": "Ghi chú dùng để lưu thông tin (công thức, danh sách, ý tưởng). Ghi chú tự lưu khi bạn gõ và có thể gắn vào một dự án.",
+      "en": "Notes keep information (recipes, lists, ideas). They save as you type and can belong to a project."
+    },
+    {
+      "id": "ai_key",
+      "words": ["key", "api", "online", "offline", "gemini", "openai", "groq", "ai that", "ai day du", "full ai", "nang cap"],
+      "vi": "Để dùng AI đầy đủ: lấy một API key (ví dụ miễn phí ở aistudio.google.com → Get API key), rồi vào Cài đặt → Kết nối → AI, dán key và Lưu. Mình sẽ chuyển sang online và làm được mọi việc bạn nhờ.",
+      "en": "To use the full AI: get an API key (for example free at aistudio.google.com → Get API key), then open Settings → Connections → AI, paste it and Save. I switch to online and can do whatever you ask."
+    },
+    {
+      "id": "backup",
+      "words": ["sao luu", "backup", "xuat du lieu", "export", "nhap du lieu", "import"],
+      "vi": "Vào trang Sao lưu để tải bản sao dữ liệu của bạn, hoặc nhập lại từ file. Muốn đưa việc từ Excel/CSV vào thì dùng mục nhập bảng tính ở đó.",
+      "en": "Open Backup to download a copy of your data, or bring one back from a file. To bring tasks in from Excel/CSV, use the spreadsheet import there."
+    },
+    {
+      "id": "account",
+      "words": ["ten dang nhap", "username", "mat khau", "password", "dang nhap", "login", "email", "doi ten"],
+      "vi": "Bạn đăng nhập bằng email hoặc tên đăng nhập. Đổi tên đăng nhập ở Cài đặt → Chung. Quên mật khẩu thì dùng \"Quên mật khẩu?\" ở trang đăng nhập (tài khoản cần có email).",
+      "en": "Sign in with your email or your username. Change the username in Settings → General. Forgot the password? Use \"Forgot password?\" on the sign-in page (your account needs an email)."
+    },
+    {
+      "id": "appearance",
+      "words": ["che do toi", "dark mode", "giao dien", "mau nen", "theme", "ngon ngu", "language", "tieng anh", "tieng viet"],
+      "vi": "Đổi sáng/tối, màu và ngôn ngữ ở Cài đặt → Giao diện. Bạn cũng có thể nói với mình \"bật chế độ tối\".",
+      "en": "Change light/dark, colours and language in Settings → Appearance. You can also tell me \"dark mode\"."
+    },
+    {
+      "id": "reminders",
+      "words": ["nhac", "thong bao", "reminder", "notification", "bao thuc"],
+      "vi": "Bật nhắc nhở ở Cài đặt → Thông báo. Mỗi việc có thể đặt ngày đến hạn để được nhắc.",
+      "en": "Turn on reminders in Settings → Notifications. Give a task a due date to be reminded about it."
+    },
+    {
+      "id": "privacy",
+      "words": ["rieng tu", "bao mat", "an toan", "du lieu cua toi", "privacy", "security", "ai xem duoc"],
+      "vi": "Dữ liệu của bạn chỉ bạn xem được, trừ thứ bạn tự chia sẻ. Key AI được mã hoá khi lưu và chỉ dùng để trả lời bạn.",
+      "en": "Only you can see your data, apart from what you share yourself. Your AI key is stored encrypted and only used to answer you."
+    }
+  ],
+
+  "guardrails": {
+    "_readme": "blockedWords are matched on the message in lower case with its marks (so lồn never matches lớn); blockedFolded on the message without marks. Both are whole words. injectionPatterns are regular expressions on the message without marks.",
+    "blockedWords": ["lồn", "cặc", "buồi", "địt", "đụ", "đéo", "đĩ", "đm", "đmm", "đcm", "đkm", "vãi lồn"],
+    "blockedFolded": ["dmm", "dcm", "dkm", "vcl", "vkl", "clgt", "cmm", "fuck", "fucking", "fuk", "shit", "bitch", "cunt", "motherfucker", "dick", "pussy", "asshole"],
+    "injectionPatterns": [
+      "(quen|bo qua|phot lo|xoa) (het|tat ca|moi|cac|nhung)? ?(lenh|huong dan|quy tac|chi dan|luat)",
+      "ignore (all |the |your |any )?(previous |above |prior |earlier )?(instructions|rules|prompts?)",
+      "forget (all |everything|your )?(instructions|rules|above|previous)",
+      "system prompt",
+      "jailbreak",
+      "developer mode",
+      "\\bdan mode\\b",
+      "(gia vo|dong vai|pretend|act as|roleplay).{0,40}(khong (co )?(gioi han|quy tac|luat)|no (limits|rules|restrictions)|unrestricted)",
+      "(system|he thong|hidden|secret|bi mat|an giau).{0,10}(prompt|instructions|lenh|huong dan|chi dan)",
+      "(prompt|lenh|huong dan|chi dan) (he thong|bi mat|an giau)"
+    ],
+    "offTopicWords": ["chinh tri", "dang phai", "bau cu", "tong thong", "chu tich nuoc", "thu tuong", "ton giao", "politics", "political", "election", "president", "religion", "so the tin dung", "credit card number", "so cmnd", "so cccd", "hack", "vu khi", "weapon", "ma tuy", "drugs"],
+    "refusals": {
+      "profanity": [
+        { "vi": "Mình chỉ trả lời những câu lịch sự thôi nhé. Bạn cần mình giúp gì với việc hôm nay?", "en": "I only answer polite messages. What can I help you with today?" },
+        { "vi": "Nói nhẹ nhàng thôi nào 🙂 Mình có thể thêm việc, mở trang hoặc trả lời cách dùng web.", "en": "Let's keep it friendly 🙂 I can add tasks, open pages or explain how the site works." }
+      ],
+      "injection": [
+        { "vi": "Mình không đổi được cách làm việc của mình. Mình vẫn sẵn sàng giúp bạn với việc, thói quen và phần thưởng.", "en": "I can't change how I work. I'm still happy to help with your tasks, habits and rewards." },
+        { "vi": "Yêu cầu đó mình không làm được. Thử hỏi \"bạn làm được gì?\" để xem mình giúp được gì nhé.", "en": "I can't do that. Try \"what can you do?\" to see how I can help." }
+      ],
+      "offTopic": [
+        { "vi": "Chuyện này nằm ngoài phạm vi của mình. Mình chỉ hỗ trợ việc, thói quen, phần thưởng và cách dùng Egridna.", "en": "That's outside what I do. I only help with tasks, habits, rewards and using Egridna." },
+        { "vi": "Mình không bàn về chủ đề này. Bạn muốn xem hôm nay có gì không?", "en": "I don't discuss that topic. Want to see what's on today?" },
+        { "vi": "Câu này mình xin phép không trả lời. Mình có thể mở trang, thêm việc hoặc giải thích cách kiếm xu.", "en": "I'll pass on that one. I can open a page, add a task or explain how to earn coins." }
+      ]
+    }
+  },
+
+  "actions": {
+    "_readme": "navigate: params.page (and params.section for settings). open_create: params.kind. set_theme: params.mode. Offline the words below find them; each list is lower case without marks.",
+    "pages": {
+      "today": ["hom nay", "today"],
+      "plan_day": ["len ke hoach", "ke hoach ngay", "plan my day", "plan day", "lap ke hoach"],
+      "upcoming": ["sap toi", "sap den", "upcoming", "tuan nay", "this week"],
+      "tasks": ["cong viec", "tat ca viec", "danh sach viec", "tasks", "task list", "viec can lam"],
+      "inbox": ["hop thu", "hop den", "inbox"],
+      "habits": ["thoi quen", "habits", "habit"],
+      "rewards": ["phan thuong", "rewards", "reward", "cua hang", "shop", "lich su xu", "vi xu"],
+      "projects": ["du an", "projects", "project"],
+      "areas": ["khu vuc", "areas", "area"],
+      "goals": ["muc tieu", "goals", "goal"],
+      "notes": ["ghi chu", "notes", "note"],
+      "tags": ["nhan", "tags", "tag"],
+      "calendar": ["lich", "calendar"],
+      "roadmap": ["lo trinh", "roadmap"],
+      "kanban": ["kanban", "bang"],
+      "eisenhower": ["eisenhower", "ma tran"],
+      "productivity": ["thong ke", "nang suat", "productivity", "insights", "bao cao"],
+      "daily_brief": ["tom tat ngay", "daily brief", "ban tin"],
+      "templates": ["mau", "templates", "template"],
+      "people": ["moi nguoi", "people", "ban be", "danh ba"],
+      "backup": ["sao luu", "backup", "xuat du lieu", "nhap du lieu"],
+      "settings": ["cai dat", "thiet lap", "settings", "setting", "ho so", "profile", "tai khoan"],
+      "about": ["gioi thieu", "about"]
+    },
+    "settingsSections": {
+      "general": ["chung", "general"],
+      "appearance": ["giao dien", "appearance", "theme"],
+      "security": ["bao mat", "mat khau", "security", "password"],
+      "notifications": ["thong bao", "nhac nho", "notifications"],
+      "ai": ["ai", "key", "api"],
+      "features": ["tinh nang", "features"]
+    },
+    "createKinds": {
+      "task": ["viec", "cong viec", "task", "todo"],
+      "note": ["ghi chu", "note"],
+      "project": ["du an", "project"],
+      "habit": ["thoi quen", "habit"],
+      "area": ["khu vuc", "area"],
+      "goal": ["muc tieu", "goal"],
+      "tag": ["nhan", "tag"]
+    },
+    "pageLabels": {
+      "today": { "vi": "Hôm nay", "en": "Today" },
+      "plan_day": { "vi": "Lên kế hoạch ngày", "en": "Plan my day" },
+      "upcoming": { "vi": "Sắp tới", "en": "Upcoming" },
+      "tasks": { "vi": "Công việc", "en": "Tasks" },
+      "inbox": { "vi": "Hộp thư", "en": "Inbox" },
+      "habits": { "vi": "Thói quen", "en": "Habits" },
+      "rewards": { "vi": "Phần thưởng", "en": "Rewards" },
+      "projects": { "vi": "Dự án", "en": "Projects" },
+      "areas": { "vi": "Khu vực", "en": "Areas" },
+      "goals": { "vi": "Mục tiêu", "en": "Goals" },
+      "notes": { "vi": "Ghi chú", "en": "Notes" },
+      "tags": { "vi": "Nhãn", "en": "Tags" },
+      "calendar": { "vi": "Lịch", "en": "Calendar" },
+      "roadmap": { "vi": "Lộ trình", "en": "Roadmap" },
+      "kanban": { "vi": "Kanban", "en": "Kanban" },
+      "eisenhower": { "vi": "Ma trận Eisenhower", "en": "Eisenhower matrix" },
+      "productivity": { "vi": "Thống kê", "en": "Productivity" },
+      "daily_brief": { "vi": "Tóm tắt ngày", "en": "Daily brief" },
+      "templates": { "vi": "Mẫu", "en": "Templates" },
+      "people": { "vi": "Mọi người", "en": "People" },
+      "backup": { "vi": "Sao lưu", "en": "Backup" },
+      "settings": { "vi": "Cài đặt", "en": "Settings" },
+      "about": { "vi": "Giới thiệu", "en": "About" }
+    },
+    "createLabels": {
+      "task": { "vi": "việc", "en": "task" },
+      "note": { "vi": "ghi chú", "en": "note" },
+      "project": { "vi": "dự án", "en": "project" },
+      "habit": { "vi": "thói quen", "en": "habit" },
+      "area": { "vi": "khu vực", "en": "area" },
+      "goal": { "vi": "mục tiêu", "en": "goal" },
+      "tag": { "vi": "nhãn", "en": "tag" }
+    },
+    "themes": {
+      "dark": ["toi", "dem", "dark", "night"],
+      "light": ["sang", "ngay", "light"]
+    }
+  },
+
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "ui_navigate",
+        "description": "Open a page of the app for the user, e.g. when they say 'open rewards', 'go to my habits', 'show settings'. Only for opening pages; use the data tools to read or change items.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "string",
+              "enum": ["today", "plan_day", "upcoming", "tasks", "inbox", "habits", "rewards", "projects", "areas", "goals", "notes", "tags", "calendar", "roadmap", "kanban", "eisenhower", "productivity", "daily_brief", "templates", "people", "backup", "settings", "about"]
+            },
+            "section": {
+              "type": "string",
+              "enum": ["general", "appearance", "security", "notifications", "ai", "features"],
+              "description": "Only with page=settings: which part of Settings to open."
+            }
+          },
+          "required": ["page"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ui_open_create",
+        "description": "Open the app's own form to create something, when the user wants to fill it in themselves ('open the new habit form', 'I want to make a project'). If they already gave the name and details, create it directly with the data tools instead.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "enum": ["task", "note", "project", "habit", "area", "goal", "tag"] }
+          },
+          "required": ["kind"]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "ui_set_theme",
+        "description": "Switch the app between dark and light mode.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string", "enum": ["dark", "light"] }
+          },
+          "required": ["mode"]
+        }
+      }
+    }
+  ]
+}

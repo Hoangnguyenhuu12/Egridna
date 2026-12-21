@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import AIChatPanel from '../AIChatPanel';
+import { setChatbotRunner } from '../chatbotActions';
 import {
     ChatError,
     confirmChatAction,
@@ -54,6 +55,74 @@ describe('AIChatPanel', () => {
             mode: 'online',
             provider: 'Google Gemini',
         });
+    });
+
+    it('opens the page the answer asks for, after a moment', async () => {
+        jest.useFakeTimers();
+        const runner = {
+            navigate: jest.fn(),
+            openCreate: jest.fn(),
+            setTheme: jest.fn(),
+        };
+        const remove = setChatbotRunner(runner);
+        const onClose = jest.fn();
+        (sendChat as jest.Mock).mockResolvedValue({
+            reply: 'Mở trang Phần thưởng.',
+            actions: [],
+            pending: [],
+            action: { name: 'navigate', params: { page: 'rewards' } },
+        });
+        render(<AIChatPanel onClose={onClose} />);
+
+        fireEvent.click(screen.getByText('Open rewards'));
+        expect(
+            await screen.findByText('Mở trang Phần thưởng.')
+        ).toBeInTheDocument();
+        expect(runner.navigate).not.toHaveBeenCalled();
+        jest.advanceTimersByTime(300);
+        expect(runner.navigate).toHaveBeenCalledWith('/rewards');
+        expect(onClose).toHaveBeenCalled();
+        remove();
+        jest.useRealTimers();
+    });
+
+    it('does nothing for an action that is not allowed, and says so', async () => {
+        jest.useFakeTimers();
+        const runner = {
+            navigate: jest.fn(),
+            openCreate: jest.fn(),
+            setTheme: jest.fn(),
+        };
+        const remove = setChatbotRunner(runner);
+        (sendChat as jest.Mock).mockResolvedValue({
+            reply: 'Ok.',
+            actions: [],
+            pending: [],
+            action: { name: 'navigate', params: { page: 'javascript:x' } },
+        });
+        render(<AIChatPanel onClose={jest.fn()} />);
+
+        typeAndSend('mở trang lạ');
+        await screen.findByText('Ok.');
+        jest.advanceTimersByTime(300);
+        expect(
+            await screen.findByText('I can’t do that on the page.')
+        ).toBeInTheDocument();
+        expect(runner.navigate).not.toHaveBeenCalled();
+        remove();
+        jest.useRealTimers();
+    });
+
+    it('offers quick replies', () => {
+        render(<AIChatPanel onClose={jest.fn()} />);
+        for (const text of [
+            'What can you do?',
+            'How do I use this?',
+            'What do I have today?',
+            'Open rewards',
+        ]) {
+            expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+        }
     });
 
     it('shows the offline assistant and where to add a key', async () => {

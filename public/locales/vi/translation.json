@@ -4606,7 +4606,13 @@
     "offlineExample2": "Thêm việc mua sữa",
     "offlineExample3": "Làm sao để kiếm xu?",
     "offlineNote": "Đây là trợ lý offline: trả lời câu hỏi thường gặp và lệnh đơn giản. Dán API key của bạn để bật AI đầy đủ.",
-    "addKey": "Thêm key AI của tôi"
+    "addKey": "Thêm key AI của tôi",
+    "actionNotAllowed": "Mình không làm được thao tác đó trên trang.",
+    "actionUnavailable": "Không làm được ở đây. Hãy mở trang từ menu rồi thử lại.",
+    "quickWhatCanYouDo": "Bạn làm được gì?",
+    "quickGuide": "Hướng dẫn sử dụng",
+    "quickToday": "Hôm nay có gì?",
+    "quickRewards": "Mở phần thưởng"
   },
   "egridna": {
     "shop": {

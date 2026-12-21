@@ -8,6 +8,7 @@ import Breadcrumbs from './components/Shared/Breadcrumbs';
 import CaptureHost from './components/Capture/CaptureHost';
 import TaskPanelHost from './components/Task/TaskPanelHost';
 import { openCapture } from './utils/captureUi';
+import { setChatbotRunner } from './components/AI/chatbotActions';
 import Sidebar, { SIDEBAR_CANVAS } from './components/Sidebar';
 import './styles/tailwind.css';
 import './styles/chunky.css';
@@ -262,6 +263,26 @@ const Layout: React.FC<LayoutProps> = ({
         setIsPersonModalOpen(false);
         setSelectedPerson(null);
     };
+
+    // Egridna: how the chat assistant's actions are done on this page
+    // (the list of allowed ones is in components/AI/chatbotActions.ts).
+    useEffect(() =>
+        setChatbotRunner({
+            navigate: (path) => navigate(path),
+            openCreate: (kind) => {
+                if (kind === 'task') openTaskModal();
+                else if (kind === 'note') openNewNote();
+                else if (kind === 'project') openProjectModal();
+                else if (kind === 'habit') openNewHabit();
+                else if (kind === 'area') openAreaModal();
+                else if (kind === 'goal') openGoalModal();
+                else openTagModal();
+            },
+            setTheme: (mode) => {
+                if ((mode === 'dark') !== isDarkMode) toggleDarkMode();
+            },
+        })
+    );
 
     const handleSaveProject = async (projectData: Project) => {
         try {

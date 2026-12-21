@@ -17,6 +17,10 @@ import {
     sendChat,
 } from '../../utils/aiChatService';
 import { getBasePath } from '../../config/paths';
+import { ChatbotAction, runChatbotAction } from './chatbotActions';
+
+// Time to read the answer before the page changes.
+const ACTION_DELAY_MS = 300;
 import { notifyCoinsChanged } from '../../utils/rewardsService';
 
 interface AIChatPanelProps {
@@ -173,6 +177,10 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ onClose }) => {
                 added.push({ kind: 'confirm', action, state: 'open' });
             }
             setEntries((current) => [...current, ...added]);
+            if (result.action?.name) {
+                const action = result.action;
+                window.setTimeout(() => doAction(action), ACTION_DELAY_MS);
+            }
         } catch (error) {
             setEntries((current) => [
                 ...current,
@@ -206,6 +214,42 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ onClose }) => {
             setConfirm(index, 'failed');
         }
     };
+
+    // Egridna: the one thing the answer asked to do on the page.
+    const doAction = (action: ChatbotAction) => {
+        const outcome = runChatbotAction(action);
+        if (outcome === 'done') {
+            // Opening a page or a form needs the chat out of the way; dark
+            // mode shows behind it.
+            if (action.name !== 'set_theme') onClose();
+            return;
+        }
+        setEntries((current) => [
+            ...current,
+            {
+                kind: 'message',
+                role: 'assistant',
+                error: true,
+                content:
+                    outcome === 'not_allowed'
+                        ? t(
+                              'aiChat.actionNotAllowed',
+                              'I can’t do that on the page.'
+                          )
+                        : t(
+                              'aiChat.actionUnavailable',
+                              'That can’t be done from here. Open the page from the menu and try again.'
+                          ),
+            },
+        ]);
+    };
+
+    const quickReplies = [
+        t('aiChat.quickWhatCanYouDo', 'What can you do?'),
+        t('aiChat.quickGuide', 'How do I use this?'),
+        t('aiChat.quickToday', 'What do I have today?'),
+        t('aiChat.quickRewards', 'Open rewards'),
+    ];
 
     const startOver = () => {
         setEntries([]);
@@ -469,8 +513,25 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ onClose }) => {
                     <div ref={endRef} />
                 </div>
 
+                <div
+                    className="flex gap-2 overflow-x-auto border-t border-gray-100 dark:border-white/10 px-5 pt-3"
+                    data-testid="ai-chat-quick-replies"
+                >
+                    {quickReplies.map((text) => (
+                        <button
+                            key={text}
+                            type="button"
+                            data-flat
+                            disabled={busy}
+                            onClick={() => send(text)}
+                            className="shrink-0 rounded-full border-2 border-gray-200 dark:border-gray-700 px-3 py-1 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:border-violet-300 hover:bg-violet-50 disabled:opacity-40 dark:hover:border-violet-500/50 dark:hover:bg-violet-500/10"
+                        >
+                            {text}
+                        </button>
+                    ))}
+                </div>
                 <form
-                    className="flex items-end gap-2 border-t border-gray-100 dark:border-white/10 px-5 py-4"
+                    className="flex items-end gap-2 px-5 py-4"
                     onSubmit={(e) => {
                         e.preventDefault();
                         send(draft);

@@ -27,6 +27,9 @@ export interface ChatResult {
     // Set when their key stopped working (invalid) or its plan ran out
     // (quota); the reply then comes from the offline assistant.
     key_problem?: 'invalid' | 'quota';
+    // One thing to do on the page (open a page, a form, dark mode). It
+    // runs only if components/AI/chatbotActions.ts allows it.
+    action?: { name: string; params?: Record<string, unknown> } | null;
 }
 
 export interface ChatStatus {
