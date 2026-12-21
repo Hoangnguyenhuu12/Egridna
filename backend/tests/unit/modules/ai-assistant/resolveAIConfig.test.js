@@ -93,7 +93,8 @@ describe('AI Assistant - resolveAIConfig precedence', () => {
             config.hosted.enabled = false;
         });
 
-        it('ignores a per-user DB override and always uses the .env provider', async () => {
+        // Egridna: everyone brings their own key, hosted or not.
+        it('uses the per-user DB override like a self-hosted instance', async () => {
             const user = await createTestUser({
                 email: 'resolve-hosted@example.com',
                 ai_api_key: secretCipher.encrypt('user-key'),
@@ -105,12 +106,12 @@ describe('AI Assistant - resolveAIConfig precedence', () => {
             const resolved = await aiAssistantService.resolveAIConfig(user.id);
 
             expect(resolved).toEqual({
-                apiKey: 'env-key',
-                apiKeySource: 'env',
-                baseURL: 'https://env.example.com/v1',
-                baseUrlSource: 'env',
-                model: 'env-model',
-                modelSource: 'env',
+                apiKey: 'user-key',
+                apiKeySource: 'user',
+                baseURL: 'https://user.example.com/v1',
+                baseUrlSource: 'user',
+                model: 'user-model',
+                modelSource: 'user',
             });
         });
     });
