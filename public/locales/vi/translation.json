@@ -949,7 +949,9 @@
       "look": "Giao diện",
       "reminders": "Nhắc nhở và lịch",
       "data": "Dữ liệu"
-    }
+    },
+    "usernamePlaceholder": "ví dụ: hoang12",
+    "usernameHint": "Đăng nhập bằng tên này hoặc email. 3–20 chữ cái và số, bắt đầu bằng chữ cái."
   },
   "productivity": {
     "stalledProjects": "Dự án Đang Tạm Dừng",
@@ -1138,7 +1140,7 @@
     "email": "Email",
     "password": "Mật khẩu",
     "confirmPassword": "Xác Nhận Mật Khẩu",
-    "username": "Tên Người Dùng",
+    "username": "Tên đăng nhập",
     "signup": "Đăng Ký",
     "signin": "Đăng Nhập",
     "signout": "Đăng Xuất",
@@ -1146,7 +1148,7 @@
     "forgot_password_link": "Quên mật khẩu?",
     "forgot_password_title": "Quên mật khẩu?",
     "forgot_password_intro": "Mình sẽ gửi link đặt lại qua email cho bạn.",
-    "forgot_password_sent": "Nếu có tài khoản với email đó, chúng tôi đã gửi liên kết để chọn mật khẩu mới. Hãy kiểm tra hộp thư.",
+    "forgot_password_sent": "Nếu có tài khoản với email hoặc tên đăng nhập đó, chúng tôi đã gửi link để đặt mật khẩu mới. Hãy xem hộp thư.",
     "send_reset_link": "Gửi liên kết đặt lại",
     "reset_password_title": "Chọn mật khẩu mới",
     "reset_password_done": "Mật khẩu của bạn đã được cập nhật. Bạn có thể đăng nhập ngay.",
@@ -1189,7 +1191,18 @@
     "sign_in_unavailable": "Không tải được các cách đăng nhập. Kiểm tra kết nối rồi thử lại.",
     "sign_up": "Đăng ký",
     "verification_expired": "Liên kết xác minh đã hết hạn. Hãy đăng ký lại.",
-    "verification_failed": "Xác minh email không được. Hãy thử lại."
+    "verification_failed": "Xác minh email không được. Hãy thử lại.",
+    "email_or_username": "Email hoặc tên đăng nhập",
+    "username_hint": "3–20 chữ cái và số, bắt đầu bằng chữ cái.",
+    "email_optional": "Email (không bắt buộc)",
+    "email_optional_hint": "Không có email thì khi quên mật khẩu chỉ admin mới đặt lại được.",
+    "login_username_not_found": "Tên đăng nhập bạn nhập chưa có tài khoản nào.",
+    "register_username_taken": "Tên đăng nhập này đã có người dùng.",
+    "username_too_short": "Tên đăng nhập cần ít nhất 3 ký tự.",
+    "username_too_long": "Tên đăng nhập dài tối đa 20 ký tự.",
+    "username_letter_first": "Tên đăng nhập phải bắt đầu bằng chữ cái.",
+    "username_characters": "Tên đăng nhập chỉ dùng chữ cái (a-z, không dấu) và số.",
+    "forgot_password_no_email": "Tài khoản này chưa có email nên không gửi được link đặt lại. Hãy nhờ admin đặt mật khẩu mới, rồi thêm email trong Cài đặt."
   },
   "dropdown": {
     "createNew": "Tạo mới",
@@ -4543,13 +4556,35 @@
     "open": "Trò chuyện với AI",
     "title": "Trò chuyện với AI",
     "subtitle": "Nhờ AI thêm, dời hoặc sắp xếp công việc giúp bạn.",
-    "comingSoon": "Sắp có",
-    "comingSoonHint": "Phần trò chuyện với AI chưa sẵn sàng. Khi xong, bạn có thể nhờ những việc như:",
     "example1": "Thêm “tập piano 30 phút” vào mỗi tối",
     "example2": "Dời các buổi gym bị trễ sang ngày mai",
     "example3": "Hôm nay mình nên tập trung vào việc gì?",
     "placeholder": "Nhắn cho AI…",
-    "send": "Gửi"
+    "send": "Gửi",
+    "tryOne": "Thử nhờ một câu:",
+    "notConfigured": "AI chưa được cài. Chủ trang cần thêm khoá AI trước.",
+    "limitReached": "Bạn đã dùng hết lượt nhắn AI của tháng này.",
+    "error": "AI chưa trả lời được. Thử lại sau một chút nhé.",
+    "incomplete": "Việc này cần quá nhiều bước. Thử nhờ từng việc một nhé.",
+    "done": "Xong rồi.",
+    "deleteNamed": "Xoá {{kind}} “{{name}}”?",
+    "deleteUnnamed": "Xoá {{kind}} này?",
+    "confirmDelete": "Xoá",
+    "keep": "Giữ lại",
+    "deleted": "Đã xoá.",
+    "kept": "Đã giữ lại, không xoá gì.",
+    "deleteFailed": "Không xoá được.",
+    "thinking": "Đang nghĩ…",
+    "newChat": "Trò chuyện mới",
+    "kind": {
+      "task": "việc",
+      "project": "dự án",
+      "note": "ghi chú",
+      "habit": "thói quen",
+      "area": "khu vực",
+      "goal": "mục tiêu",
+      "habit_completion": "lần check-in"
+    }
   },
   "egridna": {
     "shop": {
@@ -4687,6 +4722,8 @@
   "ui": {
     "hours": "Giờ",
     "minutes": "Phút",
+    "increase": "Tăng",
+    "decrease": "Giảm",
     "loading": "Đang tải...",
     "deleteArea": "Bạn có chắc muốn xoá khu vực \"{{name}}\"?",
     "deleteTag": "Bạn có chắc muốn xoá thẻ \"{{name}}\"?",

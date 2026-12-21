@@ -285,8 +285,9 @@ const Login: React.FC = () => {
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                // Egridna: the field takes an email or a username.
                 body: JSON.stringify({
-                    email,
+                    identifier: email.trim(),
                     password,
                     ...(captchaToken ? { captcha_token: captchaToken } : {}),
                     ...(website ? { website } : {}),
@@ -498,13 +499,18 @@ const Login: React.FC = () => {
                                                 htmlFor="email"
                                                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                                             >
-                                                {t('auth.email', 'Email')}
+                                                {t(
+                                                    'auth.email_or_username',
+                                                    'Email or username'
+                                                )}
                                             </label>
                                             <div className="relative">
                                                 <input
-                                                    type="email"
+                                                    type="text"
                                                     id="email"
-                                                    autoComplete="email"
+                                                    autoComplete="username"
+                                                    autoCapitalize="none"
+                                                    spellCheck={false}
                                                     name="email"
                                                     value={email}
                                                     onChange={(e) => {
@@ -541,10 +547,15 @@ const Login: React.FC = () => {
                                                     className="mt-1.5 text-sm text-red-600 dark:text-red-400"
                                                     data-testid="login-email-error"
                                                 >
-                                                    {t(
-                                                        'auth.login_email_not_found',
-                                                        "The email address you entered isn't connected to an account."
-                                                    )}{' '}
+                                                    {email.includes('@')
+                                                        ? t(
+                                                              'auth.login_email_not_found',
+                                                              "The email address you entered isn't connected to an account."
+                                                          )
+                                                        : t(
+                                                              'auth.login_username_not_found',
+                                                              "The username you entered isn't connected to an account."
+                                                          )}{' '}
                                                     <Link
                                                         to="/register"
                                                         className="font-semibold hover:underline underline-offset-4"

@@ -39,6 +39,16 @@ This document explains how user management works in tududi from a user behavior 
 
 ---
 
+### Egridna: usernames
+
+- Sign-up asks for a **username** (required) and an **email** (optional).
+- A username is 3–20 letters (a–z) and digits, starts with a letter, and is stored in lower case, so `Hoang12` and `hoang12` are the same name. A short list of names is blocked (`admin`, `root`, `support`, `egridna`… see `backend/modules/auth/username.js`).
+- **No email:** the account is created and signed in at once (`signed_in: true` in the `/api/register` reply). A forgotten password can only be reset by an admin: `/api/forgot-password` answers 400 with `no_email: true`.
+- **With an email:** the old flow. The email must be verified before the first sign-in.
+- Sign-in and Forgot password take an email or a username in one field. The client sends `identifier`; `email` is still read for older clients and the API. A value with `@` is looked up as an email, anything else as a username.
+- Accounts made before usernames set one in Settings → General. The username can be changed; it can only be removed while the account has an email.
+- Column `users.username` (`STRING(20)`, unique, migration `20261221100000-egridna-username.js`).
+
 ## **Authentication**
 
 ### Login

@@ -9,6 +9,13 @@ jest.mock('../../services/emailService', () => ({
 jest.mock('../../modules/oidc/providerConfig');
 
 const app = require('../../app');
+
+// Egridna: sign-up needs a username (3-20 letters and digits).
+const newUsername = () =>
+    `u${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`.slice(
+        0,
+        20
+    );
 const { getConfig } = require('../../config/config');
 const plans = require('../../config/plans');
 const providerConfig = require('../../modules/oidc/providerConfig');
@@ -365,9 +372,11 @@ describe('Cloud: account isolation', () => {
 
         it('when signing up with an email and password', async () => {
             const email = `signup_${stamp}@example.com`;
-            const res = await request(app)
-                .post('/api/register')
-                .send({ email, password: 'password123' });
+            const res = await request(app).post('/api/register').send({
+                email,
+                password: 'password123',
+                username: newUsername(),
+            });
             expect(res.status).toBe(201);
 
             const user = await User.findOne({ where: { email } });

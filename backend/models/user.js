@@ -25,6 +25,12 @@ module.exports = (sequelize) => {
                 type: DataTypes.STRING,
                 allowNull: true,
             },
+            // Egridna: signs in instead of the email (modules/auth/username.js).
+            username: {
+                type: DataTypes.STRING(20),
+                allowNull: true,
+                unique: true,
+            },
             email: {
                 type: DataTypes.STRING,
                 allowNull: true,
@@ -361,6 +367,10 @@ module.exports = (sequelize) => {
                 beforeValidate: async (user) => {
                     if (user.email) {
                         user.email = user.email.trim().toLowerCase();
+                    }
+                    if (typeof user.username === 'string') {
+                        user.username =
+                            user.username.trim().toLowerCase() || null;
                     }
                     if (user.password) {
                         user.password_digest = await bcrypt.hash(

@@ -13,13 +13,22 @@ jest.mock('../../services/emailService', () => ({
 }));
 
 const app = require('../../app');
+
+// Egridna: sign-up needs a username (3-20 letters and digits).
+const newUsername = () =>
+    `u${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`.slice(
+        0,
+        20
+    );
 const { User, Setting } = require('../../models');
 const { getConfig } = require('../../config/config');
 
 const dnsError = (code) => Object.assign(new Error(code), { code });
 
 const register = (email) =>
-    request(app).post('/api/register').send({ email, password: 'password123' });
+    request(app)
+        .post('/api/register')
+        .send({ email, password: 'password123', username: newUsername() });
 
 describe('Registration email domain checks', () => {
     beforeEach(async () => {

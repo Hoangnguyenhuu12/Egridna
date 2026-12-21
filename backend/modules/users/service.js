@@ -44,6 +44,7 @@ function maskAiSettings(user) {
 }
 
 const { renameSuggestions } = require('../rewards/renameSuggestions');
+const { normalizeUsername, usernameProblem } = require('../auth/username');
 const usersRepository = require('./repository');
 const {
     validateFirstDayOfWeek,
@@ -250,6 +251,7 @@ class UsersService {
         const {
             name,
             surname,
+            username,
             appearance,
             language,
             timezone,
@@ -271,6 +273,35 @@ class UsersService {
         const allowedUpdates = {};
         if (name !== undefined) allowedUpdates.name = name;
         if (surname !== undefined) allowedUpdates.surname = surname;
+        // Egridna: the username to sign in with. It can be changed, and
+        // removed only while the account has an email to sign in with.
+        if (username !== undefined) {
+            const wanted = normalizeUsername(username || '');
+            if (!wanted) {
+                if (!user.username) {
+                    // nothing to remove
+                } else if (!user.email) {
+                    throw new ValidationError(
+                        'An account without an email needs a username to sign in.',
+                        'username'
+                    );
+                } else allowedUpdates.username = null;
+            } else if (wanted !== user.username) {
+                const problem = usernameProblem(wanted);
+                if (problem) throw new ValidationError(problem, 'username');
+                const taken = await User.findOne({
+                    where: { username: wanted },
+                    attributes: ['id'],
+                });
+                if (taken && taken.id !== user.id) {
+                    throw new ValidationError(
+                        'This username is already taken.',
+                        'username'
+                    );
+                }
+                allowedUpdates.username = wanted;
+            }
+        }
         if (appearance !== undefined) allowedUpdates.appearance = appearance;
         if (language !== undefined) allowedUpdates.language = language;
         if (timezone !== undefined) allowedUpdates.timezone = timezone;

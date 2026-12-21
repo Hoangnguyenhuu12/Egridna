@@ -179,6 +179,7 @@ class AdminService {
         return users.map((u) => ({
             id: u.id,
             email: u.email ?? null,
+            username: u.username ?? null,
             name: u.name,
             surname: u.surname,
             created_at: u.created_at,
@@ -359,6 +360,7 @@ class AdminService {
         return {
             id: user.id,
             email: user.email ?? null,
+            username: user.username ?? null,
             name: user.name,
             surname: user.surname,
             created_at: user.created_at,
@@ -555,6 +557,7 @@ class AdminService {
                 return {
                     id: u.id,
                     email: u.email ?? null,
+                    username: u.username ?? null,
                     name: [u.name, u.surname].filter(Boolean).join(' ') || null,
                     created_at: u.created_at,
                     email_verified: !!u.email_verified,

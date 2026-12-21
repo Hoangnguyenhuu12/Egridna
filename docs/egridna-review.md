@@ -18,8 +18,9 @@ Code: `frontend/components/Navbar.tsx`
       file) và lối tạo Area/Tag (⚡ không có hai loại này) cần chỗ khác.
       → 2026-12-17: đã thay bằng nút ✨ mở khung chat (`frontend/components/AI/AIChatPanel.tsx`)
       ghi "Sắp có". Phím tắt tạo mới vẫn chạy; Area tạo ở trang Areas, Tag ở trang Tags.
-- [ ] **Chat AI thật**: cho khung chat gọi AI (API key ở Cài đặt → AI Assistant) và để AI
+- [x] **Chat AI thật**: cho khung chat gọi AI (API key ở Cài đặt → AI Assistant) và để AI
       tạo/sửa task, dự án, ghi chú. Việc riêng, làm sau.
+      → 2026-12-21: xong (`backend/modules/ai-chat`). Dùng Gemini; AI tạo, sửa, đánh dấu xong ngay (vẫn được xu), xoá phải bấm nút xác nhận. Chủ trang tự thêm `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` trên Vercel.
 - [x] **Thông báo 🔔**: bỏ các loại không dùng khi chỉ một người dùng:
       `share_invitation`, `task_assigned`, thông báo bình luận, và loại liên quan
       chia sẻ/thành viên/nhóm (backend: `modules/shares`, `modules/members`,
@@ -302,3 +303,5 @@ Mẫu dự án có sẵn (20/12/2026):
 
 Ô chọn, giờ và ngày (21/12/2026):
 - [x] Mọi `<select>` gốc dùng `Shared/Select.tsx` (viết y như `<select>`, có `<select>` ẩn phía sau cho form và test). Giờ dùng `Shared/TimeInput.tsx`, ngày dùng `Shared/DatePicker.tsx`. Danh sách mở ra nằm trên `<body>` qua `Shared/useAnchoredPanel.ts`. Code mới không dùng `<select>`, `type="time"`, `type="date"` gốc nữa.
+- [x] Ô nhập số dùng `Shared/NumberInput.tsx` (nút − và +); mũi tên gốc của trình duyệt đã ẩn trong `tailwind.css`.
+- [x] Đăng nhập bằng email hoặc tên đăng nhập (2026-12-21). Đăng ký cần tên đăng nhập (3–20 chữ và số, bắt đầu bằng chữ), email không bắt buộc. Không có email thì vào dùng ngay, quên mật khẩu phải nhờ admin. Chi tiết ở `docs/08-user-management.md`.

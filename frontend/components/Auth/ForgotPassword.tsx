@@ -42,8 +42,9 @@ const ForgotPassword: React.FC = () => {
                 // A signed-in session (e.g. the admin who sent the invite,
                 // in the same browser) makes the server require a CSRF token.
                 headers: await getPostHeadersWithCsrf(),
+                // Egridna: an email or a username.
                 body: JSON.stringify({
-                    email,
+                    identifier: email.trim(),
                     ...(captchaToken ? { captcha_token: captchaToken } : {}),
                 }),
                 credentials: 'include',
@@ -54,7 +55,12 @@ const ForgotPassword: React.FC = () => {
                 setCaptchaReset((k) => k + 1);
                 const data = await response.json().catch(() => ({}));
                 setError(
-                    data.error ||
+                    (data.no_email &&
+                        t(
+                            'auth.forgot_password_no_email',
+                            'This account has no email address, so a reset link cannot be sent. Ask an admin to set a new password, then add an email in Settings.'
+                        )) ||
+                        data.error ||
                         t(
                             'auth.error_occurred',
                             'An error occurred. Please try again.'
@@ -79,7 +85,7 @@ const ForgotPassword: React.FC = () => {
                 sent
                     ? t(
                           'auth.forgot_password_sent',
-                          'If an account exists for that email, we have sent a link to choose a new password. Check your inbox.'
+                          'If an account exists for that email or username, we have sent a link to choose a new password. Check your inbox.'
                       )
                     : t(
                           'auth.forgot_password_intro',
@@ -113,10 +119,13 @@ const ForgotPassword: React.FC = () => {
                             htmlFor="email"
                             className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                         >
-                            {t('auth.email', 'Email')}
+                            {t('auth.email_or_username', 'Email or username')}
                         </label>
                         <input
-                            type="email"
+                            type="text"
+                            autoComplete="username"
+                            autoCapitalize="none"
+                            spellCheck={false}
                             id="email"
                             name="email"
                             value={email}

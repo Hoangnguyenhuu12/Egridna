@@ -162,6 +162,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     const [formData, setFormData] = useState<ProfileFormData>({
         name: '',
         surname: '',
+        username: '',
         appearance: isDarkMode ? 'dark' : 'light',
         language: 'en',
         timezone: 'UTC',
@@ -494,6 +495,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 setFormData({
                     name: data.name || '',
                     surname: data.surname || '',
+                    username: data.username || '',
                     appearance: (data.ui_settings?.appearance?.theme ??
                         data.appearance ??
                         (isDarkMode ? 'dark' : 'light')) as

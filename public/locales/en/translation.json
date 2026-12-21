@@ -936,7 +936,9 @@
       "look": "Look & layout",
       "reminders": "Reminders & calendar",
       "data": "Data"
-    }
+    },
+    "usernamePlaceholder": "e.g. hoang12",
+    "usernameHint": "Sign in with this or your email. 3–20 letters and numbers, starting with a letter."
   },
   "productivity": {
     "nothingYet": "Nothing to review yet.",
@@ -1118,7 +1120,7 @@
     "forgot_password_link": "Forgot your password?",
     "forgot_password_title": "Forgot your password?",
     "forgot_password_intro": "We will email you a link to choose a new one.",
-    "forgot_password_sent": "If an account exists for that email, we have sent a link to choose a new password. Check your inbox.",
+    "forgot_password_sent": "If an account exists for that email or username, we have sent a link to choose a new password. Check your inbox.",
     "send_reset_link": "Send reset link",
     "reset_password_title": "Choose a new password",
     "reset_password_done": "Your password has been updated. You can now log in.",
@@ -1148,7 +1150,18 @@
     "sign_in_button": "Sign in",
     "forgot_password_short": "Forgot password?",
     "no_account": "Don't have an account?",
-    "sign_up": "Sign up"
+    "sign_up": "Sign up",
+    "email_or_username": "Email or username",
+    "username_hint": "3–20 letters and numbers, starting with a letter.",
+    "email_optional": "Email (optional)",
+    "email_optional_hint": "Without an email, a forgotten password can only be reset by an admin.",
+    "login_username_not_found": "The username you entered isn't connected to an account.",
+    "register_username_taken": "This username is already taken.",
+    "username_too_short": "Username must be at least 3 characters.",
+    "username_too_long": "Username can be at most 20 characters.",
+    "username_letter_first": "Username must start with a letter.",
+    "username_characters": "Username can only use letters (a-z) and numbers.",
+    "forgot_password_no_email": "This account has no email address, so a reset link cannot be sent. Ask an admin to set a new password, then add an email in Settings."
   },
   "dropdown": {
     "createNew": "Create New",
@@ -4206,13 +4219,35 @@
     "open": "Chat with AI",
     "title": "Chat with AI",
     "subtitle": "Ask it to add, move or tidy your tasks for you.",
-    "comingSoon": "Coming soon",
-    "comingSoonHint": "The AI chat is not ready yet. Once it is, you will be able to ask things like:",
     "example1": "Add “practise piano 30 minutes” every evening",
     "example2": "Move my overdue gym tasks to tomorrow",
     "example3": "What should I focus on today?",
     "placeholder": "Message the AI…",
-    "send": "Send"
+    "send": "Send",
+    "tryOne": "Try one of these:",
+    "notConfigured": "The AI is not set up yet. The site owner needs to add an AI key first.",
+    "limitReached": "You have used this month’s AI messages.",
+    "error": "The AI could not answer just now. Try again in a moment.",
+    "incomplete": "That took too many steps. Try asking for one thing at a time.",
+    "done": "Done.",
+    "deleteNamed": "Delete {{kind}} “{{name}}”?",
+    "deleteUnnamed": "Delete this {{kind}}?",
+    "confirmDelete": "Delete",
+    "keep": "Keep it",
+    "deleted": "Deleted.",
+    "kept": "Kept, nothing deleted.",
+    "deleteFailed": "Could not delete it.",
+    "thinking": "Thinking…",
+    "newChat": "New chat",
+    "kind": {
+      "task": "task",
+      "project": "project",
+      "note": "note",
+      "habit": "habit",
+      "area": "area",
+      "goal": "goal",
+      "habit_completion": "check-in"
+    }
   },
   "egridna": {
     "shop": {
@@ -4350,6 +4385,8 @@
   "ui": {
     "hours": "Hours",
     "minutes": "Minutes",
+    "increase": "Increase",
+    "decrease": "Decrease",
     "loading": "Loading...",
     "deleteArea": "Are you sure you want to delete the area \"{{name}}\"?",
     "deleteTag": "Are you sure you want to delete the tag \"{{name}}\"?",
