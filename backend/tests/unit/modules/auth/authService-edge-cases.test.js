@@ -96,6 +96,8 @@ describe('authService edge cases', () => {
             registration.sendVerificationEmail.mockResolvedValue({
                 success: true,
             });
+            // Egridna: sign-up needs a free username before the email path.
+            jest.spyOn(User, 'findOne').mockResolvedValue(null);
         });
 
         it('still registers when the self-person cannot be created', async () => {
@@ -105,7 +107,9 @@ describe('authService edge cases', () => {
 
             const result = await authService.register(
                 'new@example.com',
-                'password123'
+                'password123',
+                undefined,
+                'newuser'
             );
 
             expect(result.message).toMatch(/Registration successful/);
@@ -117,7 +121,12 @@ describe('authService edge cases', () => {
                 new Error('Email already registered')
             );
             await expect(
-                authService.register('taken@example.com', 'password123')
+                authService.register(
+                    'taken@example.com',
+                    'password123',
+                    undefined,
+                    'takenuser'
+                )
             ).rejects.toEqual(
                 expect.objectContaining({
                     message: 'Email already registered',
