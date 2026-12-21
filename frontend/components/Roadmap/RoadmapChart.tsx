@@ -13,6 +13,7 @@ import {
     fetchRoadmap,
 } from '../../utils/roadmapService';
 import TaskModal from '../Task/TaskModal';
+import RollingHedgehog from '../Shared/RollingHedgehog';
 import {
     dateOf,
     fromDay,
@@ -442,7 +443,19 @@ const RoadmapChart: React.FC<RoadmapChartProps> = ({ areaUid }) => {
                 </p>
             )}
 
-            {data && areas.length === 0 && !hasGoalRow ? (
+            {/* Egridna: until the first answer comes, show that it is
+                loading instead of an empty chart that then turns into the
+                "nothing yet" note. */}
+            {!data && !failed ? (
+                <div
+                    role="status"
+                    data-testid="roadmap-loading"
+                    className="flex flex-col items-center justify-center gap-3 rounded-xl bg-white p-8 text-sm text-gray-500 shadow-sm dark:bg-gray-900 dark:text-gray-400"
+                >
+                    <RollingHedgehog />
+                    {t('common.loading', 'Loading...')}
+                </div>
+            ) : !data ? null : areas.length === 0 && !hasGoalRow ? (
                 <p className="rounded-xl bg-white p-6 text-sm text-gray-500 shadow-sm dark:bg-gray-900 dark:text-gray-400">
                     {t(
                         'roadmap.empty',
