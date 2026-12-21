@@ -7,9 +7,19 @@ import { useTranslation } from 'react-i18next';
 export const backToLoginClass =
     'inline-flex w-full h-11 items-center justify-center gap-2 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors';
 
+// Egridna: the signed-out pages hang from a fixed height instead of being
+// centred, so the tabs stay put when the page under them gets longer or
+// shorter.
+export const authPageClass =
+    'bg-gray-50 dark:bg-black min-h-screen px-4 pt-[max(4rem,calc(50vh-16rem))] flex items-start justify-center';
+export const authRowClass =
+    'w-full max-w-7xl flex flex-col lg:flex-row items-center lg:items-start justify-center gap-12 lg:gap-16';
+export const authMascotClass = 'hidden lg:flex justify-center mt-24';
+
 // Egridna: the Sign in / Sign up switch at the top of the login and
-// register pages.
-const AuthTabs: React.FC = () => {
+// register pages, and over the forgotten password form, which belongs to
+// signing in.
+const AuthTabs: React.FC<{ signIn?: boolean }> = ({ signIn = false }) => {
     const { t } = useTranslation();
     // No shadow class: chunky.css would draw the picked tab as a card, with a
     // second frame on top of the track.
@@ -28,7 +38,9 @@ const AuthTabs: React.FC = () => {
         >
             <NavLink
                 to="/login"
-                className={tabClass}
+                className={({ isActive }) =>
+                    tabClass({ isActive: isActive || signIn })
+                }
                 role="tab"
                 data-testid="auth-tab-sign-in"
             >

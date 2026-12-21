@@ -1145,7 +1145,7 @@
     "resetPassword": "Đặt Lại Mật Khẩu",
     "forgot_password_link": "Quên mật khẩu?",
     "forgot_password_title": "Quên mật khẩu?",
-    "forgot_password_intro": "Nhập địa chỉ email của tài khoản và chúng tôi sẽ gửi liên kết để bạn chọn mật khẩu mới.",
+    "forgot_password_intro": "Mình sẽ gửi link đặt lại qua email cho bạn.",
     "forgot_password_sent": "Nếu có tài khoản với email đó, chúng tôi đã gửi liên kết để chọn mật khẩu mới. Hãy kiểm tra hộp thư.",
     "send_reset_link": "Gửi liên kết đặt lại",
     "reset_password_title": "Chọn mật khẩu mới",

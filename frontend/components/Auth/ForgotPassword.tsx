@@ -73,16 +73,22 @@ const ForgotPassword: React.FC = () => {
 
     return (
         <AuthPageShell
+            tabs
             title={t('auth.forgot_password_title', 'Forgot your password?')}
+            subtitle={
+                sent
+                    ? t(
+                          'auth.forgot_password_sent',
+                          'If an account exists for that email, we have sent a link to choose a new password. Check your inbox.'
+                      )
+                    : t(
+                          'auth.forgot_password_intro',
+                          'We will email you a link to choose a new one.'
+                      )
+            }
         >
             {sent ? (
                 <div className="text-center" data-testid="forgot-sent">
-                    <p className="text-gray-600 dark:text-gray-400 mb-6">
-                        {t(
-                            'auth.forgot_password_sent',
-                            'If an account exists for that email, we have sent a link to choose a new password. Check your inbox.'
-                        )}
-                    </p>
                     <Link
                         to="/login"
                         className={backToLoginClass}
@@ -94,12 +100,6 @@ const ForgotPassword: React.FC = () => {
                 </div>
             ) : (
                 <form onSubmit={handleSubmit}>
-                    <p className="text-gray-600 dark:text-gray-400 mb-6">
-                        {t(
-                            'auth.forgot_password_intro',
-                            'Enter the email address of your account and we will send you a link to choose a new password.'
-                        )}
-                    </p>
                     {error && (
                         <div
                             className="mb-4 text-center text-red-500"

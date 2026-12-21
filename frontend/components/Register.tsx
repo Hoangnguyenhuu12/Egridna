@@ -8,7 +8,12 @@ import { getApiPath, getAssetPath } from '../config/paths';
 import { PASSWORD_MIN_LENGTH } from '../utils/passwordPolicy';
 import CaptchaWidget from './Auth/CaptchaWidget';
 import HoneypotField from './Auth/HoneypotField';
-import AuthTabs, { backToLoginClass } from './Auth/AuthTabs';
+import AuthTabs, {
+    authMascotClass,
+    authPageClass,
+    authRowClass,
+    backToLoginClass,
+} from './Auth/AuthTabs';
 import OIDCProviderButtons from './Auth/OIDCProviderButtons';
 import { fetchCaptchaConfig, CaptchaConfig } from '../utils/captcha';
 
@@ -49,14 +54,14 @@ const RegisterFrame: React.FC<{
                 </a>
             </div>
         </nav>
-        <div className="bg-gray-50 dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
-            <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
+        <div className={authPageClass}>
+            <div className={authRowClass}>
                 <div className="w-full lg:w-auto flex flex-col items-center">
                     <div className="w-full max-w-sm sm:w-96 px-2 py-10">
                         {children}
                     </div>
                 </div>
-                <div className="hidden lg:flex items-center justify-center">
+                <div className={authMascotClass}>
                     <Hedgehog mood="idle" className="max-w-xs w-full" />
                 </div>
             </div>
@@ -339,8 +344,8 @@ const Register: React.FC = () => {
         // Same shape as the form, so the page does not jump when it loads.
         return (
             <RegisterFrame isDarkMode={isDarkMode}>
+                <AuthTabs />
                 <div className="animate-pulse" aria-busy="true">
-                    <div className="mb-8 h-11 rounded-lg bg-gray-100 dark:bg-gray-900" />
                     <div className="mx-auto mb-3 h-7 w-40 rounded bg-gray-100 dark:bg-gray-900" />
                     <div className="mx-auto mb-8 h-4 w-60 rounded bg-gray-100 dark:bg-gray-900" />
                     {[0, 1, 2].map((i) => (

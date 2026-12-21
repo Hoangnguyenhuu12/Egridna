@@ -10,7 +10,11 @@ import CaptchaWidget from './Auth/CaptchaWidget';
 import { fetchCaptchaConfig, CaptchaConfig } from '../utils/captcha';
 import { clearCsrfToken } from '../utils/csrfService';
 import MfaCodeForm from './Auth/MfaCodeForm';
-import AuthTabs from './Auth/AuthTabs';
+import AuthTabs, {
+    authMascotClass,
+    authPageClass,
+    authRowClass,
+} from './Auth/AuthTabs';
 import HoneypotField from './Auth/HoneypotField';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/solid';
 
@@ -348,22 +352,25 @@ const Login: React.FC = () => {
             </nav>
 
             {/* Main Content */}
-            <div className="bg-gray-50 dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
-                <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
+            <div className={authPageClass}>
+                <div className={authRowClass}>
                     {/* Left side - Login Form */}
                     <div className="w-full lg:w-auto flex flex-col items-center">
                         {/* Egridna: a narrow form laid out like most sign-in pages */}
                         <div className="w-full max-w-sm sm:w-96 px-2 py-10">
                             {/* Egridna: until the sign-in options are known,
-                                a placeholder of the same shape, so a reload
-                                does not flash the tabs without the form. */}
+                                the tabs over a placeholder of the same shape,
+                                so nothing moves when the form appears. */}
+                            {!mfaStep &&
+                                (authMethods === 'loading' ||
+                                    (authMethods === 'ready' &&
+                                        passwordAuthEnabled)) && <AuthTabs />}
                             {!mfaStep && authMethods === 'loading' && (
                                 <div
                                     className="animate-pulse"
                                     aria-busy="true"
                                     data-testid="login-loading"
                                 >
-                                    <div className="mb-8 h-11 rounded-lg bg-gray-100 dark:bg-gray-900" />
                                     <div className="mx-auto mb-3 h-7 w-32 rounded bg-gray-100 dark:bg-gray-900" />
                                     <div className="mx-auto mb-8 h-4 w-56 rounded bg-gray-100 dark:bg-gray-900" />
                                     <div className="mb-2 h-4 w-16 rounded bg-gray-100 dark:bg-gray-900" />
@@ -373,9 +380,6 @@ const Login: React.FC = () => {
                                     <div className="h-11 rounded-lg bg-gray-100 dark:bg-gray-900" />
                                 </div>
                             )}
-                            {!mfaStep &&
-                                authMethods === 'ready' &&
-                                passwordAuthEnabled && <AuthTabs />}
                             {(mfaStep || authMethods !== 'loading') && (
                                 <div className="mb-8 text-center">
                                     <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
@@ -728,7 +732,7 @@ const Login: React.FC = () => {
                     </div>
 
                     {/* Right side - Graphic */}
-                    <div className="hidden lg:flex items-center justify-center">
+                    <div className={authMascotClass}>
                         <Hedgehog mood="idle" className="max-w-xs w-full" />
                     </div>
                 </div>

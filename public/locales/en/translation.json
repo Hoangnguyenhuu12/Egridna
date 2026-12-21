@@ -1117,7 +1117,7 @@
     "resetPassword": "Reset Password",
     "forgot_password_link": "Forgot your password?",
     "forgot_password_title": "Forgot your password?",
-    "forgot_password_intro": "Enter the email address of your account and we will send you a link to choose a new password.",
+    "forgot_password_intro": "We will email you a link to choose a new one.",
     "forgot_password_sent": "If an account exists for that email, we have sent a link to choose a new password. Check your inbox.",
     "send_reset_link": "Send reset link",
     "reset_password_title": "Choose a new password",

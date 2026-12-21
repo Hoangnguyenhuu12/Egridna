@@ -88,7 +88,7 @@ describe('Login', () => {
         }
     );
 
-    it('shows a placeholder, not the bare tabs, while the options load', async () => {
+    it('shows a placeholder under the tabs while the options load', async () => {
         let release: () => void = () => {};
         global.fetch = jest.fn((url: string) => {
             if (String(url).includes('password-auth-status'))
@@ -110,7 +110,7 @@ describe('Login', () => {
             </MemoryRouter>
         );
         expect(screen.getByTestId('login-loading')).toBeInTheDocument();
-        expect(screen.queryByTestId('auth-tabs')).not.toBeInTheDocument();
+        expect(screen.getByTestId('auth-tabs')).toBeInTheDocument();
 
         release();
         expect(await screen.findByTestId('login-email')).toBeInTheDocument();
