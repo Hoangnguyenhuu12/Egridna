@@ -31,12 +31,12 @@ describe('Breadcrumbs', () => {
         );
     });
 
-    it('shows Notes on the notes table', () => {
-        renderAt('/notes');
-        expect(screen.getByText('Notes')).toHaveAttribute(
-            'aria-current',
-            'page'
-        );
+    it('leaves pages with a title row of their own alone', () => {
+        for (const path of ['/notes', '/tag/t1-someday', '/goal/g1-run']) {
+            const { container, unmount } = renderAt(path);
+            expect(container).toBeEmptyDOMElement();
+            unmount();
+        }
     });
 
     it('keeps Notes as the way back from a note and a new note', () => {

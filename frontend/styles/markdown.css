@@ -3,7 +3,7 @@
 .markdown-content pre code,
 .markdown-content pre code.hljs,
 .hljs {
-  background: #f6f7f8 !important;
+  background: #edf2f5 !important;
   color: #1f2328 !important;
   display: block;
   overflow-x: auto;
@@ -59,7 +59,7 @@
 .dark .hljs,
 .dark .markdown-content pre code,
 .dark .markdown-content pre code.hljs {
-  background: #16181d !important;
+  background: #262628 !important;
   color: #e6e8eb !important;
 }
 
@@ -99,7 +99,7 @@
 .markdown-content pre {
   border-radius: 0.5rem;
   font-size: 0.875rem;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  box-shadow: none;
 }
 
 .markdown-content pre code {
@@ -138,15 +138,15 @@
   border: 1px solid rgba(15, 23, 42, 0.1);
   overflow: hidden;
   overflow-x: auto;
-  box-shadow: 0 4px 10px -8px rgba(15, 23, 42, 0.2);
-  background: #ffffff;
+  box-shadow: none;
+  background: #fdfefe;
   margin-bottom: 1rem;
 }
 
 .dark .markdown-content .markdown-table-wrapper {
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.7);
-  background: rgba(17, 24, 39, 0.9);
+  box-shadow: none;
+  background: #262628;
 }
 
 .markdown-content .markdown-table-wrapper .markdown-table {
@@ -156,12 +156,12 @@
 
 .markdown-content .markdown-table thead th {
   background: rgba(243, 244, 246, 0.95);
-  color: #0a0a0a;
+  color: #37474f;
   border-bottom: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .dark .markdown-content .markdown-table thead th {
-  background: rgba(31, 41, 55, 0.85);
+  background: rgba(38, 52, 59, 0.85);
   color: #f9fafb;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -204,7 +204,7 @@
 }
 
 .dark .markdown-content blockquote {
-  background-color: rgba(31, 41, 55, 0.5);
+  background-color: rgba(38, 52, 59, 0.5);
 }
 
 /* Task list styles */
@@ -304,10 +304,10 @@
 
 /* Selection highlight */
 .cm-editor-wrapper .cm-selectionBackground {
-  background-color: rgba(59, 130, 246, 0.2) !important;
+  background-color: rgba(119, 178, 85, 0.2) !important;
 }
 .cm-editor-wrapper .cm-focused .cm-selectionBackground {
-  background-color: rgba(59, 130, 246, 0.3) !important;
+  background-color: rgba(119, 178, 85, 0.3) !important;
 }
 
 /* Cursor */

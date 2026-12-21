@@ -67,7 +67,7 @@ const GoalRow: React.FC<GoalRowProps> = ({
             style={{ borderLeftColor: effectiveColor || undefined }}
         >
             <Link to={goalUrl} className="flex-1 min-w-0">
-                <h3 className="text-[15px] font-normal tracking-tight text-gray-900 dark:text-gray-100 truncate">
+                <h3 className="text-[17px] font-normal tracking-tight text-gray-900 dark:text-gray-100 truncate">
                     {goal.title}
                 </h3>
                 {goal.why && (
@@ -84,13 +84,13 @@ const GoalRow: React.FC<GoalRowProps> = ({
 
             <div className="hidden sm:flex items-center gap-2 flex-shrink-0">
                 <span
-                    className={`inline-flex items-center px-2 py-px rounded-full text-[10px] font-medium ${
+                    className={`inline-flex items-center px-2 py-px rounded-full text-xs font-medium ${
                         STATUS_COLORS[goal.status] ?? ''
                     }`}
                 >
                     {t(`goals.status.${goal.status}`, goal.status)}
                 </span>
-                <span className="inline-flex items-center px-2 py-px rounded-full text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
+                <span className="inline-flex items-center px-2 py-px rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
                     {t(`goals.horizon.${goal.horizon}`, goal.horizon)}
                 </span>
             </div>

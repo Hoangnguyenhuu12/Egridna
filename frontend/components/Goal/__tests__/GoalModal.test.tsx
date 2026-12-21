@@ -72,7 +72,8 @@ describe('GoalModal', () => {
         renderPanel();
         expect(screen.getByTestId('goal-title-input')).toBeInTheDocument();
         expect(
-            screen.getByRole('option', { name: 'Home' })
+            // The native select behind the styled one keeps the options.
+            screen.getByRole('option', { name: 'Home', hidden: true })
         ).toBeInTheDocument();
     });
 

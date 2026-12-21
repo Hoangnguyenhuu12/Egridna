@@ -13,6 +13,7 @@ import {
     type OIDCProvider,
     type OIDCIdentity,
 } from '../../../utils/oidcService';
+import { getIntlLocale } from '../../../utils/intlLocale';
 
 interface ConnectedAccountsProps {
     hasPassword: boolean;
@@ -26,9 +27,7 @@ const ConnectedAccounts: React.FC<ConnectedAccountsProps> = ({
     const [identities, setIdentities] = useState<OIDCIdentity[]>([]);
     const [loading, setLoading] = useState(true);
     const [unlinkingId, setUnlinkingId] = useState<number | null>(null);
-    const [confirmUnlinkId, setConfirmUnlinkId] = useState<number | null>(
-        null
-    );
+    const [confirmUnlinkId, setConfirmUnlinkId] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -49,7 +48,10 @@ const ConnectedAccounts: React.FC<ConnectedAccountsProps> = ({
             setError(
                 err instanceof Error
                     ? err.message
-                    : t('profile.connected.loadError', 'Failed to load connected accounts')
+                    : t(
+                          'profile.connected.loadError',
+                          'Failed to load connected accounts'
+                      )
             );
         } finally {
             setLoading(false);
@@ -64,7 +66,10 @@ const ConnectedAccounts: React.FC<ConnectedAccountsProps> = ({
             setError(
                 err instanceof Error
                     ? err.message
-                    : t('profile.connected.linkError', 'Failed to initiate account linking')
+                    : t(
+                          'profile.connected.linkError',
+                          'Failed to initiate account linking'
+                      )
             );
         }
     };
@@ -102,7 +107,10 @@ const ConnectedAccounts: React.FC<ConnectedAccountsProps> = ({
             setError(
                 err instanceof Error
                     ? err.message
-                    : t('profile.connected.unlinkError', 'Failed to unlink account')
+                    : t(
+                          'profile.connected.unlinkError',
+                          'Failed to unlink account'
+                      )
             );
         } finally {
             setUnlinkingId(null);
@@ -116,7 +124,7 @@ const ConnectedAccounts: React.FC<ConnectedAccountsProps> = ({
     };
 
     const formatDate = (dateString: string): string => {
-        return new Date(dateString).toLocaleDateString(undefined, {
+        return new Date(dateString).toLocaleDateString(getIntlLocale(), {
             year: 'numeric',
             month: 'short',
             day: 'numeric',

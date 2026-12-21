@@ -23,7 +23,7 @@ const location = {
     key: 'k',
 } as any;
 
-describe('Sidebar nav on phones', () => {
+describe('Sidebar nav rows', () => {
     beforeEach(() => {
         act(() => {
             useStore.setState((state: any) => ({
@@ -35,7 +35,7 @@ describe('Sidebar nav on phones', () => {
         });
     });
 
-    it('gives every row a 44px minimum height and larger text below sm', () => {
+    it('gives every row a 52px minimum height and a large label', () => {
         render(
             <SidebarNav
                 handleNavClick={jest.fn()}
@@ -48,10 +48,8 @@ describe('Sidebar nav on phones', () => {
         const rows = screen.getAllByTestId(/^sidebar-nav-/);
         expect(rows.length).toBeGreaterThan(0);
         rows.forEach((row) => {
-            expect(row).toHaveClass('max-sm:min-h-[44px]');
-            expect(row.querySelector('span.flex-1')).toHaveClass(
-                'max-sm:text-[16px]'
-            );
+            expect(row).toHaveClass('min-h-[52px]');
+            expect(row.querySelector('span.flex-1')).toHaveClass('text-[15px]');
         });
     });
 });

@@ -7,7 +7,6 @@ Tasks go out to Excel or CSV and come back in from either. An import is checked 
 | Place | What it does |
 |---|---|
 | Project page, **⋯** menu | **Import from spreadsheet…** (tasks go into this project), **Export to Excel**, **Export to CSV** (this project's tasks) |
-| **Projects** page, **Import** button | Import with no project chosen, typically a sheet with a Project column |
 | **Profile → Import & export** | Import, download the template, export every task you can see, recent imports with **Undo** |
 
 ## Export

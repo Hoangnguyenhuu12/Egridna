@@ -75,7 +75,7 @@ const OAuthConsent: React.FC<OAuthConsentProps> = ({
         t('oauthConsent.unknownApp', 'An app');
 
     return (
-        <div className="bg-white dark:bg-black min-h-screen px-4 flex flex-col items-center justify-center">
+        <div className="bg-gray-50 dark:bg-black min-h-screen px-4 flex flex-col items-center justify-center">
             <img
                 src={getAssetPath(
                     isDarkMode ? 'wide-logo-light.svg' : 'wide-logo-dark.svg'

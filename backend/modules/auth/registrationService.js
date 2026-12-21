@@ -87,11 +87,35 @@ const isTakenMailbox = async (email, transaction = null) => {
 
 // `language` is the one the sign-up form was shown in, so the first emails
 // already arrive in it.
+// Egridna: an account made with only a username. There is no email to
+// verify, so it can sign in straight away; the sign-up form says that a
+// forgotten password then needs an admin.
+const createUsernameUser = async (
+    username,
+    password,
+    transaction = null,
+    { language } = {}
+) => {
+    if (!validatePassword(password)) {
+        throw new Error(MIN_LENGTH_POLICY_MESSAGE);
+    }
+    return User.create(
+        {
+            username,
+            password,
+            email_verified: false,
+            notification_preferences: getDefaultNotificationPreferences(),
+            language: normalizeLanguage(language),
+        },
+        { transaction }
+    );
+};
+
 const createUnverifiedUser = async (
     email,
     password,
     transaction = null,
-    { language } = {}
+    { language, username = null } = {}
 ) => {
     if (!validateEmail(email)) {
         throw new Error('Invalid email format');
@@ -115,6 +139,7 @@ const createUnverifiedUser = async (
     const user = await User.create(
         {
             email,
+            username,
             password,
             email_verified: false,
             email_verification_token: verificationToken,
@@ -348,6 +373,7 @@ module.exports = {
     setRegistrationEnabled,
     generateVerificationToken,
     createUnverifiedUser,
+    createUsernameUser,
     isTakenMailbox,
     checkSignupEmailDomain,
     verifyUserEmail,

@@ -29,6 +29,24 @@ module.exports = {
         );
     }),
 
+    recordVisit: handle(async (req, res) => {
+        res.json(
+            await rewardsService.recordVisit(
+                req.currentUser.id,
+                req.currentUser.timezone
+            )
+        );
+    }),
+
+    buyShield: handle(async (req, res) => {
+        res.json(
+            await rewardsService.buyShield(
+                req.currentUser.id,
+                req.currentUser.timezone
+            )
+        );
+    }),
+
     history: handle(async (req, res) => {
         res.json({
             transactions: await rewardsService.getHistory(

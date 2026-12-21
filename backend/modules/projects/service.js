@@ -240,6 +240,15 @@ function applyStart(target, data, timezone, storedStart = null) {
     }
 }
 
+// Egridna: the name of a Twemoji file, like "1f1e8-1f1f3", or nothing.
+function parseIcon(value) {
+    if (value === undefined || value === null || value === '') return null;
+    if (typeof value !== 'string' || !/^[0-9a-f][0-9a-f-]{2,31}$/.test(value)) {
+        throw new ValidationError('icon is not valid');
+    }
+    return value;
+}
+
 class ProjectsService {
     /**
      * Get all projects for a user with filters.
@@ -566,6 +575,7 @@ class ProjectsService {
             priority,
             due_date_at,
             image_url,
+            icon,
             color,
             status,
             state,
@@ -599,6 +609,7 @@ class ProjectsService {
             priority: toPriorityValue(priority),
             due_date_at: due_date_at || null,
             image_url: image_url || null,
+            icon: parseIcon(icon),
             color: color || null,
             status: status || state || 'not_started',
             visibility:
@@ -656,6 +667,7 @@ class ProjectsService {
             priority,
             due_date_at,
             image_url,
+            icon,
             color,
             status,
             state,
@@ -699,6 +711,7 @@ class ProjectsService {
         applyStart(updateData, data, userTimezone, project.start_date_at);
         if (image_url !== undefined)
             updateData.image_url = image_url === '' ? null : image_url;
+        if (icon !== undefined) updateData.icon = parseIcon(icon);
         if (color !== undefined) updateData.color = color === '' ? null : color;
         if (status !== undefined) updateData.status = status;
         else if (state !== undefined) updateData.status = state;

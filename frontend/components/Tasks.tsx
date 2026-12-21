@@ -1,4 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
+import LoadingScreen from './Shared/LoadingScreen';
+import { SURFACE } from '../constants/colorPalette';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import TaskList from './Task/TaskList';
@@ -32,24 +34,14 @@ import { isQueuedOfflineResponse } from '../utils/authUtils';
 import { isTaskActive } from '../constants/taskStatus';
 import { openTaskPanel } from '../store/taskPanelStore';
 import { openCapture } from '../utils/captureUi';
+import { getIntlLocale } from '../utils/intlLocale';
+import { useReadyMadeNames } from '../hooks/useReadyMadeNames';
+import { onLanguage } from '../utils/readyMadeNames';
 
 const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
-const getSearchPlaceholder = (language: string): string => {
-    const placeholders: Record<string, string> = {
-        en: 'Search tasks...',
-        el: 'Αναζήτηση εργασιών...',
-        es: 'Buscar tareas...',
-        de: 'Aufgaben suchen...',
-        jp: 'タスクを検索...',
-        ua: 'Пошук завдань...',
-    };
-
-    return placeholders[language] || 'Search tasks...';
-};
-
 const Tasks: React.FC = () => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const activeFocus = useFocus();
     const focusId = focusKey(activeFocus);
     const { showSuccessToast, showErrorToast } = useToast();
@@ -60,6 +52,7 @@ const Tasks: React.FC = () => {
     const latestFetchId = useRef(0);
     const projects = useStore((state: any) => state.projectsStore.projects);
     const [groupedTasks, setGroupedTasks] = useState<GroupedTasks | null>(null);
+    useReadyMadeNames(setTasks, setGroupedTasks);
     const [upcomingProjects, setUpcomingProjects] = useState<any[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -193,12 +186,14 @@ const Tasks: React.FC = () => {
             forceOffset?: number;
             disableHasMore?: boolean;
             disablePagination?: boolean;
+            // Keeps the list on screen while it loads again.
+            quiet?: boolean;
         }
     ) => {
         // The first render fetches before order_by is in the URL; a slower
         // earlier response must not overwrite a newer one.
         const fetchId = ++latestFetchId.current;
-        setLoading(resetPagination);
+        if (!options?.quiet) setLoading(resetPagination);
         setError(null);
         try {
             const tagId = query.get('tag');
@@ -301,6 +296,14 @@ const Tasks: React.FC = () => {
             }
         }
     };
+
+    // Egridna: the server writes the day headings of Upcoming, in the language
+    // of the profile.
+    const reloadQuietly = useRef(() => {});
+    reloadQuietly.current = () => {
+        if (isUpcomingView) void fetchData(true, { quiet: true });
+    };
+    useEffect(() => onLanguage(() => reloadQuietly.current()), []);
 
     const loadMore = async (all: boolean) => {
         if (isLoadingMore) return;
@@ -411,7 +414,7 @@ const Tasks: React.FC = () => {
             showSuccessToast(taskLink);
         } catch (error) {
             console.error('Error creating task:', error);
-            setError('Error creating task.');
+            setError(t('ui.createTaskError', 'Error creating task.'));
             throw error;
         }
     };
@@ -456,11 +459,11 @@ const Tasks: React.FC = () => {
             } else {
                 const errorData = await response.json();
                 console.error('Failed to update task:', errorData.error);
-                setError('Failed to update task.');
+                setError(t('ui.updateTaskFailed', 'Failed to update task.'));
             }
         } catch (error) {
             console.error('Error updating task:', error);
-            setError('Error updating task.');
+            setError(t('ui.updateTaskFailed', 'Failed to update task.'));
         }
     };
 
@@ -488,32 +491,9 @@ const Tasks: React.FC = () => {
         }
     };
 
-    const handleTaskDelete = async (taskUid: string) => {
-        try {
-            const response = await fetch(
-                getApiPath(`task/${encodeURIComponent(taskUid)}`),
-                {
-                    method: 'DELETE',
-                    headers: {
-                        'x-csrf-token': await getCsrfToken(),
-                    },
-                }
-            );
-
-            if (response.ok) {
-                setTasks((prevTasks) =>
-                    prevTasks.filter((task) => task.uid !== taskUid)
-                );
-                setTotalCount((prevCount) => prevCount - 1);
-            } else {
-                const errorData = await response.json();
-                console.error('Failed to delete task:', errorData.error);
-                setError('Failed to delete task.');
-            }
-        } catch (error) {
-            console.error('Error deleting task:', error);
-            setError('Error deleting task.');
-        }
+    const handleTaskDelete = (taskUid: string) => {
+        setTasks((prev) => prev.filter((task) => task.uid !== taskUid));
+        setTotalCount((prevCount) => prevCount - 1);
     };
 
     const handleSortChange = (order: string) => {
@@ -580,17 +560,15 @@ const Tasks: React.FC = () => {
 
     return (
         <div className="w-full pt-4 pb-8 px-4 sm:px-6 lg:px-8">
-            <div className="w-full max-w-7xl mx-auto">
+            <div className="w-full max-w-page mx-auto">
                 {/* Title row with info button and filters dropdown on the right */}
                 <div
-                    className={`flex items-center justify-between gap-2 min-w-0 ${
-                        isUpcomingView ? 'mb-4 sm:mb-6' : 'mb-8'
+                    className={`flex min-h-11 items-center justify-between gap-2 min-w-0 ${
+                        isUpcomingView ? 'mb-4 sm:mb-6' : 'mb-6'
                     }`}
                 >
                     <div className="flex items-center flex-1 min-w-0 gap-2">
-                        <h2
-                            className={`${isUpcomingView ? 'text-lg sm:text-xl' : 'text-2xl'} font-light truncate`}
-                        >
+                        <h2 className={`text-2xl font-light truncate`}>
                             {title}
                         </h2>
                         {tag && (
@@ -609,13 +587,7 @@ const Tasks: React.FC = () => {
                         )}
                     </div>
                     {/* Info expand/collapse button, search button, show completed toggle, and sort dropdown */}
-                    <div
-                        className={`flex items-center gap-2 flex-shrink-0 ${
-                            isUpcomingView
-                                ? 'md:fixed md:right-4 md:top-20 md:px-3 md:py-2 md:z-20'
-                                : ''
-                        }`}
-                    >
+                    <div className={`flex items-center gap-2 flex-shrink-0`}>
                         <button
                             onClick={() => setIsInfoExpanded((v) => !v)}
                             className={`flex items-center hover:bg-blue-100/50 dark:hover:bg-blue-800/20 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset rounded-lg${isInfoExpanded ? ' bg-blue-50/70 dark:bg-blue-900/20' : ''} p-2`}
@@ -936,8 +908,9 @@ const Tasks: React.FC = () => {
                             <MagnifyingGlassIcon className="h-5 w-5 text-gray-600 dark:text-gray-400 mr-2" />
                             <input
                                 type="text"
-                                placeholder={getSearchPlaceholder(
-                                    i18n.language
+                                placeholder={t(
+                                    'ui.searchTasks',
+                                    'Search tasks...'
                                 )}
                                 value={taskSearchQuery}
                                 onChange={(e) =>
@@ -950,7 +923,7 @@ const Tasks: React.FC = () => {
                 )}
 
                 {loading ? (
-                    <p>{t('common.loading', 'Loading...')}</p>
+                    <LoadingScreen />
                 ) : error ? (
                     <p className="text-red-500">{error}</p>
                 ) : (
@@ -1024,7 +997,9 @@ const Tasks: React.FC = () => {
                                                                         <span className="font-medium">
                                                                             {new Date(
                                                                                 project.due_date_at
-                                                                            ).toLocaleDateString()}
+                                                                            ).toLocaleDateString(
+                                                                                getIntlLocale()
+                                                                            )}
                                                                         </span>
                                                                     </div>
                                                                 </div>
@@ -1143,7 +1118,9 @@ const Tasks: React.FC = () => {
                             </>
                         ) : (
                             <div className="flex justify-center items-center mt-4">
-                                <div className="w-full max-w bg-black/2 dark:bg-gray-900/25 rounded-l px-10 py-24 flex flex-col items-center opacity-95">
+                                <div
+                                    className={`${SURFACE.card} w-full rounded-xl px-10 py-24 flex flex-col items-center`}
+                                >
                                     <InformationCircleIcon className="h-20 w-20 text-gray-400 opacity-30 mb-6" />
                                     <p className="text-2xl font-light text-center text-gray-600 dark:text-gray-300 mb-2">
                                         {t(

@@ -16,7 +16,13 @@ import { useScreenCovered } from './useScreenCovered';
 
 // The Inbox page has this same box inline, and the editors need the screen
 // for typing, so the phone button stays out of their way.
-const PHONE_BUTTON_HIDDEN_ON = ['/inbox', '/task/', '/note/'];
+const PHONE_BUTTON_HIDDEN_ON = [
+    '/welcome',
+    '/profile',
+    '/inbox',
+    '/task/',
+    '/note/',
+];
 
 const NAVBAR_BUTTON = '[data-testid="capture-navbar-button"]';
 const SCRIM = '[data-testid="capture-scrim"]';
@@ -25,7 +31,7 @@ const PHONE_BUTTON = '[data-testid="capture-phone-button"]';
 const PHONE_QUERY = '(max-width: 1023px)';
 
 const DOCK_WIDTH = '640px';
-const SIDEBAR_WIDTH = 'var(--sidebar-width, 22rem)';
+const SIDEBAR_WIDTH = 'var(--sidebar-width, 17rem)';
 
 interface CaptureHostProps {
     sidebarOpen?: boolean;
@@ -127,7 +133,7 @@ const CaptureHost: React.FC<CaptureHostProps> = ({ sidebarOpen = false }) => {
                     type="button"
                     data-testid="capture-phone-button"
                     onClick={() => openCapture('inbox')}
-                    className="lg:hidden fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-[10100] flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[15px] font-semibold pl-3.5 pr-5 h-12 shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2"
+                    className="lg:hidden fixed right-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-[10100] flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-[17px] font-semibold pl-3.5 pr-5 h-12 shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2"
                 >
                     <PlusIcon className="h-5 w-5" aria-hidden="true" />
                     {t('capture.add', 'Add')}
@@ -156,7 +162,7 @@ const CaptureHost: React.FC<CaptureHostProps> = ({ sidebarOpen = false }) => {
                             '--capture-dock-left': dockLeft,
                         } as React.CSSProperties
                     }
-                    className="fixed z-[10045] inset-x-0 bottom-0 pb-[env(safe-area-inset-bottom)] bg-white dark:bg-gray-800 rounded-t-2xl shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.3)] max-h-[85vh] lg:inset-x-auto lg:left-[var(--capture-dock-left)] lg:top-[4.5rem] lg:bottom-auto lg:w-[640px] lg:pb-0 lg:rounded-2xl lg:shadow-[0_18px_40px_-12px_rgba(23,32,43,0.4),0_0_0_1px_theme(colors.gray.300)] dark:lg:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.85),0_0_0_1px_theme(colors.gray.600)]"
+                    className="fixed z-[10045] inset-x-0 bottom-0 pb-[env(safe-area-inset-bottom)] bg-white dark:bg-gray-800 rounded-t-2xl shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.3)] max-h-[85vh] lg:inset-x-auto lg:left-[var(--capture-dock-left)] lg:top-20 lg:bottom-auto lg:w-[640px] lg:pb-0 lg:rounded-2xl lg:shadow-[0_18px_40px_-12px_rgba(23,32,43,0.4),0_0_0_1px_theme(colors.gray.300)] dark:lg:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.85),0_0_0_1px_theme(colors.gray.600)]"
                 >
                     <div className="max-h-[85vh] overflow-y-auto rounded-t-2xl lg:rounded-2xl">
                         <QuickCaptureInput

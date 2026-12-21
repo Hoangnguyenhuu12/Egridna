@@ -7,6 +7,9 @@ import { ACCENT } from '../../constants/colorPalette';
 import ColorPicker from '../Shared/ColorPicker';
 import { FORM } from '../../constants/formClasses';
 
+import Select from '../Shared/Select';
+import TimeInput from '../Shared/TimeInput';
+import NumberInput from '../Shared/NumberInput';
 export type HabitSettingsValues = Pick<
     Task,
     | 'habit_polarity'
@@ -193,7 +196,7 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                     : undefined
             }
         >
-            <select
+            <Select
                 value={period}
                 aria-label={t('habits.settings.frequency', 'Frequency')}
                 onChange={(e) => {
@@ -222,16 +225,15 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                 <option value="interval">
                     {t('habits.freq.interval', 'Every few days')}
                 </option>
-            </select>
+            </Select>
             {period === 'interval' && (
                 <>
                     <span className="text-sm text-gray-500 dark:text-gray-400">
                         {t('habits.every', 'every')}
                     </span>
-                    <DraftInput
-                        type="number"
+                    <NumberInput
                         min={2}
-                        className="w-20"
+                        className="w-28"
                         ariaLabel={t('habits.settings.intervalDays', 'Days')}
                         value={String(values.habit_interval_days || 2)}
                         onCommit={(v) => {
@@ -296,12 +298,11 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                     'Sent while the habit is still open. Channels are set in Profile > Notifications.'
                 )}
             >
-                <DraftInput
-                    type="time"
+                <TimeInput
                     className="w-32"
                     ariaLabel={t('habits.settings.reminder', 'Reminder')}
                     value={values.habit_reminder_time || ''}
-                    onCommit={(v) =>
+                    onChange={(v) =>
                         onChange({ habit_reminder_time: v || null })
                     }
                 />
@@ -324,7 +325,7 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                         '0 to 5, earned on every check-in.'
                     )}
                 >
-                    <select
+                    <Select
                         aria-label={t('rewards.taskCoins', 'Coins')}
                         value={values.reward_coins ?? ''}
                         onChange={(e) =>
@@ -345,7 +346,7 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                                 {coins}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 </Row>
             )}
 
@@ -425,10 +426,10 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                         />
                         {measurable ? (
                             <>
-                                <DraftInput
-                                    type="number"
+                                <NumberInput
                                     min={0}
-                                    className="w-24"
+                                    decimal
+                                    className="w-32"
                                     ariaLabel={t(
                                         'habits.settings.targetAmount',
                                         'Target amount'
@@ -462,10 +463,9 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                             </>
                         ) : (
                             <>
-                                <DraftInput
-                                    type="number"
+                                <NumberInput
                                     min={1}
-                                    className="w-20"
+                                    className="w-28"
                                     ariaLabel={t(
                                         'habits.settings.targetCount',
                                         'Times'
@@ -500,7 +500,7 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                 </Row>
 
                 <Row label={t('habits.settings.timeOfDay', 'Time of day')}>
-                    <select
+                    <Select
                         value={values.habit_time_of_day || ''}
                         aria-label={t(
                             'habits.settings.timeOfDay',
@@ -528,7 +528,7 @@ const HabitSettings: React.FC<HabitSettingsProps> = ({
                         <option value="evening">
                             {t('habits.timeOfDay.evening', 'Evening')}
                         </option>
-                    </select>
+                    </Select>
                 </Row>
             </MoreOptions>
 

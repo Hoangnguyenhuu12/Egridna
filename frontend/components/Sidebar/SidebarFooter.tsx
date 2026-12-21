@@ -146,77 +146,72 @@ const SidebarFooter: React.FC<SidebarFooterProps> = ({
             <div className="pt-[10px]" />
 
             {/* Toolbar row: AI chat, all entities | dark mode */}
-            <div className="border-t border-gray-100 dark:border-white/10 px-[14px] py-[10px] flex items-center justify-between">
-                {/* AI chat + all entities launcher */}
-                <div className="relative flex items-center gap-1.5 max-sm:gap-3">
-                    <button
-                        onClick={() => setIsAIChatOpen(true)}
-                        className="flex items-center justify-center w-7 h-7 max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
-                        aria-label={t('aiChat.open', 'Chat with AI')}
-                        title={t('aiChat.open', 'Chat with AI')}
-                        data-testid="ai-chat-button"
-                    >
-                        <SparklesIcon className="h-4 w-4" />
-                    </button>
+            <div className="border-t border-gray-100 dark:border-white/10 px-2.5 py-2 grid auto-cols-fr grid-flow-col items-center justify-items-center">
+                {/* Egridna: equal columns, so they stay even at any width. */}
+                <button
+                    onClick={() => setIsAIChatOpen(true)}
+                    className="flex items-center justify-center w-11 h-11 [&>svg]:h-6 [&>svg]:w-6 rounded-xl focus:outline-none text-gray-500 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-300 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
+                    aria-label={t('aiChat.open', 'Chat with AI')}
+                    title={t('aiChat.open', 'Chat with AI')}
+                    data-testid="ai-chat-button"
+                >
+                    <SparklesIcon className="h-4 w-4" />
+                </button>
 
-                    <button
-                        onClick={() => setIsLauncherOpen(true)}
-                        className="flex items-center justify-center w-7 h-7 max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
-                        aria-label={t('sidebar.allEntities', 'All entities')}
-                        title={t('sidebar.allEntities', 'All entities')}
-                        data-testid="app-launcher-button"
-                    >
-                        <AppsGridIcon className="h-4 w-4" />
-                    </button>
-                </div>
+                <button
+                    onClick={() => setIsLauncherOpen(true)}
+                    className="flex items-center justify-center w-11 h-11 [&>svg]:h-6 [&>svg]:w-6 rounded-xl focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
+                    aria-label={t('sidebar.allEntities', 'All entities')}
+                    title={t('sidebar.allEntities', 'All entities')}
+                    data-testid="app-launcher-button"
+                >
+                    <AppsGridIcon className="h-4 w-4" />
+                </button>
 
-                {/* Right side: telegram + feedback + dark mode */}
-                <div className="flex items-center gap-1.5 max-sm:gap-3">
-                    {telegramStatus !== 'none' && (
-                        <div
-                            className="flex items-center justify-center"
-                            title={
-                                telegramStatus === 'healthy'
-                                    ? t(
-                                          'sidebar.telegramConnected',
-                                          'Telegram connected'
-                                      )
-                                    : t(
-                                          'sidebar.telegramProblem',
-                                          'Telegram connection problem'
-                                      )
-                            }
-                        >
-                            <TelegramIcon
-                                className={`h-4 w-4 ${telegramStatus === 'healthy' ? 'text-green-500' : 'text-red-500'}`}
-                            />
-                        </div>
-                    )}
-                    {!currentUser?.is_guest && (
-                        <button
-                            onClick={() => setIsFeedbackOpen(true)}
-                            className="flex items-center justify-center w-7 h-7 max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
-                            aria-label={t('feedback.title', 'Send feedback')}
-                            title={t('feedback.title', 'Send feedback')}
-                            data-testid="feedback-button"
-                        >
-                            <BugAntIcon className="h-4 w-4" />
-                        </button>
-                    )}
-                    <LanguageToggle className="flex items-center justify-center w-7 h-7 max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150" />
-                    <button
-                        onClick={toggleDarkMode}
-                        className="flex items-center justify-center w-7 h-7 max-sm:w-11 max-sm:h-11 max-sm:[&>svg]:h-6 max-sm:[&>svg]:w-6 rounded-[5px] focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
-                        aria-label={t('sidebar.toggleDarkMode')}
-                        title={t('sidebar.toggleDarkMode')}
+                {telegramStatus !== 'none' && (
+                    <div
+                        className="flex items-center justify-center"
+                        title={
+                            telegramStatus === 'healthy'
+                                ? t(
+                                      'sidebar.telegramConnected',
+                                      'Telegram connected'
+                                  )
+                                : t(
+                                      'sidebar.telegramProblem',
+                                      'Telegram connection problem'
+                                  )
+                        }
                     >
-                        {isDarkMode ? (
-                            <SunIcon className="h-4 w-4" />
-                        ) : (
-                            <MoonIcon className="h-4 w-4" />
-                        )}
+                        <TelegramIcon
+                            className={`h-4 w-4 ${telegramStatus === 'healthy' ? 'text-green-500' : 'text-red-500'}`}
+                        />
+                    </div>
+                )}
+                {!currentUser?.is_guest && (
+                    <button
+                        onClick={() => setIsFeedbackOpen(true)}
+                        className="flex items-center justify-center w-11 h-11 [&>svg]:h-6 [&>svg]:w-6 rounded-xl focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
+                        aria-label={t('feedback.title', 'Send feedback')}
+                        title={t('feedback.title', 'Send feedback')}
+                        data-testid="feedback-button"
+                    >
+                        <BugAntIcon className="h-4 w-4" />
                     </button>
-                </div>
+                )}
+                <LanguageToggle className="flex items-center justify-center w-11 h-11 [&>svg]:h-6 [&>svg]:w-6 rounded-xl focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150" />
+                <button
+                    onClick={toggleDarkMode}
+                    className="flex items-center justify-center w-11 h-11 [&>svg]:h-6 [&>svg]:w-6 rounded-xl focus:outline-none text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 transition-colors duration-150"
+                    aria-label={t('sidebar.toggleDarkMode')}
+                    title={t('sidebar.toggleDarkMode')}
+                >
+                    {isDarkMode ? (
+                        <SunIcon className="h-4 w-4" />
+                    ) : (
+                        <MoonIcon className="h-4 w-4" />
+                    )}
+                </button>
             </div>
 
             <AppLauncherModal

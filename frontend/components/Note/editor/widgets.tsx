@@ -4,6 +4,7 @@ import { EditorView, WidgetType } from '@codemirror/view';
 import MermaidDiagram from '../../Shared/MermaidDiagram';
 import { CALLOUT_CONFIG, CalloutType } from '../../Shared/CalloutBlock';
 import { isSafeImageUrl, renderInline } from './inlineMarkdown';
+import { uiText } from '../../../utils/uiText';
 
 // Clicking a rendered block puts the caret at its start, which reveals the
 // Markdown source (the block widget is only shown while the selection is
@@ -140,8 +141,8 @@ export class CodeLangWidget extends WidgetType {
         const copy = document.createElement('button');
         copy.type = 'button';
         copy.className = 'cm-md-code-copy';
-        copy.title = 'Copy code';
-        copy.setAttribute('aria-label', 'Copy code');
+        copy.title = uiText('copyCode', 'Copy code');
+        copy.setAttribute('aria-label', uiText('copyCode', 'Copy code'));
         copy.innerHTML = COPY_ICON;
         // Keep the press from placing the caret in the block, which would
         // swap it for its source before the click lands.
@@ -157,7 +158,7 @@ export class CodeLangWidget extends WidgetType {
                 copy.title = 'Copied';
                 window.setTimeout(() => {
                     copy.innerHTML = COPY_ICON;
-                    copy.title = 'Copy code';
+                    copy.title = uiText('copyCode', 'Copy code');
                 }, 1500);
             });
         });

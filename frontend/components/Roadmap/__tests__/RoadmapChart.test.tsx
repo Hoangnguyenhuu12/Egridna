@@ -18,6 +18,11 @@ jest.mock('react-i18next', () => ({
     }),
 }));
 
+jest.mock('../../../i18n', () => ({
+    __esModule: true,
+    default: { language: 'en' },
+}));
+
 jest.mock('../../Task/TaskModal', () => ({
     __esModule: true,
     default: ({ task }: any) => <div>panel for {task.name}</div>,
@@ -188,6 +193,25 @@ describe('RoadmapChart', () => {
         expect(
             await screen.findByText(/Bars come from the start and due dates/)
         ).toBeInTheDocument();
+    });
+
+    it('shows that it is loading, not an empty chart, until data comes', async () => {
+        let answer: (value: unknown) => void = () => {};
+        (fetchRoadmap as jest.Mock).mockReturnValue(
+            new Promise((resolve) => {
+                answer = resolve;
+            })
+        );
+        renderChart();
+
+        expect(screen.getByTestId('roadmap-loading')).toBeInTheDocument();
+        expect(screen.queryByText('Area / Project / Task')).toBeNull();
+
+        answer({ ...response, goals: [], goals_outside: 0, areas: [] });
+        expect(
+            await screen.findByText(/Bars come from the start and due dates/)
+        ).toBeInTheDocument();
+        expect(screen.queryByTestId('roadmap-loading')).toBeNull();
     });
 
     it('says so when loading fails', async () => {

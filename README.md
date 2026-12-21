@@ -74,7 +74,7 @@ Every Egridna change is marked with an `Egridna:` comment; find them with `grep 
 
 ## Fonts and pictures
 
-- Text: [Inter](https://fonts.google.com/specimen/Inter) for the whole interface, [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) for code, [Archivo Black](https://fonts.google.com/specimen/Archivo+Black) for the "Egridna" name in the logo. All are Google Fonts (SIL OFL), stored in `public/fonts`, so no request goes to Google's servers.
+- Text: [Nunito](https://fonts.google.com/specimen/Nunito) for the whole interface and the logo, [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) for code. All are Google Fonts (SIL OFL), stored in `public/fonts`, so no request goes to Google's servers.
 - Backgrounds: from [Unsplash](https://unsplash.com), with the photographer credited on the page.
 
 ## Licence

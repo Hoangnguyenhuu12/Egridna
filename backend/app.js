@@ -78,12 +78,9 @@ app.use(
                 fontSrc: ["'self'"],
                 objectSrc: ["'none'"],
                 mediaSrc: ["'self'"],
-                // youtube-nocookie.com plays the welcome video on the
-                // starter picker
                 frameSrc: [
                     "'self'",
                     'https://challenges.cloudflare.com',
-                    'https://www.youtube-nocookie.com',
                     'https://buy.paddle.com',
                     'https://sandbox-buy.paddle.com',
                 ],
@@ -488,6 +485,7 @@ const mcpModule = require('./modules/mcp');
 const oauthApiRoutes = require('./modules/oauth/apiRoutes');
 const oidcModule = require('./modules/oidc');
 const aiAssistantModule = require('./modules/ai-assistant');
+const aiChatModule = require('./modules/ai-chat');
 const adminAiUsageModule = require('./modules/admin-ai-usage');
 const peopleModule = require('./modules/people');
 const membersModule = require('./modules/members');
@@ -633,6 +631,7 @@ const registerApiRoutes = (basePath) => {
     // without counting a step toward its synchronous-step limit.
     app.use(`${basePath}/oauth`, oauthApiRoutes);
     app.use(basePath, aiAssistantModule.routes);
+    app.use(basePath, aiChatModule.routes);
     app.use(basePath, adminAiUsageModule.routes);
     app.use(basePath, peopleModule.routes);
     app.use(basePath, membersModule.routes);

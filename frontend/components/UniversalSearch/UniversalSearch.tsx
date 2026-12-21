@@ -126,7 +126,7 @@ const UniversalSearch: React.FC = () => {
             >
                 {/* Search Bar */}
                 <div
-                    className={`flex items-center bg-white dark:bg-gray-900 rounded-lg px-3 py-2 transition-all ${
+                    className={`flex items-center bg-white dark:bg-gray-900 rounded-xl px-3 h-11 transition-all ${
                         isOpen
                             ? 'ring-1 ring-gray-300 dark:ring-gray-600 relative z-50'
                             : ''
@@ -137,7 +137,7 @@ const UniversalSearch: React.FC = () => {
                         ref={inputRef}
                         type="text"
                         placeholder={t('search.placeholder')}
-                        className="flex-1 ml-2 bg-transparent border-none outline-none text-sm text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
+                        className="flex-1 ml-2 bg-transparent border-none outline-none text-base text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onClick={handleInputClick}

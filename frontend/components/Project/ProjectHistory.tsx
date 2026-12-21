@@ -1,20 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { differenceInCalendarDays, format, Locale } from 'date-fns';
-import {
-    ArrowUturnLeftIcon,
-    ChevronLeftIcon,
-    FolderIcon,
-} from '@heroicons/react/24/outline';
+import { differenceInCalendarDays, format } from 'date-fns';
+import { ArrowUturnLeftIcon } from '@heroicons/react/24/outline';
 import { Project } from '../../entities/Project';
 import { fetchProjects, updateProject } from '../../utils/projectsService';
 import { useStore } from '../../store/useStore';
 import { useToast } from '../Shared/ToastContext';
-import { getAssetPath } from '../../config/paths';
 import { getCurrentLocale } from '../../utils/dateUtils';
+import { formatDayShort } from '../../utils/intlLocale';
 import BlankSlate from '../Shared/BlankSlate';
-import LoadingSpinner from '../Shared/LoadingSpinner';
+import LoadingScreen from '../Shared/LoadingScreen';
+import ProjectIcon from './ProjectIcon';
 
 const SHOW_CANCELLED_KEY = 'projectsHistoryShowCancelled';
 
@@ -130,7 +127,6 @@ const ProjectHistory: React.FC = () => {
         [projects, showCancelled]
     );
     const years = useMemo(() => groupByFinish(finished), [finished]);
-    const locale = getCurrentLocale();
 
     const reopen = async (project: Project) => {
         if (!project.uid) return;
@@ -159,30 +155,16 @@ const ProjectHistory: React.FC = () => {
     };
 
     if (loading && finished.length === 0) {
-        return <LoadingSpinner message={t('common.loading', 'Loading...')} />;
+        return <LoadingScreen />;
     }
 
     return (
         <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-8">
-            <div className="w-full max-w-7xl mx-auto">
-                <Link
-                    to="/projects"
-                    className="mb-3 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
-                >
-                    <ChevronLeftIcon className="h-4 w-4" />
-                    {t('projects.title')}
-                </Link>
-                <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h2 className="text-2xl font-light">
-                            {t('projects.historyTitle', 'Completed projects')}
-                        </h2>
-                        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                            {t('projects.historyCount', '{{count}} finished', {
-                                count: finished.length,
-                            })}
-                        </p>
-                    </div>
+            <div className="w-full max-w-page mx-auto">
+                <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-2xl font-light">
+                        {t('projects.historyTitle', 'Completed projects')}
+                    </h2>
                     <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                         <input
                             type="checkbox"
@@ -232,7 +214,6 @@ const ProjectHistory: React.FC = () => {
                                                         <HistoryRow
                                                             key={project.uid}
                                                             project={project}
-                                                            locale={locale}
                                                             onReopen={reopen}
                                                         />
                                                     )
@@ -252,15 +233,10 @@ const ProjectHistory: React.FC = () => {
 
 interface HistoryRowProps {
     project: Project;
-    locale: Locale;
     onReopen: (project: Project) => void;
 }
 
-const HistoryRow: React.FC<HistoryRowProps> = ({
-    project,
-    locale,
-    onReopen,
-}) => {
+const HistoryRow: React.FC<HistoryRowProps> = ({ project, onReopen }) => {
     const { t } = useTranslation();
     const at = finishedAt(project);
     const started = project.created_at ? new Date(project.created_at) : null;
@@ -270,7 +246,6 @@ const HistoryRow: React.FC<HistoryRowProps> = ({
             : null;
     const area = project.area || (project as any).Area;
     const tasks = project.task_status;
-    const tint = project.color || '#404040';
 
     const details = [
         area?.name,
@@ -292,23 +267,7 @@ const HistoryRow: React.FC<HistoryRowProps> = ({
             className="group flex items-center gap-3 px-4 py-3 odd:bg-gray-50/60 dark:odd:bg-gray-800/40"
             data-testid={`history-row-${project.uid}`}
         >
-            <span
-                className="flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg"
-                style={{
-                    backgroundColor: `color-mix(in srgb, ${tint} 16%, transparent)`,
-                    color: tint,
-                }}
-            >
-                {project.image_url ? (
-                    <img
-                        src={getAssetPath(project.image_url)}
-                        alt=""
-                        className="h-full w-full object-cover"
-                    />
-                ) : (
-                    <FolderIcon className="h-5 w-5" />
-                )}
-            </span>
+            <ProjectIcon project={project} className="h-8 w-8" />
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                     <Link
@@ -338,7 +297,7 @@ const HistoryRow: React.FC<HistoryRowProps> = ({
                     dateTime={at.toISOString()}
                     className="flex-shrink-0 text-xs tabular-nums text-gray-500 dark:text-gray-400"
                 >
-                    {format(at, 'MMM d', { locale })}
+                    {formatDayShort(at)}
                 </time>
             )}
             <button

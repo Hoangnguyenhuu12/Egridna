@@ -10,6 +10,7 @@ import {
     deleteCalendarFeed,
     updateCalendarFeed,
 } from '../../utils/calendarFeedsService';
+import { getIntlLocale } from '../../utils/intlLocale';
 
 interface CalendarFeedsManagerProps {
     feeds: CalendarFeed[];
@@ -137,7 +138,7 @@ const CalendarFeedsManager: React.FC<CalendarFeedsManagerProps> = ({
                     >
                         <span
                             className="h-3 w-3 shrink-0 rounded-full"
-                            style={{ backgroundColor: feed.color || '#6b7280' }}
+                            style={{ backgroundColor: feed.color || '#66757f' }}
                         />
                         <div className="flex min-w-0 flex-1 flex-col">
                             <span className="text-sm font-medium text-gray-900 dark:text-white">
@@ -154,7 +155,9 @@ const CalendarFeedsManager: React.FC<CalendarFeedsManagerProps> = ({
                                             {
                                                 time: new Date(
                                                     feed.last_fetched_at
-                                                ).toLocaleString(),
+                                                ).toLocaleString(
+                                                    getIntlLocale()
+                                                ),
                                             }
                                         )}`
                                       : ''}

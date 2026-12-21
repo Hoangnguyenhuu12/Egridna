@@ -18,8 +18,9 @@ Code: `frontend/components/Navbar.tsx`
       file) và lối tạo Area/Tag (⚡ không có hai loại này) cần chỗ khác.
       → 2026-12-17: đã thay bằng nút ✨ mở khung chat (`frontend/components/AI/AIChatPanel.tsx`)
       ghi "Sắp có". Phím tắt tạo mới vẫn chạy; Area tạo ở trang Areas, Tag ở trang Tags.
-- [ ] **Chat AI thật**: cho khung chat gọi AI (API key ở Cài đặt → AI Assistant) và để AI
+- [x] **Chat AI thật**: cho khung chat gọi AI (API key ở Cài đặt → AI Assistant) và để AI
       tạo/sửa task, dự án, ghi chú. Việc riêng, làm sau.
+      → 2026-12-21: xong (`backend/modules/ai-chat`). Dùng Gemini; AI tạo, sửa, đánh dấu xong ngay (vẫn được xu), xoá phải bấm nút xác nhận. Chủ trang tự thêm `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` trên Vercel.
 - [x] **Thông báo 🔔**: bỏ các loại không dùng khi chỉ một người dùng:
       `share_invitation`, `task_assigned`, thông báo bình luận, và loại liên quan
       chia sẻ/thành viên/nhóm (backend: `modules/shares`, `modules/members`,
@@ -86,10 +87,11 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 - [x] **Notes**: giữ nguyên, kể cả link chia sẻ công khai.
 - [x] **Habits**: giữ, đưa lên ngay dưới Yêu thích (`DEFAULT_SECTION_ORDER` trong
   `frontend/utils/sidebarLayout.ts`). Lưu ý: ai đã lưu thứ tự sidebar riêng thì giữ thứ tự cũ.
-- [ ] **Chuyển Gym, Thể dục, Cờ vua, Piano từ dự án sang thói quen** trên egridna.vercel.app
+- [x] **Chuyển Gym, Thể dục, Cờ vua, Piano từ dự án sang thói quen** trên egridna.vercel.app
   (dữ liệu, không phải code). Lịch: Gym 3 buổi/tuần, Thể dục mỗi ngày, Piano 3 buổi/tuần,
   Cờ vua 2 buổi/tuần; thêm thói quen "Xem lại buổi tối" mỗi ngày, nhắc 21:00.
   Trước khi làm: xem dự án có task nào không.
+  → 2026-12-21: xong trên trang thật (thêm từ Gợi ý: Gym, Exercise, Piano, Chess, Evening review 21:00); 4 dự án cũ đã xoá.
 - [x] **Thưởng xu khi xong dự án / đạt mục tiêu** (hiện chỉ task và thói quen có xu,
   `backend/modules/rewards/coins.js`).
   Đã làm: dự án 50 xu, mục tiêu 200 xu (mục 5 đổi còn 10 và 30); mở lại thì trừ lại. Dự án/mục tiêu xong từ trước không được cộng bù.
@@ -120,8 +122,9 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 - [x] **Gợi ý sẵn** ở trang Phần thưởng: 15 thói quen, 3 việc làm một lần, 11 phần thưởng; bỏ chọn, sửa tên, sửa xu trước khi
   thêm (`frontend/constants/egridnaSuggestions.ts`, `Rewards/SuggestionsPanel.tsx`). Lịch theo khảo sát: thứ 4 và 7 đi học,
   thứ 3 và 6 làm bài, chuẩn bị bài. Số xu mỗi lần điểm danh chỉnh được trong cài đặt thói quen.
-- [ ] **Để sau: khảo sát khi tạo tài khoản** (sở thích, thói quen, giờ giấc) ở trang `/welcome` để gợi ý task và phần
-  thưởng riêng cho từng người, dùng lại danh sách gợi ý trên. Danh sách hiện tại theo câu trả lời của chủ trang.
+- [x] **Khảo sát khi tạo tài khoản** (20/12/2026) ở trang `/welcome`: 3 câu chạm (quan tâm gì, rảnh lúc nào, thích tự thưởng gì),
+  rồi một trang gợi ý chọn sẵn thói quen, việc đầu tiên và phần thưởng. Không lưu câu trả lời. Danh sách ở
+  `frontend/constants/welcomeSurvey.ts`. Làm lại được từ trang Giới thiệu.
 - [ ] Xem lại mức xu sau khoảng 2 tuần dùng (khoảng 2027-01-02).
 
 ## 6. Cài đặt Hồ sơ — đã quyết 2026-12-19
@@ -163,16 +166,16 @@ Code: `frontend/components/Sidebar/SidebarNav.tsx`, `Sidebar/SidebarBookmarks.ts
 - [x] **Form công việc**: chỉ tên, ngày hạn, số xu, dự án; ô khác sau nút "Thêm tùy chọn". Bỏ "Giao cho". Trang dự án gọn tương tự.
 - [x] **Trang thói quen**: chuỗi ngày và lịch tháng; cài đặt chỉ còn ngày lặp, giờ nhắc, số xu, phần khác trong "Thêm tùy chọn".
 - [x] **Sidebar**: ẩn Thống kê/Báo cáo, Chế độ xem, Mẫu. Giữ Bảng, Mục tiêu, Khu vực.
-- [x] **Cài đặt**: 4 tab chính (Chung, Bảo mật, Giao diện, Thông báo), còn lại gom vào "Nâng cao" đóng sẵn.
+- [x] **Cài đặt**: 3 tab chính (Chung, Giao diện, Thông báo); "Nâng cao" đóng sẵn còn 5 mục: Bảo mật, Dữ liệu của bạn, Kết nối, Phím tắt, Trang và thanh bên. Link cũ tới từng tab vẫn mở đúng chỗ (`TAB_MOVED_TO`).
 - [x] **Người dùng khác**: các phần trên ẩn sẵn, tự bật lại được trong Cài đặt.
 - [x] **Phần thưởng** (mình đề xuất thêm): gom cờ, sửa, xóa vào nút "..."; đoạn giải thích xu thu vào dòng "Làm sao để có xu?" đóng sẵn.
 
 Ở đâu trong code:
-- Hôm nay: `DailyPlan/TodayList.tsx`. Trang theo giờ cũ bật lại ở Cài đặt > Nâng cao > Tính năng (`features.planning_enabled`, mặc định tắt).
+- Hôm nay: `DailyPlan/TodayList.tsx`. Trang theo giờ cũ bật lại ở Cài đặt > Nâng cao > Trang và thanh bên (`features.planning_enabled`, mặc định tắt).
 - Việc trễ: "Bỏ" chuyển việc sang đã hủy, không xóa; việc lặp lại chỉ bỏ qua lần đó. Có nút Hoàn tác.
 - "Thêm tùy chọn": `Shared/MoreOptions.tsx`, có số đếm khi bên trong đã điền gì đó.
 - Danh sách việc không có thói quen: `/api/tasks?exclude_habits=true`.
-- Mục ẩn sẵn ở sidebar: `OFF_BY_DEFAULT_SECTIONS` trong `frontend/constants/egridnaHidden.ts`; bật ở Cài đặt > Nâng cao > Thanh bên.
+- Mục ẩn sẵn ở sidebar: `OFF_BY_DEFAULT_SECTIONS` trong `frontend/constants/egridnaHidden.ts`; bật ở Cài đặt > Nâng cao > Trang và thanh bên.
 
 ## 10. Trải nghiệm kiểu Duolingo (19/12/2026)
 
@@ -181,6 +184,7 @@ Chốt: học trải nghiệm của Duolingo, không dùng hình của họ. Gi�
 Đợt 1, trang Hôm nay:
 - [x] **Việc tiếp theo** (`DailyPlan/NextUpCard.tsx`, thứ tự chọn ở `nextUp.ts`): thói quen của buổi này, rồi công việc, rồi thói quen khác. "Việc khác" để dành việc đó ra sau.
 - [x] **Mục tiêu ngày** (`Rewards/DailyGoal.tsx`): đủ 3 việc thì mở hộp quà 5 xu, mỗi ngày một lần. Một thói quen chỉ tính một lần mỗi ngày. Số 3 và 5 nằm ở `DAILY_GOAL`, `DAILY_GIFT_COINS` trong `backend/modules/rewards/coins.js`; mở quà qua `POST /api/coins/gift`.
+- [x] **Thưởng mở app** (quyết 2026-12-21): mỗi ngày mở app lần đầu +1 xu; mở liên tiếp đến ngày thứ 7 và thứ 14 +3 xu, đến ngày thứ 30 +5 xu; lỡ một ngày thì tính lại từ ngày 1. Không tính là "hoạt động" cho chuỗi ngày. Số nằm ở `LOGIN_DAY_COINS`, `LOGIN_BONUSES` trong `backend/modules/rewards/coins.js`; ô xu trên thanh trên gọi `POST /api/coins/visit` khi mở app.
 - [x] **Màn hình chúc mừng** (`Rewards/DailyGiftDialog.tsx`): tự hiện khi vừa đủ mục tiêu.
 - [x] Thanh xu và cấp độ chuyển xuống cuối trang; bỏ dòng "x/13 đã xong".
 - [x] Logo một màu nâu, giống nhau ở cả nền sáng và tối.
@@ -191,10 +195,113 @@ Một kiểu chung cho toàn web (như nút "Xong"):
 - [x] Trang đang mở ở thanh bên có nền và viền xanh lá.
 - Nút cần giữ phẳng: thêm `data-flat`.
 
-Biểu cảm của nhím (`Shared/Hedgehog.tsx`):
-- Bình thường: chưa xong việc nào. Nháy mắt: đã xong một phần mục tiêu. Hào hứng: đủ mục tiêu, chờ mở quà. Vui vẻ: đã mở quà, trang còn trống, đăng nhập.
-- Yêu thích: nhận xu, đổi được phần thưởng. Buồn ngủ: xong hết việc trong ngày. Bối rối: không tải được Hôm nay. Ngạc nhiên: trang 404.
-- Đã vẽ, chưa dùng: buồn, giận dữ, nghi ngờ, khóc.
-- Màu: gai và mắt mũi nâu `#c4834c`, mặt `#ffe8cb`, để trong `Shared/hedgehogShape.ts`. Logo, favicon và icon ứng dụng vẽ từ chính file này: sửa xong chạy `node scripts/make-logo-svg.js` rồi `node scripts/make-favicons.js`.
+Nhím tên **Spike**, vẽ phẳng 2D (`Shared/Hedgehog.tsx`, nét và màu trong `Shared/hedgehogShape.ts`; thay bản 3D ngày 2026-12-19):
+- [x] Chỉ có cái đầu: gai nâu hai lớp gần màu nhau, mặt thon xuống cằm, mắt to, có mũi, không có miệng. Là nhân vật riêng, không chép của Sega hay Duolingo.
+- [x] Chuyển động bằng CSS (`spike-*` trong `styles/tailwind.css`), đứng yên khi máy bật "giảm chuyển động". Không còn dùng `three`.
+- [x] Logo, favicon và icon ứng dụng vẽ từ chính `hedgehogShape.ts`: sửa xong chạy `node scripts/make-logo-svg.js` rồi `node scripts/make-favicons.js`. Favicon có bản ít gai, mặt to hơn.
+- [x] Rê chuột vào thì nhím cuộn thành quả cầu gai, bỏ ra thì ló mặt lại. Mắt, mũi, kính màu nâu đậm hơn rìa gai một chút (`INK`).
+- [x] Không còn thẻ tên dưới nhím; thay bằng một bóng bầu dục nằm sau cằm, sáng hơn nền ở giao diện tối. Tên Spike chỉ còn ở mục giới thiệu trong trang About.
 
-Chưa làm: đợt 2 là một chuỗi ngày chung và khiên giữ chuỗi; đợt 3 là cửa hàng hai kệ (thưởng thật, khiên).
+Trạng thái của việc (2026-12-19):
+- [x] Danh sách việc và trang chi tiết chỉ còn một nút tròn, bấm là xong, bấm lại là mở lại (`Shared/Tick.tsx`, `Task/TaskStatusControl.tsx`). Không còn menu 6 trạng thái.
+- [x] Planned, In progress, Waiting, Cancelled vẫn đổi được trong bảng sửa việc, phần "Thêm tùy chọn". Việc nào đã đặt thì hiện nhãn nhỏ cạnh nút.
+
+Biểu cảm của nhím (6 trạng thái):
+- `idle` thở, chớp mắt: chưa xong việc nào, trang trống, đăng nhập.
+- `working` đeo kính: đã xong một phần mục tiêu.
+- `done` nhảy một cái, khoe xu: đủ mục tiêu, nhận xu, đổi thưởng, xong hết việc trong ngày.
+- `limit` giật mình, đổ mồ hôi: không tải được Hôm nay, trang 404.
+- `sleepy` ngủ: đã mở quà hôm nay.
+- `thinking` nhìn lên, ba chấm nhấp nháy: đã làm, chưa dùng (để dành cho chat AI).
+- Màu: gai `#ad5f27` và `#98501e`, mặt `#f7b56c`, mắt mũi `#3b2418`.
+
+Bảng màu và chữ (theo nhím và Twemoji, trong `tailwind.config.js`):
+- [x] Một màu nhấn duy nhất: xanh lá `#77b255`, viền đáy `#5c913b`. Đỏ `#dd2e44` và vàng `#ffcc4d` cũng lấy từ Twemoji.
+- [x] Không đen tuyền, không trắng tinh: nền tối `#1b1b1d`, card tối `#262628` (đen xám, không ngả xanh), nền sáng `#f5f8fa`, card sáng `#fdfefe`.
+- [x] Toàn web dùng chữ Nunito. Logo là chữ "egridna" viết thường, màu nâu của gai (nâu sáng hơn trên nền tối).
+- [x] Mọi card, menu, hộp thoại: nền phẳng, viền 2px, đáy dày, không bóng mờ.
+
+Đợt 2, chuỗi ngày chung và khiên (19/12/2026):
+- [x] Ngày nào xong ít nhất 1 việc hoặc thói quen thì tính vào chuỗi. Hôm nay chưa làm gì thì ngọn lửa xám, chuỗi chưa mất.
+- [x] Lỡ một ngày thì tự dùng 1 khiên để giữ chuỗi (ngày đó không cộng thêm). Cứ 7 ngày được tặng 1 khiên, hoặc mua 10 xu ở trang Phần thưởng; giữ tối đa 2. Mua sau khi đã mất chuỗi thì không cứu lại được.
+- [x] Hôm nay chỉ hiện chuỗi chung; chuỗi từng thói quen xem ở trang Thói quen, xu thưởng theo mốc giữ nguyên.
+- Code: luật và các con số ở `backend/modules/rewards/streak.js`; mua qua `POST /api/coins/shield`; hiện ở `Rewards/StreakBadge.tsx` và `Rewards/ShieldCard.tsx`. Chuỗi được tính lại từ lịch sử mỗi lần xem, không có bảng riêng.
+- Chạy test backend trên máy này: database ở cổng 5433, nên đặt `DATABASE_URL` theo `backend/.env` nhưng đổi tên database thành `tududi_test`.
+
+Đợt 3, cửa hàng hai kệ (19/12/2026), ở `Rewards/Rewards.tsx`:
+- [x] Kệ "Phần thưởng của bạn" là thưởng thật tự đặt; kệ "Giữ chuỗi" bán khiên.
+- [x] "Làm sao để có xu?" chuyển xuống dưới hai kệ, trên Lịch sử.
+
+## Chấm điểm theo bộ tiêu chí impeccable (20/12/2026)
+
+35/40, mức "Tốt", sát mức "Xuất sắc" (36). Các lần trước: 27, khoảng 32, 31. Một người chấm, cũng là người sửa,
+không chạy công cụ quét `impeccable detect`, nên coi là ước lượng.
+
+| # | Tiêu chí | Điểm | Còn vướng |
+|---|---|---|---|
+| 1 | Thấy được trạng thái | 4 | |
+| 2 | Giống đời thật | 4 | |
+| 3 | Người dùng làm chủ | 3 | Xoá việc thì hỏi lại, chưa có Hoàn tác |
+| 4 | Nhất quán | 3 | Trang Ghi chú có thêm dòng đường dẫn, tên trang thấp hơn |
+| 5 | Ngăn lỗi | 3 | Chưa thử các trường hợp hiếm |
+| 6 | Nhận ra thay vì nhớ | 4 | |
+| 7 | Linh hoạt | 4 | |
+| 8 | Gọn, đẹp | 3 | Ảnh nền gỗ nhiều vân; trang Hồ sơ còn dày |
+| 9 | Báo lỗi dễ hiểu | 4 | |
+| 10 | Trợ giúp | 3 | Chưa có hướng dẫn cho người mới |
+
+Sau lần chấm này (chưa chấm lại) đã làm thêm: nút Hoàn tác khi xoá việc (tiêu chí 3), hướng dẫn cho người mới ở `/welcome`
+(tiêu chí 10), trang Hồ sơ gọn lại (tiêu chí 8).
+
+Đã sửa đủ 8 lỗi lần trước: ngày theo ngôn ngữ đang dùng; nhãn "Quá hạn"; bảng sửa việc còn 3 nút có chữ và "Thêm";
+tương phản chữ và nút từ 4,5:1 ở các màu đã đo; mục Yêu thích giữ chỗ; ô tick luôn bên trái (thẻ Thói quen vẫn bên phải);
+điện thoại chừa chỗ cho nút "Thêm"; thẻ Thói quen chỉ còn tên, mức và chuỗi.
+Sửa thêm: nền sáng làm mất màu chữ của nhãn; mất mạng giờ có báo rõ ở Việc, Hôm nay, Thói quen.
+
+## Đổi ngôn ngữ (2026-12-20)
+
+- Chỉ đổi ngôn ngữ qua `frontend/utils/switchLanguage.ts`: nạp bản dịch và lưu trước, rồi đổi cả trang một lượt, không tải lại trang.
+- Tên có sẵn (thói quen, việc, phần thưởng) đổi tại chỗ bằng `useReadyMadeNames`; tên mới phải thêm vào `backend/modules/rewards/suggestionNames.json`.
+- `translationKeys.test.ts` báo lỗi khi một chữ trong app chưa có tiếng Việt.
+
+## Đầu trang giống nhau (2026-12-20)
+
+- Mẫu là trang Phần thưởng: tên trang bên trái, nút bên phải (hàng cao `min-h-11`, cách `mb-6`), thẻ đầu tiên ngay bên dưới.
+- Trang về một thứ (thẻ, mục tiêu, khu vực, dự án, chế độ xem, thói quen) dùng `Shared/DetailHeader.tsx`; đường quay lại là `BackChip` trong thẻ.
+- `Breadcrumbs` chỉ còn ở trang không có hàng tên riêng (ghi chú đang mở, việc, người, nhóm).
+
+## Lúc đang tải (2026-12-20)
+
+- Cả trang đang tải thì dùng `Shared/LoadingScreen.tsx` (con nhím cuộn tròn lăn sang phải), không tự viết chữ "Đang tải" riêng.
+
+Mẫu dự án có sẵn (20/12/2026):
+- [x] Trang Mẫu có 5 mẫu dùng ngay: đi tour, đi chơi cuối tuần, ôn thi, dọn nhà, sinh nhật. Chọn mẫu, chọn ngày là xong. Danh sách ở `frontend/constants/starterTemplates.ts`, chữ ở `templates.starters` trong file dịch, máy chủ ở `backend/modules/templates/starter.js`.
+- [x] Việc có giờ thì hạn là giờ bắt đầu, vì danh sách hiện giờ của hạn.
+- [x] Mẫu tự lưu nằm chung bảng với dự án thật, nên danh sách, tìm kiếm và nhắc hạn đều phải bỏ mẫu ra: `ownershipOrPermissionWhere` đã làm sẵn, truy vấn riêng thì thêm `notTemplateTaskWhere` (cùng ở `backend/services/permissionsService.js`).
+
+## Lịch (20/12/2026)
+
+- Lịch bật sẵn cho tài khoản mới; tài khoản cũ bật trong Hồ sơ → Tính năng.
+- Mở ra là tuần (điện thoại: ngày). Việc có giờ nằm đúng giờ và dài theo thời lượng ước tính (chưa có thì 1 tiếng); việc chỉ có ngày nằm ở hàng "Cả ngày".
+- Kéo để đổi giờ hoặc ngày (bước 15 phút), kéo mép dưới để đổi độ dài, kéo lên hàng "Cả ngày" để bỏ giờ, Esc để thôi. Điện thoại: giữ một chút rồi kéo. Chế độ tháng: đổi ngày, giữ nguyên giờ.
+- Bấm chỗ trống để thêm việc; nếu các việc hôm đó cùng một dự án thì dự án ấy được chọn sẵn.
+- Code: `frontend/components/Calendar/` (`CalendarTimeGrid`, `calendarEvents`), `frontend/hooks/usePointerDrag.ts`.
+
+## Trang Dự án gọn lại (20/12/2026)
+
+- Đầu trang chỉ còn: nút ⋮ (Hiện tất cả dự án, Dự án đã xong), Từ mẫu, Dự án mới.
+- Đã bỏ: ô tìm riêng (dùng ô tìm trên cùng), đổi kiểu xem, sắp xếp (kéo thẻ để xếp), bánh răng, lọc trạng thái, lọc khu vực, nút nhập file (vẫn có trong Hồ sơ → Nhập/Xuất).
+- Mở từ một khu vực thì hiện tên khu vực đó, bấm để bỏ.
+- Trang chào mừng: chọn ít nhất 3 thói quen, không giới hạn.
+
+## Icon dự án (20/12/2026)
+
+- Dự án không còn ảnh bìa, thay bằng icon Twemoji. Chưa chọn thì icon tự lấy theo tên (tên có "Trung Quốc" ra cờ Trung Quốc), không đoán được thì là thư mục.
+- Bấm icon ở trang dự án để đổi. Danh sách hình và từ khoá ở `frontend/constants/projectIcons.ts`; thêm hình thì thêm cả SVG vào `public/twemoji`.
+- Cột `projects.icon` để trống nghĩa là tự chọn. Cột `image_url` vẫn giữ dữ liệu cũ nhưng không hiện nữa.
+- Hàng nút dưới thanh bên chia cột đều nhau, nên kéo rộng hẹp vẫn cách đều; khung trang chừa 1px bên trái để viền không bị thanh bên che.
+
+Ô chọn, giờ và ngày (21/12/2026):
+- [x] Mọi `<select>` gốc dùng `Shared/Select.tsx` (viết y như `<select>`, có `<select>` ẩn phía sau cho form và test). Giờ dùng `Shared/TimeInput.tsx`, ngày dùng `Shared/DatePicker.tsx`. Danh sách mở ra nằm trên `<body>` qua `Shared/useAnchoredPanel.ts`. Code mới không dùng `<select>`, `type="time"`, `type="date"` gốc nữa.
+- [x] Ô nhập số dùng `Shared/NumberInput.tsx` (nút − và +); mũi tên gốc của trình duyệt đã ẩn trong `tailwind.css`.
+- [x] Đăng nhập bằng email hoặc tên đăng nhập (2026-12-21). Đăng ký cần tên đăng nhập (3–20 chữ và số, bắt đầu bằng chữ), email không bắt buộc. Không có email thì vào dùng ngay, quên mật khẩu phải nhờ admin. Chi tiết ở `docs/08-user-management.md`.

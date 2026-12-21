@@ -91,7 +91,7 @@ import GroupPage from './components/Groups/GroupPage';
 import Templates from './components/Templates/Templates';
 import { setCurrentUser as setUserInStorage } from './utils/userUtils';
 import type { StarterResult } from './utils/onboardingService';
-import { getApiPath, getLocalesPath } from './config/paths';
+import { getApiPath } from './config/paths';
 import { useStore } from './store/useStore';
 import { isHiddenPath } from './constants/egridnaHidden';
 import { sanitizeFocus } from './utils/focus';
@@ -103,6 +103,7 @@ import {
     clearSharedText,
     hasPendingSharedText,
 } from './utils/shareTargetService';
+import { showLanguage } from './utils/switchLanguage';
 const PublicNotePage = lazy(
     () => import('./components/PublicNote/PublicNotePage')
 );
@@ -123,6 +124,7 @@ const AdminMfaRequired = lazy(
 );
 
 const App: React.FC = () => {
+    const { t } = useTranslation();
     const { i18n } = useTranslation();
     const navigate = useNavigate();
     const location = useLocation();
@@ -171,6 +173,11 @@ const App: React.FC = () => {
 
             const data = await response.json();
             if (data.user) {
+                // Egridna: the profile decides the language; a browser that
+                // remembers another one changes before anything is shown.
+                if (data.user.language) {
+                    await showLanguage(i18n, data.user.language);
+                }
                 setCurrentUser(data.user);
                 setUserInStorage(data.user);
                 notifySwSession(data.user.id);
@@ -313,8 +320,15 @@ const App: React.FC = () => {
         navigate(consentPage, { replace: true });
     }, [currentUser, location.pathname, navigate]);
 
+    // Opened again from the About page.
+    const isGuideReplay = new URLSearchParams(location.search).has('replay');
+
     // The welcome page is done with: Today opens.
-    const finishWelcome = (result: StarterResult) => {
+    const finishWelcome = (result: StarterResult | null) => {
+        if (!result) {
+            navigate('/today', { replace: true });
+            return;
+        }
         const user = currentUser
             ? {
                   ...currentUser,
@@ -335,30 +349,6 @@ const App: React.FC = () => {
             clearSharedText();
         }
     }, [location.pathname]);
-
-    useEffect(() => {
-        if (i18n.isInitialized) {
-            fetch(getLocalesPath(`${i18n.language}/translation.json`))
-                .then((response) => {
-                    return response.json();
-                })
-                .then((data) => {
-                    i18n.addResourceBundle(
-                        i18n.language,
-                        'translation',
-                        data,
-                        true,
-                        true
-                    );
-                })
-                .catch((error) => {
-                    console.error(
-                        'Error manually fetching translation file:',
-                        error
-                    );
-                });
-        }
-    }, [i18n.isInitialized]);
 
     const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
         const storedPreference = localStorage.getItem('isDarkMode');
@@ -402,17 +392,6 @@ const App: React.FC = () => {
         return () => mediaQuery.removeEventListener('change', mediaListener);
     }, [isDarkMode]);
 
-    const LoadingComponent = () => (
-        <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
-            <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                {i18n.t(
-                    'common.loading',
-                    'Loading application... Please wait.'
-                )}
-            </div>
-        </div>
-    );
-
     // Only after every hook above: returning earlier would change the hook
     // count between renders and React would tear the whole tree down.
     if (!i18n.isInitialized) {
@@ -420,11 +399,11 @@ const App: React.FC = () => {
     }
 
     if (loading) {
-        return <LoadingComponent />;
+        return <LoadingScreen fullScreen />;
     }
 
     return (
-        <Suspense fallback={<LoadingComponent />}>
+        <Suspense fallback={<LoadingScreen fullScreen />}>
             {/* Egridna: a hidden page sends the visitor home. */}
             {isHiddenPath(location.pathname) ? (
                 <Navigate to="/" replace />
@@ -523,11 +502,15 @@ const App: React.FC = () => {
                                     path="/welcome"
                                     element={
                                         currentUser.onboarding_starter ===
-                                        null ? (
+                                            null || isGuideReplay ? (
                                             <Suspense
                                                 fallback={<LoadingScreen />}
                                             >
                                                 <Welcome
+                                                    replay={
+                                                        currentUser.onboarding_starter !==
+                                                        null
+                                                    }
                                                     onDone={finishWelcome}
                                                 />
                                             </Suspense>
@@ -543,16 +526,7 @@ const App: React.FC = () => {
                                 <Route
                                     path="/today/plan"
                                     element={
-                                        <Suspense
-                                            fallback={
-                                                <div className="p-4">
-                                                    {i18n.t(
-                                                        'common.loading',
-                                                        'Loading...'
-                                                    )}
-                                                </div>
-                                            }
-                                        >
+                                        <Suspense fallback={<LoadingScreen />}>
                                             <FeatureRoute flag="planningEnabled">
                                                 <PlanMyDay />
                                             </FeatureRoute>
@@ -570,16 +544,7 @@ const App: React.FC = () => {
                                 <Route
                                     path="/upcoming"
                                     element={
-                                        <Suspense
-                                            fallback={
-                                                <div className="p-4">
-                                                    {i18n.t(
-                                                        'common.loading',
-                                                        'Loading...'
-                                                    )}
-                                                </div>
-                                            }
-                                        >
+                                        <Suspense fallback={<LoadingScreen />}>
                                             <Tasks />
                                         </Suspense>
                                     }
@@ -587,16 +552,7 @@ const App: React.FC = () => {
                                 <Route
                                     path="/tasks"
                                     element={
-                                        <Suspense
-                                            fallback={
-                                                <div className="p-4">
-                                                    {i18n.t(
-                                                        'common.loading',
-                                                        'Loading...'
-                                                    )}
-                                                </div>
-                                            }
-                                        >
+                                        <Suspense fallback={<LoadingScreen />}>
                                             <Tasks />
                                         </Suspense>
                                     }
@@ -763,7 +719,10 @@ const App: React.FC = () => {
                                                 <React.Suspense
                                                     fallback={
                                                         <div className="p-4">
-                                                            Loading...
+                                                            {t(
+                                                                'ui.loading',
+                                                                'Loading...'
+                                                            )}
                                                         </div>
                                                     }
                                                 >
@@ -788,7 +747,10 @@ const App: React.FC = () => {
                                                 <React.Suspense
                                                     fallback={
                                                         <div className="p-4">
-                                                            Loading...
+                                                            {t(
+                                                                'ui.loading',
+                                                                'Loading...'
+                                                            )}
                                                         </div>
                                                     }
                                                 >
@@ -813,7 +775,10 @@ const App: React.FC = () => {
                                                 <React.Suspense
                                                     fallback={
                                                         <div className="p-4">
-                                                            Loading...
+                                                            {t(
+                                                                'ui.loading',
+                                                                'Loading...'
+                                                            )}
                                                         </div>
                                                     }
                                                 >
@@ -838,7 +803,10 @@ const App: React.FC = () => {
                                                 <React.Suspense
                                                     fallback={
                                                         <div className="p-4">
-                                                            Loading...
+                                                            {t(
+                                                                'ui.loading',
+                                                                'Loading...'
+                                                            )}
                                                         </div>
                                                     }
                                                 >
@@ -863,7 +831,10 @@ const App: React.FC = () => {
                                                 <React.Suspense
                                                     fallback={
                                                         <div className="p-4">
-                                                            Loading...
+                                                            {t(
+                                                                'ui.loading',
+                                                                'Loading...'
+                                                            )}
                                                         </div>
                                                     }
                                                 >
@@ -888,7 +859,10 @@ const App: React.FC = () => {
                                                 <React.Suspense
                                                     fallback={
                                                         <div className="p-4">
-                                                            Loading...
+                                                            {t(
+                                                                'ui.loading',
+                                                                'Loading...'
+                                                            )}
                                                         </div>
                                                     }
                                                 >

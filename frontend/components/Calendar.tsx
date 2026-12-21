@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Task } from '../entities/Task';
 import { Project } from '../entities/Project';
-import { updateTask } from '../utils/tasksService';
+import { createTask, updateTask } from '../utils/tasksService';
 import {
     CalendarFeed,
     CalendarRangeEvent,
@@ -17,17 +17,13 @@ import {
     ChevronRightIcon,
     XMarkIcon,
     Cog6ToothIcon,
-    ArrowTopRightOnSquareIcon,
-    CalendarDaysIcon,
-    ClockIcon,
-    FolderIcon,
-    TagIcon,
 } from '@heroicons/react/24/outline';
 import {
     format,
     addWeeks,
     addDays,
     startOfMonth,
+    startOfWeek,
     endOfMonth,
     subDays,
 } from 'date-fns';
@@ -35,12 +31,21 @@ import { el, enUS, es, ja, uk, de, vi } from 'date-fns/locale';
 import CalendarMonthView from './Calendar/CalendarMonthView';
 import CalendarWeekView from './Calendar/CalendarWeekView';
 import CalendarDayView from './Calendar/CalendarDayView';
+import { useFirstDayOfWeek } from './Calendar/useFirstDayOfWeek';
+import CalendarNewTask from './Calendar/CalendarNewTask';
+import {
+    CalendarEvent,
+    DEFAULT_MINUTES,
+    tasksToEvents,
+} from './Calendar/calendarEvents';
+import { fetchProjects } from '../utils/projectsService';
 import { getApiPath } from '../config/paths';
-import { Link } from 'react-router-dom';
-import { parseDateString } from '../utils/dateUtils';
-import { getStatusString, TaskStatusString } from '../constants/taskStatus';
-import { openTaskPanel } from '../store/taskPanelStore';
-import { tagLabel } from '../utils/tagLabel';
+import {
+    TASK_PANEL_DELETED_EVENT,
+    TASK_PANEL_SAVED_EVENT,
+    openTaskPanel,
+} from '../store/taskPanelStore';
+import { useReadyMadeNames } from '../hooks/useReadyMadeNames';
 
 const getLocale = (language: string) => {
     switch (language) {
@@ -61,16 +66,6 @@ const getLocale = (language: string) => {
     }
 };
 
-interface CalendarEvent {
-    id: string;
-    title: string;
-    start: Date;
-    end: Date;
-    type: 'task' | 'event';
-    color?: string;
-    feedUid?: string;
-}
-
 const localDate = (day: string, minute = 0) => {
     const [year, month, date] = day.split('-').map(Number);
     return new Date(year, month - 1, date, 0, minute);
@@ -87,8 +82,8 @@ const feedEventToCalendarEvent = (event: CalendarRangeEvent): CalendarEvent => {
         start,
         end,
         type: 'event',
-        color: event.color || '#6b7280',
-        feedUid: event.feed_uid,
+        allDay: event.all_day,
+        color: event.color || '#66757f',
     };
 };
 
@@ -96,13 +91,19 @@ const Calendar: React.FC = () => {
     const { t, i18n } = useTranslation();
     const { showErrorToast } = useToast();
     const [currentDate, setCurrentDate] = useState(new Date());
-    const [view, setView] = useState<'month' | 'week' | 'day'>('month');
-    const [events, setEvents] = useState<CalendarEvent[]>([]);
-    const [isLoadingTasks, setIsLoadingTasks] = useState(false);
-    const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-    const [allTasks, setAllTasks] = useState<any[]>([]);
-    const [, setProjects] = useState<Project[]>([]);
-    const [isEventDetailModalOpen, setIsEventDetailModalOpen] = useState(false);
+    // Seven columns do not fit a phone.
+    const [view, setView] = useState<'month' | 'week' | 'day'>(() =>
+        window.innerWidth < 640 ? 'day' : 'week'
+    );
+    const [isLoadingTasks, setIsLoadingTasks] = useState(true);
+    const [allTasks, setAllTasks] = useState<Task[]>([]);
+    useReadyMadeNames(setAllTasks);
+    const events = useMemo(() => tasksToEvents(allTasks), [allTasks]);
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [slot, setSlot] = useState<{ start: Date; allDay: boolean } | null>(
+        null
+    );
+    const closeSlot = useCallback(() => setSlot(null), []);
     const [feeds, setFeeds] = useState<CalendarFeed[]>([]);
     const [feedsLoading, setFeedsLoading] = useState(true);
     const [feedEvents, setFeedEvents] = useState<CalendarRangeEvent[]>([]);
@@ -110,11 +111,6 @@ const Calendar: React.FC = () => {
     const [isManagerOpen, setIsManagerOpen] = useState(false);
 
     const locale = getLocale(i18n.language);
-
-    useEffect(() => {
-        loadTasks();
-        loadProjects();
-    }, []);
 
     useEffect(() => {
         fetchCalendarFeeds()
@@ -196,91 +192,42 @@ const Calendar: React.FC = () => {
         }
     };
 
-    const loadTasks = async () => {
-        setIsLoadingTasks(true);
+    const loadTasks = useCallback(async () => {
         try {
             const response = await fetch(
                 getApiPath('tasks?type=calendar&status=active'),
-                {
-                    credentials: 'include',
-                }
+                { credentials: 'include' }
             );
-            if (response.ok) {
-                const data = await response.json();
-                let tasks;
-                if (Array.isArray(data)) {
-                    tasks = data;
-                } else if (data && Array.isArray(data.tasks)) {
-                    tasks = data.tasks;
-                } else if (data && data.data && Array.isArray(data.data)) {
-                    tasks = data.data;
-                } else {
-                    tasks = [];
-                }
-                setAllTasks(tasks);
-                setEvents(convertTasksToEvents(tasks));
-            }
-        } catch (error) {
-            console.error('Error loading tasks:', error);
+            if (!response.ok) throw new Error('Failed to load tasks');
+            const data = await response.json();
+            const tasks = Array.isArray(data) ? data : data?.tasks;
+            setAllTasks(Array.isArray(tasks) ? tasks : []);
+        } catch {
+            showErrorToast(
+                t('calendar.loadError', 'Could not load your tasks')
+            );
         } finally {
             setIsLoadingTasks(false);
         }
-    };
+    }, [showErrorToast, t]);
 
-    const convertTasksToEvents = (tasks: any[]): CalendarEvent[] => {
-        const taskEvents: CalendarEvent[] = [];
-        if (!Array.isArray(tasks)) return [];
+    useEffect(() => {
+        void loadTasks();
+        fetchProjects()
+            .then((list) => setProjects(Array.isArray(list) ? list : []))
+            .catch(() => setProjects([]));
+    }, []);
 
-        tasks.forEach((task) => {
-            const name =
-                task.original_name ||
-                task.name ||
-                task.title ||
-                `Task ${task.id}`;
-
-            if (task.defer_until) {
-                const deferDate = new Date(task.defer_until);
-                taskEvents.push({
-                    id: `task-defer-${task.id}`,
-                    title: name,
-                    start: deferDate,
-                    end: new Date(deferDate.getTime() + 60 * 60 * 1000),
-                    type: 'task',
-                    color: task.completed_at ? '#22c55e' : '#f59e0b',
-                });
-            }
-
-            if (task.due_date) {
-                const dueDate = parseDateString(task.due_date);
-                if (dueDate) {
-                    taskEvents.push({
-                        id: `task-${task.id}`,
-                        title: name,
-                        start: dueDate,
-                        end: new Date(dueDate.getTime() + 60 * 60 * 1000),
-                        type: 'task',
-                        color: task.completed_at ? '#22c55e' : '#404040',
-                    });
-                }
-            }
-        });
-
-        return taskEvents;
-    };
-
-    const loadProjects = async () => {
-        try {
-            const response = await fetch(getApiPath('projects'), {
-                credentials: 'include',
-            });
-            if (response.ok) {
-                const projectsData = await response.json();
-                setProjects(Array.isArray(projectsData) ? projectsData : []);
-            }
-        } catch (error) {
-            console.error('Error loading projects:', error);
-        }
-    };
+    // Changed or deleted in the side panel.
+    useEffect(() => {
+        const reload = () => void loadTasks();
+        window.addEventListener(TASK_PANEL_SAVED_EVENT, reload);
+        window.addEventListener(TASK_PANEL_DELETED_EVENT, reload);
+        return () => {
+            window.removeEventListener(TASK_PANEL_SAVED_EVENT, reload);
+            window.removeEventListener(TASK_PANEL_DELETED_EVENT, reload);
+        };
+    }, [loadTasks]);
 
     const navigateView = (direction: 'prev' | 'next') => {
         setCurrentDate((prev) => {
@@ -306,113 +253,117 @@ const Calendar: React.FC = () => {
 
     const goToToday = () => setCurrentDate(new Date());
 
-    const handleDateClick = () => {};
+    const openDay = (day: Date) => {
+        setCurrentDate(day);
+        setView('day');
+    };
 
     const handleEventClick = (event: CalendarEvent) => {
-        if (event.type === 'task') {
-            const taskId = event.id.replace(
-                /^task(-defer|-created|-fallback)?-/,
-                ''
+        if (event.taskUid) openTaskPanel(event.taskUid);
+    };
+
+    // Shows the change at once and puts it back if the server says no.
+    const change = async (uid: string, data: Partial<Task>) => {
+        const before = allTasks.find((task) => task.uid === uid);
+        const replace = (next: (task: Task) => Task) =>
+            setAllTasks((tasks) =>
+                tasks.map((task) => (task.uid === uid ? next(task) : task))
             );
-            const task = allTasks.find((t) => t.id.toString() === taskId);
-            if (task) {
-                const taskEntity: Task = {
-                    ...task,
-                    name:
-                        task.original_name ||
-                        task.name ||
-                        task.title ||
-                        `Task ${task.id}`,
-                    priority: task.priority || 'low',
-                    status: task.status || 'not_started',
-                    tags: task.tags || [],
-                    note: task.note || task.description || '',
-                    due_date: task.due_date,
-                    created_at: task.created_at,
-                    completed_at: task.completed_at,
-                    project_id: task.project_id,
-                };
-                setSelectedTask(taskEntity);
-                setIsEventDetailModalOpen(true);
-            }
-        }
-    };
-
-    const handleTimeSlotClick = () => {};
-
-    const handleEditTask = () => {
-        if (selectedTask?.uid) {
-            setIsEventDetailModalOpen(false);
-            const targetUid = selectedTask.uid;
-            setSelectedTask(null);
-            openTaskPanel(targetUid);
-        }
-    };
-
-    const handleEventDrop = async (
-        eventId: string,
-        newDate: Date,
-        newHour?: number
-    ) => {
-        const taskId = eventId.replace(
-            /^task(-defer|-created|-fallback)?-/,
-            ''
-        );
-        const task = allTasks.find((t) => t.id.toString() === taskId);
-        if (!task?.uid) return;
-
-        const newDateTime = new Date(newDate);
-        if (newHour !== undefined) {
-            newDateTime.setHours(newHour, 0, 0, 0);
-        } else {
-            if (task.due_date) {
-                const originalTime = parseDateString(task.due_date);
-                newDateTime.setHours(
-                    originalTime ? originalTime.getHours() : 0,
-                    originalTime ? originalTime.getMinutes() : 0,
-                    0,
-                    0
-                );
-            } else {
-                newDateTime.setHours(0, 0, 0, 0);
-            }
-        }
-
-        const isDeferEvent = eventId.startsWith('task-defer-');
-        const fieldToUpdate = isDeferEvent ? 'defer_until' : 'due_date';
-        const updatedTask = {
+        replace((task) => ({
             ...task,
-            [fieldToUpdate]: newDateTime.toISOString(),
-        };
-
-        setAllTasks((prev) =>
-            prev.map((t) => (t.id === task.id ? updatedTask : t))
-        );
-        setEvents((prevEvents) =>
-            prevEvents.map((event) =>
-                event.id === eventId
-                    ? {
-                          ...event,
-                          start: newDateTime,
-                          end: new Date(newDateTime.getTime() + 60 * 60 * 1000),
-                      }
-                    : event
-            )
-        );
-
+            ...data,
+            ...('due_time' in data && { due_has_time: !!data.due_time }),
+        }));
         try {
-            await updateTask(task.uid, {
-                [fieldToUpdate]: newDateTime.toISOString(),
-            });
-        } catch (error) {
-            console.error('Error updating task:', error);
-            await loadTasks();
+            await updateTask(uid, data);
+        } catch {
+            if (before) replace(() => before);
+            showErrorToast(
+                t('calendar.moveError', 'Could not save the change')
+            );
         }
+    };
+
+    const handleEventDrop = (
+        event: CalendarEvent,
+        start: Date,
+        allDay: boolean
+    ) => {
+        if (!event.taskUid) return;
+        void change(
+            event.taskUid,
+            event.defer
+                ? { defer_until: start.toISOString() }
+                : {
+                      due_date: format(start, 'yyyy-MM-dd'),
+                      due_time: allDay ? null : format(start, 'HH:mm'),
+                  }
+        );
+    };
+
+    const handleEventResize = (event: CalendarEvent, minutes: number) => {
+        if (!event.taskUid) return;
+        void change(event.taskUid, { estimated_minutes: minutes });
+    };
+
+    // Something added on a day of a trip most likely belongs to the trip.
+    const projectOfDay = (day: Date): number | null => {
+        const key = format(day, 'yyyy-MM-dd');
+        const ids = new Set(
+            allTasks
+                .filter((task) => task.due_date?.slice(0, 10) === key)
+                .map((task) => task.project_id)
+                .filter((id): id is number => !!id)
+        );
+        return ids.size === 1 ? [...ids][0] : null;
+    };
+
+    const handleCreate = async (name: string, projectId: number | null) => {
+        if (!slot) return;
+        try {
+            await createTask({
+                name,
+                status: 'not_started',
+                due_date: format(slot.start, 'yyyy-MM-dd'),
+                due_time: slot.allDay ? null : format(slot.start, 'HH:mm'),
+                estimated_minutes: slot.allDay ? null : DEFAULT_MINUTES,
+                ...(projectId && { project_id: projectId }),
+            } as Task);
+            setSlot(null);
+            await loadTasks();
+        } catch {
+            showErrorToast(t('calendar.createError', 'Could not add the task'));
+        }
+    };
+
+    // A week may belong to two months.
+    const weekStart = startOfWeek(currentDate, {
+        weekStartsOn: useFirstDayOfWeek(),
+    });
+    const period = [
+        ...new Set(
+            (view === 'week'
+                ? [weekStart, addDays(weekStart, 6)]
+                : [currentDate]
+            ).map((day) => format(day, 'MMMM yyyy', { locale }))
+        ),
+    ].join(' – ');
+
+    const gridProps = {
+        currentDate,
+        events: calendarEvents,
+        locale,
+        onEventClick: handleEventClick,
+        onEventDrop: handleEventDrop,
+        onEventResize: handleEventResize,
+        onSlotClick: (start: Date, allDay: boolean) =>
+            setSlot({ start, allDay }),
+        onDayClick: openDay,
     };
 
     return (
         <div className="h-full flex flex-col px-4 sm:px-6 lg:px-8 pt-4">
-            <div className="w-full max-w-7xl mx-auto flex-1 flex flex-col min-h-0">
+            <div className="w-full max-w-page mx-auto flex-1 flex flex-col min-h-0">
                 {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
                     <div>
@@ -420,7 +371,7 @@ const Calendar: React.FC = () => {
                             {t('sidebar.calendar')}
                         </h2>
                         <span className="text-sm text-gray-400 dark:text-gray-500">
-                            {format(currentDate, 'MMMM yyyy', { locale })}
+                            {period}
                         </span>
                     </div>
 
@@ -432,7 +383,7 @@ const Calendar: React.FC = () => {
                                     <button
                                         key={viewType}
                                         onClick={() => setView(viewType)}
-                                        className={`px-3 py-1.5 text-sm font-medium capitalize rounded-md transition-all duration-150 ${
+                                        className={`px-3 max-sm:px-2 py-1.5 text-sm font-medium capitalize rounded-md transition-all duration-150 ${
                                             view === viewType
                                                 ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-gray-100 shadow-sm'
                                                 : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
@@ -504,9 +455,9 @@ const Calendar: React.FC = () => {
                                 className="h-2.5 w-2.5 rounded-full"
                                 style={{
                                     backgroundColor: feed.show_on_calendar
-                                        ? feed.color || '#6b7280'
+                                        ? feed.color || '#66757f'
                                         : 'transparent',
-                                    boxShadow: `inset 0 0 0 2px ${feed.color || '#6b7280'}`,
+                                    boxShadow: `inset 0 0 0 2px ${feed.color || '#66757f'}`,
                                 }}
                             />
                             {feed.name}
@@ -542,35 +493,9 @@ const Calendar: React.FC = () => {
 
                 {/* Calendar view */}
                 <div className="flex-1 overflow-hidden min-h-0">
-                    {view === 'month' && (
-                        <CalendarMonthView
-                            currentDate={currentDate}
-                            events={calendarEvents}
-                            onDateClick={handleDateClick}
-                            onEventClick={handleEventClick}
-                            onEventDrop={handleEventDrop}
-                        />
-                    )}
-                    {view === 'week' && (
-                        <CalendarWeekView
-                            currentDate={currentDate}
-                            events={calendarEvents}
-                            onDateClick={handleDateClick}
-                            onEventClick={handleEventClick}
-                            onTimeSlotClick={handleTimeSlotClick}
-                            onEventDrop={handleEventDrop}
-                        />
-                    )}
-                    {view === 'day' && (
-                        <CalendarDayView
-                            locale={locale}
-                            currentDate={currentDate}
-                            events={calendarEvents}
-                            onEventClick={handleEventClick}
-                            onTimeSlotClick={handleTimeSlotClick}
-                            onEventDrop={handleEventDrop}
-                        />
-                    )}
+                    {view === 'month' && <CalendarMonthView {...gridProps} />}
+                    {view === 'week' && <CalendarWeekView {...gridProps} />}
+                    {view === 'day' && <CalendarDayView {...gridProps} />}
                 </div>
 
                 {isManagerOpen && (
@@ -582,15 +507,15 @@ const Calendar: React.FC = () => {
                     />
                 )}
 
-                {selectedTask && (
-                    <TaskEventModal
-                        isOpen={isEventDetailModalOpen}
-                        onClose={() => {
-                            setIsEventDetailModalOpen(false);
-                            setSelectedTask(null);
-                        }}
-                        task={selectedTask}
-                        onEditTask={handleEditTask}
+                {slot && (
+                    <CalendarNewTask
+                        start={slot.start}
+                        allDay={slot.allDay}
+                        locale={locale}
+                        projects={projects}
+                        projectId={projectOfDay(slot.start)}
+                        onSave={handleCreate}
+                        onClose={closeSlot}
                     />
                 )}
             </div>
@@ -660,209 +585,6 @@ const CalendarsModal: React.FC<CalendarsModalProps> = ({
                         loading={loading}
                         onFeedsChange={onFeedsChange}
                     />
-                </div>
-            </div>
-        </div>
-    );
-};
-
-interface TaskEventModalProps {
-    isOpen: boolean;
-    task: Task;
-    onClose: () => void;
-    onEditTask: () => void;
-}
-
-const TaskEventModal: React.FC<TaskEventModalProps> = ({
-    isOpen,
-    task,
-    onClose,
-    onEditTask,
-}) => {
-    const { t, i18n } = useTranslation();
-    const locale = getLocale(i18n.language);
-
-    if (!isOpen) return null;
-
-    const priorityConfig = {
-        high: {
-            label: t('calendar.high', 'High'),
-            className:
-                'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
-        },
-        medium: {
-            label: t('calendar.medium', 'Medium'),
-            className:
-                'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300',
-        },
-        low: {
-            label: t('calendar.low', 'Low'),
-            className:
-                'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400',
-        },
-    };
-
-    const blueBadge =
-        'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300';
-    const grayBadge =
-        'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400';
-    const statusBadges: Record<
-        TaskStatusString,
-        { label: string; className: string }
-    > = {
-        not_started: {
-            label: t('task.status.notStarted', 'Not started'),
-            className: blueBadge,
-        },
-        planned: {
-            label: t('task.status.planned', 'Planned'),
-            className: blueBadge,
-        },
-        in_progress: {
-            label: t('task.status.inProgress', 'In progress'),
-            className: blueBadge,
-        },
-        waiting: {
-            label: t('task.status.waiting', 'Waiting'),
-            className:
-                'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300',
-        },
-        done: {
-            label: t('task.status.done', 'Done'),
-            className:
-                'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-        },
-        cancelled: {
-            label: t('task.status.cancelled', 'Cancelled'),
-            className:
-                'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
-        },
-        archived: {
-            label: t('task.status.archived', 'Archived'),
-            className: grayBadge,
-        },
-    };
-    const statusBadge =
-        statusBadges[getStatusString(task.status)] || statusBadges.not_started;
-
-    return (
-        <div
-            className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4"
-            onClick={onClose}
-        >
-            <div
-                role="dialog"
-                aria-modal="true"
-                className="bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 w-full max-w-sm max-h-[90vh] flex flex-col"
-                onClick={(event) => event.stopPropagation()}
-            >
-                {/* Header */}
-                <div className="shrink-0 flex items-start justify-between p-5 pb-4">
-                    <div className="flex-1 min-w-0 pr-3">
-                        <p className="text-xs font-semibold tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-1.5">
-                            {t('calendar.task', 'Task')}
-                        </p>
-                        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100 leading-snug break-words line-clamp-4">
-                            {task.name || `Task ${task.id}`}
-                        </h3>
-                    </div>
-                    <button
-                        onClick={onClose}
-                        className="shrink-0 p-1 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                    >
-                        <XMarkIcon className="w-4 h-4" />
-                    </button>
-                </div>
-
-                <div className="min-h-0 overflow-y-auto">
-                    {/* Pills row */}
-                    <div className="flex items-center gap-2 px-5 pb-4 flex-wrap">
-                        <span
-                            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${statusBadge.className}`}
-                        >
-                            {statusBadge.label}
-                        </span>
-                        {task.priority && task.priority in priorityConfig && (
-                            <span
-                                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${priorityConfig[task.priority as keyof typeof priorityConfig].className}`}
-                            >
-                                {
-                                    priorityConfig[
-                                        task.priority as keyof typeof priorityConfig
-                                    ].label
-                                }
-                            </span>
-                        )}
-                    </div>
-
-                    {/* Metadata */}
-                    <div className="px-5 pb-4 space-y-3">
-                        {task.due_date && parseDateString(task.due_date) && (
-                            <div className="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300">
-                                <CalendarDaysIcon className="w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0" />
-                                <span>
-                                    {format(
-                                        parseDateString(task.due_date) as Date,
-                                        'PPP',
-                                        { locale }
-                                    )}
-                                </span>
-                            </div>
-                        )}
-                        {task.defer_until && (
-                            <div className="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300">
-                                <ClockIcon className="w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0" />
-                                <span>
-                                    {format(new Date(task.defer_until), 'PPP', {
-                                        locale,
-                                    })}
-                                </span>
-                            </div>
-                        )}
-                        {task.Project?.name && (
-                            <div className="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-300">
-                                <FolderIcon className="w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0" />
-                                <span>{task.Project.name}</span>
-                            </div>
-                        )}
-                        {task.tags && task.tags.length > 0 && (
-                            <div className="flex items-start gap-2.5 text-sm text-gray-600 dark:text-gray-300">
-                                <TagIcon className="w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0 mt-0.5" />
-                                <span className="flex flex-wrap gap-1">
-                                    {task.tags.map((tag: any) => (
-                                        <span
-                                            key={tag.id || tag.name}
-                                            className="text-xs bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-1.5 py-0.5 rounded"
-                                        >
-                                            {tagLabel(tag.name)}
-                                        </span>
-                                    ))}
-                                </span>
-                            </div>
-                        )}
-                        {task.note && (
-                            <p className="text-sm text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 leading-relaxed whitespace-pre-wrap break-words">
-                                {task.note}
-                            </p>
-                        )}
-                    </div>
-                </div>
-
-                {/* Footer */}
-                <div className="shrink-0 flex items-center justify-between px-5 py-4 border-t border-gray-100 dark:border-gray-700">
-                    <Link
-                        to="/tasks"
-                        className="inline-flex items-center gap-1.5 text-xs text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-                    >
-                        <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
-                        {t('calendar.goToTasks', 'All tasks')}
-                    </Link>
-                    <button
-                        onClick={onEditTask}
-                        className="px-4 py-1.5 text-sm font-medium bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
-                    >
-                        {t('calendar.editTask', 'Open task')}
-                    </button>
                 </div>
             </div>
         </div>

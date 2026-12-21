@@ -65,7 +65,7 @@ const ProjectUnavailable: React.FC<{ reason: ProjectLoadError }> = ({
         <div className="flex justify-center px-4 py-16">
             <div
                 role="alert"
-                className="w-full max-w-md rounded-2xl bg-white/70 px-6 py-10 text-center dark:bg-gray-900/50"
+                className="w-full max-w-md rounded-2xl bg-white px-6 py-10 text-center dark:bg-gray-800"
             >
                 <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
                     <Icon className="h-6 w-6 text-gray-500 dark:text-gray-400" />

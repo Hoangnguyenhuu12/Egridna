@@ -137,15 +137,15 @@ const SidebarRail: React.FC<SidebarRailProps> = ({
                 <img
                     src={getAssetPath('brand/egridna-mark.svg')}
                     alt="Egridna"
-                    className="h-7 w-7 rounded-md"
+                    className="h-8 w-8 rounded-md"
                 />
             </Link>
             <button
                 type="button"
                 onClick={onExpand}
                 className="mb-3 p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-300/50 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                aria-label="Expand Sidebar"
-                title="Expand Sidebar"
+                aria-label={t('ui.expandSidebar', 'Expand Sidebar')}
+                title={t('ui.expandSidebar', 'Expand Sidebar')}
                 data-testid="sidebar-rail-expand"
             >
                 <SidebarPanelIcon className="h-5 w-5" />
@@ -179,13 +179,13 @@ const SidebarRail: React.FC<SidebarRailProps> = ({
                                     title={title}
                                     aria-label={title}
                                     data-testid={`sidebar-rail-${id}`}
-                                    className={`flex items-center justify-center h-9 w-9 rounded-[8px] transition-colors duration-150 ${
+                                    className={`flex items-center justify-center h-12 w-12 rounded-xl transition-colors duration-150 ${
                                         active
-                                            ? 'bg-blue-50 text-blue-600 dark:bg-[oklch(27%_0_0)] dark:text-[oklch(68%_0_0)]'
-                                            : 'text-gray-500 hover:bg-gray-100 dark:text-[oklch(65%_0_0)] dark:hover:bg-[oklch(24%_0_0)]'
+                                            ? 'bg-blue-50 text-blue-600 dark:bg-gray-700 dark:text-gray-400'
+                                            : 'text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800'
                                     }`}
                                 >
-                                    <section.Icon className="h-[18px] w-[18px]" />
+                                    <section.Icon className="h-7 w-7" />
                                 </button>
                             </li>
                         );

@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { EditorView } from '@codemirror/view';
 import { formatLongDate } from '../../utils/dateUtils';
+import { uiText } from '../../utils/uiText';
+import { useTranslation } from 'react-i18next';
 
 export interface SlashCommand {
     id: string;
@@ -218,6 +220,9 @@ export const SLASH_COMMANDS: SlashCommand[] = [
     },
 ];
 
+// Egridna: the id as part of a translation key.
+const slashKey = (id: string) => id.replace(/[^a-z0-9]/gi, '_');
+
 function filterCommands(
     filter: string,
     all: SlashCommand[] = SLASH_COMMANDS
@@ -227,6 +232,9 @@ function filterCommands(
     return all.filter(
         (cmd) =>
             cmd.label.toLowerCase().includes(q) ||
+            uiText(`slash.${slashKey(cmd.id)}.label`, cmd.label)
+                .toLowerCase()
+                .includes(q) ||
             cmd.keywords.some((k) => k.includes(q))
     );
 }
@@ -254,6 +262,7 @@ const SlashCommandMenu: React.FC<SlashCommandMenuProps> = ({
     onClose,
     extraCommands = [],
 }) => {
+    const { t } = useTranslation();
     const commands = filterCommands(filter, [
         ...SLASH_COMMANDS,
         ...extraCommands,
@@ -348,10 +357,13 @@ const SlashCommandMenu: React.FC<SlashCommandMenuProps> = ({
                     </span>
                     <span className="flex-1 min-w-0">
                         <span className="block text-sm font-medium leading-tight">
-                            {cmd.label}
+                            {t(`ui.slash.${slashKey(cmd.id)}.label`, cmd.label)}
                         </span>
                         <span className="block text-xs text-gray-500 dark:text-gray-400 leading-tight">
-                            {cmd.description}
+                            {t(
+                                `ui.slash.${slashKey(cmd.id)}.hint`,
+                                cmd.description
+                            )}
                         </span>
                     </span>
                 </button>

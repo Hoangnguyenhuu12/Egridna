@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { SURFACE } from '../../constants/colorPalette';
 import {
     ChevronRightIcon,
     ChevronDownIcon,
@@ -342,7 +343,9 @@ const GroupedTaskList: React.FC<GroupedTaskListProps> = ({
             <div className="task-board-container">
                 {Object.keys(filteredGroupedTasks).length === 0 ? (
                     <div className="flex justify-center items-center mt-4">
-                        <div className="w-full max-w bg-black/2 dark:bg-gray-900/25 rounded-l px-10 py-24 flex flex-col items-center opacity-95">
+                        <div
+                            className={`${SURFACE.card} w-full rounded-xl px-10 py-24 flex flex-col items-center`}
+                        >
                             <svg
                                 className="h-20 w-20 text-gray-400 opacity-30 mb-6"
                                 fill="none"
@@ -437,7 +440,10 @@ const GroupedTaskList: React.FC<GroupedTaskListProps> = ({
                                                 {dayTasks.length === 0 && (
                                                     <div className="text-center py-8 text-gray-400 dark:text-gray-600">
                                                         <p className="text-sm">
-                                                            No tasks scheduled
+                                                            {t(
+                                                                'ui.noTasksScheduled',
+                                                                'No tasks scheduled'
+                                                            )}
                                                         </p>
                                                     </div>
                                                 )}
@@ -646,7 +652,13 @@ const GroupedTaskList: React.FC<GroupedTaskListProps> = ({
                                     )}
                                 </span>
                                 <span className="text-xs text-blue-600 dark:text-blue-400">
-                                    {group.instances.length} upcoming
+                                    {t(
+                                        'ui.upcomingCount',
+                                        '{{count}} upcoming',
+                                        {
+                                            count: group.instances.length,
+                                        }
+                                    )}
                                 </span>
                             </div>
                         )}
@@ -658,10 +670,15 @@ const GroupedTaskList: React.FC<GroupedTaskListProps> = ({
                             >
                                 <div className="text-xs text-gray-500 dark:text-gray-400 mb-2 flex items-center">
                                     <ArrowPathIcon className="h-3 w-3 mr-1" />
-                                    {formatRecurrence(
-                                        group.template.recurrence_type!
-                                    )}{' '}
-                                    instances
+                                    {t(
+                                        'ui.instancesOf',
+                                        '{{pattern}} instances',
+                                        {
+                                            pattern: formatRecurrence(
+                                                group.template.recurrence_type!
+                                            ),
+                                        }
+                                    )}
                                 </div>
                                 <div className={TASK_SHEET_CLASS}>
                                     {group.instances
@@ -705,7 +722,9 @@ const GroupedTaskList: React.FC<GroupedTaskListProps> = ({
 
             {standaloneTask.length === 0 && recurringGroups.length === 0 && (
                 <div className="flex justify-center items-center mt-4">
-                    <div className="w-full max-w bg-black/2 dark:bg-gray-900/25 rounded-l px-10 py-24 flex flex-col items-center opacity-95">
+                    <div
+                        className={`${SURFACE.card} w-full rounded-xl px-10 py-24 flex flex-col items-center`}
+                    >
                         <svg
                             className="h-20 w-20 text-gray-400 opacity-30 mb-6"
                             fill="none"

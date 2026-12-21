@@ -7,7 +7,11 @@ import {
     isTaskPlanned,
     isTaskWaiting,
 } from '../../constants/taskStatus';
-import { parseDateString, getTodayDateString, toLocalDateString } from '../../utils/dateUtils';
+import {
+    parseDateString,
+    getTodayDateString,
+    toLocalDateString,
+} from '../../utils/dateUtils';
 
 // Check if task is in today's plan (has active status)
 const isTaskInTodayPlan = (task: Task): boolean =>
@@ -88,13 +92,13 @@ export const useProjectMetrics = (
 
     const completionGradient = useMemo(() => {
         if (taskStats.total === 0) {
-            return 'conic-gradient(#e5e7eb 0% 100%)';
+            return 'conic-gradient(#e1e8ed 0% 100%)';
         }
 
         const segments = [
-            { value: taskStats.completed, color: '#22c55e' },
-            { value: taskStats.inProgress, color: '#404040' },
-            { value: taskStats.notStarted, color: '#9ca3af' },
+            { value: taskStats.completed, color: '#77b255' },
+            { value: taskStats.inProgress, color: '#66757f' },
+            { value: taskStats.notStarted, color: '#99aab5' },
         ];
 
         let current = 0;
@@ -113,7 +117,7 @@ export const useProjectMetrics = (
 
         return gradientStops.length
             ? `conic-gradient(${gradientStops.join(', ')})`
-            : 'conic-gradient(#e5e7eb 0% 100%)';
+            : 'conic-gradient(#e1e8ed 0% 100%)';
     }, [taskStats]);
 
     const dueBuckets = useMemo(() => {

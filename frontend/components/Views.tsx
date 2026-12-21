@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import LoadingScreen from './Shared/LoadingScreen';
 import { useTranslation } from 'react-i18next';
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import ConfirmDialog from './Shared/ConfirmDialog';
@@ -109,20 +110,14 @@ const Views: React.FC = () => {
         (view.extras?.length ?? 0);
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
-                <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    {t('views.loading')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     return (
         <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-8">
-            <div className="w-full max-w-7xl mx-auto">
+            <div className="w-full max-w-page mx-auto">
                 {/* Header */}
-                <div className="flex items-center justify-between gap-2 mb-8">
+                <div className="flex items-center justify-between gap-2 mb-6">
                     <h2 className="text-2xl font-light">{t('views.title')}</h2>
                     <div className="flex items-center gap-2">
                         <button

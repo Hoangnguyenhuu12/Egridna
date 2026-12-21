@@ -64,7 +64,6 @@ const Layout: React.FC<LayoutProps> = ({
     const { t } = useTranslation();
     const navigate = useNavigate();
     const location = useLocation();
-    const isUpcomingView = location.pathname === '/upcoming';
     // Notes fill the content area edge to edge.
     const isNotesView = /^\/notes?(\/|$)/.test(location.pathname);
     // Pages remount on a path change so an expanded task row never carries
@@ -433,7 +432,7 @@ const Layout: React.FC<LayoutProps> = ({
 
     // The app canvas: the sidebar on it, and the page as a rounded panel
     // beside it with its own top bar. The panel sits 8px in, so the bar ends
-    // 64px down, where fixed overlays (modals, toasts, search) expect it.
+    // 72px down, where fixed overlays (modals, toasts, search) expect it.
     // The page background photo sits behind both the top bar and the page,
     // so the bar reads as part of the panel.
     const background = contentBackgroundImage ? (
@@ -450,15 +449,10 @@ const Layout: React.FC<LayoutProps> = ({
                 aria-hidden="true"
                 className={`absolute inset-0 ${CONTENT_BACKGROUND_OVERLAY}`}
             />
-            {contentBackground && (
-                <PhotoCredit
-                    background={contentBackground}
-                    className="absolute bottom-3 left-3"
-                />
-            )}
         </>
     ) : null;
 
+    // Egridna: 1px on the left, or the sidebar covers the panel outline there.
     const renderShell = (
         panel: React.ReactNode,
         overlays?: React.ReactNode
@@ -485,12 +479,14 @@ const Layout: React.FC<LayoutProps> = ({
                     keyboardShortcuts={keyboardShortcuts}
                 />
                 <div
-                    className={`transition-all duration-300 ease-in-out ${mainContentMarginLeft} h-screen flex flex-col sm:p-2 sm:pl-0`}
+                    className={`transition-all duration-300 ease-in-out ${mainContentMarginLeft} h-screen flex flex-col sm:p-2 sm:pl-px`}
                 >
-                    <div className="relative flex flex-col flex-1 min-h-0 overflow-hidden bg-white dark:bg-black text-gray-900 dark:text-gray-100 pt-[env(safe-area-inset-top)] sm:rounded-2xl sm:ring-1 sm:ring-gray-200 dark:sm:ring-gray-800 sm:pt-0">
+                    <div
+                        className={`${background ? 'on-photo ' : ''}relative flex flex-col flex-1 min-h-0 overflow-hidden bg-gray-50 dark:bg-black text-gray-900 dark:text-gray-100 pt-[env(safe-area-inset-top)] sm:rounded-2xl sm:ring-1 sm:ring-gray-200 dark:sm:ring-gray-800 sm:pt-0`}
+                    >
                         {background}
                         <Navbar
-                            transparent={!!background}
+                            overPhoto={!!background}
                             isDarkMode={isDarkMode}
                             toggleDarkMode={toggleDarkMode}
                             currentUser={currentUser}
@@ -524,19 +520,13 @@ const Layout: React.FC<LayoutProps> = ({
                     <div
                         className={`relative flex-1 flex flex-col py-0 px-0 transition-all duration-300 ${
                             isNotesView ? 'pt-0' : 'pt-4'
-                        } ${
-                            isUpcomingView
-                                ? 'md:px-6 lg:px-8'
-                                : isNotesView
-                                  ? ''
-                                  : 'md:px-4'
-                        } overflow-hidden`}
+                        } ${isNotesView ? '' : 'md:px-4'} overflow-hidden`}
                     >
                         <div
                             className={`w-full h-full ${
                                 isNotesView
                                     ? 'flex flex-col overflow-hidden'
-                                    : 'overflow-auto'
+                                    : 'overflow-auto [scrollbar-gutter:stable] max-lg:pb-20'
                             }`}
                         >
                             {isError && (
@@ -561,6 +551,13 @@ const Layout: React.FC<LayoutProps> = ({
                             <TaskRowExpansionProvider key={pageKey}>
                                 {children}
                             </TaskRowExpansionProvider>
+                            {/* Egridna: after the content, so it never lies over it. */}
+                            {!isNotesView && contentBackground && (
+                                <PhotoCredit
+                                    background={contentBackground}
+                                    className="px-4 pb-3 sm:px-6 lg:px-8"
+                                />
+                            )}
                         </div>
                     </div>
                 </div>,

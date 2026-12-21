@@ -132,21 +132,21 @@ const PreviewRow = React.forwardRef<
                         checked ? '' : 'opacity-40'
                     } ${
                         isSection
-                            ? 'text-[10.5px] font-semibold uppercase tracking-[0.01em] text-gray-400 dark:text-[oklch(58%_0_0)]'
-                            : 'text-[13.5px] text-gray-700 dark:text-[oklch(75%_0_0)]'
+                            ? 'text-xs font-semibold uppercase tracking-[0.01em] text-gray-400 dark:text-gray-400'
+                            : 'text-sm text-gray-700 dark:text-gray-300'
                     }`}
                 >
                     <Icon
                         className={`flex-shrink-0 ${
                             isSection
                                 ? 'h-[14px] w-[14px]'
-                                : 'h-[15px] w-[15px] text-gray-400 dark:text-[oklch(55%_0_0)]'
+                                : 'h-[15px] w-[15px] text-gray-400 dark:text-gray-400'
                         }`}
                     />
                     <span className="truncate">{row.label}</span>
                 </span>
                 {row.note && (
-                    <span className="flex-shrink-0 rounded-full bg-gray-200/70 px-2 py-0.5 text-[10px] text-gray-500 dark:bg-white/10 dark:text-gray-400">
+                    <span className="flex-shrink-0 rounded-full bg-gray-200/70 px-2 py-0.5 text-xs text-gray-500 dark:bg-white/10 dark:text-gray-400">
                         {row.note}
                     </span>
                 )}
@@ -244,6 +244,14 @@ const SortableGroup: React.FC<SortableGroupProps> = ({
 
     return (
         <DndContext
+            accessibility={{
+                screenReaderInstructions: {
+                    draggable: t(
+                        'ui.dragHelp',
+                        'Press space to pick it up, the arrow keys to move it, space again to drop it, or escape to cancel.'
+                    ),
+                },
+            }}
             sensors={sensors}
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}

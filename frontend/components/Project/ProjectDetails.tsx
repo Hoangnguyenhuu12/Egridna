@@ -31,14 +31,13 @@ import {
     fetchProjects,
 } from '../../utils/projectsService';
 import {
-    deleteTask,
     fetchTaskOrder,
     saveTaskOrder,
     updateTask,
 } from '../../utils/tasksService';
 import { mergeVisibleOrder } from '../Shared/sortableList';
 import IconSortDropdown from '../Shared/IconSortDropdown';
-import LoadingSpinner from '../Shared/LoadingSpinner';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { getApiPath } from '../../config/paths';
 import ProjectHero from './ProjectHero';
 import ImportWizard from '../Spreadsheet/ImportWizard';
@@ -47,7 +46,6 @@ import { spreadsheetErrorText } from '../Spreadsheet/errorText';
 import NewItemButton from '../Shared/NewItemButton';
 import { onCaptureSaved, openCapture } from '../../utils/captureUi';
 import { formatTokenName } from '../../utils/inboxTokens';
-import BannerEditModal from './BannerEditModal';
 import ProjectShareModal from './ProjectShareModal';
 import ProjectModal from './ProjectModal';
 import ProjectTasksSection from './ProjectTasksSection';
@@ -68,6 +66,7 @@ import {
 } from '../../constants/taskStatus';
 import { saveProjectAsTemplate } from '../../utils/templatesService';
 import TaskModal from '../Task/TaskModal';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 const ProjectDetails: React.FC = () => {
     const { uidSlug } = useParams<{ uidSlug: string }>();
@@ -80,6 +79,7 @@ const ProjectDetails: React.FC = () => {
     const [allProjects, setAllProjects] = useState<Project[]>([]);
     const [project, setProject] = useState<Project | null>(null);
     const [tasks, setTasks] = useState<Task[]>([]);
+    useReadyMadeNames(setTasks);
     const [panelTask, setPanelTask] = useState<Task | null>(null);
     const [notes, setNotes] = useState<Note[]>([]);
     const [loading, setLoading] = useState(false);
@@ -106,7 +106,6 @@ const ProjectDetails: React.FC = () => {
             // The chosen view is only a convenience
         }
     };
-    const [isBannerEditModalOpen, setIsBannerEditModalOpen] = useState(false);
     const attachmentsApi = useMemo(
         () =>
             project?.uid ? ownerAttachmentsApi('project', project.uid) : null,
@@ -311,10 +310,8 @@ const ProjectDetails: React.FC = () => {
         }
     };
 
-    const handleTaskDelete = async (taskUid: string | undefined) => {
-        if (!taskUid) return;
-        await deleteTask(taskUid);
-        setTasks(tasks.filter((task) => task.uid !== taskUid));
+    const handleTaskDelete = (taskUid: string) => {
+        setTasks((prev) => prev.filter((task) => task.uid !== taskUid));
     };
 
     const handleTaskCompletionToggle = (updatedTask: Task) => {
@@ -367,10 +364,6 @@ const ProjectDetails: React.FC = () => {
         setReloadKey((key) => key + 1);
     };
 
-    const handleEditBannerClick = () => {
-        setIsBannerEditModalOpen(true);
-    };
-
     const handleSaveAsTemplate = () => {
         setIsTemplateConfirmOpen(true);
     };
@@ -409,32 +402,6 @@ const ProjectDetails: React.FC = () => {
             currentProjects.map((p) =>
                 p.uid === project.uid ? { ...p, pin_to_sidebar: newValue } : p
             )
-        );
-    };
-
-    const handleSaveBanner = async (imageUrl: string) => {
-        if (!project || !project.uid) return;
-
-        const updatedProject = await updateProject(project.uid, {
-            ...project,
-            image_url: imageUrl,
-        });
-
-        setProject((prev) => ({
-            ...updatedProject,
-            area: updatedProject.area || prev?.area,
-            Area: (updatedProject as any).Area || (prev as any)?.Area,
-        }));
-
-        // Update the global projects store
-        const currentProjects = projectsStore.projects;
-        const updatedProjects = currentProjects.map((p) =>
-            p.id === updatedProject.id ? { ...p, image_url: imageUrl } : p
-        );
-        projectsStore.setProjects(updatedProjects);
-
-        showSuccessToast(
-            t('success.bannerUpdated', 'Banner updated successfully!')
         );
     };
 
@@ -553,6 +520,10 @@ const ProjectDetails: React.FC = () => {
                     ? new Date(b.due_date).getTime()
                     : Number.MAX_SAFE_INTEGER;
                 if (dueA !== dueB) return dueA - dueB;
+                // Within a day: by the clock, then the ones without a time.
+                const timeA = a.due_time || '24:00';
+                const timeB = b.due_time || '24:00';
+                if (timeA !== timeB) return timeA < timeB ? -1 : 1;
                 return (a.id || 0) - (b.id || 0);
             }
             const [field, direction] = orderBy.split(':');
@@ -652,7 +623,7 @@ const ProjectDetails: React.FC = () => {
         showSuccessToast
     );
 
-    if (loading) return <LoadingSpinner message="Loading project details..." />;
+    if (loading) return <LoadingScreen />;
     if (error) return <ProjectUnavailable reason={error} />;
     if (!project) return <ProjectUnavailable reason="notFound" />;
 
@@ -736,7 +707,7 @@ const ProjectDetails: React.FC = () => {
     );
 
     return (
-        <div className="w-full px-2 sm:px-4 lg:px-6 pt-4 pb-12">
+        <div className="mx-auto w-full max-w-page-pad px-4 sm:px-6 lg:px-8 pt-4 pb-12">
             <ProjectHero
                 project={project}
                 areas={areas}
@@ -760,7 +731,6 @@ const ProjectDetails: React.FC = () => {
                 onSaveAsTemplate={
                     templatesEnabled ? handleSaveAsTemplate : undefined
                 }
-                onEditBannerClick={handleEditBannerClick}
                 onEditClick={() => setIsEditPanelOpen(true)}
                 onTogglePin={handleTogglePin}
                 onImportClick={() => setIsImportOpen(true)}
@@ -853,8 +823,14 @@ const ProjectDetails: React.FC = () => {
                                         aria-expanded={isSearchExpanded}
                                         aria-label={
                                             isSearchExpanded
-                                                ? 'Collapse search panel'
-                                                : 'Show search input'
+                                                ? t(
+                                                      'ui.collapseSearch',
+                                                      'Collapse search panel'
+                                                  )
+                                                : t(
+                                                      'ui.showSearch',
+                                                      'Show search input'
+                                                  )
                                         }
                                     >
                                         <MagnifyingGlassIcon className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600 dark:text-gray-200" />
@@ -1028,13 +1004,6 @@ const ProjectDetails: React.FC = () => {
                         />
                     )}
 
-                    <BannerEditModal
-                        isOpen={isBannerEditModalOpen}
-                        onClose={() => setIsBannerEditModalOpen(false)}
-                        onSave={handleSaveBanner}
-                        currentImageUrl={project.image_url}
-                    />
-
                     {isEditPanelOpen && (
                         <ProjectModal
                             isOpen={isEditPanelOpen}
@@ -1057,7 +1026,11 @@ const ProjectDetails: React.FC = () => {
                     {isConfirmDialogOpen && noteToDelete && (
                         <ConfirmDialog
                             title={t('modals.deleteNote.title')}
-                            message={`Are you sure you want to delete the note "${noteToDelete.title}"?`}
+                            message={t(
+                                'ui.deleteNote',
+                                'Are you sure you want to delete the note "{{name}}"?',
+                                { name: noteToDelete.title }
+                            )}
                             onConfirm={() => {
                                 const identifier =
                                     noteToDelete?.uid ??

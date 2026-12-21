@@ -5,6 +5,7 @@ import React, {
     useRef,
     useState,
 } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
@@ -25,7 +26,7 @@ import {
     fetchCalendarEvents,
     fetchCalendarFeeds,
 } from '../../utils/calendarFeedsService';
-import { deleteTask, toggleTaskCompletion } from '../../utils/tasksService';
+import { toggleTaskCompletion } from '../../utils/tasksService';
 import { getUserTimezone } from '../../utils/dateUtils';
 import { isTaskDone } from '../../constants/taskStatus';
 import { isHabitDoneForNow } from '../../utils/habitUtils';
@@ -49,6 +50,7 @@ import {
     intlLocale,
 } from './planUtils';
 import { useAiAllowed } from '../../hooks/useTrialStatus';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 const isRecurring = (task: Task): boolean =>
     !task.habit_mode &&
@@ -86,6 +88,7 @@ const TodayPage: React.FC = () => {
     const [hasFeeds, setHasFeeds] = useState(false);
     const [showsFeeds, setShowsFeeds] = useState(false);
     const [candidates, setCandidates] = useState<PlanCandidates | null>(null);
+    useReadyMadeNames(setPlanResponse, setCandidates);
     const [error, setError] = useState<string | null>(null);
     const [busyUid, setBusyUid] = useState<string | null>(null);
     const [now, setNow] = useState(() =>
@@ -115,20 +118,16 @@ const TodayPage: React.FC = () => {
                 ).catch(() => null);
                 if (cancelled) return;
                 setCandidates(candidateList);
-            } catch (err) {
+            } catch {
                 if (!cancelled) {
-                    setError(
-                        err instanceof Error
-                            ? err.message
-                            : t('dailyPlan.loadError', 'Could not load today.')
-                    );
+                    setError(t('dailyPlan.loadError', 'Could not load today.'));
                 }
             }
         })();
         return () => {
             cancelled = true;
         };
-    }, [t, focusId]);
+    }, [focusId]);
 
     // Calendar feeds belong to the Calendar feature; with it off Today shows
     // no events and no prompt to connect a calendar.
@@ -192,12 +191,10 @@ const TodayPage: React.FC = () => {
                     toPlanItemInputs(next)
                 );
                 setPlanResponse(saved);
-            } catch (err) {
+            } catch {
                 setPlanResponse(previous);
                 showErrorToast(
-                    err instanceof Error
-                        ? err.message
-                        : t('dailyPlan.saveError', 'Could not save the plan.')
+                    t('dailyPlan.saveError', 'Could not save the plan.')
                 );
             }
         },
@@ -256,11 +253,9 @@ const TodayPage: React.FC = () => {
                     item.task
                 );
                 syncCompletedTask(updated);
-            } catch (err) {
+            } catch {
                 showErrorToast(
-                    err instanceof Error
-                        ? err.message
-                        : t('dailyPlan.saveError', 'Could not save the plan.')
+                    t('dailyPlan.saveError', 'Could not save the plan.')
                 );
             } finally {
                 setBusyUid(null);
@@ -323,8 +318,7 @@ const TodayPage: React.FC = () => {
     );
 
     const handleDeleteTask = useCallback(
-        async (taskUid: string) => {
-            await deleteTask(taskUid);
+        (taskUid: string) => {
             // The server drops the plan item along with the task.
             setPlanResponse((current) =>
                 current?.plan
@@ -500,11 +494,7 @@ const TodayPage: React.FC = () => {
                     <p className="text-red-600 dark:text-red-400">{error}</p>
                 )}
 
-                {!planResponse && !error && (
-                    <p className="text-gray-500 dark:text-gray-400">
-                        {t('common.loading', 'Loading...')}
-                    </p>
-                )}
+                {!planResponse && !error && <LoadingScreen />}
 
                 {planResponse && !started && (
                     <TodayUnplanned

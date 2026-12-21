@@ -3,6 +3,7 @@ import { twemojiClass, twemojiUrl } from '../Shared/Icons/twemoji';
 import {
     COIN_ICON,
     REWARD_ICONS,
+    SHIELD_ICON,
     STREAK_ICON,
     rewardIconKey,
 } from '../../constants/rewardIcons';
@@ -31,6 +32,10 @@ export const CoinIcon: React.FC<IconProps> = ({ className }) => (
 
 export const StreakIcon: React.FC<IconProps> = ({ className }) => (
     <Twemoji file={STREAK_ICON} className={className} />
+);
+
+export const ShieldIcon: React.FC<IconProps> = ({ className }) => (
+    <Twemoji file={SHIELD_ICON} className={className} />
 );
 
 const RewardIcon: React.FC<IconProps & { icon?: string | null }> = ({

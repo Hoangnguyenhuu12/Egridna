@@ -47,11 +47,14 @@ import {
     useSortedRows,
 } from './SortableTable';
 
+import Select from '../Shared/Select';
 type AccountStatus = 'active' | 'invited' | 'no_sign_in';
 
 interface AdminUserItem {
     id: number;
     email: string | null;
+    // Egridna: the name they can sign in with.
+    username?: string | null;
     account_status?: AccountStatus;
     name?: string;
     surname?: string;
@@ -68,11 +71,15 @@ interface AdminUserItem {
 }
 
 const accountLabel = (u: {
+    username?: string | null;
     email: string | null;
     name?: string;
     surname?: string;
 }) =>
-    u.email || [u.name, u.surname].filter(Boolean).join(' ') || 'this account';
+    u.email ||
+    (u.username ? `@${u.username}` : '') ||
+    [u.name, u.surname].filter(Boolean).join(' ') ||
+    'this account';
 
 const fetchAdminUsers = async (t: any): Promise<AdminUserItem[]> => {
     const res = await fetch(getApiPath('admin/users'), {
@@ -448,7 +455,7 @@ const AddUserModal: React.FC<{
                                     'Turn one of your contacts into this account (optional)'
                                 )}
                             </label>
-                            <select
+                            <Select
                                 id="admin-user-contact"
                                 data-testid="admin-user-contact"
                                 className={`${FORM.select} w-full`}
@@ -466,7 +473,7 @@ const AddUserModal: React.FC<{
                                         {p.email ? ` (${p.email})` : ''}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                             {selectedPersonUid && (
                                 <p
                                     className="mt-1 text-xs text-gray-500 dark:text-gray-400"
@@ -1054,6 +1061,14 @@ const AdminUsersPanel: React.FC<{
                                                         'No email'
                                                     )}
                                                 </span>
+                                            )}
+                                            {u.username && (
+                                                <div
+                                                    className="text-xs font-normal text-gray-500 dark:text-gray-400"
+                                                    data-testid={`user-username-${u.id}`}
+                                                >
+                                                    @{u.username}
+                                                </div>
                                             )}
                                             {u.account_status ===
                                                 'no_sign_in' && (

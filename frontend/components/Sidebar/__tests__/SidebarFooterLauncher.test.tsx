@@ -70,7 +70,7 @@ describe('SidebarFooter AI chat button', () => {
 
         fireEvent.click(screen.getByTestId('ai-chat-button'));
         expect(screen.getByTestId('ai-chat-panel')).toBeInTheDocument();
-        expect(screen.getByText('Coming soon')).toBeInTheDocument();
+        expect(screen.getByText('Try one of these:')).toBeInTheDocument();
 
         fireEvent.click(screen.getByLabelText('Close'));
         expect(screen.queryByTestId('ai-chat-panel')).toBeNull();

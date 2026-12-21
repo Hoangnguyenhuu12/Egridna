@@ -8,6 +8,17 @@ export interface CoinWallet {
     today: { earned: number; spent: number };
     // Today's goal: how many things are done, and the gift for reaching it.
     daily: { done: number; goal: number; gift: number; claimed: boolean };
+    // Days in a row with something finished, for the whole app. A shield is
+    // used up by a missed day instead of the streak.
+    streak: {
+        days: number;
+        done_today: boolean;
+        shields: number;
+        saved_yesterday: boolean;
+        shield_max: number;
+        shield_cost: number;
+        shield_every: number;
+    };
     defaults: { low: number; medium: number; high: number };
     lifetime_earned: number;
     level: { level: number; current: number; needed: number };
@@ -93,6 +104,30 @@ export async function openDailyGift(): Promise<{
     );
     notifyCoinsChanged();
     return result;
+}
+
+export interface VisitResult {
+    first_today: boolean;
+    amount: number;
+    day_coins: number;
+    bonus: { days: number; coins: number } | null;
+    run: number;
+    next: { days: number; coins: number } | null;
+    balance: number;
+}
+
+// Egridna: tells the server the app was opened. The first call of a day
+// earns a coin (and a bonus on day 7, 14 and 30 in a row); later calls that
+// day earn nothing.
+export async function recordVisit(): Promise<VisitResult> {
+    const result = await request<VisitResult>('coins/visit', 'POST');
+    if (result.amount > 0) notifyCoinsChanged();
+    return result;
+}
+
+export async function buyShield(): Promise<void> {
+    await request('coins/shield', 'POST');
+    notifyCoinsChanged();
 }
 
 export async function fetchCoinHistory(limit = 50): Promise<CoinTransaction[]> {

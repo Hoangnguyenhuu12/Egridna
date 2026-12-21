@@ -83,10 +83,7 @@ const TagRow: React.FC<TagRowProps> = ({ tag, onEdit, onDelete }) => {
                     {tagLabel(tag.name)}
                 </h4>
                 {tag.pinned && !isSystem && (
-                    <PushPinIcon
-                        filled
-                        className="h-3.5 w-3.5 flex-shrink-0 text-red-500 dark:text-red-400"
-                    />
+                    <PushPinIcon className="h-3.5 w-3.5 flex-shrink-0 text-red-500 dark:text-red-400" />
                 )}
                 {isSystem && (
                     <LockClosedIcon

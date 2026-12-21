@@ -4,6 +4,8 @@ import '@testing-library/jest-dom';
 import AdminBillingPage from '../AdminBillingPage';
 
 jest.mock('react-i18next', () => ({
+    // DatePicker loads the app's i18n setup, which registers this.
+    initReactI18next: { type: '3rdParty', init: () => {} },
     useTranslation: () => ({
         t: (key: string, fallback?: any) => {
             const template =

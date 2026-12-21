@@ -7,6 +7,8 @@ const controller = require('./controller');
 router.get('/coins', controller.wallet);
 router.get('/coins/history', controller.history);
 router.post('/coins/gift', controller.claimGift);
+router.post('/coins/visit', controller.recordVisit);
+router.post('/coins/shield', controller.buyShield);
 router.post('/coins/:uid/refund', controller.refund);
 router.get('/rewards', controller.list);
 router.post('/rewards', controller.create);

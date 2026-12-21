@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../../store/useStore';
 import { Task, HabitTimeOfDay } from '../../entities/Task';
@@ -10,8 +11,6 @@ import HabitModal from './HabitModal';
 import {
     FireIcon,
     CheckCircleIcon,
-    BoltIcon,
-    TrophyIcon,
     PlusIcon,
     ArchiveBoxIcon,
     ArrowUturnLeftIcon,
@@ -28,17 +27,25 @@ import {
     isHabitDoneForNow,
     isQuitHabit,
 } from '../../utils/habitUtils';
+import { useToast } from '../Shared/ToastContext';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 type Group = HabitTimeOfDay | 'anytime';
 
 const Habits: React.FC = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const { showErrorToast } = useToast();
+    const saveFailed = t(
+        'egridna.saveFailed',
+        'Could not save. Check your connection and try again.'
+    );
     const { habits, isLoading, loadHabits, logCompletion } = useStore(
         (state) => state.habitsStore
     );
     const [showArchived, setShowArchived] = useState(false);
     const [archived, setArchived] = useState<Task[]>([]);
+    useReadyMadeNames(setArchived);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
 
     useEffect(() => {
@@ -78,6 +85,7 @@ const Habits: React.FC = () => {
             if (created.uid) navigate(`/habit/${created.uid}`);
         } catch (error) {
             console.error('Failed to create habit:', error);
+            showErrorToast(saveFailed);
         }
     };
 
@@ -90,6 +98,7 @@ const Habits: React.FC = () => {
             await logCompletion(habit.uid!, undefined, options);
         } catch (error) {
             console.error('Failed to log completion:', error);
+            showErrorToast(saveFailed);
         }
     };
 
@@ -100,34 +109,17 @@ const Habits: React.FC = () => {
             loadHabits();
         } catch (error) {
             console.error('Failed to restore habit:', error);
+            showErrorToast(saveFailed);
         }
     };
 
     const stats = useMemo(() => {
         const building = habits.filter((h) => !isQuitHabit(h));
         const doneNow = building.filter((h) => isHabitDoneForNow(h)).length;
-        const strength =
-            habits.length > 0
-                ? Math.round(
-                      habits.reduce(
-                          (sum, h) => sum + (h.habit_strength || 0),
-                          0
-                      ) / habits.length
-                  )
-                : 0;
         const activeStreaks = habits.filter(
             (h) => (h.habit_current_streak || 0) > 0
         ).length;
-        let best: Task | null = null;
-        for (const h of habits as Task[]) {
-            if (
-                !best ||
-                (h.habit_best_streak || 0) > (best.habit_best_streak || 0)
-            ) {
-                best = h;
-            }
-        }
-        return { building, doneNow, strength, activeStreaks, best };
+        return { building, doneNow, activeStreaks };
     }, [habits]);
 
     const groups = useMemo(() => {
@@ -151,13 +143,7 @@ const Habits: React.FC = () => {
         })[group];
 
     if (isLoading && habits.length === 0) {
-        return (
-            <div className="flex justify-center items-center h-64">
-                <div className="text-lg dark:text-white">
-                    {t('common.loading', 'Loading...')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     const overview = [
@@ -175,26 +161,14 @@ const Habits: React.FC = () => {
                 count: habits.length,
             }),
         },
-        {
-            label: t('habits.avgStrength', 'Average Strength'),
-            value: `${stats.strength}%`,
-            icon: <BoltIcon className="h-4 w-4" />,
-            sub: t('habits.strengthHint', 'rises with repetition'),
-        },
-        {
-            label: t('habits.bestStreak', 'Best Streak'),
-            value: stats.best?.habit_best_streak || 0,
-            icon: <TrophyIcon className="h-4 w-4" />,
-            sub: stats.best?.habit_best_streak ? stats.best.name : null,
-        },
     ];
 
     // Grouping headers only help once some habit has a time of day.
     const showGroupHeaders = groups.some(({ group }) => group !== 'anytime');
 
     return (
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
-            <div className="flex items-center justify-between gap-2 mb-8">
+        <div className="w-full max-w-page-pad mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
+            <div className="flex items-center justify-between gap-2 mb-6">
                 <h2 className="text-2xl font-light dark:text-white">
                     {t('habits.title', 'Habits')}
                 </h2>
@@ -219,7 +193,7 @@ const Habits: React.FC = () => {
 
             {showArchived && (
                 <div className="mb-8">
-                    <h3 className="text-sm font-semibold tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-3">
+                    <h3 className="text-lg font-bold text-gray-500 dark:text-gray-400 mb-3">
                         {t('habits.archived', 'Archived')}
                     </h3>
                     {archived.length === 0 ? (
@@ -297,10 +271,10 @@ const Habits: React.FC = () => {
             ) : (
                 <>
                     <div className="mb-8">
-                        <h3 className="text-sm font-semibold tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-4">
+                        <h3 className="text-lg font-bold text-gray-500 dark:text-gray-400 mb-4">
                             {t('habits.overview', 'Overview')}
                         </h3>
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 gap-4">
                             {overview.map(({ label, value, icon, sub }) => (
                                 <div
                                     key={label}
@@ -318,7 +292,7 @@ const Habits: React.FC = () => {
                                         {value}
                                     </p>
                                     {sub && (
-                                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-2 truncate">
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 truncate">
                                             {sub}
                                         </p>
                                     )}
@@ -329,12 +303,12 @@ const Habits: React.FC = () => {
 
                     {groups.map(({ group, items }) => (
                         <div key={group} className="mb-8">
-                            <h3 className="text-sm font-semibold tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-4">
+                            <h3 className="text-lg font-bold text-gray-500 dark:text-gray-400 mb-4">
                                 {showGroupHeaders
                                     ? groupLabel(group)
                                     : t('habits.yourHabits', 'Your Habits')}
                             </h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                                 {items.map((habit) => (
                                     <HabitCard
                                         key={habit.uid}

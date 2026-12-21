@@ -6,6 +6,7 @@ const { User, Role, ApiToken } = require('../../models');
 const PROFILE_ATTRIBUTES = [
     'uid',
     'email',
+    'username',
     'name',
     'surname',
     'appearance',
@@ -34,6 +35,7 @@ const PROFILE_ATTRIBUTES = [
 const PROFILE_UPDATE_ATTRIBUTES = [
     'uid',
     'email',
+    'username',
     'name',
     'surname',
     'appearance',

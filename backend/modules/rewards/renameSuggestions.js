@@ -1,10 +1,11 @@
 'use strict';
 
 const { Op } = require('sequelize');
-const { Task, Reward } = require('../../models');
+const { Task, Reward, Project } = require('../../models');
 const names = require('./suggestionNames.json');
 
-// Egridna: the ready-made habits, tasks and rewards follow the app language.
+// Egridna: the ready-made habits, tasks and rewards, and the tasks and
+// projects of the trial content, follow the app language.
 // Only an exact suggested name is changed; names the user wrote stay as they
 // are.
 const LANGUAGES = ['vi', 'en'];
@@ -23,7 +24,7 @@ async function renameSuggestions(userId, language) {
     if (!LANGUAGES.includes(language)) return 0;
     const renames = new Map(renamesTo(language));
     let count = 0;
-    for (const Model of [Task, Reward]) {
+    for (const Model of [Task, Reward, Project]) {
         const rows = await Model.findAll({
             where: {
                 user_id: userId,

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 export type CalloutType = 'NOTE' | 'WARNING' | 'TIP' | 'IMPORTANT' | 'DANGER';
 
@@ -54,16 +55,27 @@ interface CalloutBlockProps {
     children?: React.ReactNode;
 }
 
-const CalloutBlock: React.FC<CalloutBlockProps> = ({ type, title, children }) => {
+const CalloutBlock: React.FC<CalloutBlockProps> = ({
+    type,
+    title,
+    children,
+}) => {
+    const { t } = useTranslation();
     const config = CALLOUT_CONFIG[type] ?? CALLOUT_CONFIG.NOTE;
 
     return (
         <div
             className={`callout callout-${type.toLowerCase()} rounded-lg border-l-4 ${config.borderClass} ${config.bgClass} px-4 py-3 my-4 not-prose`}
         >
-            <div className={`flex items-center gap-1.5 font-semibold text-sm mb-1 ${config.headerClass}`}>
-                <span role="img" aria-hidden="true">{config.icon}</span>
-                <span>{title || config.defaultLabel}</span>
+            <div
+                className={`flex items-center gap-1.5 font-semibold text-sm mb-1 ${config.headerClass}`}
+            >
+                <span role="img" aria-hidden="true">
+                    {config.icon}
+                </span>
+                <span>
+                    {title || t(`ui.callout.${type}`, config.defaultLabel)}
+                </span>
             </div>
             {children && (
                 <div className="text-sm text-gray-700 dark:text-gray-200 leading-relaxed [&>p:last-child]:mb-0">

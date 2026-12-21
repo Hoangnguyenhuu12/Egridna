@@ -1,33 +1,31 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useStore } from '../../store/useStore';
 import { SURFACE } from '../../constants/colorPalette';
-import RewardIcon, { CoinIcon, StreakIcon } from './RewardIcon';
+import RewardIcon, { CoinIcon } from './RewardIcon';
+import StreakBadge from './StreakBadge';
 import {
     COINS_CHANGED_EVENT,
     CoinWallet,
     fetchWallet,
 } from '../../utils/rewardsService';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 // Egridna: the top of the Today page. Coins, today's earnings, the level bar
-// and the habits with the longest running streaks.
+// and the streak.
 
 interface TodayCoinStripProps {
-    // Set by a page that shows the streaks itself.
-    hideStreaks?: boolean;
+    // Set by a page that shows the streak itself.
+    hideStreak?: boolean;
 }
 
-const TodayCoinStrip: React.FC<TodayCoinStripProps> = ({ hideStreaks }) => {
+const TodayCoinStrip: React.FC<TodayCoinStripProps> = ({ hideStreak }) => {
     const { t } = useTranslation();
     const [wallet, setWallet] = useState<CoinWallet | null>(null);
+    useReadyMadeNames(setWallet);
     // Egridna: how coins work, shown until the first coin is earned and
     // behind the ? button after that.
     const [showHelp, setShowHelp] = useState(false);
-    const habitsEnabled = useStore(
-        (state) => state.userSettingsStore.habitsEnabled
-    );
-    const { habits, loadHabits } = useStore((state) => state.habitsStore);
 
     const refresh = useCallback(() => {
         fetchWallet()
@@ -41,26 +39,6 @@ const TodayCoinStrip: React.FC<TodayCoinStripProps> = ({ hideStreaks }) => {
         window.addEventListener(COINS_CHANGED_EVENT, onChange);
         return () => window.removeEventListener(COINS_CHANGED_EVENT, onChange);
     }, [refresh]);
-
-    useEffect(() => {
-        if (habitsEnabled) loadHabits();
-    }, [habitsEnabled, loadHabits]);
-
-    const streaks =
-        habitsEnabled && !hideStreaks
-            ? habits
-                  .filter(
-                      (habit) =>
-                          habit.habit_polarity !== 'quit' &&
-                          (habit.habit_current_streak ?? 0) > 0
-                  )
-                  .sort(
-                      (a, b) =>
-                          (b.habit_current_streak ?? 0) -
-                          (a.habit_current_streak ?? 0)
-                  )
-                  .slice(0, 3)
-            : [];
 
     if (!wallet) return null;
     const { level, current, needed } = wallet.level;
@@ -147,21 +125,8 @@ const TodayCoinStrip: React.FC<TodayCoinStripProps> = ({ hideStreaks }) => {
                 </Link>
             )}
 
-            {streaks.length > 0 && (
-                <ul
-                    className="flex flex-wrap gap-2"
-                    aria-label={t('rewards.streaks', 'Streaks')}
-                >
-                    {streaks.map((habit) => (
-                        <li
-                            key={habit.uid}
-                            className="rounded-full bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 px-2.5 py-1 text-xs font-medium"
-                        >
-                            <StreakIcon className="h-4 w-4 align-[-3px]" />{' '}
-                            {habit.habit_current_streak} · {habit.name}
-                        </li>
-                    ))}
-                </ul>
+            {!hideStreak && wallet.streak && (
+                <StreakBadge streak={wallet.streak} />
             )}
             {helpOpen && (
                 <p

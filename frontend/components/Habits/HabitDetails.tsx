@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
+import DetailHeader, { BackChip } from '../Shared/DetailHeader';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import MoreOptions from '../Shared/MoreOptions';
 import {
-    ArrowLeftIcon,
     ArchiveBoxIcon,
     ArrowUturnLeftIcon,
     TrashIcon,
@@ -50,6 +51,7 @@ import HabitDayPanel from './HabitDayPanel';
 import HabitCheckIn from './HabitCheckIn';
 import HabitProgressBar from './HabitProgressBar';
 import { ACCENT, SURFACE } from '../../constants/colorPalette';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 const HabitDetails: React.FC = () => {
     const { t } = useTranslation();
@@ -61,6 +63,7 @@ const HabitDetails: React.FC = () => {
 
     const [habit, setHabit] = useState<Task | null>(null);
     const [name, setName] = useState('');
+    useReadyMadeNames(setHabit, setName);
     const [editingName, setEditingName] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -208,11 +211,7 @@ const HabitDetails: React.FC = () => {
     };
 
     if (!habit) {
-        return (
-            <div className="flex items-center justify-center min-h-[50vh] text-gray-600 dark:text-gray-400">
-                {t('common.loading', 'Loading...')}
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     const quit = isQuitHabit(habit);
@@ -295,20 +294,12 @@ const HabitDetails: React.FC = () => {
 
     return (
         <div
-            className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12"
+            className="w-full max-w-page-pad mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12"
             style={habitAccentStyle(habit)}
         >
-            <button
-                onClick={() => navigate('/habits')}
-                className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-4"
-            >
-                <ArrowLeftIcon className="h-4 w-4" />
-                {t('habits.backToHabits', 'Habits')}
-            </button>
-
-            <div className="flex items-start justify-between flex-wrap gap-4 mb-6">
-                <div className="flex-1 min-w-0">
-                    {editingName ? (
+            <DetailHeader
+                title={
+                    editingName ? (
                         <input
                             autoFocus
                             type="text"
@@ -323,7 +314,7 @@ const HabitDetails: React.FC = () => {
                                     setEditingName(false);
                                 }
                             }}
-                            className="w-full bg-transparent text-3xl font-bold text-gray-900 dark:text-white focus:outline-none placeholder-gray-300 dark:placeholder-gray-600"
+                            className="w-full bg-transparent text-2xl font-light focus:outline-none placeholder-gray-300 dark:placeholder-gray-600"
                             placeholder={t(
                                 'habits.namePlaceholder',
                                 'e.g. Read 20 pages, No sugar'
@@ -333,19 +324,14 @@ const HabitDetails: React.FC = () => {
                     ) : (
                         <button
                             type="button"
-                            className="text-left text-3xl font-bold text-gray-900 dark:text-white break-words hover:text-gray-700 dark:hover:text-gray-300"
+                            className="text-left text-2xl font-light break-words "
                             onClick={() => setEditingName(true)}
                         >
                             {habit.name}
                         </button>
-                    )}
-                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                        {formatHabitTarget(t, habit)}
-                        {habit.habit_archived &&
-                            ` · ${t('habits.archivedLabel', 'Archived')}`}
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
+                    )
+                }
+                actions={
                     <>
                         {!habit.habit_archived && (
                             <HabitCheckIn
@@ -384,9 +370,16 @@ const HabitDetails: React.FC = () => {
                             <TrashIcon className="h-5 w-5" />
                         </button>
                     </>
-                </div>
+                }
+            />
+            <div className="mb-4 flex items-center gap-2 text-sm">
+                <BackChip to="/habits" label={t('sidebar.habits', 'Habits')} />
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {formatHabitTarget(t, habit)}
+                    {habit.habit_archived &&
+                        ` · ${t('habits.archivedLabel', 'Archived')}`}
+                </p>
             </div>
-
             {error && (
                 <div
                     role="alert"

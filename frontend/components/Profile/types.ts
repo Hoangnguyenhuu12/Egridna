@@ -136,6 +136,8 @@ export interface Profile {
     renamed_items?: number;
     uid: string;
     email: string;
+    // Egridna: signs in instead of the email.
+    username?: string | null;
     name?: string;
     surname?: string;
     appearance: 'light' | 'dark' | 'system';

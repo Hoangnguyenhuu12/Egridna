@@ -8,6 +8,8 @@ const { Task, RecurringCompletion, Project, Goal } = require('../../models');
 const coins = require('./coins');
 
 function afterCommit(options, fn) {
+    // A restored backup brings its own ledger.
+    if (options?.skipCoins) return undefined;
     if (options?.transaction) {
         options.transaction.afterCommit(() => fn());
         return undefined;

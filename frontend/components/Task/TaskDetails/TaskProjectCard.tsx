@@ -5,6 +5,7 @@ import { ArrowRightIcon, FolderIcon } from '@heroicons/react/24/outline';
 import ProjectDropdown from '../../Shared/ProjectDropdown';
 import { Project } from '../../../entities/Project';
 import { Task } from '../../../entities/Task';
+import ProjectIcon from '../../Project/ProjectIcon';
 
 interface TaskProjectCardProps {
     task: Task;
@@ -116,23 +117,12 @@ const TaskProjectCard: React.FC<TaskProjectCardProps> = ({
                     />
                 ) : task.Project ? (
                     <div className="bg-gray-50 dark:bg-gray-900 rounded-lg shadow-sm relative overflow-hidden">
-                        <div
-                            className="flex items-center justify-center overflow-hidden relative hover:opacity-90 transition-opacity cursor-pointer"
-                            style={{ height: '100px' }}
-                            onClick={() => setProjectDropdownOpen(true)}
-                        >
-                            {task.Project.image_url ? (
-                                <img
-                                    src={task.Project.image_url}
-                                    alt={task.Project.name}
-                                    className="w-full h-full object-cover"
-                                />
-                            ) : (
-                                <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 dark:from-blue-600 dark:to-purple-700"></div>
-                            )}
-                        </div>
                         <div className="p-3">
                             <div className="flex items-center justify-between gap-2">
+                                <ProjectIcon
+                                    project={task.Project}
+                                    className="h-8 w-8"
+                                />
                                 <div
                                     className="text-md font-semibold text-gray-900 dark:text-gray-100 truncate cursor-pointer flex-1"
                                     onClick={() => setProjectDropdownOpen(true)}

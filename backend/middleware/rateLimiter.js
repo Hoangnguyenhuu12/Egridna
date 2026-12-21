@@ -155,7 +155,10 @@ const signInLinkLimiter = rateLimit({
 // throttled, and users behind one shared IP do not exhaust each other's
 // attempts. Requests without an email fall back to the IP key.
 const authEmailKey = (req) => {
-    const email = req.body && req.body.email;
+    // Egridna: the sign-in field may hold a username (`identifier`).
+    const email =
+        req.body &&
+        (req.body.identifier ?? req.body.email ?? req.body.username);
     if (typeof email === 'string' && email.trim()) {
         return `email:${email.trim().toLowerCase()}`;
     }

@@ -1,5 +1,11 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+    within,
+} from '@testing-library/react';
 import Rewards from '../Rewards';
 
 jest.mock('react-i18next', () => {
@@ -17,6 +23,16 @@ jest.mock('react-i18next', () => {
 
 jest.mock('../SuggestionsPanel', () => () => null);
 
+const mockBuyShield = jest.fn();
+const mockStreak = {
+    shields: 1,
+    shield_max: 2,
+    shield_cost: 10,
+    shield_every: 7,
+};
+jest.mock('../../Shared/ToastContext', () => ({
+    useToast: () => ({ showErrorToast: jest.fn() }),
+}));
 const mockRedeem = jest.fn();
 const mockRefund = jest.fn();
 const mockUpdate = jest.fn();
@@ -27,6 +43,7 @@ jest.mock('../../../utils/rewardsService', () => ({
             balance: 120,
             today: { earned: 0, spent: 0 },
             defaults: {},
+            streak: { ...mockStreak },
         }),
     fetchRewards: () =>
         Promise.resolve([
@@ -44,6 +61,7 @@ jest.mock('../../../utils/rewardsService', () => ({
                 created_at: '2026-12-19T10:00:00Z',
             },
         ]),
+    buyShield: () => mockBuyShield(),
     redeemReward: (uid: string) => mockRedeem(uid),
     refundPurchase: (uid: string) => mockRefund(uid),
     updateReward: (...args: unknown[]) => mockUpdate(...args),
@@ -68,6 +86,32 @@ describe('Rewards', () => {
         await waitFor(() =>
             expect(screen.queryByText('Undo')).not.toBeInTheDocument()
         );
+    });
+
+    it('keeps real rewards and the shield on shelves of their own', async () => {
+        render(<Rewards />);
+        await screen.findByText('Tea');
+        const real = screen.getByRole('region', { name: 'Your rewards' });
+        const streak = screen.getByRole('region', { name: 'Keep your streak' });
+        expect(within(real).getByText('Film')).toBeInTheDocument();
+        expect(within(real).queryByTestId('shield-card')).toBeNull();
+        expect(within(streak).getByTestId('shield-card')).toBeInTheDocument();
+    });
+
+    it('sells a shield until there are enough', async () => {
+        const { unmount } = render(<Rewards />);
+        const buy = await screen.findByRole('button', { name: 'Buy a shield' });
+        fireEvent.click(buy);
+        await waitFor(() => expect(mockBuyShield).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(buy).toBeEnabled());
+        unmount();
+
+        mockStreak.shields = 2;
+        render(<Rewards />);
+        expect(
+            await screen.findByRole('button', { name: 'Buy a shield' })
+        ).toBeDisabled();
+        mockStreak.shields = 1;
     });
 
     it('shows what is missing, the target and why coins came in', async () => {

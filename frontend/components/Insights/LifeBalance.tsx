@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Project } from '../../entities/Project';
 import { Area } from '../../entities/Area';
 import { fetchAreas } from '../../utils/areasService';
+import { useTranslation } from 'react-i18next';
 
 interface AreaStats {
     name: string;
@@ -18,7 +19,7 @@ interface Props {
     projects: Project[];
 }
 
-const FALLBACK_COLOR = '#6b7280';
+const FALLBACK_COLOR = '#66757f';
 
 function formatList(names: string[]): string {
     if (names.length === 0) return '';
@@ -65,8 +66,11 @@ function generateConclusion(areas: AreaStats[]): string {
 }
 
 const LifeBalance: React.FC<Props> = ({ projects }) => {
+    const { t } = useTranslation();
     const navigate = useNavigate();
-    const [areaMetaMap, setAreaMetaMap] = useState<Map<string, { color: string; uid: string }>>(new Map());
+    const [areaMetaMap, setAreaMetaMap] = useState<
+        Map<string, { color: string; uid: string }>
+    >(new Map());
 
     useEffect(() => {
         fetchAreas()
@@ -74,7 +78,10 @@ const LifeBalance: React.FC<Props> = ({ projects }) => {
                 const map = new Map<string, { color: string; uid: string }>();
                 fetched.forEach((a) => {
                     if (a.name && a.uid != null) {
-                        map.set(a.name, { color: a.color ?? FALLBACK_COLOR, uid: a.uid });
+                        map.set(a.name, {
+                            color: a.color ?? FALLBACK_COLOR,
+                            uid: a.uid,
+                        });
                     }
                 });
                 setAreaMetaMap(map);
@@ -83,13 +90,23 @@ const LifeBalance: React.FC<Props> = ({ projects }) => {
     }, []);
 
     const areas = useMemo<AreaStats[]>(() => {
-        const map = new Map<string, { color: string; areaUid: string | null; total: number; done: number; inProgress: number }>();
+        const map = new Map<
+            string,
+            {
+                color: string;
+                areaUid: string | null;
+                total: number;
+                done: number;
+                inProgress: number;
+            }
+        >();
 
         projects.forEach((p) => {
             const areaObj = (p as any).Area ?? p.area;
-            const name = areaObj?.name ?? 'No Area';
+            const name = areaObj?.name ?? t('ui.noArea', 'No Area');
             const meta = areaMetaMap.get(name);
-            const color: string = meta?.color ?? areaObj?.color ?? FALLBACK_COLOR;
+            const color: string =
+                meta?.color ?? areaObj?.color ?? FALLBACK_COLOR;
             const areaUid: string | null = meta?.uid ?? areaObj?.uid ?? null;
             const total = p.task_status?.total ?? 0;
             const done = p.task_status?.done ?? 0;
@@ -104,7 +121,10 @@ const LifeBalance: React.FC<Props> = ({ projects }) => {
             }
         });
 
-        const totalAll = Array.from(map.values()).reduce((s, a) => s + a.total, 0);
+        const totalAll = Array.from(map.values()).reduce(
+            (s, a) => s + a.total,
+            0
+        );
 
         return Array.from(map.entries())
             .filter(([, a]) => a.total > 0)
@@ -135,7 +155,12 @@ const LifeBalance: React.FC<Props> = ({ projects }) => {
                         <div
                             key={area.name}
                             className={`flex items-center gap-3 ${area.areaUid != null ? 'cursor-pointer group' : ''}`}
-                            onClick={() => area.areaUid != null && navigate(`/area/${area.areaUid}-${area.name.toLowerCase().replace(/\s+/g, '-')}`)}
+                            onClick={() =>
+                                area.areaUid != null &&
+                                navigate(
+                                    `/area/${area.areaUid}-${area.name.toLowerCase().replace(/\s+/g, '-')}`
+                                )
+                            }
                         >
                             <div className="w-36 flex-shrink-0 flex items-center justify-end gap-1.5 min-w-0">
                                 <span className="text-xs text-gray-600 dark:text-gray-400 truncate group-hover:text-blue-500 transition-colors">

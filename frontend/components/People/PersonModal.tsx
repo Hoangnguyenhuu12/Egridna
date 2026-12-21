@@ -8,6 +8,7 @@ import {
     sidePanelInputClass,
 } from '../SidePanel/SidePanelParts';
 
+import Select from '../Shared/Select';
 interface PersonModalProps {
     person: Person | null;
     onSave: (data: Partial<Person>) => Promise<void>;
@@ -121,7 +122,7 @@ const PersonModal: React.FC<PersonModalProps> = ({
             </SidePanelField>
 
             <SidePanelField label="Relationship" htmlFor="personRelationship">
-                <select
+                <Select
                     id="personRelationship"
                     value={form.relationshipType}
                     onChange={(e) =>
@@ -137,7 +138,7 @@ const PersonModal: React.FC<PersonModalProps> = ({
                             {rt.label}
                         </option>
                     ))}
-                </select>
+                </Select>
             </SidePanelField>
 
             <SidePanelField label="Email" htmlFor="personEmail">

@@ -49,6 +49,8 @@ const {
     UserAreaOrder,
     UserGoalOrder,
     UserProjectArea,
+    Reward,
+    CoinTransaction,
     sequelize,
 } = require('../models');
 const { getConfig } = require('../config/config');
@@ -131,6 +133,33 @@ async function writeUploadedImage(image, subdir, prefix) {
         Buffer.from(image.data, 'base64')
     );
     return storedFilename;
+}
+
+// Egridna: rewards and the coin ledger, with links by uid like the rest.
+async function exportCoins(userId, { taskUid, projectUid, goalUid }) {
+    const rewards = await Reward.findAll({ where: { user_id: userId } });
+    const ledger = await CoinTransaction.findAll({
+        where: { user_id: userId },
+        order: [['id', 'ASC']],
+    });
+    const rewardUid = Object.fromEntries(rewards.map((r) => [r.id, r.uid]));
+    const ledgerUid = Object.fromEntries(ledger.map((r) => [r.id, r.uid]));
+    return {
+        rewards: rewards.map(plain),
+        coin_transactions: ledger.map((row) => ({
+            uid: row.uid,
+            amount: row.amount,
+            kind: row.kind,
+            label: row.label,
+            created_at: row.created_at,
+            completion_id: row.completion_id,
+            task_uid: taskUid[row.task_id] || null,
+            project_uid: projectUid[row.project_id] || null,
+            goal_uid: goalUid[row.goal_id] || null,
+            reward_uid: rewardUid[row.reward_id] || null,
+            refund_of_uid: ledgerUid[row.refund_of_id] || null,
+        })),
+    };
 }
 
 async function exportOwnData(userId) {
@@ -239,6 +268,8 @@ async function exportOwnData(userId) {
         data.parent_task_uid = taskUid[data.parent_task_id] || null;
         data.recurring_parent_uid = taskUid[data.recurring_parent_id] || null;
         data.completions = (data.Completions || []).map((c) => ({
+            // Only so the coin ledger below can name the check-in it paid.
+            id: c.id,
             completed_at: c.completed_at,
             original_due_date: c.original_due_date,
             skipped: c.skipped,
@@ -337,6 +368,7 @@ async function exportOwnData(userId) {
             inbox_items: exportedInboxItems,
             task_events: taskEvents.map(plain),
             views: views.map(plain),
+            ...(await exportCoins(userId, { taskUid, projectUid, goalUid })),
             people: people.map((person) => ({
                 ...plain(person),
                 // true for the card that represents the exporting user
@@ -760,6 +792,8 @@ const IMPORT_STAT_KEYS = [
     'attachments',
     'inbox_items',
     'views',
+    'rewards',
+    'coin_transactions',
 ];
 
 // Imports one account's own records. ctx is shared across the accounts of
@@ -807,6 +841,9 @@ async function importOwnData(
         if (uidRenames[key]) uidRenames[key][from] = to;
     };
     const writtenFiles = [];
+    // Egridna: a backup with a coin ledger already says what was paid, so the
+    // coin hooks must not pay for its finished tasks and check-ins again.
+    const skipCoins = Array.isArray(d.coin_transactions);
     const transaction = await sequelize.transaction();
     const resolve = makeResolver(
         userId,
@@ -841,7 +878,7 @@ async function importOwnData(
                 user_id: userId,
             },
             // silent keeps the backup's updated_at instead of now
-            { transaction, silent: !!fields.updated_at }
+            { transaction, silent: !!fields.updated_at, skipCoins }
         );
         count(key, 'created');
         uidMaps[key][uid] = row.id;
@@ -1083,6 +1120,7 @@ async function importOwnData(
                         start_date_at: project.start_date_at ?? null,
                         start_has_time: !!project.start_has_time,
                         image_url: imageUrl,
+                        icon: project.icon ?? null,
                         color: project.color,
                         task_show_completed: project.task_show_completed,
                         task_sort_order: project.task_sort_order,
@@ -1126,6 +1164,8 @@ async function importOwnData(
         }
 
         const createdTasks = new Map();
+        // check-in id in the backup -> id of the row it became
+        const completionIds = {};
         for (const task of d.tasks || []) {
             const { row, created } = await upsertByUid(
                 Task,
@@ -1142,6 +1182,7 @@ async function importOwnData(
                     reminder_at: task.reminder_at,
                     estimated_minutes: task.estimated_minutes ?? null,
                     priority: toPriority(task.priority),
+                    reward_coins: task.reward_coins ?? null,
                     // Before 1.10 a check-in marked a habit done, which hides
                     // it from every task list; habits are never done (#2088).
                     status:
@@ -1211,7 +1252,7 @@ async function importOwnData(
                 if (tagIds.length) await row.setTags(tagIds, { transaction });
             }
             for (const completion of task.completions || []) {
-                await RecurringCompletion.create(
+                const checkIn = await RecurringCompletion.create(
                     {
                         task_id: row.id,
                         completed_at:
@@ -1222,8 +1263,9 @@ async function importOwnData(
                         value: completion.value ?? null,
                         note: completion.note ?? null,
                     },
-                    { transaction }
+                    { transaction, skipCoins }
                 );
+                if (completion.id) completionIds[completion.id] = checkIn.id;
             }
             for (const attachment of task.attachments || []) {
                 const file = await writeAttachmentFile(attachment);
@@ -1355,6 +1397,59 @@ async function importOwnData(
                 recurring: view.recurring,
                 is_pinned: view.is_pinned,
             }));
+        }
+
+        // Egridna: rewards match by name as well as by uid, since accounts
+        // start from the same suggestions.
+        for (const reward of d.rewards || []) {
+            const byName = await Reward.findOne({
+                where: { user_id: userId, name: reward.name },
+                attributes: ['id'],
+                transaction,
+            });
+            if (byName) {
+                uidMaps.rewards = uidMaps.rewards || {};
+                uidMaps.rewards[reward.uid] = byName.id;
+                count('rewards', 'skipped');
+                continue;
+            }
+            await upsertByUid(Reward, 'rewards', reward.uid, async () => ({
+                ...keptDates(reward),
+                name: reward.name,
+                description: reward.description,
+                cost: reward.cost,
+                icon: reward.icon,
+                // Only one reward is saved up for at a time.
+                is_target:
+                    !!reward.is_target &&
+                    !(await Reward.count({
+                        where: { user_id: userId, is_target: true },
+                        transaction,
+                    })),
+                archived_at: reward.archived_at ?? null,
+            }));
+        }
+
+        for (const entry of d.coin_transactions || []) {
+            await upsertByUid(
+                CoinTransaction,
+                'coin_transactions',
+                entry.uid,
+                async () => ({
+                    ...keptDates(entry),
+                    amount: entry.amount,
+                    kind: entry.kind,
+                    label: entry.label,
+                    completion_id: completionIds[entry.completion_id] || null,
+                    task_id: uidMaps.tasks[entry.task_uid] || null,
+                    project_id: uidMaps.projects[entry.project_uid] || null,
+                    goal_id: uidMaps.goals[entry.goal_uid] || null,
+                    reward_id: uidMaps.rewards?.[entry.reward_uid] || null,
+                    refund_of_id:
+                        uidMaps.coin_transactions?.[entry.refund_of_uid] ||
+                        null,
+                })
+            );
         }
 
         await transaction.commit();

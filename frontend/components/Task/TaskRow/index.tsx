@@ -20,12 +20,11 @@ import { Task } from '../../../entities/Task';
 import { Project } from '../../../entities/Project';
 import { useToast } from '../../Shared/ToastContext';
 import ConfirmDialog from '../../Shared/ConfirmDialog';
-import { isTaskCompleted, isTaskDone } from '../../../constants/taskStatus';
+import { isTaskCompleted } from '../../../constants/taskStatus';
 import {
     toggleTaskCompletion,
     updateTask,
     fetchSubtasks,
-    deleteTask,
     createTask,
     fetchTaskByUid,
     TASK_RELATIONS_CHANGED_EVENT,
@@ -41,9 +40,9 @@ import {
     openTaskPanel,
     TASK_PANEL_SAVED_EVENT,
     TaskPanelSavedDetail,
-    TASK_PANEL_DELETED_EVENT,
-    TaskPanelDeletedDetail,
 } from '../../../store/taskPanelStore';
+import { useTaskDeletes } from '../../../store/taskDeletes';
+import { useUndoableTaskDelete } from '../../../hooks/useUndoableTaskDelete';
 
 const getPriorityBorderClassName = (
     priority?: Task['priority'] | number
@@ -68,6 +67,7 @@ export interface TaskRowProps {
     task: Task;
     onTaskUpdate: (task: Task) => Promise<void>;
     onTaskCompletionToggle?: (task: Task) => void;
+    // The task is gone on the server: drop it from the list.
     onTaskDelete: (taskUid: string) => void;
     projects: Project[];
     hideProjectName?: boolean;
@@ -83,9 +83,6 @@ export interface TaskRowProps {
     compact?: boolean;
     // Opt out of inline quick-edit: clicking the row opens the full page.
     disableExpand?: boolean;
-    // For pages whose onTaskUpdate only updates local state: the row saves a
-    // status picked from its status menu itself.
-    saveStatusChanges?: boolean;
 }
 
 const TaskRow: React.FC<TaskRowProps> = ({
@@ -103,7 +100,6 @@ const TaskRow: React.FC<TaskRowProps> = ({
     compact = false,
     showSuggestionChips = false,
     disableExpand = false,
-    saveStatusChanges = false,
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -111,10 +107,8 @@ const TaskRow: React.FC<TaskRowProps> = ({
     const { showErrorToast, showUndoToast } = useToast();
 
     const [projectList, setProjectList] = useState<Project[]>(projects);
-    const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
     const [isBlockedConfirmOpen, setIsBlockedConfirmOpen] = useState(false);
     const [isAnimatingOut, setIsAnimatingOut] = useState(false);
-    const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
     const [isActionsMenuOpen, setIsActionsMenuOpen] = useState(false);
 
     const [subtasks, setSubtasks] = useState<Task[]>(task.subtasks || []);
@@ -188,25 +182,11 @@ const TaskRow: React.FC<TaskRowProps> = ({
         return () =>
             window.removeEventListener(TASK_PANEL_SAVED_EVENT, onPanelSaved);
     }, [task.uid, task.is_virtual_occurrence]);
-    // A delete from the side panel hides the row; the page's list drops it
-    // on its next load.
-    const [panelDeleted, setPanelDeleted] = useState(false);
-    useEffect(() => {
-        const uid = task.uid;
-        if (!uid) return;
-        setPanelDeleted(false);
-        const onPanelDeleted = (event: Event) => {
-            const detail = (event as CustomEvent<TaskPanelDeletedDetail>)
-                .detail;
-            if (detail?.uid === uid) setPanelDeleted(true);
-        };
-        window.addEventListener(TASK_PANEL_DELETED_EVENT, onPanelDeleted);
-        return () =>
-            window.removeEventListener(
-                TASK_PANEL_DELETED_EVENT,
-                onPanelDeleted
-            );
-    }, [task.uid]);
+    // Deleted here or in the side panel, and maybe about to be undone.
+    const isDeleted = useTaskDeletes((state) => state.hidden.has(task.uid));
+    const deleteWithUndo = useUndoableTaskDelete();
+    const onTaskDeleteRef = useRef(onTaskDelete);
+    onTaskDeleteRef.current = onTaskDelete;
     const displayTask = useMemo(
         () => ({
             ...task,
@@ -297,6 +277,11 @@ const TaskRow: React.FC<TaskRowProps> = ({
         }
     }, [task.uid]);
 
+    const saveFailed = t(
+        'egridna.saveFailed',
+        'Could not save. Check your connection and try again.'
+    );
+
     const handleActivate = () => {
         if (canExpand) {
             toggle();
@@ -342,43 +327,12 @@ const TaskRow: React.FC<TaskRowProps> = ({
     const handleDeleteClick = (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        setIsConfirmDialogOpen(true);
-    };
-
-    const handleDelete = async () => {
         if (!task.uid) return;
-        try {
-            await onTaskDelete(task.uid);
-        } catch (error) {
-            console.error('Task delete failed:', error);
-            showErrorToast(t('errors.permissionDenied', 'Permission denied'));
-        }
-    };
-
-    const handleStatusUpdate = async (updated: Task) => {
-        if (!saveStatusChanges || !task.uid) return onTaskUpdate(updated);
-        try {
-            const response = await updateTask(task.uid, {
-                status: updated.status,
-            });
-            const merged: Task = {
-                ...task,
-                ...response,
-                subtasks: response.subtasks || task.subtasks || [],
-            };
-            // A recurring task comes back reopened for its next date, so a
-            // pick of Done goes through the page's completion handling.
-            if (onTaskCompletionToggle && isTaskDone(updated.status)) {
-                onTaskCompletionToggle(merged);
-            } else {
-                await onTaskUpdate(merged);
-            }
-        } catch (error) {
-            console.error('Task status update failed:', error);
-            showErrorToast(
-                t('task.statusUpdateError', 'Failed to update status')
-            );
-        }
+        const uid = task.uid;
+        collapse();
+        deleteWithUndo({ uid, name: task.name }, () =>
+            onTaskDeleteRef.current(uid)
+        );
     };
 
     // Completing a blocked task is allowed, but asked about first.
@@ -417,13 +371,9 @@ const TaskRow: React.FC<TaskRowProps> = ({
 
             if (isCompletingTask) {
                 showUndoToast(
-                    <>
-                        Task{' '}
-                        <span className="font-semibold">
-                            &apos;{task.name}&apos;
-                        </span>{' '}
-                        completed.
-                    </>,
+                    t('egridna.task.done', 'Done: {{name}}', {
+                        name: task.name,
+                    }),
                     async () => {
                         try {
                             // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -443,7 +393,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
                                 });
                             }
                         } catch {
-                            showErrorToast('Failed to undo task completion.');
+                            showErrorToast(saveFailed);
                         }
                     }
                 );
@@ -475,6 +425,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
             }
         } catch (error) {
             console.error('Error toggling task completion:', error);
+            showErrorToast(saveFailed);
             setIsAnimatingOut(false);
         }
     };
@@ -496,18 +447,14 @@ const TaskRow: React.FC<TaskRowProps> = ({
     const shouldShowSubtasksIcon =
         hasInitialSubtasks || subtasks.length > 0 || loadingSubtasks;
 
-    if (panelDeleted) return null;
+    if (isDeleted) return null;
 
     return (
         <div
             ref={rowRootRef}
             data-task-expanded={isExpanded || undefined}
             className={`relative ${
-                isStatusMenuOpen || isActionsMenuOpen
-                    ? 'z-[10001]'
-                    : isExpanded
-                      ? 'z-30'
-                      : ''
+                isActionsMenuOpen ? 'z-[10001]' : isExpanded ? 'z-30' : ''
             }`}
         >
             <div
@@ -527,8 +474,6 @@ const TaskRow: React.FC<TaskRowProps> = ({
                     compact={compact}
                     onActivate={handleActivate}
                     onToggleCompletion={handleToggleCompletion}
-                    onTaskUpdate={handleStatusUpdate}
-                    onMenuOpenChange={setIsStatusMenuOpen}
                     hasSubtasks={shouldShowSubtasksIcon}
                     showSubtasks={showSubtasks}
                     onSubtasksToggle={
@@ -598,7 +543,7 @@ const TaskRow: React.FC<TaskRowProps> = ({
                         );
                     return (
                         <div
-                            className="flex items-center gap-2 ml-4 px-3 py-1.5 rounded-b-lg text-[11px] select-none"
+                            className="flex items-center gap-2 ml-4 px-3 py-1.5 rounded-b-lg text-xs select-none"
                             style={{
                                 backgroundColor: `${reasonColor}12`,
                                 color: `${reasonColor}cc`,
@@ -643,29 +588,15 @@ const TaskRow: React.FC<TaskRowProps> = ({
                                             await refreshBlockedState();
                                         }
                                     }}
-                                    onTaskDelete={(subtaskUid) => {
-                                        deleteTask(subtaskUid)
-                                            .then(() =>
-                                                setSubtasks((prev) =>
-                                                    prev.filter(
-                                                        (st) =>
-                                                            st.uid !==
-                                                            subtaskUid
-                                                    )
-                                                )
+                                    onTaskDelete={(subtaskUid) =>
+                                        setSubtasks((prev) =>
+                                            prev.filter(
+                                                (st) => st.uid !== subtaskUid
                                             )
-                                            .catch((err) =>
-                                                console.error(
-                                                    'Error deleting subtask:',
-                                                    err
-                                                )
-                                            );
-                                    }}
+                                        )
+                                    }
                                     projects={projects}
                                     hideProjectName
-                                    // The handler above only updates this
-                                    // list, so the row saves its own status.
-                                    saveStatusChanges
                                     compact
                                 />
                             ))
@@ -693,21 +624,6 @@ const TaskRow: React.FC<TaskRowProps> = ({
                         void performToggleCompletion();
                     }}
                     onCancel={() => setIsBlockedConfirmOpen(false)}
-                />
-            )}
-
-            {isConfirmDialogOpen && (
-                <ConfirmDialog
-                    title={t('tasks.deleteConfirmTitle', 'Delete Task')}
-                    message={t(
-                        'tasks.deleteConfirmMessage',
-                        `Are you sure you want to delete "${task.name}"? This action cannot be undone.`
-                    )}
-                    onConfirm={() => {
-                        setIsConfirmDialogOpen(false);
-                        void handleDelete();
-                    }}
-                    onCancel={() => setIsConfirmDialogOpen(false)}
                 />
             )}
         </div>

@@ -19,6 +19,7 @@ import {
     sidePanelInputClass,
 } from '../SidePanel/SidePanelParts';
 
+import Select from '../Shared/Select';
 interface MemberModalProps {
     // A contact to turn into a member. It keeps its history, so tasks that
     // were assigned to it stay assigned.
@@ -252,7 +253,7 @@ const MemberModal: React.FC<MemberModalProps> = ({
                 label={t('members.role', 'Role')}
                 htmlFor="memberRole"
             >
-                <select
+                <Select
                     id="memberRole"
                     className={sidePanelInputClass}
                     value={role}
@@ -264,7 +265,7 @@ const MemberModal: React.FC<MemberModalProps> = ({
                             {roleName(t, id, hosted)}
                         </option>
                     ))}
-                </select>
+                </Select>
             </SidePanelField>
 
             {paidSeats && viewerRole !== 'admin' && (

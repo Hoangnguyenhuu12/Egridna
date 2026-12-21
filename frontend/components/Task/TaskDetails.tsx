@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import MoreOptions from '../Shared/MoreOptions';
 import { HIDE_ASSIGNEE } from '../../constants/egridnaHidden';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/outline';
-import ConfirmDialog from '../Shared/ConfirmDialog';
+import { useUndoableTaskDelete } from '../../hooks/useUndoableTaskDelete';
 import { Task } from '../../entities/Task';
 import { Project } from '../../entities/Project';
 import { Area } from '../../entities/Area';
@@ -54,6 +54,7 @@ import {
 } from '../../utils/dateUtils';
 import { isTaskDone } from '../../constants/taskStatus';
 import { isStartAfterDue } from '../../utils/dueDateTime';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 const TaskDetails: React.FC = () => {
     const { uid } = useParams<{ uid: string }>();
@@ -104,14 +105,14 @@ const TaskDetails: React.FC = () => {
 
     const [loading, setLoading] = useState(!task);
     const [error, setError] = useState<string | null>(null);
-    const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
+    const deleteWithUndo = useUndoableTaskDelete();
     const [isTaskPanelOpen, setIsTaskPanelOpen] = useState(false);
-    const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
     const [timelineRefreshKey, setTimelineRefreshKey] = useState(0);
     const [isOverdueBubbleVisible, setIsOverdueBubbleVisible] = useState(false);
     const [nextIterations, setNextIterations] = useState<TaskIteration[]>([]);
     const [loadingIterations, setLoadingIterations] = useState(false);
     const [parentTask, setParentTask] = useState<Task | null>(null);
+    useReadyMadeNames(setParentTask);
     const [loadingParent, setLoadingParent] = useState(false);
     const [ancestorChain, setAncestorChain] = useState<
         Array<{ uid: string; name: string }>
@@ -645,7 +646,7 @@ const TaskDetails: React.FC = () => {
     useEffect(() => {
         const fetchTaskData = async () => {
             if (!uid) {
-                setError('No task uid provided');
+                setError(t('ui.taskNotFound', 'Task not found'));
                 setLoading(false);
                 return;
             }
@@ -674,7 +675,8 @@ const TaskDetails: React.FC = () => {
                     tasksStore.setTasks([...tasksStore.tasks, fetchedTask]);
                 }
             } catch (fetchError) {
-                if (!alreadyInStore) setError('Task not found');
+                if (!alreadyInStore)
+                    setError(t('ui.taskNotFound', 'Task not found'));
                 console.error('Error fetching task:', fetchError);
             } finally {
                 setLoading(false);
@@ -905,32 +907,18 @@ const TaskDetails: React.FC = () => {
         }
     };
 
-    const handleSubtaskDelete = async (taskUid: string) => {
-        try {
-            await deleteTask(taskUid);
-            const taskIndex = tasksStore.tasks.findIndex(
-                (t: Task) => t.uid === uid
-            );
-            if (taskIndex >= 0) {
-                const storeTask = tasksStore.tasks[taskIndex];
-                const updatedSubtasks = (storeTask.subtasks || []).filter(
+    const handleSubtaskDelete = (taskUid: string) => {
+        const store = useStore.getState().tasksStore;
+        store.setTasks(
+            store.tasks.map((t: Task) => {
+                if (t.uid !== uid) return t;
+                const subtasks = (t.subtasks || []).filter(
                     (s: Task) => s.uid !== taskUid
                 );
-                const updatedTasks = [...tasksStore.tasks];
-                updatedTasks[taskIndex] = {
-                    ...storeTask,
-                    subtasks: updatedSubtasks,
-                };
-                tasksStore.setTasks(updatedTasks);
-                lastKnownSubtaskCount.current = updatedSubtasks.length;
-            }
-            showSuccessToast(
-                t('task.deleteSuccess', 'Task deleted successfully')
-            );
-        } catch (error) {
-            console.error('Error deleting subtask:', error);
-            showErrorToast(t('task.deleteError', 'Failed to delete task'));
-        }
+                lastKnownSubtaskCount.current = subtasks.length;
+                return { ...t, subtasks };
+            })
+        );
     };
 
     const handleRelationsChange = async () => {
@@ -1209,63 +1197,11 @@ const TaskDetails: React.FC = () => {
         !task.recurring_parent_id &&
         !isTaskDone(task.status);
 
-    const handleStatusUpdate = async (newStatus: number) => {
-        if (!task?.uid) return;
-
-        try {
-            taskModifiedRef.current = true;
-            await updateTask(task.uid, {
-                status: newStatus,
-            });
-
-            if (uid) {
-                const updatedTask = await fetchTaskByUid(uid);
-                const existingIndex = tasksStore.tasks.findIndex(
-                    (t: Task) => t.uid === uid
-                );
-                if (existingIndex >= 0) {
-                    const updatedTasks = [...tasksStore.tasks];
-                    updatedTasks[existingIndex] = updatedTask;
-                    tasksStore.setTasks(updatedTasks);
-                }
-            }
-
-            showSuccessToast(
-                t('task.statusUpdated', 'Status updated successfully')
-            );
-
-            setTimelineRefreshKey((prev) => prev + 1);
-        } catch (error) {
-            console.error('Error updating status:', error);
-            showErrorToast(
-                t('task.statusUpdateError', 'Failed to update status')
-            );
-        }
-    };
-
     const handleDeleteClick = () => {
-        if (task) {
-            setTaskToDelete(task);
-            setIsConfirmDialogOpen(true);
-        }
-    };
-
-    const handleDeleteConfirm = async () => {
-        if (taskToDelete?.uid) {
-            try {
-                taskModifiedRef.current = true;
-                await deleteTask(taskToDelete.uid);
-                showSuccessToast(
-                    t('task.deleteSuccess', 'Task deleted successfully')
-                );
-                navigate(location.state?.from || '/today');
-            } catch (error) {
-                console.error('Error deleting task:', error);
-                showErrorToast(t('task.deleteError', 'Failed to delete task'));
-            }
-        }
-        setIsConfirmDialogOpen(false);
-        setTaskToDelete(null);
+        if (!task?.uid) return;
+        taskModifiedRef.current = true;
+        deleteWithUndo({ uid: task.uid, name: task.name });
+        navigate(location.state?.from || '/today');
     };
 
     const getProjectLink = (project: Project) => {
@@ -1544,7 +1480,12 @@ const TaskDetails: React.FC = () => {
             }
         } catch (error) {
             console.error('Error assigning person:', error);
-            showErrorToast('Failed to update assignment');
+            showErrorToast(
+                t(
+                    'egridna.saveFailed',
+                    'Could not save. Check your connection and try again.'
+                )
+            );
         }
     };
 
@@ -1673,7 +1614,6 @@ const TaskDetails: React.FC = () => {
                 <TaskDetailsHeader
                     task={task}
                     onTitleUpdate={handleTitleUpdate}
-                    onStatusUpdate={handleStatusUpdate}
                     onPriorityUpdate={handlePriorityUpdate}
                     onDelete={handleDeleteClick}
                     onSkipOccurrence={
@@ -1907,21 +1847,6 @@ const TaskDetails: React.FC = () => {
                         isOpen={isTaskPanelOpen}
                         onClose={() => setIsTaskPanelOpen(false)}
                         task={task}
-                    />
-                )}
-
-                {isConfirmDialogOpen && taskToDelete && (
-                    <ConfirmDialog
-                        title={t('task.deleteConfirmTitle', 'Delete Task')}
-                        message={t(
-                            'task.deleteConfirmMessage',
-                            'Are you sure you want to delete this task? This action cannot be undone.'
-                        )}
-                        onConfirm={handleDeleteConfirm}
-                        onCancel={() => {
-                            setIsConfirmDialogOpen(false);
-                            setTaskToDelete(null);
-                        }}
                     />
                 )}
             </div>

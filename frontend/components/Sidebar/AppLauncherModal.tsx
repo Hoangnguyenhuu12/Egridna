@@ -325,7 +325,7 @@ const AppLauncherModal: React.FC<AppLauncherModalProps> = ({
                                         className="group w-full flex flex-col items-center gap-2 rounded-xl p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                                     >
                                         <span className="flex items-center justify-center h-16 w-16 rounded-[22px] bg-gradient-to-br from-gray-500 to-gray-950 dark:from-gray-600 dark:to-black text-white transition duration-150 group-hover:scale-105 group-active:scale-95">
-                                            <Icon className="h-8 w-8" />
+                                            <Icon className="h-7 w-7" />
                                         </span>
                                         <span className="text-[13px] font-medium text-center text-gray-700 dark:text-gray-200 leading-tight line-clamp-2">
                                             {title}

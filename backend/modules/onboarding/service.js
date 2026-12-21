@@ -10,6 +10,7 @@ const {
     Task,
     Tag,
     Note,
+    Reward,
     sequelize,
 } = require('../../models');
 const { ValidationError } = require('../../shared/errors');
@@ -25,7 +26,10 @@ const {
 // resolves relative dates in the user's timezone and writes it in one
 // transaction. "empty" records that the person chose to start with nothing.
 const STARTER_KEYS = ['household', 'work-side', 'studying', 'simple', 'empty'];
-const LIMITS = { areas: 6, projects: 8, tasks: 15, habits: 4 };
+const LIMITS = { areas: 6, projects: 8, tasks: 15, habits: 12, rewards: 12 };
+const TIMES_OF_DAY = ['morning', 'afternoon', 'evening'];
+const MAX_TASK_COINS = 5;
+const MAX_REWARD_COST = 100000;
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const DONE_STATUSES = [Task.STATUS.DONE, Task.STATUS.ARCHIVED];
 
@@ -48,6 +52,17 @@ function list(value, label, max) {
     }
     if (value.length > max) {
         throw new ValidationError(`Too many ${label.toLowerCase()}`);
+    }
+    return value;
+}
+
+// A whole number in range, or null when it was left out.
+function wholeNumber(value, label, min, max) {
+    if (value === undefined || value === null) return null;
+    if (!Number.isInteger(value) || value < min || value > max) {
+        throw new ValidationError(
+            `${label} must be a whole number between ${min} and ${max}`
+        );
     }
     return value;
 }
@@ -146,12 +161,35 @@ function normalizeStarter(body) {
             throw new ValidationError('Schedule days must be 0-6');
         }
         return {
+            coins: wholeNumber(raw.coins, 'Habit coins', 0, MAX_TASK_COINS),
+            times: wholeNumber(raw.times, 'Habit times', 1, 7) ?? 1,
+            time: TIMES_OF_DAY.includes(raw.time_of_day)
+                ? raw.time_of_day
+                : null,
             name: text(raw.name, 'Habit name'),
             period: raw.period === 'weekly' ? 'weekly' : 'daily',
             days:
                 days.length > 0 && days.length < 7 ? [...new Set(days)] : null,
         };
     });
+
+    // Egridna: first tasks and rewards from the welcome survey. The person
+    // picked them, so they are their own, not examples.
+    const tasks = list(body.tasks, 'Tasks', LIMITS.tasks).map((raw) => ({
+        name: text(raw.name, 'Task name'),
+        due: typeof raw.due === 'string' ? raw.due : null,
+    }));
+    const rewards = list(body.rewards, 'Rewards', LIMITS.rewards).map(
+        (raw) => ({
+            name: text(raw.name, 'Reward name', 120),
+            cost: wholeNumber(raw.cost, 'Reward cost', 1, MAX_REWARD_COST) ?? 1,
+            icon: optionalText(raw.icon, 16),
+        })
+    );
+    if (taskCount + tasks.length > LIMITS.tasks) {
+        throw new ValidationError('Too many tasks');
+    }
+    taskCount += tasks.length;
 
     const note =
         body.note && typeof body.note === 'object'
@@ -164,7 +202,15 @@ function normalizeStarter(body) {
               }
             : null;
 
-    return { key, areas, habits, note, counts: { projectCount, taskCount } };
+    return {
+        key,
+        areas,
+        habits,
+        tasks,
+        rewards,
+        note,
+        counts: { projectCount, taskCount },
+    };
 }
 
 const onboardingService = {
@@ -202,6 +248,7 @@ const onboardingService = {
             tasks: 0,
             habits: 0,
             notes: 0,
+            rewards: 0,
         };
 
         await sequelize.transaction(async (transaction) => {
@@ -325,7 +372,9 @@ const onboardingService = {
                         user_id: userId,
                         habit_mode: true,
                         habit_polarity: 'build',
-                        habit_target_count: 1,
+                        habit_target_count: habit.times,
+                        habit_time_of_day: habit.time,
+                        reward_coins: habit.coins,
                         habit_frequency_period: habit.period,
                         habit_schedule_days: habit.days,
                         recurrence_type: 'daily',
@@ -335,6 +384,52 @@ const onboardingService = {
                     { transaction }
                 );
                 created.habits += 1;
+            }
+
+            // Going through the survey again adds only what is missing.
+            const openTasks = starter.tasks.length
+                ? await Task.findAll({
+                      where: {
+                          user_id: userId,
+                          name: starter.tasks.map((task) => task.name),
+                          status: { [Op.notIn]: DONE_STATUSES },
+                      },
+                      attributes: ['name'],
+                      transaction,
+                  })
+                : [];
+            for (const task of starter.tasks) {
+                if (openTasks.some((row) => sameName(row.name, task.name))) {
+                    continue;
+                }
+                await Task.create(
+                    {
+                        name: task.name,
+                        user_id: userId,
+                        due_date: resolveDue(task.due, timezone),
+                        status: Task.STATUS.NOT_STARTED,
+                    },
+                    { transaction }
+                );
+                created.tasks += 1;
+            }
+
+            const ownRewards = starter.rewards.length
+                ? await Reward.findAll({
+                      where: { user_id: userId, archived_at: null },
+                      attributes: ['name'],
+                      transaction,
+                  })
+                : [];
+            for (const reward of starter.rewards) {
+                if (ownRewards.some((row) => sameName(row.name, reward.name))) {
+                    continue;
+                }
+                await Reward.create(
+                    { ...reward, user_id: userId },
+                    { transaction }
+                );
+                created.rewards += 1;
             }
 
             if (starter.note) {

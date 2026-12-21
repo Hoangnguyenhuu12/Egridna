@@ -9,6 +9,7 @@ const { isPasswordAuthEnabled } = require('../../config/authConfig');
 const {
     isRegistrationEnabled,
     createUnverifiedUser,
+    createUsernameUser,
     checkSignupEmailDomain,
     sendVerificationEmail,
     verifyUserEmail,
@@ -22,6 +23,29 @@ const { MIN_LENGTH_POLICY_MESSAGE } = require('../users/userService');
 const peopleService = require('../people/service');
 const mfaService = require('../mfa/service');
 const mfaSession = require('../mfa/session');
+const {
+    normalizeUsername,
+    usernameProblem,
+    isEmailIdentifier,
+} = require('./username');
+
+// Egridna: "email or username" from the sign-in and forgot-password forms.
+async function findUserByIdentifier(identifier) {
+    const value = identifier.trim().toLowerCase();
+    if (!value) return null;
+    return User.findOne({
+        where: isEmailIdentifier(value)
+            ? { email: value }
+            : { username: normalizeUsername(value) },
+    });
+}
+
+function fieldError(message, field, extra = {}) {
+    const error = new ValidationError(message);
+    error.field = field;
+    Object.assign(error, extra);
+    return error;
+}
 const packageJson = require('../../../package.json');
 const { getRoleInfo } = require('../../services/rolesService');
 const {
@@ -48,7 +72,10 @@ class AuthService {
         };
     }
 
-    async register(email, password, language) {
+    // Egridna: a username is required, the email is optional. Without an
+    // email the account signs in straight away (req starts the session);
+    // with one it is verified by email as before.
+    async register(email, password, language, username, req) {
         if (!isPasswordAuthEnabled()) {
             throw new ForbiddenError(
                 'Password registration is disabled. Please use SSO to sign in.'
@@ -59,15 +86,57 @@ class AuthService {
             throw new NotFoundError('Registration is not enabled');
         }
 
-        if (!email || !password) {
-            throw new ValidationError('Email and password are required');
+        if (typeof email !== 'string') email = '';
+        email = email.trim();
+        if (!password) {
+            throw fieldError('Password is required', 'password');
+        }
+        const problem = usernameProblem(username);
+        if (problem) throw fieldError(problem, 'username');
+        username = normalizeUsername(username);
+        if (await User.findOne({ where: { username } })) {
+            throw fieldError('This username is already taken.', 'username', {
+                username_taken: true,
+            });
+        }
+
+        if (!email) {
+            let user;
+            try {
+                user = await createUsernameUser(username, password, null, {
+                    language,
+                });
+            } catch (error) {
+                if (error.message === MIN_LENGTH_POLICY_MESSAGE) {
+                    throw fieldError(error.message, 'password');
+                }
+                if (error.name === 'SequelizeUniqueConstraintError') {
+                    throw fieldError(
+                        'This username is already taken.',
+                        'username',
+                        { username_taken: true }
+                    );
+                }
+                throw error;
+            }
+            try {
+                await peopleService.createSelfPerson(user);
+            } catch (err) {
+                logError(err, 'Failed to create self-person for new user');
+            }
+            if (req) await mfaSession.signIn(req, user);
+            return {
+                message: 'Registration successful.',
+                signed_in: true,
+                ...(await this.buildLoginResult(user)),
+            };
         }
 
         // Before the transaction opens: the domain check may wait on DNS,
         // and nothing should hold a database connection while it does.
         const rejection = await checkSignupEmailDomain(email);
         if (rejection) {
-            throw new ValidationError(rejection);
+            throw fieldError(rejection, 'email');
         }
 
         const transaction = await sequelize.transaction();
@@ -77,7 +146,7 @@ class AuthService {
                 email,
                 password,
                 transaction,
-                { language }
+                { language, username }
             );
 
             const emailResult = await sendVerificationEmail(
@@ -117,6 +186,13 @@ class AuthService {
             }
 
             // Egridna: the field tells the sign-up form where to show it.
+            if (error.name === 'SequelizeUniqueConstraintError') {
+                throw fieldError(
+                    'This username is already taken.',
+                    'username',
+                    { username_taken: true }
+                );
+            }
             if (error.message === 'Email already registered') {
                 const validation = new ValidationError(error.message);
                 validation.field = 'email';
@@ -150,7 +226,13 @@ class AuthService {
             throw new ValidationError('Email is required');
         }
 
-        await resendVerificationEmail(email);
+        // Egridna: the sign-in field may hold a username.
+        if (!isEmailIdentifier(email)) {
+            const user = await findUserByIdentifier(email);
+            if (user?.email) await resendVerificationEmail(user.email);
+        } else {
+            await resendVerificationEmail(email);
+        }
 
         return {
             message:
@@ -294,14 +376,15 @@ class AuthService {
             throw new ValidationError('Invalid login parameters.');
         }
 
-        // Emails are stored lowercased (see the User beforeValidate hook)
-        const user = await User.findOne({
-            where: { email: email.trim().toLowerCase() },
-        });
+        // Egridna: the field takes an email or a username. Both are stored
+        // lowercased (see the User beforeValidate hook).
+        const user = await findUserByIdentifier(email);
         if (!user) {
             // Egridna: say which field is wrong, like common sign-in forms.
             const error = new UnauthorizedError(
-                "The email address you entered isn't connected to an account."
+                isEmailIdentifier(email)
+                    ? "The email address you entered isn't connected to an account."
+                    : "The username you entered isn't connected to an account."
             );
             error.field = 'email';
             throw error;
@@ -332,7 +415,8 @@ class AuthService {
             throw error;
         }
 
-        if (!user.email_verified) {
+        // An account made with only a username has no email to verify.
+        if (user.email && !user.email_verified) {
             const error = new ForbiddenError(
                 'Please verify your email address before logging in.'
             );
@@ -361,6 +445,7 @@ class AuthService {
             user: {
                 uid: user.uid,
                 email: user.email,
+                username: user.username || null,
                 name: user.name,
                 surname: user.surname,
                 language: user.language,
@@ -386,6 +471,25 @@ class AuthService {
         }
         if (!email || typeof email !== 'string') {
             throw new ValidationError('Email is required');
+        }
+
+        // Egridna: a username is looked up; the link still goes to the
+        // account's email. An account without one is told to ask an admin,
+        // as the owner chose (this says that the username exists).
+        if (!isEmailIdentifier(email)) {
+            const user = await findUserByIdentifier(email);
+            if (user && !user.email) {
+                throw fieldError(
+                    'This account has no email address, so a reset link cannot be sent. Ask an admin to set a new password.',
+                    'email',
+                    { no_email: true }
+                );
+            }
+            if (user) await requestPasswordReset(user.email);
+            return {
+                message:
+                    'If an account exists for that username, a password reset link has been sent to its email.',
+            };
         }
 
         await requestPasswordReset(email);

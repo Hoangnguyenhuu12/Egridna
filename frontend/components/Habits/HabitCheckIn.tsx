@@ -1,11 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-    CheckCircleIcon,
-    PlusIcon,
-    NoSymbolIcon,
-} from '@heroicons/react/24/outline';
-import { CheckCircleIcon as CheckCircleSolid } from '@heroicons/react/24/solid';
+import { PlusIcon, NoSymbolIcon } from '@heroicons/react/24/outline';
+import Tick from '../Shared/Tick';
 import { Task } from '../../entities/Task';
 import { ACCENT } from '../../constants/colorPalette';
 import {
@@ -13,7 +9,7 @@ import {
     isMeasurableHabit,
     isQuitHabit,
 } from '../../utils/habitUtils';
-import { FORM } from '../../constants/formClasses';
+import NumberInput from '../Shared/NumberInput';
 
 interface HabitCheckInProps {
     habit: Task;
@@ -133,20 +129,19 @@ const HabitCheckIn: React.FC<HabitCheckInProps> = ({
                             if (value > 0) run({ value });
                         }}
                     >
-                        <input
-                            ref={inputRef}
-                            type="number"
-                            inputMode="decimal"
-                            min="0"
-                            step="any"
+                        <NumberInput
+                            inputRef={inputRef}
+                            decimal
+                            min={0}
+                            size="sm"
                             value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
+                            onChange={setAmount}
                             onKeyDown={(e) => {
                                 if (e.key === 'Escape') setOpen(false);
                             }}
-                            className={`${FORM.input} w-20`}
+                            className="w-28"
                             placeholder={habit.habit_unit || '0'}
-                            aria-label={t('habits.amount', 'Amount')}
+                            ariaLabel={t('habits.amount', 'Amount')}
                         />
                         <button
                             type="submit"
@@ -196,31 +191,20 @@ const HabitCheckIn: React.FC<HabitCheckInProps> = ({
         );
     }
 
+    // Egridna: the same round box as on Today and the task lists.
     return (
-        <button
-            type="button"
-            onClick={(e) => {
-                stop(e);
-                if (!done) run();
-            }}
-            disabled={busy}
-            className={`shrink-0 p-1 rounded-full transition-colors ${
-                done
-                    ? `${ACCENT.text} cursor-default`
-                    : `${ACCENT.text} opacity-60 hover:opacity-100 ${ACCENT.hoverSoftBg}`
-            }`}
-            title={
-                done
-                    ? t('habits.doneForPeriod', 'Done for now')
-                    : t('habits.complete', 'Complete habit')
-            }
-        >
-            {done ? (
-                <CheckCircleSolid className={lg ? 'w-8 h-8' : 'w-6 h-6'} />
-            ) : (
-                <CheckCircleIcon className={lg ? 'w-8 h-8' : 'w-6 h-6'} />
-            )}
-        </button>
+        <span className="shrink-0" onClick={stop}>
+            <Tick
+                done={done}
+                label={
+                    done
+                        ? t('habits.doneForPeriod', 'Done for now')
+                        : t('habits.complete', 'Complete habit')
+                }
+                disabled={busy || done}
+                onClick={() => run()}
+            />
+        </span>
     );
 };
 

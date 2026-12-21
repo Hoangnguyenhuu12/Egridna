@@ -247,11 +247,16 @@ export const saveTaskOrder = async (
     await handleAuthResponse(response, 'Failed to save task order.');
 };
 
-export const deleteTask = async (taskUid: string): Promise<void> => {
+export const deleteTask = async (
+    taskUid: string,
+    // keepalive lets the request outlive the page
+    { keepalive = false }: { keepalive?: boolean } = {}
+): Promise<void> => {
     const response = await fetch(
         getApiPath(`task/${encodeURIComponent(taskUid)}`),
         {
             method: 'DELETE',
+            keepalive,
             credentials: 'include',
             headers: await getPostHeadersWithCsrf(),
         }

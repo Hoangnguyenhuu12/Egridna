@@ -1,4 +1,4 @@
-export const SIDEBAR_DEFAULT_REM = 22;
+export const SIDEBAR_DEFAULT_REM = 17;
 export const SIDEBAR_MIN_PERCENT = 90;
 export const SIDEBAR_MAX_PERCENT = 110;
 export const SIDEBAR_DEFAULT_PERCENT = 100;

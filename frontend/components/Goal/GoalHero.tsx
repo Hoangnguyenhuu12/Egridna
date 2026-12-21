@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import DetailHeader, { BackChip } from '../Shared/DetailHeader';
 import { Link } from 'react-router-dom';
 import { TFunction } from 'i18next';
-import { format } from 'date-fns';
 import {
     CheckIcon,
     ChevronDownIcon,
@@ -12,6 +12,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import { Goal, GoalStatus } from '../../entities/Goal';
+import { formatShortDate } from '../../utils/dateUtils';
 
 const GOAL_STATUSES: GoalStatus[] = ['active', 'paused', 'achieved', 'dropped'];
 
@@ -95,7 +96,7 @@ const GoalHero: React.FC<GoalHeroProps> = ({
               )
             : null;
 
-    const tint = goal.color || goal.Area?.color || '#404040';
+    const tint = goal.color || goal.Area?.color || '#66757f';
     const actionClass =
         'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800';
 
@@ -107,7 +108,69 @@ const GoalHero: React.FC<GoalHeroProps> = ({
         : '';
 
     return (
-        <div className="mb-6 space-y-3">
+        <div className="mb-6">
+            <DetailHeader
+                title={
+                    <>
+                        <h1
+                            className="line-clamp-2 text-2xl font-light"
+                            data-testid="goal-title"
+                        >
+                            {goal.title}
+                        </h1>
+                    </>
+                }
+                actions={
+                    <>
+                        {!HIDE_SHARING && (
+                            <button
+                                type="button"
+                                onClick={onShareClick}
+                                className={actionClass}
+                            >
+                                <ShareIcon className="h-4 w-4" />
+                                {t('projectItem.share', 'Share')}
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={onEditClick}
+                            className={actionClass}
+                        >
+                            <PencilSquareIcon className="h-4 w-4" />
+                            {t('common.edit', 'Edit')}
+                        </button>
+                        <div className="relative" ref={menuRef}>
+                            <button
+                                type="button"
+                                onClick={() => setMenuOpen((v) => !v)}
+                                className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-white hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+                                aria-label={t(
+                                    'project.moreOptions',
+                                    'More options'
+                                )}
+                                aria-expanded={menuOpen}
+                            >
+                                <EllipsisHorizontalIcon className="h-5 w-5" />
+                            </button>
+                            {menuOpen && (
+                                <div className="absolute right-0 top-full z-30 mt-1 w-52 overflow-hidden rounded-md bg-white py-1 shadow-lg dark:bg-gray-800">
+                                    <button
+                                        type="button"
+                                        className="block w-full px-4 py-2 text-left text-sm text-red-500 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-700"
+                                        onClick={() => {
+                                            setMenuOpen(false);
+                                            onDeleteClick();
+                                        }}
+                                    >
+                                        {t('common.delete', 'Delete')}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </>
+                }
+            />
             <div
                 className="space-y-5 rounded-2xl bg-white p-5 sm:p-6 dark:bg-gray-900"
                 style={{
@@ -125,8 +188,12 @@ const GoalHero: React.FC<GoalHeroProps> = ({
                         <FlagIcon className="h-7 w-7" />
                     </span>
 
-                    <div className="min-w-0 flex-1 space-y-2">
+                    <div className="min-w-0 flex-1 space-y-2 sm:self-center">
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                            <BackChip
+                                to="/goals"
+                                label={t('sidebar.goals', 'Goals')}
+                            />
                             <div className="relative" ref={statusRef}>
                                 <button
                                     type="button"
@@ -187,7 +254,7 @@ const GoalHero: React.FC<GoalHeroProps> = ({
                                     <span>·</span>
                                     <span>
                                         {t('goals.targetDate', 'Target')}{' '}
-                                        {format(targetDate, 'MMM d, yyyy')}
+                                        {formatShortDate(targetDate)}
                                     </span>
                                 </>
                             )}
@@ -204,66 +271,11 @@ const GoalHero: React.FC<GoalHeroProps> = ({
                             )}
                         </div>
 
-                        <h1
-                            className="line-clamp-2 text-xl font-semibold leading-tight text-gray-900 sm:text-2xl dark:text-gray-100"
-                            data-testid="goal-title"
-                        >
-                            {goal.title}
-                        </h1>
                         {goal.why && (
                             <p className="max-w-3xl whitespace-pre-wrap text-sm leading-relaxed text-gray-600 dark:text-gray-400">
                                 {goal.why}
                             </p>
                         )}
-                    </div>
-
-                    <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
-                        {!HIDE_SHARING && (
-                            <button
-                                type="button"
-                                onClick={onShareClick}
-                                className={actionClass}
-                            >
-                                <ShareIcon className="h-4 w-4" />
-                                {t('projectItem.share', 'Share')}
-                            </button>
-                        )}
-                        <button
-                            type="button"
-                            onClick={onEditClick}
-                            className={actionClass}
-                        >
-                            <PencilSquareIcon className="h-4 w-4" />
-                            {t('common.edit', 'Edit')}
-                        </button>
-                        <div className="relative" ref={menuRef}>
-                            <button
-                                type="button"
-                                onClick={() => setMenuOpen((v) => !v)}
-                                className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-white hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200"
-                                aria-label={t(
-                                    'project.moreOptions',
-                                    'More options'
-                                )}
-                                aria-expanded={menuOpen}
-                            >
-                                <EllipsisHorizontalIcon className="h-5 w-5" />
-                            </button>
-                            {menuOpen && (
-                                <div className="absolute right-0 top-full z-30 mt-1 w-52 overflow-hidden rounded-md bg-white py-1 shadow-lg dark:bg-gray-800">
-                                    <button
-                                        type="button"
-                                        className="block w-full px-4 py-2 text-left text-sm text-red-500 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-700"
-                                        onClick={() => {
-                                            setMenuOpen(false);
-                                            onDeleteClick();
-                                        }}
-                                    >
-                                        {t('common.delete', 'Delete')}
-                                    </button>
-                                </div>
-                            )}
-                        </div>
                     </div>
                 </div>
 

@@ -7,7 +7,7 @@ import {
     fetchTaskByUid,
     deleteTask,
 } from '../../../utils/tasksService';
-import { TASK_PANEL_DELETED_EVENT } from '../../../store/taskPanelStore';
+import { undoTaskDelete, useTaskDeletes } from '../../../store/taskDeletes';
 import { analyzeInboxText } from '../../../utils/inboxService';
 
 jest.mock('react-i18next', () => ({
@@ -28,6 +28,7 @@ jest.mock('../../Shared/ToastContext', () => ({
     useToast: () => ({
         showSuccessToast: jest.fn(),
         showErrorToast: jest.fn(),
+        showUndoToast: jest.fn(),
     }),
 }));
 
@@ -328,21 +329,13 @@ describe('TaskModal', () => {
         );
     });
 
-    it('deletes the task after confirming and tells the page', async () => {
-        (deleteTask as jest.Mock).mockResolvedValue(undefined);
-        const deleted = jest.fn();
-        window.addEventListener(TASK_PANEL_DELETED_EVENT, deleted);
+    it('closes and deletes the task without asking', () => {
         const { onClose } = renderPanel();
-
         fireEvent.click(screen.getByText('Delete'));
-        expect(deleteTask).not.toHaveBeenCalled();
-        fireEvent.click(screen.getByTestId('confirm-dialog-confirm'));
 
-        await waitFor(() => expect(deleteTask).toHaveBeenCalledWith('t-1'));
-        await waitFor(() => expect(onClose).toHaveBeenCalled());
-        expect((deleted.mock.calls[0][0] as CustomEvent).detail).toEqual({
-            uid: 't-1',
-        });
-        window.removeEventListener(TASK_PANEL_DELETED_EVENT, deleted);
+        expect(onClose).toHaveBeenCalled();
+        expect(useTaskDeletes.getState().hidden.has('t-1')).toBe(true);
+        expect(deleteTask).not.toHaveBeenCalled();
+        undoTaskDelete('t-1');
     });
 });

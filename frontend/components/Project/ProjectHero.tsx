@@ -1,23 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { TFunction } from 'i18next';
-import { differenceInCalendarDays, format } from 'date-fns';
+import { differenceInCalendarDays } from 'date-fns';
 import {
     ArrowUturnLeftIcon,
-    CameraIcon,
     CheckCircleIcon,
     CheckIcon,
     ChevronDownIcon,
     EllipsisHorizontalIcon,
-    FolderIcon,
     ShareIcon,
     StarIcon,
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
 import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import { Project, ProjectStatus } from '../../entities/Project';
+import DetailHeader, { BackChip } from '../Shared/DetailHeader';
 import { Area } from '../../entities/Area';
-import { getAssetPath } from '../../config/paths';
+import ProjectIcon from './ProjectIcon';
+import ProjectIconPicker from './ProjectIconPicker';
 import { getProjectStatusTint } from './projectStatusStyles';
+import { formatShortDate } from '../../utils/dateUtils';
 
 const PROJECT_STATUSES: ProjectStatus[] = [
     'not_started',
@@ -43,7 +44,6 @@ interface ProjectHeroProps {
     // Offered when the project is shared with the viewer (can_leave)
     onLeaveClick?: () => void;
     onSaveAsTemplate?: () => void;
-    onEditBannerClick?: () => void;
     onEditClick?: () => void;
     onTogglePin?: () => void;
     onImportClick?: () => void;
@@ -61,12 +61,12 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
     onShareClick,
     onLeaveClick,
     onSaveAsTemplate,
-    onEditBannerClick,
     onEditClick,
     onTogglePin,
     onImportClick,
     onExport,
 }) => {
+    const [pickingIcon, setPickingIcon] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const [statusOpen, setStatusOpen] = useState(false);
@@ -206,159 +206,17 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                       count: Math.abs(daysLeft),
                   });
 
-    const tint = project.color || '#404040';
+    const tint = project.color || '#66757f';
     const menuItemClass =
         'block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700';
     const actionClass =
         'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800';
 
     return (
-        <div className="mb-6 space-y-3">
-            <div
-                className="space-y-5 rounded-2xl bg-white p-5 sm:p-6 dark:bg-gray-900"
-                style={{
-                    backgroundImage: `linear-gradient(color-mix(in srgb, ${tint} 10%, transparent), color-mix(in srgb, ${tint} 10%, transparent))`,
-                }}
-            >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                    <button
-                        type="button"
-                        onClick={onEditBannerClick}
-                        disabled={!onEditBannerClick}
-                        className="group relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-xl bg-white shadow-sm ring-4 ring-white dark:bg-gray-800 dark:ring-gray-900"
-                        title={t('project.projectImage', 'Project image')}
-                        aria-label={t('project.projectImage', 'Project image')}
-                    >
-                        {project.image_url ? (
-                            <img
-                                src={getAssetPath(project.image_url)}
-                                alt=""
-                                className="h-full w-full object-cover"
-                            />
-                        ) : (
-                            <span
-                                className="flex h-full w-full items-center justify-center"
-                                style={{
-                                    backgroundColor: `color-mix(in srgb, ${tint} 18%, transparent)`,
-                                    color: tint,
-                                }}
-                            >
-                                <FolderIcon className="h-7 w-7" />
-                            </span>
-                        )}
-                        {onEditBannerClick && (
-                            <span className="absolute inset-0 flex items-center justify-center bg-black/40 text-white opacity-0 transition-opacity group-hover:opacity-100">
-                                <CameraIcon className="h-5 w-5" />
-                            </span>
-                        )}
-                    </button>
-
-                    <div className="min-w-0 flex-1 space-y-2">
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-                            <div className="relative" ref={statusRef}>
-                                <button
-                                    type="button"
-                                    onClick={() => setStatusOpen((v) => !v)}
-                                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium transition-opacity hover:opacity-80 ${getProjectStatusTint(project.status || 'not_started')}`}
-                                    aria-haspopup="menu"
-                                    aria-expanded={statusOpen}
-                                    data-testid="project-status-trigger"
-                                >
-                                    {t(
-                                        `projectStatus.${project.status || 'not_started'}`
-                                    )}
-                                    <ChevronDownIcon className="h-3 w-3" />
-                                </button>
-                                {statusOpen && (
-                                    <div
-                                        role="menu"
-                                        className="absolute left-0 top-full z-30 mt-1 w-44 overflow-hidden rounded-md bg-white py-1 shadow-lg dark:bg-gray-800"
-                                    >
-                                        {PROJECT_STATUSES.map((status) => (
-                                            <button
-                                                key={status}
-                                                type="button"
-                                                role="menuitem"
-                                                onClick={() =>
-                                                    changeStatus(status)
-                                                }
-                                                className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${
-                                                    status === project.status
-                                                        ? 'text-gray-900 dark:text-gray-100'
-                                                        : 'text-gray-700 dark:text-gray-300'
-                                                }`}
-                                            >
-                                                <span
-                                                    className={`rounded-md px-2 py-0.5 text-xs font-medium ${getProjectStatusTint(status)}`}
-                                                >
-                                                    {t(
-                                                        `projectStatus.${status}`
-                                                    )}
-                                                </span>
-                                                {status === project.status && (
-                                                    <CheckIcon className="h-3.5 w-3.5" />
-                                                )}
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                            {dueText && (
-                                <span
-                                    className={
-                                        daysLeft !== null && daysLeft < 0
-                                            ? 'font-semibold text-red-600 dark:text-red-400'
-                                            : ''
-                                    }
-                                >
-                                    {dueText}
-                                </span>
-                            )}
-                            {completedDate && (
-                                <span data-testid="project-completed-on">
-                                    {t(
-                                        'project.completedOn',
-                                        'Completed {{date}}',
-                                        {
-                                            date: format(
-                                                completedDate,
-                                                'MMM d, yyyy'
-                                            ),
-                                        }
-                                    )}
-                                </span>
-                            )}
-                            {startDate && (
-                                <>
-                                    {(dueText || completedDate) && (
-                                        <span>·</span>
-                                    )}
-                                    <span>
-                                        {startsLater
-                                            ? t(
-                                                  'project.startsOn',
-                                                  'Starts {{date}}',
-                                                  {
-                                                      date: format(
-                                                          startDate,
-                                                          'MMM d, yyyy'
-                                                      ),
-                                                  }
-                                              )
-                                            : t(
-                                                  'project.startedOn',
-                                                  'Started {{date}}',
-                                                  {
-                                                      date: format(
-                                                          startDate,
-                                                          'MMM d, yyyy'
-                                                      ),
-                                                  }
-                                              )}
-                                    </span>
-                                </>
-                            )}
-                        </div>
+        <div className="mb-6">
+            <DetailHeader
+                title={
+                    <>
                         {editingName ? (
                             <input
                                 ref={nameRef}
@@ -376,7 +234,7 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                                         setEditingName(false);
                                     }
                                 }}
-                                className="-mx-1 w-full rounded-md bg-white/70 px-1 text-xl font-semibold leading-tight text-gray-900 outline-none ring-2 ring-blue-500/40 sm:text-2xl dark:bg-gray-800/70 dark:text-gray-100"
+                                className="-mx-1 w-full rounded-md bg-white/70 px-1 text-2xl font-light text-gray-900 outline-none ring-2 ring-blue-500/40 dark:bg-gray-800/70 dark:text-gray-100"
                                 aria-label={t('project.name', 'Project Name')}
                                 data-testid="project-name-input"
                             />
@@ -387,76 +245,16 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                                     'project.clickToEdit',
                                     'Click to edit'
                                 )}
-                                className="-mx-1 line-clamp-2 cursor-text rounded-md px-1 text-xl font-semibold leading-tight text-gray-900 transition-colors hover:bg-white/60 sm:text-2xl dark:text-gray-100 dark:hover:bg-gray-800/60"
+                                className="line-clamp-2 cursor-text text-2xl font-light"
                                 data-testid="project-name"
                             >
                                 {project.name}
                             </h1>
                         )}
-                        {editingDescription ? (
-                            <textarea
-                                ref={descriptionRef}
-                                value={descriptionDraft}
-                                rows={Math.min(
-                                    8,
-                                    Math.max(
-                                        2,
-                                        descriptionDraft.split('\n').length
-                                    )
-                                )}
-                                onChange={(e) =>
-                                    setDescriptionDraft(e.target.value)
-                                }
-                                onBlur={saveDescription}
-                                onKeyDown={(e) => {
-                                    if (
-                                        (e.metaKey || e.ctrlKey) &&
-                                        e.key === 'Enter'
-                                    ) {
-                                        e.preventDefault();
-                                        saveDescription();
-                                    } else if (e.key === 'Escape') {
-                                        setDescriptionDraft(
-                                            project.description || ''
-                                        );
-                                        setEditingDescription(false);
-                                    }
-                                }}
-                                placeholder={t(
-                                    'forms.projectDescriptionPlaceholder',
-                                    'Enter project description (optional)'
-                                )}
-                                className="-mx-1 block w-full max-w-3xl resize-none rounded-md bg-white/70 px-1 py-0.5 text-sm leading-relaxed text-gray-700 outline-none ring-2 ring-blue-500/40 dark:bg-gray-800/70 dark:text-gray-300"
-                                aria-label={t(
-                                    'forms.description',
-                                    'Description'
-                                )}
-                                data-testid="project-description-input"
-                            />
-                        ) : (
-                            <p
-                                onClick={() => setEditingDescription(true)}
-                                title={t(
-                                    'project.clickToEdit',
-                                    'Click to edit'
-                                )}
-                                className={`-mx-1 max-w-3xl cursor-text whitespace-pre-wrap rounded-md px-1 py-0.5 text-sm leading-relaxed transition-colors hover:bg-white/60 dark:hover:bg-gray-800/60 ${
-                                    project.description
-                                        ? 'text-gray-600 dark:text-gray-400'
-                                        : 'text-gray-400 dark:text-gray-500'
-                                }`}
-                                data-testid="project-description"
-                            >
-                                {project.description ||
-                                    t(
-                                        'project.addDescription',
-                                        'Add a description'
-                                    )}
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
+                    </>
+                }
+                actions={
+                    <>
                         {isDone ? (
                             <button
                                 type="button"
@@ -619,6 +417,213 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({
                                 </div>
                             )}
                         </div>
+                    </>
+                }
+            />
+            <div
+                className="space-y-5 rounded-2xl bg-white p-5 sm:p-6 dark:bg-gray-900"
+                style={{
+                    backgroundImage: `linear-gradient(color-mix(in srgb, ${tint} 10%, transparent), color-mix(in srgb, ${tint} 10%, transparent))`,
+                }}
+            >
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                    <button
+                        type="button"
+                        onClick={() => setPickingIcon(true)}
+                        className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-2xl transition-transform hover:scale-105 hover:bg-black/5 dark:hover:bg-white/5"
+                        title={t('project.icon.title', 'Pick an icon')}
+                        aria-label={t('project.icon.title', 'Pick an icon')}
+                        data-testid="project-icon"
+                    >
+                        <ProjectIcon project={project} className="h-12 w-12" />
+                    </button>
+                    {pickingIcon && (
+                        <ProjectIconPicker
+                            project={project}
+                            onClose={() => setPickingIcon(false)}
+                            onPick={(icon) => {
+                                setPickingIcon(false);
+                                onUpdate({ icon }).catch(() => undefined);
+                            }}
+                        />
+                    )}
+
+                    <div className="min-w-0 flex-1 space-y-2 sm:self-center">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                            <BackChip
+                                to={
+                                    project.area?.uid
+                                        ? '/area/' + project.area.uid
+                                        : '/projects'
+                                }
+                                label={
+                                    project.area?.uid
+                                        ? project.area.name
+                                        : t('sidebar.projects', 'Projects')
+                                }
+                            />
+                            <div className="relative" ref={statusRef}>
+                                <button
+                                    type="button"
+                                    onClick={() => setStatusOpen((v) => !v)}
+                                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium transition-opacity hover:opacity-80 ${getProjectStatusTint(project.status || 'not_started')}`}
+                                    aria-haspopup="menu"
+                                    aria-expanded={statusOpen}
+                                    data-testid="project-status-trigger"
+                                >
+                                    {t(
+                                        `projectStatus.${project.status || 'not_started'}`
+                                    )}
+                                    <ChevronDownIcon className="h-3 w-3" />
+                                </button>
+                                {statusOpen && (
+                                    <div
+                                        role="menu"
+                                        className="absolute left-0 top-full z-30 mt-1 w-44 overflow-hidden rounded-md bg-white py-1 shadow-lg dark:bg-gray-800"
+                                    >
+                                        {PROJECT_STATUSES.map((status) => (
+                                            <button
+                                                key={status}
+                                                type="button"
+                                                role="menuitem"
+                                                onClick={() =>
+                                                    changeStatus(status)
+                                                }
+                                                className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${
+                                                    status === project.status
+                                                        ? 'text-gray-900 dark:text-gray-100'
+                                                        : 'text-gray-700 dark:text-gray-300'
+                                                }`}
+                                            >
+                                                <span
+                                                    className={`rounded-md px-2 py-0.5 text-xs font-medium ${getProjectStatusTint(status)}`}
+                                                >
+                                                    {t(
+                                                        `projectStatus.${status}`
+                                                    )}
+                                                </span>
+                                                {status === project.status && (
+                                                    <CheckIcon className="h-3.5 w-3.5" />
+                                                )}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                            {dueText && (
+                                <span
+                                    className={
+                                        daysLeft !== null && daysLeft < 0
+                                            ? 'font-semibold text-red-600 dark:text-red-400'
+                                            : ''
+                                    }
+                                >
+                                    {dueText}
+                                </span>
+                            )}
+                            {completedDate && (
+                                <span data-testid="project-completed-on">
+                                    {t(
+                                        'project.completedOn',
+                                        'Completed {{date}}',
+                                        {
+                                            date: formatShortDate(
+                                                completedDate
+                                            ),
+                                        }
+                                    )}
+                                </span>
+                            )}
+                            {startDate && (
+                                <>
+                                    {(dueText || completedDate) && (
+                                        <span>·</span>
+                                    )}
+                                    <span>
+                                        {startsLater
+                                            ? t(
+                                                  'project.startsOn',
+                                                  'Starts {{date}}',
+                                                  {
+                                                      date: formatShortDate(
+                                                          startDate
+                                                      ),
+                                                  }
+                                              )
+                                            : t(
+                                                  'project.startedOn',
+                                                  'Started {{date}}',
+                                                  {
+                                                      date: formatShortDate(
+                                                          startDate
+                                                      ),
+                                                  }
+                                              )}
+                                    </span>
+                                </>
+                            )}
+                        </div>
+                        {editingDescription ? (
+                            <textarea
+                                ref={descriptionRef}
+                                value={descriptionDraft}
+                                rows={Math.min(
+                                    8,
+                                    Math.max(
+                                        2,
+                                        descriptionDraft.split('\n').length
+                                    )
+                                )}
+                                onChange={(e) =>
+                                    setDescriptionDraft(e.target.value)
+                                }
+                                onBlur={saveDescription}
+                                onKeyDown={(e) => {
+                                    if (
+                                        (e.metaKey || e.ctrlKey) &&
+                                        e.key === 'Enter'
+                                    ) {
+                                        e.preventDefault();
+                                        saveDescription();
+                                    } else if (e.key === 'Escape') {
+                                        setDescriptionDraft(
+                                            project.description || ''
+                                        );
+                                        setEditingDescription(false);
+                                    }
+                                }}
+                                placeholder={t(
+                                    'forms.projectDescriptionPlaceholder',
+                                    'Enter project description (optional)'
+                                )}
+                                className="-mx-1 block w-full max-w-3xl resize-none rounded-md bg-white/70 px-1 py-0.5 text-sm leading-relaxed text-gray-700 outline-none ring-2 ring-blue-500/40 dark:bg-gray-800/70 dark:text-gray-300"
+                                aria-label={t(
+                                    'forms.description',
+                                    'Description'
+                                )}
+                                data-testid="project-description-input"
+                            />
+                        ) : (
+                            <p
+                                onClick={() => setEditingDescription(true)}
+                                title={t(
+                                    'project.clickToEdit',
+                                    'Click to edit'
+                                )}
+                                className={`-mx-1 max-w-3xl cursor-text whitespace-pre-wrap rounded-md px-1 py-0.5 text-sm leading-relaxed transition-colors hover:bg-white/60 dark:hover:bg-gray-800/60 ${
+                                    project.description
+                                        ? 'text-gray-600 dark:text-gray-400'
+                                        : 'text-gray-400 dark:text-gray-500'
+                                }`}
+                                data-testid="project-description"
+                            >
+                                {project.description ||
+                                    t(
+                                        'project.addDescription',
+                                        'Add a description'
+                                    )}
+                            </p>
+                        )}
                     </div>
                 </div>
 

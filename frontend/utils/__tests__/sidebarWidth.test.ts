@@ -42,22 +42,22 @@ describe('sidebarWidth', () => {
     });
 
     describe('sidebarPercentToRem', () => {
-        it('maps the default to 22rem', () => {
-            expect(sidebarPercentToRem(100)).toBe(22);
+        it('maps the default to 17rem', () => {
+            expect(sidebarPercentToRem(100)).toBe(17);
         });
 
-        it('maps the narrowest width to 19.8rem', () => {
-            expect(sidebarPercentToRem(90)).toBeCloseTo(19.8);
+        it('maps the narrowest width to 15.3rem', () => {
+            expect(sidebarPercentToRem(90)).toBeCloseTo(15.3);
         });
 
-        it('maps the widest width to 24.2rem', () => {
-            expect(sidebarPercentToRem(110)).toBeCloseTo(24.2);
+        it('maps the widest width to 18.7rem', () => {
+            expect(sidebarPercentToRem(110)).toBeCloseTo(18.7);
         });
     });
 
     describe('sidebarPxToPercent', () => {
         it('turns a pointer position into a percentage of the default width', () => {
-            expect(sidebarPxToPercent(330, 16)).toBe(94);
+            expect(sidebarPxToPercent(255, 16)).toBe(94);
         });
 
         it('clamps a pointer far to the left or right', () => {
@@ -66,10 +66,10 @@ describe('sidebarWidth', () => {
         });
 
         it('follows the root font size', () => {
-            expect(sidebarPxToPercent(352, 16)).toBe(100);
-            expect(sidebarPxToPercent(396, 18)).toBe(100);
-            expect(sidebarPxToPercent(356, 18)).toBe(90);
-            expect(sidebarPxToPercent(436, 18)).toBe(110);
+            expect(sidebarPxToPercent(272, 16)).toBe(100);
+            expect(sidebarPxToPercent(306, 18)).toBe(100);
+            expect(sidebarPxToPercent(275, 18)).toBe(90);
+            expect(sidebarPxToPercent(337, 18)).toBe(110);
         });
     });
 });

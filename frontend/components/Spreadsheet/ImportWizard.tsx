@@ -41,6 +41,7 @@ import {
 } from '../../utils/spreadsheetService';
 import { spreadsheetErrorText } from './errorText';
 
+import Select from '../Shared/Select';
 interface ImportWizardProps {
     onClose: () => void;
     // Opened from a project: tasks go there unless the user picks otherwise.
@@ -546,7 +547,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                 'Sheet'
                                             )}
                                         </span>
-                                        <select
+                                        <Select
                                             className={inputClass}
                                             value={options.sheet}
                                             onChange={(e) =>
@@ -561,7 +562,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                     {sheet.name}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </Select>
                                     </label>
                                 )}
                                 <label className="text-sm">
@@ -571,7 +572,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                             'Column names are in row'
                                         )}
                                     </span>
-                                    <select
+                                    <Select
                                         className={inputClass}
                                         value={columns.header_row}
                                         onChange={(e) =>
@@ -586,7 +587,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                 {i + 1}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </label>
                                 <p className="pb-2 text-sm text-gray-500 dark:text-gray-400">
                                     {t(
@@ -608,7 +609,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                 'Letters look wrong? Read the file as:'
                                             )}
                                         </span>
-                                        <select
+                                        <Select
                                             className={`${inputClass} sm:w-72`}
                                             value={job.encoding}
                                             disabled={busy}
@@ -630,7 +631,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                     )}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </Select>
                                     </label>
                                 )}
 
@@ -660,7 +661,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                             <div className="truncate text-xs text-gray-500 dark:text-gray-400">
                                                 {sampleFor(i) || '—'}
                                             </div>
-                                            <select
+                                            <Select
                                                 className={inputClass}
                                                 value={options.mapping[i]}
                                                 aria-label={header}
@@ -699,7 +700,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                         "Don't import"
                                                     )}
                                                 </option>
-                                            </select>
+                                            </Select>
                                         </div>
                                     ))}
                                 </div>
@@ -745,7 +746,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                             )}
                                         </span>
                                         {options.target.mode === 'project' && (
-                                            <select
+                                            <Select
                                                 className={`${inputClass} sm:w-72`}
                                                 value={
                                                     options.target
@@ -778,7 +779,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                         {project.name}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </Select>
                                         )}
                                     </label>
                                     <label className="flex flex-wrap items-center gap-2">
@@ -1000,7 +1001,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                             'Subtasks come from'
                                         )}
                                     </span>
-                                    <select
+                                    <Select
                                         className={inputClass}
                                         value={options.hierarchy}
                                         onChange={(e) =>
@@ -1038,7 +1039,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                 )}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </label>
                                 {(ambiguousDates ||
                                     options.date_order !== 'auto') && (
@@ -1049,7 +1050,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                 'A date like 03/04/2026 means'
                                             )}
                                         </span>
-                                        <select
+                                        <Select
                                             className={inputClass}
                                             value={
                                                 options.date_order === 'auto'
@@ -1076,7 +1077,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                     'March 4 (month first)'
                                                 )}
                                             </option>
-                                        </select>
+                                        </Select>
                                     </label>
                                 )}
                             </div>
@@ -1102,7 +1103,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                     )}
                                                     : “{raw}”
                                                 </span>
-                                                <select
+                                                <Select
                                                     className={`${inputClass} w-40`}
                                                     value={String(
                                                         options.value_map
@@ -1136,7 +1137,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                             </option>
                                                         )
                                                     )}
-                                                </select>
+                                                </Select>
                                             </label>
                                         ))}
                                         {unknown.priority.map((raw) => (
@@ -1151,7 +1152,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                     )}
                                                     : “{raw}”
                                                 </span>
-                                                <select
+                                                <Select
                                                     className={`${inputClass} w-40`}
                                                     value={String(
                                                         options.value_map
@@ -1185,7 +1186,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                             </option>
                                                         )
                                                     )}
-                                                </select>
+                                                </Select>
                                             </label>
                                         ))}
                                         {unknown.assignee.map((raw) => (
@@ -1200,7 +1201,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                     )}
                                                     : “{raw}”
                                                 </span>
-                                                <select
+                                                <Select
                                                     className={`${inputClass} w-40`}
                                                     value={
                                                         options.value_map
@@ -1232,7 +1233,7 @@ const ImportWizard: React.FC<ImportWizardProps> = ({
                                                             </option>
                                                         )
                                                     )}
-                                                </select>
+                                                </Select>
                                             </label>
                                         ))}
                                     </div>

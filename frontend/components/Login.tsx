@@ -10,7 +10,11 @@ import CaptchaWidget from './Auth/CaptchaWidget';
 import { fetchCaptchaConfig, CaptchaConfig } from '../utils/captcha';
 import { clearCsrfToken } from '../utils/csrfService';
 import MfaCodeForm from './Auth/MfaCodeForm';
-import AuthTabs from './Auth/AuthTabs';
+import AuthTabs, {
+    authMascotClass,
+    authPageClass,
+    authRowClass,
+} from './Auth/AuthTabs';
 import HoneypotField from './Auth/HoneypotField';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/solid';
 
@@ -281,8 +285,9 @@ const Login: React.FC = () => {
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                // Egridna: the field takes an email or a username.
                 body: JSON.stringify({
-                    email,
+                    identifier: email.trim(),
                     password,
                     ...(captchaToken ? { captcha_token: captchaToken } : {}),
                     ...(website ? { website } : {}),
@@ -348,22 +353,25 @@ const Login: React.FC = () => {
             </nav>
 
             {/* Main Content */}
-            <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
-                <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
+            <div className={authPageClass}>
+                <div className={authRowClass}>
                     {/* Left side - Login Form */}
                     <div className="w-full lg:w-auto flex flex-col items-center">
                         {/* Egridna: a narrow form laid out like most sign-in pages */}
                         <div className="w-full max-w-sm sm:w-96 px-2 py-10">
                             {/* Egridna: until the sign-in options are known,
-                                a placeholder of the same shape, so a reload
-                                does not flash the tabs without the form. */}
+                                the tabs over a placeholder of the same shape,
+                                so nothing moves when the form appears. */}
+                            {!mfaStep &&
+                                (authMethods === 'loading' ||
+                                    (authMethods === 'ready' &&
+                                        passwordAuthEnabled)) && <AuthTabs />}
                             {!mfaStep && authMethods === 'loading' && (
                                 <div
                                     className="animate-pulse"
                                     aria-busy="true"
                                     data-testid="login-loading"
                                 >
-                                    <div className="mb-8 h-11 rounded-lg bg-gray-100 dark:bg-gray-900" />
                                     <div className="mx-auto mb-3 h-7 w-32 rounded bg-gray-100 dark:bg-gray-900" />
                                     <div className="mx-auto mb-8 h-4 w-56 rounded bg-gray-100 dark:bg-gray-900" />
                                     <div className="mb-2 h-4 w-16 rounded bg-gray-100 dark:bg-gray-900" />
@@ -373,9 +381,6 @@ const Login: React.FC = () => {
                                     <div className="h-11 rounded-lg bg-gray-100 dark:bg-gray-900" />
                                 </div>
                             )}
-                            {!mfaStep &&
-                                authMethods === 'ready' &&
-                                passwordAuthEnabled && <AuthTabs />}
                             {(mfaStep || authMethods !== 'loading') && (
                                 <div className="mb-8 text-center">
                                     <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
@@ -494,13 +499,18 @@ const Login: React.FC = () => {
                                                 htmlFor="email"
                                                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5"
                                             >
-                                                {t('auth.email', 'Email')}
+                                                {t(
+                                                    'auth.email_or_username',
+                                                    'Email or username'
+                                                )}
                                             </label>
                                             <div className="relative">
                                                 <input
-                                                    type="email"
+                                                    type="text"
                                                     id="email"
-                                                    autoComplete="email"
+                                                    autoComplete="username"
+                                                    autoCapitalize="none"
+                                                    spellCheck={false}
                                                     name="email"
                                                     value={email}
                                                     onChange={(e) => {
@@ -537,10 +547,15 @@ const Login: React.FC = () => {
                                                     className="mt-1.5 text-sm text-red-600 dark:text-red-400"
                                                     data-testid="login-email-error"
                                                 >
-                                                    {t(
-                                                        'auth.login_email_not_found',
-                                                        "The email address you entered isn't connected to an account."
-                                                    )}{' '}
+                                                    {email.includes('@')
+                                                        ? t(
+                                                              'auth.login_email_not_found',
+                                                              "The email address you entered isn't connected to an account."
+                                                          )
+                                                        : t(
+                                                              'auth.login_username_not_found',
+                                                              "The username you entered isn't connected to an account."
+                                                          )}{' '}
                                                     <Link
                                                         to="/register"
                                                         className="font-semibold hover:underline underline-offset-4"
@@ -728,11 +743,8 @@ const Login: React.FC = () => {
                     </div>
 
                     {/* Right side - Graphic */}
-                    <div className="hidden lg:flex items-center justify-center">
-                        <Hedgehog
-                            mood="happy"
-                            className="max-w-xs w-full h-auto"
-                        />
+                    <div className={authMascotClass}>
+                        <Hedgehog mood="idle" className="max-w-xs w-full" />
                     </div>
                 </div>
             </div>

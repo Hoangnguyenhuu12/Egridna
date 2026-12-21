@@ -21,9 +21,9 @@ const PICTURES = {
     'icon-logo.png': [MARK, 512, 512, 0.04],
     'icon-maskable.png': [MARK, 512, 512, 0.18, PLATE],
     'brand/egridna-mark.png': [MARK, 1024, 1024, 0],
-    'wide-logo-dark.png': ['wide-logo-dark.svg', 1558, 429, 0],
-    'wide-logo-light.png': ['wide-logo-light.svg', 1558, 429, 0],
-    'wide-logo-readme.png': ['wide-logo-readme.svg', 1558, 429, 0],
+    'wide-logo-dark.png': ['wide-logo-dark.svg', 820, 232, 0],
+    'wide-logo-light.png': ['wide-logo-light.svg', 820, 232, 0],
+    'wide-logo-readme.png': ['wide-logo-readme.svg', 820, 232, 0],
 };
 
 function ico(images) {

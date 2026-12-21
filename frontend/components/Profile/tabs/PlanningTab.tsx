@@ -46,6 +46,7 @@ import {
 } from '../../DailyPlan/planUtils';
 import { FORM } from '../../../constants/formClasses';
 
+import Select from '../../Shared/Select';
 const HOURS_STEP = 30;
 const HOUR_OPTIONS = Array.from(
     { length: (24 * 60) / HOURS_STEP + 1 },
@@ -605,7 +606,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                     >
                         <label className="flex items-center gap-2">
                             {t('profile.planning.hoursFrom', 'From')}
-                            <select
+                            <Select
                                 value={dayHours.start}
                                 onChange={(e) =>
                                     changeHours({
@@ -623,11 +624,11 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                         {formatMinute(minute)}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                         </label>
                         <label className="flex items-center gap-2">
                             {t('profile.planning.hoursTo', 'to')}
-                            <select
+                            <Select
                                 value={dayHours.end}
                                 onChange={(e) =>
                                     changeHours({
@@ -645,7 +646,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                         {formatMinute(minute)}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                         </label>
                     </div>
                 ) : (
@@ -729,7 +730,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                     'When tasks tie'
                                 )}
                             </label>
-                            <select
+                            <Select
                                 id="planning-tie-break"
                                 value={suggestions.tieBreak}
                                 onChange={(e) =>
@@ -746,7 +747,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                         {tieBreakLabels[value]}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                             <p className={fieldHint}>
                                 {t(
                                     'profile.planning.tieDescription',
@@ -869,7 +870,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                     ))}
                                 </ul>
                             )}
-                            <select
+                            <Select
                                 id="planning-exclude-project"
                                 value=""
                                 onChange={(e) => {
@@ -904,7 +905,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                             {project.name}
                                         </option>
                                     ))}
-                            </select>
+                            </Select>
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-3">
@@ -918,7 +919,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                         'Look ahead'
                                     )}
                                 </label>
-                                <select
+                                <Select
                                     id="planning-horizon"
                                     value={suggestions.horizonDays}
                                     onChange={(e) =>
@@ -936,7 +937,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                             </option>
                                         )
                                     )}
-                                </select>
+                                </Select>
                                 <p className={fieldHint}>
                                     {t(
                                         'profile.planning.horizonDescription',
@@ -954,7 +955,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                         'Leave out untouched tasks'
                                     )}
                                 </label>
-                                <select
+                                <Select
                                     id="planning-stale"
                                     value={suggestions.staleAfterDays ?? ''}
                                     onChange={(e) =>
@@ -977,7 +978,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                             </option>
                                         )
                                     )}
-                                </select>
+                                </Select>
                                 <p className={fieldHint}>
                                     {t(
                                         'profile.planning.staleDescription',
@@ -995,7 +996,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                         'Show up to'
                                     )}
                                 </label>
-                                <select
+                                <Select
                                     id="planning-max"
                                     value={suggestions.maxSuggestions}
                                     onChange={(e) =>
@@ -1019,7 +1020,7 @@ const PlanningTab: React.FC<PlanningTabProps> = ({ isActive }) => {
                                             </option>
                                         )
                                     )}
-                                </select>
+                                </Select>
                                 <p className={fieldHint}>
                                     {t(
                                         'profile.planning.maxDescription',

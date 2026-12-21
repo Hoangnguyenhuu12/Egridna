@@ -13,6 +13,7 @@ import {
     fetchRoadmap,
 } from '../../utils/roadmapService';
 import TaskModal from '../Task/TaskModal';
+import RollingHedgehog from '../Shared/RollingHedgehog';
 import {
     dateOf,
     fromDay,
@@ -35,6 +36,8 @@ import {
     shiftQuarter,
     weekTicks,
 } from './roadmapLayout';
+import { formatLocalizedDate } from '../../utils/dateUtils';
+import { formatDayShort } from '../../utils/intlLocale';
 
 const ROW_HEIGHT = 48;
 const HEADER_HEIGHT = 48;
@@ -153,7 +156,7 @@ const RoadmapChart: React.FC<RoadmapChartProps> = ({ areaUid }) => {
         }
     }, []);
 
-    const formatDay = (day: number) => format(dateOf(day), 'MMM d');
+    const formatDay = (day: number) => formatDayShort(dateOf(day));
 
     const formatRange = (
         start: string | null,
@@ -440,7 +443,19 @@ const RoadmapChart: React.FC<RoadmapChartProps> = ({ areaUid }) => {
                 </p>
             )}
 
-            {data && areas.length === 0 && !hasGoalRow ? (
+            {/* Egridna: until the first answer comes, show that it is
+                loading instead of an empty chart that then turns into the
+                "nothing yet" note. */}
+            {!data && !failed ? (
+                <div
+                    role="status"
+                    data-testid="roadmap-loading"
+                    className="flex flex-col items-center justify-center gap-3 rounded-xl bg-white p-8 text-sm text-gray-500 shadow-sm dark:bg-gray-900 dark:text-gray-400"
+                >
+                    <RollingHedgehog />
+                    {t('common.loading', 'Loading...')}
+                </div>
+            ) : !data ? null : areas.length === 0 && !hasGoalRow ? (
                 <p className="rounded-xl bg-white p-6 text-sm text-gray-500 shadow-sm dark:bg-gray-900 dark:text-gray-400">
                     {t(
                         'roadmap.empty',
@@ -528,7 +543,10 @@ const RoadmapChart: React.FC<RoadmapChartProps> = ({ areaUid }) => {
                                         className="absolute top-1 whitespace-nowrap pl-1.5 text-xs font-semibold text-gray-700 dark:text-gray-300"
                                         style={{ left: `${month.left}%` }}
                                     >
-                                        {format(dateOf(month.day), 'MMM')}
+                                        {formatLocalizedDate(
+                                            dateOf(month.day),
+                                            'MMM'
+                                        )}
                                     </span>
                                 ))}
                                 {weeks.map((week) => (

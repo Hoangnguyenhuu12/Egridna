@@ -27,6 +27,9 @@ function run(args, extraEnv) {
         ]) {
             delete env[key];
         }
+        // Egridna: empty, not missing, so the script does not take the real
+        // database from backend/.env.
+        env.DATABASE_URL = '';
         Object.assign(env, extraEnv);
         const child = spawn('node', args, {
             cwd: BACKEND_DIR,

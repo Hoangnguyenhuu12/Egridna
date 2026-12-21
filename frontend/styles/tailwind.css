@@ -2,307 +2,665 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  html {
-    /* Scale down everything by 10% by setting base font-size to 90% */
-    font-size: 90%;
-  }
-
-  /* Phones: back to the browser default (16px) so text is readable without
-     pinch-zoom, which is disabled in the viewport meta tag. */
-  @media (max-width: 639px) {
-    html {
-      font-size: 100%;
-    }
-  }
-}
+/* Egridna: the browser default of 16px everywhere; Tududi shrank it to 90%
+   on wide screens, which made text and buttons hard to read and hit. */
 
 .spinner {
-  border: 4px solid rgba(0, 0, 0, 0.1);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border-left-color: #09f;
-  animation: spin 1s ease infinite;
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border-left-color: #77b255;
+    animation: spin 1s ease infinite;
 }
 
 @keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @keyframes border-pulse {
-  0%, 100% {
-    border-color: rgba(74, 222, 128, 0.3);
-  }
-  50% {
-    border-color: rgba(74, 222, 128, 0.8);
-  }
+    0%,
+    100% {
+        border-color: rgba(119, 178, 85, 0.3);
+    }
+    50% {
+        border-color: rgba(119, 178, 85, 0.8);
+    }
 }
 
 .dark .task-border-pulse {
-  animation: border-pulse-dark 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    animation: border-pulse-dark 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 @keyframes border-pulse-dark {
-  0%, 100% {
-    border-color: rgba(34, 197, 94, 0.3);
-  }
-  50% {
-    border-color: rgba(34, 197, 94, 0.8);
-  }
+    0%,
+    100% {
+        border-color: rgba(119, 178, 85, 0.3);
+    }
+    50% {
+        border-color: rgba(119, 178, 85, 0.8);
+    }
 }
 
 .task-border-pulse {
-  animation: border-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    animation: border-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /* Rotating border animation for in-progress tasks */
 @keyframes border-spin {
-  0% {
-    border-color: rgba(74, 222, 128, 0.8);
-    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.8);
-  }
-  25% {
-    border-color: rgba(74, 222, 128, 0.2);
-    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.2);
-  }
-  50% {
-    border-color: rgba(74, 222, 128, 0.8);
-    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.8);
-  }
-  75% {
-    border-color: rgba(74, 222, 128, 0.2);
-    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.2);
-  }
-  100% {
-    border-color: rgba(74, 222, 128, 0.8);
-    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.8);
-  }
+    0% {
+        border-color: rgba(119, 178, 85, 0.8);
+        box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
+    }
+    25% {
+        border-color: rgba(119, 178, 85, 0.2);
+        box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.2);
+    }
+    50% {
+        border-color: rgba(119, 178, 85, 0.8);
+        box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
+    }
+    75% {
+        border-color: rgba(119, 178, 85, 0.2);
+        box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.2);
+    }
+    100% {
+        border-color: rgba(119, 178, 85, 0.8);
+        box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
+    }
 }
 
 .task-border-rotate {
-  border: 2px solid rgba(74, 222, 128, 0.8);
-  border-radius: 0.5rem;
-  animation: border-spin 1.5s ease-in-out infinite;
+    border: 2px solid rgba(119, 178, 85, 0.8);
+    border-radius: 0.5rem;
+    animation: border-spin 1.5s ease-in-out infinite;
 }
 
 .dark .task-border-rotate {
-  border-color: rgba(34, 197, 94, 0.8);
+    border-color: rgba(119, 178, 85, 0.8);
 }
 
 @keyframes border-spin-dark {
-  0% {
-    border-color: rgba(34, 197, 94, 0.8);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.8);
-  }
-  25% {
-    border-color: rgba(34, 197, 94, 0.2);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
-  }
-  50% {
-    border-color: rgba(34, 197, 94, 0.8);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.8);
-  }
-  75% {
-    border-color: rgba(34, 197, 94, 0.2);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.2);
-  }
-  100% {
-    border-color: rgba(34, 197, 94, 0.8);
-    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.8);
-  }
+    0% {
+        border-color: rgba(119, 178, 85, 0.8);
+        box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
+    }
+    25% {
+        border-color: rgba(119, 178, 85, 0.2);
+        box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.2);
+    }
+    50% {
+        border-color: rgba(119, 178, 85, 0.8);
+        box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
+    }
+    75% {
+        border-color: rgba(119, 178, 85, 0.2);
+        box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.2);
+    }
+    100% {
+        border-color: rgba(119, 178, 85, 0.8);
+        box-shadow: 0 0 0 1px rgba(119, 178, 85, 0.8);
+    }
 }
 
 .dark .task-border-rotate {
-  animation: border-spin-dark 1.5s ease-in-out infinite;
+    animation: border-spin-dark 1.5s ease-in-out infinite;
 }
 
 /* Form controls. These are Tailwind base styles, so any utility class on an
    element overrides them. Shared control classes live in
    frontend/constants/formClasses.ts. */
 @layer base {
-  input:focus,
-  select:focus,
-  textarea:focus {
-    @apply outline-none;
-  }
+    input:focus,
+    select:focus,
+    textarea:focus {
+        @apply outline-none;
+    }
 
-  select {
-    @apply appearance-none rounded-lg bg-white py-2 pl-3 pr-9 text-sm text-gray-900;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
-    background-position: right 0.6rem center;
-    background-repeat: no-repeat;
-    background-size: 1.25em 1.25em;
-  }
+    /* Egridna: no tiny browser arrows on number fields; Shared/NumberInput
+       has its own − and + buttons. */
+    input[type='number'] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
 
-  .dark select {
-    @apply bg-gray-900 text-gray-100;
-    /* Native option lists follow the theme. */
-    color-scheme: dark;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
-  }
+    select {
+        @apply appearance-none rounded-lg bg-white py-2 pl-3 pr-9 text-sm text-gray-900;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.6rem center;
+        background-repeat: no-repeat;
+        background-size: 1.25em 1.25em;
+    }
+
+    .dark select {
+        @apply bg-gray-900 text-gray-100;
+        /* Native option lists follow the theme. */
+        color-scheme: dark;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    }
+}
+
+/* Egridna: slim scrollbars in the color of the theme, without a white track. */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #ccd6dd transparent;
+}
+
+.dark * {
+    scrollbar-color: #5a5a5f transparent;
 }
 
 /* Hide scrollbar for mobile tab navigation */
 .scrollbar-hide {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
 }
 
 .scrollbar-hide::-webkit-scrollbar {
-  display: none; /* Chrome/Safari */
+    display: none; /* Chrome/Safari */
 }
 
 /* Project name and description line clamp */
 .project-name-clamp {
-  display: -webkit-box !important;
-  -webkit-box-orient: vertical !important;
-  -webkit-line-clamp: 3 !important;
-  overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 3 !important;
+    overflow: hidden !important;
 }
 
 .project-desc-clamp {
-  display: -webkit-box !important;
-  -webkit-box-orient: vertical !important;
-  -webkit-line-clamp: 2 !important;
-  overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    overflow: hidden !important;
 }
 
 html.sidebar-resizing,
 html.sidebar-resizing * {
-  transition: none !important;
-  cursor: col-resize !important;
-  user-select: none !important;
+    transition: none !important;
+    cursor: col-resize !important;
+    user-select: none !important;
 }
 
 @layer utilities {
-  .line-clamp-1,
-  .line-clamp-2,
-  .line-clamp-3 {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
+    .line-clamp-1,
+    .line-clamp-2,
+    .line-clamp-3 {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
 
-  .line-clamp-1 {
-    -webkit-line-clamp: 1;
-  }
+    .line-clamp-1 {
+        -webkit-line-clamp: 1;
+    }
 
-  .line-clamp-2 {
-    -webkit-line-clamp: 2;
-  }
+    .line-clamp-2 {
+        -webkit-line-clamp: 2;
+    }
 
-  .line-clamp-3 {
-    -webkit-line-clamp: 3;
-  }
+    .line-clamp-3 {
+        -webkit-line-clamp: 3;
+    }
 }
 
 /* Quiet sheet task lists. The surface is painted on each row rather than
    the list, so an open task can split away from the rows around it (the
    same move as the Inbox's recently captured list). */
 .task-sheet > * {
-  background-color: #ffffff;
-  padding-inline: 0.375rem;
-  transition:
-    margin 300ms ease-out,
-    border-radius 300ms ease-out,
-    padding 300ms ease-out,
-    box-shadow 300ms ease-out;
+    background-color: #fdfefe;
+    padding-inline: 0.375rem;
+    transition:
+        margin 300ms ease-out,
+        border-radius 300ms ease-out,
+        padding 300ms ease-out,
+        box-shadow 300ms ease-out;
 }
 .dark .task-sheet > * {
-  background-color: #000000;
+    background-color: #262628;
 }
 /* A soft line between rows. It drops away on either side of an open task,
    which already sits apart from its neighbours. */
 .task-sheet > * + * {
-  border-top: 1px solid #f0f0f0;
+    border-top: 1px solid #e1e8ed;
 }
 .dark .task-sheet > * + * {
-  border-top-color: rgb(255 255 255 / 0.05);
+    border-top-color: #434347;
 }
 /* Goal and area rows read as one sheet. The item wrappers stay square
    (SortableItem adds rounded-lg), only the first and last ends round, and
    each row's left border follows those ends. */
 .task-sheet-rails > * {
-  border-radius: 0 !important;
+    border-radius: 0 !important;
 }
 .task-sheet-rails > *:first-child {
-  border-top-left-radius: 1rem !important;
-  border-top-right-radius: 1rem !important;
+    border-top-left-radius: 1rem !important;
+    border-top-right-radius: 1rem !important;
 }
 .task-sheet-rails > *:last-child {
-  border-bottom-left-radius: 1rem !important;
-  border-bottom-right-radius: 1rem !important;
+    border-bottom-left-radius: 1rem !important;
+    border-bottom-right-radius: 1rem !important;
 }
 .task-sheet-rails > *:first-child > * {
-  margin-top: -0.375rem;
-  border-top-left-radius: 1rem;
+    margin-top: -0.375rem;
+    border-top-left-radius: 1rem;
 }
 .task-sheet-rails > *:last-child > * {
-  margin-bottom: -0.375rem;
-  border-bottom-left-radius: 1rem;
+    margin-bottom: -0.375rem;
+    border-bottom-left-radius: 1rem;
 }
 /* Hover tints the whole row band, edge to edge, so it reads as a line in
    a list rather than a rounded pill floating inside it. */
 .task-sheet > *:not(:has([data-task-expanded])):hover {
-  background-color: #f5f5f5;
+    background-color: #f5f8fa;
 }
 .dark .task-sheet > *:not(:has([data-task-expanded])):hover {
-  background-color: #171717;
+    background-color: #303033;
 }
 .task-sheet > *:has([data-task-expanded]),
 .task-sheet > *:has([data-task-expanded]) + * {
-  border-top-color: transparent;
+    border-top-color: transparent;
 }
 .task-sheet > *:first-child {
-  border-top-left-radius: 1rem;
-  border-top-right-radius: 1rem;
-  padding-top: 0.375rem;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+    padding-top: 0.375rem;
 }
 .task-sheet > *:last-child {
-  border-bottom-left-radius: 1rem;
-  border-bottom-right-radius: 1rem;
-  padding-bottom: 0.375rem;
+    border-bottom-left-radius: 1rem;
+    border-bottom-right-radius: 1rem;
+    padding-bottom: 0.375rem;
 }
 .task-sheet > *:has([data-task-expanded]) {
-  margin-block: 0.75rem;
-  border-radius: 1rem;
-  padding-block: 0.375rem;
-  box-shadow: 0 14px 34px -14px rgb(15 23 42 / 0.28);
+    margin-block: 0.75rem;
+    border-radius: 1rem;
+    padding-block: 0.375rem;
+    box-shadow: 0 0 0 2px var(--egr-line);
 }
 .task-sheet > *:first-child:has([data-task-expanded]) {
-  margin-top: 0;
+    margin-top: 0;
 }
 .task-sheet > *:last-child:has([data-task-expanded]) {
-  margin-bottom: 0;
+    margin-bottom: 0;
 }
 .task-sheet > *:has(+ * [data-task-expanded]) {
-  border-bottom-left-radius: 1rem;
-  border-bottom-right-radius: 1rem;
-  padding-bottom: 0.375rem;
+    border-bottom-left-radius: 1rem;
+    border-bottom-right-radius: 1rem;
+    padding-bottom: 0.375rem;
 }
 .task-sheet > *:has([data-task-expanded]) + * {
-  border-top-left-radius: 1rem;
-  border-top-right-radius: 1rem;
-  padding-top: 0.375rem;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+    padding-top: 0.375rem;
 }
 @media (prefers-reduced-motion: reduce) {
-  .task-sheet > * {
-    transition: none;
-  }
+    .task-sheet > * {
+        transition: none;
+    }
 }
 
 /* Egridna: the "+N coins" burst on the coin badge */
 @keyframes egridna-coin-burst {
-    0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
-    15% { opacity: 1; transform: translate(-50%, -8px) scale(1.15); }
-    100% { opacity: 0; transform: translate(-50%, -32px) scale(1); }
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.8);
+    }
+    15% {
+        opacity: 1;
+        transform: translate(-50%, -8px) scale(1.15);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -32px) scale(1);
+    }
 }
 .egridna-coin-burst {
     animation: egridna-coin-burst 1.5s ease-out forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-    .egridna-coin-burst { animation-duration: 0.01s; }
+    .egridna-coin-burst {
+        animation-duration: 0.01s;
+    }
+}
+
+/* Egridna: how Spike the hedgehog moves (components/Shared/Hedgehog.tsx) */
+@keyframes spike-breathe {
+    50% {
+        transform: scale(1.015, 0.975);
+    }
+}
+@keyframes spike-blink {
+    0%,
+    94%,
+    100% {
+        transform: scaleY(1);
+    }
+    97% {
+        transform: scaleY(0.08);
+    }
+}
+@keyframes spike-hop {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    15% {
+        transform: translateY(0) scale(1.06, 0.9);
+    }
+    45% {
+        transform: translateY(-14%) scale(0.97, 1.04);
+    }
+    75% {
+        transform: translateY(0) scale(1.04, 0.94);
+    }
+}
+@keyframes spike-shadow {
+    0%,
+    15%,
+    75%,
+    100% {
+        transform: scale(1);
+    }
+    45% {
+        transform: scale(0.75);
+    }
+}
+@keyframes spike-twinkle {
+    50% {
+        transform: scale(0.5);
+        opacity: 0.4;
+    }
+}
+@keyframes spike-dot {
+    0%,
+    60%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.5;
+    }
+    30% {
+        transform: translateY(-40%);
+        opacity: 1;
+    }
+}
+@keyframes spike-drip {
+    0% {
+        transform: translateY(-12%);
+        opacity: 0;
+    }
+    20%,
+    75% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(45%);
+        opacity: 0;
+    }
+}
+@keyframes spike-snore {
+    0% {
+        transform: translateY(30%) scale(0.7);
+        opacity: 0;
+    }
+    30%,
+    70% {
+        transform: none;
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-40%);
+        opacity: 0;
+    }
+}
+@keyframes start-bubble {
+    50% {
+        transform: translateY(-6px);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .spike-breathe,
+    .spike-blink,
+    .spike-hop,
+    .spike-twinkle,
+    .spike-dot,
+    .spike-drip,
+    .spike-snore,
+    .spike-shadow {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+    .spike-breathe {
+        transform-origin: bottom;
+        animation: spike-breathe 3.2s ease-in-out infinite;
+    }
+    .spike-blink {
+        animation: spike-blink 4.5s ease-in-out infinite;
+    }
+    .spike-hop {
+        transform-origin: bottom;
+        animation: spike-hop 0.7s ease-out 0.15s;
+    }
+    .spike-shadow {
+        animation: spike-shadow 0.7s ease-out 0.15s;
+    }
+    .spike-twinkle {
+        animation: spike-twinkle 1.8s ease-in-out infinite;
+    }
+    .spike-dot {
+        animation: spike-dot 1.4s ease-in-out infinite;
+    }
+    .spike-drip {
+        animation: spike-drip 2.6s ease-in infinite;
+    }
+    .start-bubble {
+        animation: start-bubble 1.6s ease-in-out infinite;
+    }
+    .spike-snore {
+        animation: spike-snore 3s ease-in-out infinite backwards;
+    }
+}
+
+/* Egridna: the pupils follow the pointer (hooks/useGaze.ts). They sit a little
+   inward, and even out the harder he looks to one side. */
+.spike-gaze {
+    transform: translate(
+        calc(
+            (
+                    var(--gaze-x, 0) - var(--inward, 0) * 0.7 *
+                        var(--gaze-strength, 0)
+                ) *
+                1px
+        ),
+        calc(var(--gaze-y, 0) * 1px)
+    );
+    transition: transform var(--gaze-time, 0.15s) ease-out;
+}
+
+/* Egridna: the curled-up mascot rolling by while something loads
+   (components/Shared/RollingHedgehog.tsx). A trip is two turns: the ball is
+   0.774 of its box across, so a turn covers 2.43 boxes and a trip 4.86. The
+   track is one box shorter, as he starts and ends just outside it. */
+.spike-track {
+    --spike-box: 6rem;
+    display: flex;
+    justify-content: center;
+    width: calc(var(--spike-box) * 3.86);
+    max-width: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+.spike-roll {
+    position: relative;
+    flex: none;
+    width: var(--spike-box);
+    height: var(--spike-box);
+}
+.spike-ball {
+    position: relative;
+    height: 100%;
+    /* The middle of the ball, not of its box. */
+    transform-origin: 49.7% 52.8%;
+}
+.spike-ground {
+    position: absolute;
+    left: 21%;
+    bottom: 3%;
+    width: 58%;
+    height: 9%;
+    border-radius: 50%;
+}
+@keyframes spike-roll {
+    from {
+        transform: translateX(calc(var(--spike-box) * -1));
+    }
+    to {
+        transform: translateX(calc(var(--spike-box) * 3.86));
+    }
+}
+@keyframes spike-turn {
+    to {
+        transform: rotate(720deg);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .spike-track {
+        justify-content: flex-start;
+        mask-image: linear-gradient(
+            to right,
+            transparent,
+            #000 18%,
+            #000 82%,
+            transparent
+        );
+    }
+    .spike-roll {
+        animation: spike-roll 2.6s linear infinite;
+    }
+    .spike-ball {
+        animation: spike-turn 2.6s linear infinite;
+    }
+    .spike-ball .spike-breathe {
+        animation: none;
+    }
+}
+
+/* Egridna: text that sits straight on the page's background photo is white with
+   a thin dark shadow, in both themes, so it reads on any photo without a wash
+   over it. What has a background of its own (cards, fields, buttons, menus)
+   keeps the colors of the theme; new surfaces get that from their bg- class. */
+html:not(.dark) .on-photo {
+    color: #fdfefe;
+}
+.on-photo {
+    text-shadow:
+        0 1px 2px rgb(0 0 0 / 0.75),
+        0 0 8px rgb(0 0 0 / 0.55);
+}
+@layer base {
+    :where(.on-photo)
+        :is(
+            nav,
+            input,
+            textarea,
+            select,
+            .task-sheet,
+            :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent)
+        ) {
+        text-shadow: none;
+    }
+    /* :where keeps this weaker than a text color the element sets itself. */
+    :where(html:not(.dark) .on-photo)
+        :where(
+            nav,
+            input,
+            textarea,
+            select,
+            .task-sheet,
+            :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent)
+        ) {
+        color: theme('colors.gray.900');
+    }
+}
+html:not(.dark)
+    .on-photo
+    [class*='text-gray-']:not(
+        :is(
+            .on-photo
+                :is(
+                    nav,
+                    input,
+                    textarea,
+                    select,
+                    .task-sheet,
+                    :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent)
+                )
+        ),
+        .on-photo
+            :is(
+                nav,
+                input,
+                textarea,
+                select,
+                .task-sheet,
+                :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent)
+            )
+            *
+    ) {
+    color: #fdfefe;
+}
+/* The quiet greys of the dark theme are too dim over a photo. */
+.dark
+    .on-photo
+    :is([class*='dark:text-gray-400'], [class*='dark:text-gray-500']):not(
+        :is(
+            .on-photo
+                :is(
+                    nav,
+                    input,
+                    textarea,
+                    select,
+                    .task-sheet,
+                    :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent)
+                )
+        ),
+        .on-photo
+            :is(
+                nav,
+                input,
+                textarea,
+                select,
+                .task-sheet,
+                :is([class^='bg-'], [class*=' bg-']):not(.bg-transparent)
+            )
+            *
+    ) {
+    color: theme('colors.gray.300');
+}
+
+/* Egridna: the quiet greys, deep or light enough to read on a card (4.5:1). */
+:where(html:not(.dark)) .text-gray-400 {
+    color: #6b6f75;
+}
+.dark .dark\:text-gray-500,
+.dark .dark\:text-gray-600 {
+    color: #96999e;
+}
+:where(html:not(.dark)) .placeholder-gray-400::placeholder {
+    color: #6b6f75;
+}
+.dark .dark\:placeholder-gray-500::placeholder,
+.dark .dark\:placeholder-gray-400::placeholder {
+    color: #a1a4a9;
+}
+
+/* Egridna: the closed hand while something is being dragged. */
+.grabbing * {
+    cursor: grabbing !important;
 }

@@ -15,6 +15,7 @@ import { scheduleSummary } from '../../utils/habitUtils';
 import { CoinIcon } from './RewardIcon';
 import { useStore } from '../../store/useStore';
 import { Task } from '../../entities/Task';
+import NumberInput from '../Shared/NumberInput';
 
 // Egridna: pick from ready-made habits, tasks and rewards, changing names and
 // coins first if needed.
@@ -252,9 +253,7 @@ const SuggestionsPanel: React.FC<SuggestionsPanelProps> = ({
                                                     )}
                                                 </span>
                                             ) : (
-                                                <input
-                                                    type="number"
-                                                    inputMode="numeric"
+                                                <NumberInput
                                                     min={
                                                         group === 'rewards'
                                                             ? 1
@@ -265,23 +264,15 @@ const SuggestionsPanel: React.FC<SuggestionsPanelProps> = ({
                                                             ? MAX_REWARD_COST
                                                             : MAX_TASK_COINS
                                                     }
-                                                    aria-label={`${t('rewards.taskCoins', 'Coins')}: ${row.name}`}
-                                                    aria-invalid={
-                                                        !validCoins(row)
-                                                    }
+                                                    ariaLabel={`${t('rewards.taskCoins', 'Coins')}: ${row.name}`}
+                                                    invalid={!validCoins(row)}
                                                     value={row.coins}
                                                     disabled={disabled}
-                                                    onChange={(e) =>
-                                                        patch(id, {
-                                                            coins: e.target
-                                                                .value,
-                                                        })
+                                                    onChange={(coins) =>
+                                                        patch(id, { coins })
                                                     }
-                                                    className={`w-16 rounded-md border bg-transparent px-2 py-1 text-right text-sm tabular-nums dark:text-white ${
-                                                        validCoins(row)
-                                                            ? 'border-gray-300 dark:border-gray-600'
-                                                            : 'border-red-500'
-                                                    }`}
+                                                    size="sm"
+                                                    className="w-28"
                                                 />
                                             )}
                                             <CoinIcon className="h-4 w-4" />

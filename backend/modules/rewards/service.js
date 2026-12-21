@@ -4,6 +4,8 @@ const { Op } = require('sequelize');
 const { sequelize, Reward, CoinTransaction } = require('../../models');
 const { NotFoundError, ValidationError } = require('../../shared/errors');
 const coins = require('./coins');
+const { SHIELD_COST, getStreak } = require('./streak');
+const moment = require('moment-timezone');
 const {
     getSafeTimezone,
     getTodayBoundsInUTC,
@@ -66,14 +68,40 @@ async function lockWallet(userId, transaction) {
     });
 }
 
+// How many days in a row, ending today, the app was opened. `days` holds
+// YYYY-MM-DD strings in the user's zone.
+function loginRun(days, today) {
+    const opened = new Set(days);
+    let run = 0;
+    const cursor = moment.utc(today);
+    while (opened.has(cursor.format('YYYY-MM-DD'))) {
+        run += 1;
+        cursor.subtract(1, 'day');
+    }
+    return run;
+}
+
+// The bonus earned on reaching `run` days, if that is a milestone, and the
+// next milestone after it.
+function loginBonusFor(run) {
+    const hit = coins.LOGIN_BONUSES.find(([days]) => days === run);
+    const next = coins.LOGIN_BONUSES.find(([days]) => days > run);
+    return {
+        bonus: hit ? { days: hit[0], coins: hit[1] } : null,
+        next: next ? { days: next[0], coins: next[1] } : null,
+    };
+}
+
 const rewardsService = {
     async getWallet(userId, timezone) {
-        const day = getTodayBoundsInUTC(getSafeTimezone(timezone));
-        const [balance, today, daily, lifetimeEarned, target] =
+        const zone = getSafeTimezone(timezone);
+        const day = getTodayBoundsInUTC(zone);
+        const [balance, today, daily, streak, lifetimeEarned, target] =
             await Promise.all([
                 coins.getBalance(userId),
                 coins.getSummarySince(userId, day.start),
                 coins.getDailyProgress(userId, day),
+                getStreak(userId, zone),
                 coins.getLifetimeEarned(userId),
                 Reward.findOne({
                     where: {
@@ -87,6 +115,7 @@ const rewardsService = {
             balance,
             today,
             daily,
+            streak,
             target: target ? serializeReward(target) : null,
             lifetime_earned: lifetimeEarned,
             level: coins.levelFor(Math.max(0, lifetimeEarned)),
@@ -127,6 +156,113 @@ const rewardsService = {
             return {
                 amount: daily.gift,
                 balance: await coins.getBalance(userId, { transaction }),
+            };
+        });
+    },
+
+    // The first time the app is opened on a day: LOGIN_DAY_COINS, plus a bonus
+    // on day 7, 14 and 30 of a run. Later calls that day change nothing, so
+    // the app can call this on every load.
+    async recordVisit(userId, timezone) {
+        const zone = getSafeTimezone(timezone);
+        const day = getTodayBoundsInUTC(zone);
+        const today = moment.tz(zone).format('YYYY-MM-DD');
+        return sequelize.transaction(async (transaction) => {
+            await lockWallet(userId, transaction);
+            const already = await CoinTransaction.count({
+                where: {
+                    user_id: userId,
+                    kind: coins.KIND.LOGIN_DAY,
+                    created_at: { [Op.gte]: day.start },
+                },
+                transaction,
+            });
+            if (already === 0) {
+                await CoinTransaction.create(
+                    {
+                        user_id: userId,
+                        kind: coins.KIND.LOGIN_DAY,
+                        amount: coins.LOGIN_DAY_COINS,
+                    },
+                    { transaction }
+                );
+            }
+            const rows = await sequelize.query(
+                `SELECT DISTINCT to_char(created_at AT TIME ZONE :zone, 'YYYY-MM-DD') AS day
+                 FROM coin_transactions
+                 WHERE user_id = :userId AND kind = :kind
+                 ORDER BY day DESC
+                 LIMIT 400`,
+                {
+                    replacements: {
+                        zone,
+                        userId,
+                        kind: coins.KIND.LOGIN_DAY,
+                    },
+                    type: sequelize.QueryTypes.SELECT,
+                    transaction,
+                }
+            );
+            const run = loginRun(
+                rows.map((row) => row.day),
+                today
+            );
+            const { bonus, next } = loginBonusFor(run);
+            const earnedBonus = already === 0 && bonus ? bonus : null;
+            if (earnedBonus) {
+                await CoinTransaction.create(
+                    {
+                        user_id: userId,
+                        kind: coins.KIND.LOGIN_STREAK,
+                        amount: earnedBonus.coins,
+                        label: String(earnedBonus.days),
+                    },
+                    { transaction }
+                );
+            }
+            return {
+                first_today: already === 0,
+                amount:
+                    already === 0
+                        ? coins.LOGIN_DAY_COINS + (earnedBonus?.coins || 0)
+                        : 0,
+                day_coins: coins.LOGIN_DAY_COINS,
+                bonus: earnedBonus,
+                run,
+                next,
+                balance: await coins.getBalance(userId, { transaction }),
+            };
+        });
+    },
+
+    // Buys a shield that keeps the streak through one missed day.
+    async buyShield(userId, timezone) {
+        const zone = getSafeTimezone(timezone);
+        return sequelize.transaction(async (transaction) => {
+            await lockWallet(userId, transaction);
+            const streak = await getStreak(userId, zone, { transaction });
+            if (streak.shields >= streak.shield_max) {
+                throw new ValidationError(
+                    `You already have ${streak.shield_max} shields`
+                );
+            }
+            const balance = await coins.getBalance(userId, { transaction });
+            if (balance < SHIELD_COST) {
+                throw new ValidationError(
+                    `Not enough coins: ${balance} of ${SHIELD_COST}`
+                );
+            }
+            await CoinTransaction.create(
+                {
+                    user_id: userId,
+                    kind: coins.KIND.SHIELD_BOUGHT,
+                    amount: -SHIELD_COST,
+                },
+                { transaction }
+            );
+            return {
+                shields: streak.shields + 1,
+                balance: balance - SHIELD_COST,
             };
         });
     },
@@ -275,3 +411,5 @@ const rewardsService = {
 };
 
 module.exports = rewardsService;
+module.exports.loginRun = loginRun;
+module.exports.loginBonusFor = loginBonusFor;

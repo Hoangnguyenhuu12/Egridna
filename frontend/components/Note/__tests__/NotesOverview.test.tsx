@@ -87,6 +87,10 @@ const renderOverview = (url = '/notes') =>
         </MemoryRouter>
     );
 
+// The filters open together with search.
+const openFilters = () =>
+    fireEvent.click(screen.getByTestId('notes-search-toggle'));
+
 const titles = () =>
     within(screen.getAllByRole('rowgroup')[1])
         .getAllByRole('link')
@@ -198,6 +202,7 @@ describe('NotesOverview', () => {
 
     it('hides and shows columns other than the title, and remembers it', () => {
         const { unmount } = renderOverview();
+        openFilters();
         fireEvent.click(screen.getByTestId('notes-columns-button'));
         expect(
             screen.queryByTestId('notes-columns-toggle-title')
@@ -230,6 +235,7 @@ describe('NotesOverview', () => {
         ).not.toBeInTheDocument();
         expect(screen.getByTestId('notes-column-title')).toBeInTheDocument();
 
+        openFilters();
         fireEvent.click(screen.getByTestId('notes-columns-button'));
         fireEvent.click(screen.getByTestId('notes-columns-toggle-tags'));
         expect(screen.getByTestId('notes-column-tags')).toBeInTheDocument();
@@ -350,6 +356,7 @@ describe('NotesOverview', () => {
 
     it('filters by several tags and several projects, keeping the menu open', () => {
         renderOverview();
+        openFilters();
         const tick = (option: string) =>
             fireEvent.click(screen.getByRole('option', { name: option }));
 
@@ -394,6 +401,7 @@ describe('NotesOverview', () => {
 
     it('searches the tag and project menus even when they are short', () => {
         renderOverview();
+        openFilters();
         fireEvent.click(screen.getByTestId('notes-tag-filter'));
         fireEvent.change(screen.getByTestId('notes-tag-filter-search'), {
             target: { value: 'tri' },
@@ -413,6 +421,7 @@ describe('NotesOverview', () => {
 
     it('closes a filter menu on Escape', () => {
         renderOverview();
+        openFilters();
         fireEvent.click(screen.getByTestId('notes-tag-filter'));
         expect(screen.getAllByRole('option').length).toBeGreaterThan(0);
         fireEvent.keyDown(document, { key: 'Escape' });

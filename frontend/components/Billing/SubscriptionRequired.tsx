@@ -16,7 +16,9 @@ import {
     planPrice,
     purchasablePlans,
 } from '../../utils/billingPlans';
+import { getIntlLocale } from '../../utils/intlLocale';
 
+import Select from '../Shared/Select';
 type Interval = 'month' | 'year';
 
 // The wall an account meets on an instance that sells access: no
@@ -122,7 +124,7 @@ const SubscriptionRequired: React.FC = () => {
     const onTrial = status?.reason === 'trial';
     const readOnly = !!status?.read_only;
     const formatDate = (value?: string | null) =>
-        value ? new Date(value).toLocaleDateString() : '';
+        value ? new Date(value).toLocaleDateString(getIntlLocale()) : '';
 
     // What the trial left out, when the visitor was sent here by trying it.
     const lockedFeature = new URLSearchParams(window.location.search).get(
@@ -181,7 +183,7 @@ const SubscriptionRequired: React.FC = () => {
     ];
 
     return (
-        <div className="min-h-screen bg-gray-100 dark:bg-gray-900 px-4 py-12">
+        <div className="min-h-screen bg-gray-50 dark:bg-black px-4 py-12">
             <div className="max-w-2xl mx-auto">
                 <h1 className="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-1">
                     {t('subscription.title', 'Subscription')}
@@ -271,7 +273,7 @@ const SubscriptionRequired: React.FC = () => {
                                             'Who is it for?'
                                         )}
                                     </label>
-                                    <select
+                                    <Select
                                         id="subscription-plan"
                                         value={chosen.key}
                                         onChange={(e) =>
@@ -295,7 +297,7 @@ const SubscriptionRequired: React.FC = () => {
                                                 })}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </div>
                             )}
 

@@ -17,6 +17,7 @@ import {
     contentBackgroundUrl,
 } from '../../../constants/contentBackgrounds';
 import UploadedBackgroundsRow from './UploadedBackgroundsRow';
+import Fold from '../../Shared/Fold';
 
 // Egridna: English fallbacks for the theme headings.
 const CATEGORY_FALLBACK: Record<BackgroundCategory, string> = {
@@ -80,7 +81,7 @@ const BackgroundCard: React.FC<BackgroundCardProps> = ({
             {label}
         </p>
         {caption && (
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                 {caption}
             </p>
         )}
@@ -97,6 +98,37 @@ const AppearanceTab: React.FC<AppearanceTabProps> = ({
     const { t } = useTranslation();
 
     if (!isActive) return null;
+
+    const [firstCategory, ...moreCategories] = BACKGROUND_CATEGORIES;
+    const photosOf = (category: BackgroundCategory) =>
+        CONTENT_BACKGROUNDS.filter((bg) => bg.category === category);
+
+    const renderCategory = (category: BackgroundCategory) => (
+        <div
+            key={category}
+            className="mb-5"
+            data-testid={`content-background-category-${category}`}
+        >
+            <h5 className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+                {t(
+                    `profile.backgroundCategory.${category}`,
+                    CATEGORY_FALLBACK[category]
+                )}
+            </h5>
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                {photosOf(category).map((bg) => (
+                    <BackgroundCard
+                        key={bg.id}
+                        label={bg.name}
+                        caption={bg.photographer}
+                        imageUrl={contentBackgroundUrl(bg, 'thumb')}
+                        selected={contentBackground === bg.id}
+                        onSelect={() => onContentBackgroundChange(bg.id)}
+                    />
+                ))}
+            </div>
+        </div>
+    );
 
     return (
         <div>
@@ -176,39 +208,17 @@ const AppearanceTab: React.FC<AppearanceTabProps> = ({
                         />
                     </div>
 
-                    {BACKGROUND_CATEGORIES.map((category) => (
-                        <div
-                            key={category}
-                            className="mb-5"
-                            data-testid={`content-background-category-${category}`}
-                        >
-                            <h5 className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                {t(
-                                    `profile.backgroundCategory.${category}`,
-                                    CATEGORY_FALLBACK[category]
-                                )}
-                            </h5>
-                            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                                {CONTENT_BACKGROUNDS.filter(
-                                    (bg) => bg.category === category
-                                ).map((bg) => (
-                                    <BackgroundCard
-                                        key={bg.id}
-                                        label={bg.name}
-                                        caption={bg.photographer}
-                                        imageUrl={contentBackgroundUrl(
-                                            bg,
-                                            'thumb'
-                                        )}
-                                        selected={contentBackground === bg.id}
-                                        onSelect={() =>
-                                            onContentBackgroundChange(bg.id)
-                                        }
-                                    />
-                                ))}
-                            </div>
-                        </div>
-                    ))}
+                    {renderCategory(firstCategory)}
+                    <Fold
+                        title={t('egridna.settings.morePhotos', 'More photos')}
+                        startOpen={moreCategories.some((category) =>
+                            photosOf(category).some(
+                                (bg) => bg.id === contentBackground
+                            )
+                        )}
+                    >
+                        {moreCategories.map(renderCategory)}
+                    </Fold>
                 </div>
             </div>
         </div>

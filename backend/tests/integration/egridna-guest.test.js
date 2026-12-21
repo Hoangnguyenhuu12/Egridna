@@ -4,7 +4,7 @@
 
 const request = require('supertest');
 const app = require('../../app');
-const { User, Task, Role } = require('../../models');
+const { User, Task, Role, Project } = require('../../models');
 const guestService = require('../../modules/guest/service');
 const { createTestUser } = require('../helpers/testUtils');
 
@@ -40,6 +40,27 @@ describe('Egridna guest mode', () => {
             (t) => t.name
         );
         expect(names).toContain('Call grandma');
+    });
+
+    it('turns all sample tasks and projects over when the language changes', async () => {
+        const namesOf = async (agent) => {
+            const me = await agent.get('/api/current_user');
+            const user = await User.findOne({
+                where: { uid: me.body.user.uid },
+            });
+            const where = { user_id: user.id };
+            const rows = [
+                ...(await Task.findAll({ where })),
+                ...(await Project.findAll({ where })),
+            ];
+            return rows.map((row) => row.name).sort();
+        };
+        const { agent: english } = await startGuest('en');
+        const { agent } = await startGuest('vi');
+        expect(await namesOf(agent)).toContain('Gọi điện cho bà');
+
+        await agent.patch('/api/profile').send({ language: 'en' });
+        expect(await namesOf(agent)).toEqual(await namesOf(english));
     });
 
     it('keeps a guest out of API keys and password changes', async () => {

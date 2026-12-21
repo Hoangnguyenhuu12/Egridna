@@ -29,8 +29,10 @@ import {
     getTodayDateString,
     getTomorrowDateString,
     getYesterdayDateString,
+    isTaskPastDue,
 } from '../../../utils/dateUtils';
-import TaskStatusControl from '../TaskStatusControl';
+import { getIntlLocale } from '../../../utils/intlLocale';
+import TaskStatusControl, { TaskStatusLabel } from '../TaskStatusControl';
 import CopyTaskLinkButton from '../CopyTaskLinkButton';
 import QuickCaptureInput, {
     QuickCaptureInputHandle,
@@ -53,8 +55,6 @@ interface TaskRowCollapsedProps {
     compact?: boolean;
     onActivate: (e: React.MouseEvent | React.KeyboardEvent) => void;
     onToggleCompletion?: () => void;
-    onTaskUpdate?: (task: Task) => Promise<void>;
-    onMenuOpenChange?: (open: boolean) => void;
     hasSubtasks?: boolean;
     showSubtasks?: boolean;
     onSubtasksToggle?: (e: React.MouseEvent) => void;
@@ -77,20 +77,13 @@ const tagColorStyle = (color?: string): React.CSSProperties | undefined => {
 };
 
 // In quiet-sheet lists the card's colored edge is hidden, so priority shows
-// as title weight instead: bolder for higher priority, low a shade lighter.
-const sheetTitleWeightClass = (
-    level: PriorityLevel | null,
-    completed: boolean
-): string => {
+// as title weight instead: bolder for higher priority.
+const sheetTitleWeightClass = (level: PriorityLevel | null): string => {
     switch (level) {
         case 'high':
             return '[.task-sheet_&]:font-semibold';
         case 'medium':
             return '[.task-sheet_&]:font-medium';
-        case 'low':
-            return completed
-                ? ''
-                : '[.task-sheet_&]:text-gray-500 dark:[.task-sheet_&]:text-gray-400';
         default:
             return '';
     }
@@ -112,8 +105,6 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
     compact = false,
     onActivate,
     onToggleCompletion,
-    onTaskUpdate,
-    onMenuOpenChange,
     hasSubtasks,
     showSubtasks,
     onSubtasksToggle,
@@ -189,8 +180,11 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
             return t('dateIndicators.yesterday', 'YESTERDAY');
         const date = parseDateString(d);
         return date
-            ? date.toLocaleDateString(undefined, {
-                  year: 'numeric',
+            ? date.toLocaleDateString(getIntlLocale(), {
+                  year:
+                      date.getFullYear() === new Date().getFullYear()
+                          ? undefined
+                          : 'numeric',
                   month: 'short',
                   day: 'numeric',
               })
@@ -200,12 +194,12 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
     const formatDefer = (v: string): string | null => {
         const date = new Date(v);
         if (Number.isNaN(date.getTime())) return null;
-        const datePart = date.toLocaleDateString(undefined, {
+        const datePart = date.toLocaleDateString(getIntlLocale(), {
             weekday: 'short',
             month: 'short',
             day: 'numeric',
         });
-        const timePart = date.toLocaleTimeString(undefined, {
+        const timePart = date.toLocaleTimeString(getIntlLocale(), {
             hour: 'numeric',
             minute: '2-digit',
         });
@@ -241,13 +235,20 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                   areas || []
               );
     const showArea = !!area?.name;
+    const late = isTaskPastDue({
+        due_date: task.due_date,
+        status: task.status,
+        completed_at: task.completed_at ?? null,
+    });
+    // Upcoming lists tasks under their day, so the day is not said twice.
+    const showDue = !!task.due_date && (late || !condenseStatusControl);
     const hasMeta =
         !compact &&
         (!!toPriorityLevel(task.priority) ||
             showProject ||
             showArea ||
             (task.tags && task.tags.length > 0) ||
-            !!task.due_date ||
+            showDue ||
             (isTaskCompleted(task.status) && !!task.completed_at) ||
             (task.recurrence_type && task.recurrence_type !== 'none') ||
             !!task.recurring_parent_id ||
@@ -264,11 +265,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
 
     return (
         <div
-            className={`group flex items-center px-4 ${
-                condenseStatusControl
-                    ? 'flex-wrap justify-end gap-x-3 gap-y-1.5'
-                    : 'gap-3'
-            } ${hasMeta ? 'py-2' : 'py-3'} cursor-pointer`}
+            className={`group relative flex items-center px-4 gap-3 ${hasMeta ? 'py-3' : 'py-4'} cursor-pointer`}
             role="button"
             tabIndex={0}
             onClick={onActivate}
@@ -279,11 +276,16 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                 }
             }}
         >
-            <div
-                className={`flex flex-1 min-w-0 flex-col ${
-                    condenseStatusControl ? 'basis-full' : ''
-                }`}
-            >
+            {/* Egridna: the tick comes first, as on Today. */}
+            {!hideStatusControl && !task.habit_mode && onToggleCompletion && (
+                <div className="flex-shrink-0" onClick={stop}>
+                    <TaskStatusControl
+                        task={task}
+                        onToggleCompletion={onToggleCompletion}
+                    />
+                </div>
+            )}
+            <div className="flex flex-1 min-w-0 flex-col">
                 <div className="flex items-center gap-1.5 min-w-0">
                     {task.habit_mode && (
                         <FireIcon
@@ -293,7 +295,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                     )}
                     {editable && onSaveTitle ? (
                         <div
-                            className="flex-1 min-w-0 text-[15px] font-normal tracking-tight"
+                            className="flex-1 min-w-0 text-[17px] font-normal tracking-tight"
                             onClick={stop}
                             onMouseDownCapture={() => {
                                 pressingInsideTitleRef.current = true;
@@ -331,7 +333,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                         </div>
                     ) : (
                         <span
-                            className={`text-[15px] font-normal tracking-tight ${
+                            className={`text-[17px] font-normal tracking-tight ${
                                 condenseStatusControl
                                     ? 'line-clamp-3 break-words leading-snug'
                                     : 'max-sm:line-clamp-2 max-sm:break-words sm:truncate'
@@ -340,20 +342,23 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                                     ? 'text-gray-400 dark:text-gray-500 line-through'
                                     : 'text-gray-900 dark:text-gray-200'
                             } ${sheetTitleWeightClass(
-                                toPriorityLevel(task.priority),
-                                isTaskCompleted(task.status)
+                                toPriorityLevel(task.priority)
                             )}`}
                         >
                             {currentName}
                         </span>
                     )}
-                    {!editable && task.uid && !task.is_virtual_occurrence && (
-                        <CopyTaskLinkButton
-                            path={`/${task.habit_mode ? 'habit' : 'task'}/${encodeURIComponent(task.uid)}`}
-                            className="hidden [@media(hover:hover)]:block opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                            iconClassName="h-3.5 w-3.5"
-                        />
-                    )}
+                    {/* Egridna: narrow cards keep no room for it. */}
+                    {!editable &&
+                        !condenseStatusControl &&
+                        task.uid &&
+                        !task.is_virtual_occurrence && (
+                            <CopyTaskLinkButton
+                                path={`/${task.habit_mode ? 'habit' : 'task'}/${encodeURIComponent(task.uid)}`}
+                                className="hidden [@media(hover:hover)]:block opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                                iconClassName="h-3.5 w-3.5"
+                            />
+                        )}
                     {task.is_blocked && !isTaskCompleted(task.status) && (
                         <span
                             className="ml-1 flex items-center gap-0.5 h-5 px-1.5 rounded-full bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 flex-shrink-0"
@@ -365,7 +370,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                             data-testid="task-blocked-badge"
                         >
                             <NoSymbolIcon className="h-3.5 w-3.5" />
-                            <span className="text-[11px] font-medium">
+                            <span className="text-xs font-medium">
                                 {t('relations.blocked', 'Blocked')}
                             </span>
                         </span>
@@ -378,7 +383,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                             })}
                         >
                             <ChatBubbleLeftIcon className="h-3.5 w-3.5" />
-                            <span className="text-[11px] font-medium">
+                            <span className="text-xs font-medium">
                                 {commentCount}
                             </span>
                         </span>
@@ -416,7 +421,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                         <PriorityBadge priority={task.priority} />
                         {task.parent_task && (
-                            <span className="flex items-center">
+                            <span className="flex min-w-0 max-w-full items-center">
                                 <ArrowUpIcon className="h-3 w-3 mr-1 flex-shrink-0" />
                                 <button
                                     type="button"
@@ -424,19 +429,19 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                                         stop(e);
                                         openTaskPanel(task.parent_task!.uid!);
                                     }}
-                                    className="hover:underline max-w-[12rem] truncate"
+                                    className="hover:underline min-w-0 max-w-[12rem] truncate"
                                 >
                                     {task.parent_task.name}
                                 </button>
                             </span>
                         )}
                         {showProject && (
-                            <span className="flex items-center">
-                                <FolderIcon className="h-3 w-3 mr-1" />
+                            <span className="flex min-w-0 max-w-full items-center">
+                                <FolderIcon className="h-3 w-3 mr-1 flex-shrink-0" />
                                 <Link
                                     to={projectHref}
                                     onClick={stop}
-                                    className="hover:underline max-w-[12rem] truncate"
+                                    className="hover:underline min-w-0 max-w-[12rem] truncate"
                                 >
                                     {project!.name}
                                 </Link>
@@ -444,20 +449,20 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                         )}
                         {showArea && (
                             <span
-                                className="flex items-center"
+                                className="flex min-w-0 max-w-full items-center"
                                 data-testid="task-row-area"
                             >
-                                <Squares2X2Icon className="h-3 w-3 mr-1" />
+                                <Squares2X2Icon className="h-3 w-3 mr-1 flex-shrink-0" />
                                 {area!.uid ? (
                                     <Link
                                         to={`/area/${area!.uid}-${slug(area!.name)}`}
                                         onClick={stop}
-                                        className="hover:underline max-w-[12rem] truncate"
+                                        className="hover:underline min-w-0 max-w-[12rem] truncate"
                                     >
                                         {area!.name}
                                     </Link>
                                 ) : (
-                                    <span className="max-w-[12rem] truncate">
+                                    <span className="min-w-0 max-w-[12rem] truncate">
                                         {area!.name}
                                     </span>
                                 )}
@@ -470,7 +475,7 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                                         key={tag.uid || tag.name}
                                         to={`/tag/${tag.uid ? `${tag.uid}-` : ''}${slug(tag.name)}`}
                                         onClick={stop}
-                                        className="inline-flex items-center gap-1 px-2 py-px rounded-full text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 [.task-sheet_&]:!bg-transparent [.task-sheet_&]:!px-0 [.task-sheet_&]:text-[11px] [.task-sheet_&]:font-normal [.task-sheet_&]:!text-gray-500 dark:[.task-sheet_&]:!text-gray-400"
+                                        className="inline-flex items-center gap-1 px-2 py-px rounded-full text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 [.task-sheet_&]:!bg-transparent [.task-sheet_&]:!px-0 [.task-sheet_&]:text-xs [.task-sheet_&]:font-normal [.task-sheet_&]:!text-gray-500 dark:[.task-sheet_&]:!text-gray-400"
                                         style={tagColorStyle(tag.color)}
                                     >
                                         <span
@@ -490,9 +495,17 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                                 ))}
                             </span>
                         )}
-                        {task.due_date && (
-                            <span className="flex items-center whitespace-nowrap">
+                        {showDue && (
+                            <span
+                                className={`flex items-center whitespace-nowrap ${
+                                    late
+                                        ? 'h-[22px] rounded-full bg-red-50 px-2 font-bold text-red-600 dark:bg-red-900/40 dark:text-red-200'
+                                        : ''
+                                }`}
+                                data-testid={late ? 'task-row-late' : undefined}
+                            >
                                 <CalendarIcon className="h-3 w-3 mr-1" />
+                                {late && `${t('tasks.overdue', 'Overdue')} · `}
                                 {formatDue(task.due_date)}
                                 {task.due_has_time &&
                                     task.due_time &&
@@ -528,10 +541,18 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                 )}
             </div>
 
+            {!hideStatusControl && !condenseStatusControl && (
+                <TaskStatusLabel task={task} />
+            )}
+
             {!editable && (onEdit || onDelete) && (
                 <div
                     ref={actionsMenuRef}
-                    className="relative flex-shrink-0"
+                    className={
+                        condenseStatusControl
+                            ? 'relative flex-shrink-0 [@media(hover:hover)]:absolute [@media(hover:hover)]:right-1 [@media(hover:hover)]:top-4'
+                            : 'relative flex-shrink-0'
+                    }
                     onClick={stop}
                     onKeyDown={(e) => e.stopPropagation()}
                 >
@@ -543,13 +564,13 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                         aria-label={t('common.moreActions', 'More actions')}
                         title={t('common.moreActions', 'More actions')}
                         data-testid="task-actions-menu-button"
-                        className={`p-1 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-opacity focus-visible:opacity-100 ${
+                        className={`-my-2 flex h-11 w-11 items-center justify-center rounded-xl text-gray-500 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-opacity focus-visible:opacity-100 ${
                             isActionsMenuOpen
-                                ? 'opacity-100'
+                                ? 'opacity-100 bg-gray-100 dark:bg-gray-800'
                                 : '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100'
                         }`}
                     >
-                        <EllipsisVerticalIcon className="h-4 w-4" />
+                        <EllipsisVerticalIcon className="h-5 w-5" />
                     </button>
                     {isActionsMenuOpen && (
                         <div
@@ -586,19 +607,6 @@ const TaskRowCollapsed: React.FC<TaskRowCollapsedProps> = ({
                             )}
                         </div>
                     )}
-                </div>
-            )}
-
-            {!hideStatusControl && !task.habit_mode && onToggleCompletion && (
-                <div className="flex-shrink-0" onClick={stop}>
-                    <TaskStatusControl
-                        task={task}
-                        onToggleCompletion={onToggleCompletion}
-                        onTaskUpdate={onTaskUpdate}
-                        showMobileVariant={false}
-                        onMenuOpenChange={onMenuOpenChange}
-                        hideLabel={condenseStatusControl}
-                    />
                 </div>
             )}
         </div>

@@ -1,33 +1,82 @@
-// Egridna: black and white. Grays are neutral and run to pure black, and the
-// blue/indigo/violet/purple accents become the same black-and-white scale,
-// so every button, link and selection reads in black (white in dark mode).
-// Red, green, amber and the colors users pick for their own items stay.
-const neutral = {
-    50: '#fafafa',
-    100: '#f5f5f5',
-    200: '#e5e5e5',
-    300: '#d4d4d4',
-    400: '#a3a3a3',
-    500: '#737373',
-    600: '#525252',
-    700: '#262626',
-    800: '#171717',
-    900: '#0a0a0a',
-    950: '#000000',
+// Egridna: the palette follows the mascot and Twemoji. Nothing is pure black
+// or pure white: the light grays are Twemoji's slate, the dark
+// ones a neutral charcoal, and `black` and `white` are
+// the darkest and lightest of them. There is one accent, Twemoji's green;
+// blue/indigo/violet/purple and the other greens are all that same scale, so
+// every button, link and selection matches. Red and yellow are Twemoji's too.
+const slate = {
+    50: '#f5f8fa',
+    100: '#edf2f5',
+    200: '#e1e8ed',
+    300: '#d0d3d7',
+    400: '#a1a4a9',
+    500: '#6b6f75',
+    600: '#5a5a5f',
+    700: '#434347',
+    800: '#303033',
+    900: '#262628',
+    950: '#1b1b1d',
 };
-const mono = {
-    50: '#f5f5f5',
-    100: '#e5e5e5',
-    200: '#d4d4d4',
-    300: '#e5e5e5',
-    400: '#d4d4d4',
-    500: '#262626',
-    600: '#171717',
-    700: '#0a0a0a',
-    800: '#262626',
-    900: '#171717',
-    950: '#0a0a0a',
+const green = {
+    50: '#f3f9ee',
+    100: '#e5f2db',
+    200: '#cde5bb',
+    300: '#b0d596',
+    400: '#93c572',
+    500: '#77b255',
+    600: '#77b255',
+    700: '#5c913b',
+    800: '#48742d',
+    900: '#365722',
+    950: '#263c19',
 };
+const red = {
+    50: '#fdf1f3',
+    100: '#fbe0e4',
+    200: '#f7c3ca',
+    300: '#f29aa6',
+    400: '#ea596e',
+    500: '#dd2e44',
+    600: '#dd2e44',
+    700: '#be2439',
+    800: '#931f30',
+    900: '#6b1c28',
+    950: '#43151c',
+};
+const yellow = {
+    50: '#fff9ea',
+    100: '#fff1cf',
+    200: '#ffe6a8',
+    300: '#ffd983',
+    400: '#ffcc4d',
+    500: '#ffac33',
+    600: '#f4900c',
+    700: '#c2700a',
+    800: '#935508',
+    900: '#6b400c',
+    950: '#42290a',
+};
+// Text needs more depth than a fill to stay readable on a light page.
+const text = {
+    gray: { 700: '#4d5d68', 800: '#3f4e58', 900: '#37474f' },
+    green: { 500: '#5c913b', 600: '#4c7d2e', 700: '#426d28', 800: '#365722' },
+    red: { 500: '#dd2e44', 600: '#cc2840' },
+    yellow: { 500: '#d17a0a', 600: '#a65f08', 700: '#8a5008', 800: '#6b400c' },
+};
+const onAccents = (value) =>
+    Object.fromEntries(
+        [
+            'green',
+            'emerald',
+            'lime',
+            'blue',
+            'indigo',
+            'sky',
+            'violet',
+            'purple',
+        ].map((name) => [name, value])
+    );
+const onYellows = (value) => ({ yellow: value, amber: value, orange: value });
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -38,11 +87,11 @@ module.exports = {
     ],
     theme: {
         extend: {
-            // Egridna: Inter for all text, JetBrains Mono for code, Archivo Black
-            // only for the Egridna name (font-brand). Files in public/fonts.
+            // Egridna: Nunito for all text, JetBrains Mono for code. Files in
+            // public/fonts. Nunito draws light, so each weight is a step up.
             fontFamily: {
                 sans: [
-                    'Inter',
+                    'Nunito',
                     'ui-sans-serif',
                     'system-ui',
                     'sans-serif',
@@ -57,19 +106,50 @@ module.exports = {
                     'Consolas',
                     'monospace',
                 ],
-                brand: ['"Archivo Black"', 'Inter', 'sans-serif'],
+            },
+            // Egridna: one step larger than Tailwind, easy to read at a glance.
+            // Egridna: every page is this wide, so nothing jumps sideways
+            // from one page to the next. `page-pad` is for pages that have
+            // their side padding on the same element.
+            maxWidth: {
+                page: '66rem',
+                'page-pad': '70rem',
+            },
+            fontSize: {
+                '2xl': ['1.75rem', { lineHeight: '2.25rem' }],
+                xs: ['0.8125rem', { lineHeight: '1.125rem' }],
+                sm: ['0.9375rem', { lineHeight: '1.375rem' }],
+                base: ['1.0625rem', { lineHeight: '1.625rem' }],
+            },
+            fontWeight: {
+                // Page titles ask for light; Duolingo-like titles are bold.
+                light: '700',
+                normal: '500',
+                medium: '600',
+                semibold: '700',
+                bold: '800',
             },
             colors: {
-                gray: neutral,
-                blue: mono,
-                indigo: mono,
-                sky: mono,
-                violet: mono,
-                purple: mono,
+                black: slate[950],
+                white: '#fdfefe',
+                gray: slate,
+                slate,
+                red,
+                rose: red,
+                ...onAccents(green),
+                ...onYellows(yellow),
+            },
+            textColor: {
+                gray: text.gray,
+                slate: text.gray,
+                red: text.red,
+                rose: text.red,
+                ...onAccents(text.green),
+                ...onYellows(text.yellow),
             },
             spacing: {
-                sidebar: 'var(--sidebar-width, 22rem)',
-                rail: '3.5rem',
+                sidebar: 'var(--sidebar-width, 17rem)',
+                rail: '5rem',
             },
             keyframes: {
                 'scale-in': {

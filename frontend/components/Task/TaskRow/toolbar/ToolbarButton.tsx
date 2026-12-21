@@ -15,13 +15,13 @@ interface ToolbarButtonProps {
 const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
     ({ icon, label, onClick, active, open, badge, tone = 'default' }, ref) => {
         const base =
-            'inline-flex items-center gap-1 h-8 px-1.5 rounded-md text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+            'inline-flex items-center gap-2 h-11 px-3 rounded-xl text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
         const toneClass =
             tone === 'danger'
-                ? 'text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20'
+                ? 'text-gray-500 dark:text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20'
                 : active || open
                   ? 'text-blue-600 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30'
-                  : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700';
+                  : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700';
         return (
             <button
                 ref={ref}
@@ -33,7 +33,8 @@ const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
                 aria-expanded={open}
                 className={`${base} ${toneClass}`}
             >
-                <span className="h-4 w-4 flex-shrink-0">{icon}</span>
+                <span className="flex-shrink-0">{icon}</span>
+                <span className="font-semibold">{label}</span>
                 {badge != null && badge !== '' && (
                     <span className="text-xs font-medium leading-4 max-w-[8rem] truncate">
                         {badge}

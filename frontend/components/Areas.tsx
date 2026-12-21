@@ -339,9 +339,9 @@ const Areas: React.FC = () => {
 
     return (
         <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-8">
-            <div className="w-full max-w-7xl mx-auto">
+            <div className="w-full max-w-page mx-auto">
                 {/* Areas Header */}
-                <div className="flex items-center justify-between gap-2 mb-8">
+                <div className="flex items-center justify-between gap-2 mb-6">
                     <h2 className="text-2xl font-light">{t('areas.title')}</h2>
                     {canCreateAreas && (
                         <NewItemButton
@@ -417,6 +417,14 @@ const Areas: React.FC = () => {
                         </div>
 
                         <DndContext
+                            accessibility={{
+                                screenReaderInstructions: {
+                                    draggable: t(
+                                        'ui.dragHelp',
+                                        'Press space to pick it up, the arrow keys to move it, space again to drop it, or escape to cancel.'
+                                    ),
+                                },
+                            }}
                             sensors={sensors}
                             collisionDetection={closestCenter}
                             {...sortableCursorHandlers}
@@ -604,7 +612,11 @@ const Areas: React.FC = () => {
                 {isConfirmDialogOpen && areaToDelete && (
                     <ConfirmDialog
                         title={t('modals.deleteArea.title')}
-                        message={`Are you sure you want to delete the area "${areaToDelete.name}"?`}
+                        message={t(
+                            'ui.deleteArea',
+                            'Are you sure you want to delete the area "{{name}}"?',
+                            { name: areaToDelete.name }
+                        )}
                         onConfirm={handleDeleteArea}
                         onCancel={closeConfirmDialog}
                     />

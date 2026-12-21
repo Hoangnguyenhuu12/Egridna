@@ -243,13 +243,13 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
             // Show success toast with link to the view
             showSuccessToast(
                 <div className="flex items-center gap-2">
-                    <span>View saved successfully!</span>
+                    <span>{t('ui.viewSaved', 'View saved successfully!')}</span>
                     <Link
                         to={`/views/${savedView.uid}`}
                         className="underline font-semibold hover:text-green-100"
                         onClick={onClose}
                     >
-                        View now
+                        {t('ui.viewNow', 'View now')}
                     </Link>
                 </div>
             );
@@ -258,7 +258,12 @@ const SearchMenu: React.FC<SearchMenuProps> = ({
             window.dispatchEvent(new CustomEvent('viewUpdated'));
         } catch (err) {
             setSaveError(t('search.failedToSave'));
-            showErrorToast('Failed to save view. Please try again.');
+            showErrorToast(
+                t(
+                    'egridna.saveFailed',
+                    'Could not save. Check your connection and try again.'
+                )
+            );
             console.error('Error saving view:', err);
         } finally {
             setIsSaving(false);

@@ -114,5 +114,137 @@
     "big": {
         "vi": "Món lớn để dành",
         "en": "Something big"
+    },
+    "welcome-water": {
+        "vi": "Uống nước",
+        "en": "Drink water"
+    },
+    "welcome-walk": {
+        "vi": "Đi bộ một chút",
+        "en": "Take a walk"
+    },
+    "welcome-read": {
+        "vi": "Đọc vài trang sách",
+        "en": "Read a few pages"
+    },
+    "welcome-tidy": {
+        "vi": "Dọn dẹp 5 phút",
+        "en": "Tidy up for 5 minutes"
+    },
+    "welcome-study": {
+        "vi": "Học 15 phút",
+        "en": "Study for 15 minutes"
+    },
+    "preset-walk": {
+        "vi": "Đi bộ buổi sáng",
+        "en": "Morning walk"
+    },
+    "preset-read": {
+        "vi": "Đọc sách 20 phút",
+        "en": "Read 20 minutes"
+    },
+    "preset-review": {
+        "vi": "Xem lại tuần",
+        "en": "Weekly review"
+    },
+    "demo-maths": {
+        "vi": "Làm đề cương môn Toán",
+        "en": "Write the maths summary"
+    },
+    "demo-physics": {
+        "vi": "Ôn chương 3 Vật lý",
+        "en": "Revise physics chapter 3"
+    },
+    "demo-group": {
+        "vi": "Nộp bài tập nhóm",
+        "en": "Hand in the group project"
+    },
+    "demo-library": {
+        "vi": "Mượn sách ở thư viện",
+        "en": "Borrow the book from the library"
+    },
+    "demo-laundry-fold": {
+        "vi": "Gấp quần áo",
+        "en": "Fold the laundry"
+    },
+    "demo-desk": {
+        "vi": "Lau bàn học",
+        "en": "Wipe the desk"
+    },
+    "demo-water": {
+        "vi": "Uống đủ 2 lít nước",
+        "en": "Drink 2 litres of water"
+    },
+    "demo-grandma": {
+        "vi": "Gọi điện cho bà",
+        "en": "Call grandma"
+    },
+    "demo-pages": {
+        "vi": "Đọc 10 trang sách",
+        "en": "Read 10 pages"
+    },
+    "demo-electricity": {
+        "vi": "Thanh toán tiền điện",
+        "en": "Pay the electricity bill"
+    },
+    "demo-project-exam": {
+        "vi": "Ôn thi cuối kỳ",
+        "en": "Final exam revision"
+    },
+    "demo-project-room": {
+        "vi": "Dọn phòng cuối tuần",
+        "en": "Weekend room tidy"
+    },
+    "survey-screen": {
+        "vi": "Cất điện thoại trước khi ngủ",
+        "en": "Put the phone away before bed"
+    },
+    "survey-music": {
+        "vi": "Tập nhạc 10 phút",
+        "en": "Practise music for 10 minutes"
+    },
+    "survey-money": {
+        "vi": "Ghi lại tiền đã tiêu",
+        "en": "Write down what you spent"
+    },
+    "survey-message": {
+        "vi": "Nhắn hỏi thăm một người",
+        "en": "Message someone you care about"
+    },
+    "survey-nap": {
+        "vi": "Nằm nghỉ 20 phút",
+        "en": "Lie down for 20 minutes"
+    },
+    "survey-task-study": {
+        "vi": "Ghi lại các hạn nộp sắp tới",
+        "en": "Write down your next deadlines"
+    },
+    "survey-task-move": {
+        "vi": "Để sẵn giày ở cửa",
+        "en": "Put your shoes by the door"
+    },
+    "survey-task-home": {
+        "vi": "Dọn một ngăn kéo",
+        "en": "Clear out one drawer"
+    },
+    "survey-task-rest": {
+        "vi": "Đặt chuông nhắc đi ngủ",
+        "en": "Set a bedtime alarm"
+    },
+    "survey-task-read": {
+        "vi": "Chọn một cuốn sách để đọc",
+        "en": "Choose a book to read"
+    },
+    "survey-task-music": {
+        "vi": "Chọn một bài để tập",
+        "en": "Choose a song to practise"
+    },
+    "survey-task-money": {
+        "vi": "Xem lại tiền tháng này",
+        "en": "Look over this month's money"
+    },
+    "survey-task-people": {
+        "vi": "Hẹn gặp một người bạn",
+        "en": "Arrange to meet a friend"
     }
 }

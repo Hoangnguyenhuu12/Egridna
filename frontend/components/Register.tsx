@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Hedgehog from './Shared/Hedgehog';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ExclamationTriangleIcon } from '@heroicons/react/24/solid';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
@@ -8,12 +8,26 @@ import { getApiPath, getAssetPath } from '../config/paths';
 import { PASSWORD_MIN_LENGTH } from '../utils/passwordPolicy';
 import CaptchaWidget from './Auth/CaptchaWidget';
 import HoneypotField from './Auth/HoneypotField';
-import AuthTabs, { backToLoginClass } from './Auth/AuthTabs';
+import AuthTabs, {
+    authMascotClass,
+    authPageClass,
+    authRowClass,
+    backToLoginClass,
+} from './Auth/AuthTabs';
 import OIDCProviderButtons from './Auth/OIDCProviderButtons';
 import { fetchCaptchaConfig, CaptchaConfig } from '../utils/captcha';
+import { clearCsrfToken } from '../utils/csrfService';
+import { usernameProblem } from '../utils/username';
 
-type FieldName = 'email' | 'password' | 'confirm';
+type FieldName = 'username' | 'email' | 'password' | 'confirm';
 type FieldErrors = Partial<Record<FieldName, string>>;
+
+const USERNAME_MESSAGES: Record<string, string> = {
+    too_short: 'Username must be at least 3 characters.',
+    too_long: 'Username can be at most 20 characters.',
+    letter_first: 'Username must start with a letter.',
+    characters: 'Username can only use letters (a-z) and numbers.',
+};
 
 // Egridna: same field look as the sign-in page; red with a warning icon
 // when that field is wrong.
@@ -49,15 +63,15 @@ const RegisterFrame: React.FC<{
                 </a>
             </div>
         </nav>
-        <div className="bg-white dark:bg-black min-h-screen px-4 pt-16 flex items-center justify-center">
-            <div className="w-full max-w-7xl flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16">
+        <div className={authPageClass}>
+            <div className={authRowClass}>
                 <div className="w-full lg:w-auto flex flex-col items-center">
                     <div className="w-full max-w-sm sm:w-96 px-2 py-10">
                         {children}
                     </div>
                 </div>
-                <div className="hidden lg:flex items-center justify-center">
-                    <Hedgehog mood="happy" className="max-w-xs w-full h-auto" />
+                <div className={authMascotClass}>
+                    <Hedgehog mood="idle" className="max-w-xs w-full" />
                 </div>
             </div>
         </div>
@@ -66,6 +80,8 @@ const RegisterFrame: React.FC<{
 
 const Register: React.FC = () => {
     const { t, i18n } = useTranslation();
+    const navigate = useNavigate();
+    const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
@@ -73,6 +89,7 @@ const Register: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [emailTaken, setEmailTaken] = useState(false);
+    const [usernameTaken, setUsernameTaken] = useState(false);
     const [busy, setBusy] = useState(false);
     const [success, setSuccess] = useState(false);
     const [passwordAuthEnabled, setPasswordAuthEnabled] = useState(true);
@@ -140,6 +157,7 @@ const Register: React.FC = () => {
         if (fieldErrors[field])
             setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
         if (field === 'email') setEmailTaken(false);
+        if (field === 'username') setUsernameTaken(false);
     };
 
     const renewCaptcha = () => {
@@ -153,8 +171,20 @@ const Register: React.FC = () => {
         setError(null);
         setFieldErrors({});
         setEmailTaken(false);
+        setUsernameTaken(false);
 
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        // Egridna: a username is required; the email is optional.
+        const usernameIssue = usernameProblem(username);
+        if (usernameIssue) {
+            setFieldErrors({
+                username: t(
+                    `auth.username_${usernameIssue}`,
+                    USERNAME_MESSAGES[usernameIssue]
+                ),
+            });
+            return;
+        }
+        if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
             setFieldErrors({
                 email: t(
                     'auth.register_email_invalid',
@@ -198,7 +228,8 @@ const Register: React.FC = () => {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    email,
+                    username: username.trim(),
+                    email: email.trim(),
                     password,
                     // The first emails go out in the language of this form.
                     language: i18n.language,
@@ -209,12 +240,34 @@ const Register: React.FC = () => {
             });
             const data = await response.json().catch(() => ({}));
 
+            if (response.ok && data.signed_in) {
+                // No email to verify: the account is signed in already.
+                clearCsrfToken();
+                if (data.user?.language) {
+                    await i18n.changeLanguage(data.user.language);
+                }
+                window.dispatchEvent(
+                    new CustomEvent('userLoggedIn', { detail: data.user })
+                );
+                navigate('/today');
+                return;
+            }
             if (response.ok) {
                 setSuccess(true);
                 return;
             }
             renewCaptcha();
-            if (data.email_taken) {
+            if (data.username_taken) {
+                setUsernameTaken(true);
+                setFieldErrors({
+                    username: t(
+                        'auth.register_username_taken',
+                        'This username is already taken.'
+                    ),
+                });
+            } else if (data.field === 'username') {
+                setFieldErrors({ username: data.error });
+            } else if (data.email_taken) {
                 setEmailTaken(true);
                 setFieldErrors({
                     email: t(
@@ -272,7 +325,18 @@ const Register: React.FC = () => {
                 <div className="relative">
                     <input
                         id={`register-${field}`}
-                        type={field === 'email' ? 'email' : 'password'}
+                        type={
+                            field === 'email'
+                                ? 'email'
+                                : field === 'username'
+                                  ? 'text'
+                                  : 'password'
+                        }
+                        autoCapitalize={
+                            field === 'username' ? 'none' : undefined
+                        }
+                        spellCheck={field === 'username' ? false : undefined}
+                        maxLength={field === 'username' ? 20 : undefined}
                         name={field}
                         autoComplete={autoComplete}
                         value={value}
@@ -290,9 +354,11 @@ const Register: React.FC = () => {
                         }
                         className={fieldInputClass(!!message)}
                         data-testid={testId}
-                        required
+                        required={field !== 'email'}
                         minLength={
-                            field === 'email' ? undefined : PASSWORD_MIN_LENGTH
+                            field === 'password' || field === 'confirm'
+                                ? PASSWORD_MIN_LENGTH
+                                : undefined
                         }
                     />
                     {message && (
@@ -306,7 +372,8 @@ const Register: React.FC = () => {
                         data-testid={`${testId}-error`}
                     >
                         {message}
-                        {field === 'email' && emailTaken && (
+                        {((field === 'email' && emailTaken) ||
+                            (field === 'username' && usernameTaken)) && (
                             <>
                                 {' '}
                                 <Link
@@ -339,8 +406,8 @@ const Register: React.FC = () => {
         // Same shape as the form, so the page does not jump when it loads.
         return (
             <RegisterFrame isDarkMode={isDarkMode}>
+                <AuthTabs />
                 <div className="animate-pulse" aria-busy="true">
-                    <div className="mb-8 h-11 rounded-lg bg-gray-100 dark:bg-gray-900" />
                     <div className="mx-auto mb-3 h-7 w-40 rounded bg-gray-100 dark:bg-gray-900" />
                     <div className="mx-auto mb-8 h-4 w-60 rounded bg-gray-100 dark:bg-gray-900" />
                     {[0, 1, 2].map((i) => (
@@ -469,12 +536,28 @@ const Register: React.FC = () => {
             )}
             <form onSubmit={handleSubmit} noValidate>
                 {renderField(
+                    'username',
+                    t('auth.username', 'Username'),
+                    username,
+                    setUsername,
+                    'username',
+                    'register-username',
+                    t(
+                        'auth.username_hint',
+                        '3–20 letters and numbers, starting with a letter.'
+                    )
+                )}
+                {renderField(
                     'email',
-                    t('auth.email', 'Email'),
+                    t('auth.email_optional', 'Email (optional)'),
                     email,
                     setEmail,
                     'email',
-                    'register-email'
+                    'register-email',
+                    t(
+                        'auth.email_optional_hint',
+                        'Without an email, a forgotten password can only be reset by an admin.'
+                    )
                 )}
                 {renderField(
                     'password',

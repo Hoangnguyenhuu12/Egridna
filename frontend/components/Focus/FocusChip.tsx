@@ -53,7 +53,7 @@ const FocusChip: React.FC = () => {
                         ? t('focus.activeTitle', 'Focus: {{label}}', { label })
                         : t('focus.title', 'Focus on')
                 }
-                className={`inline-flex h-9 max-w-[16rem] items-center gap-1.5 rounded-lg px-2.5 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                className={`inline-flex h-11 max-w-[16rem] items-center gap-2 rounded-xl px-3 text-base transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                     active
                         ? 'bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50'
                         : 'text-gray-600 hover:bg-gray-200 dark:text-gray-300 dark:hover:bg-gray-700'
@@ -61,7 +61,7 @@ const FocusChip: React.FC = () => {
                 data-testid="focus-chip"
             >
                 <span className="relative shrink-0">
-                    <ViewfinderCircleIcon className="h-5 w-5" />
+                    <ViewfinderCircleIcon className="h-6 w-6" />
                     {active && (
                         <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-blue-500 sm:hidden" />
                     )}

@@ -86,7 +86,9 @@ const PersonDetails: React.FC = () => {
                 setAssignedTasks(data.tasks ?? []);
             }
         } catch {
-            showErrorToast('Failed to load person');
+            showErrorToast(
+                t('egridna.loadFailed', 'Could not load this. Try again.')
+            );
         } finally {
             setLoading(false);
         }
@@ -100,7 +102,7 @@ const PersonDetails: React.FC = () => {
         if (!person?.uid) return;
         const result = await updatePerson(person.uid, data);
         setPerson(result.person);
-        showSuccessToast('Person updated');
+        showSuccessToast(t('egridna.saved', 'Saved.'));
     };
 
     const handleArchive = async () => {
@@ -124,7 +126,7 @@ const PersonDetails: React.FC = () => {
         if (!person?.uid) return;
         try {
             await deletePerson(person.uid);
-            showSuccessToast('Person deleted');
+            showSuccessToast(t('egridna.deleted', 'Deleted.'));
             navigate('/people');
         } catch (err: unknown) {
             showErrorToast(
@@ -178,11 +180,11 @@ const PersonDetails: React.FC = () => {
         'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800';
 
     return (
-        <div className="w-full px-2 sm:px-4 lg:px-6 pt-4 pb-12">
+        <div className="mx-auto w-full max-w-page-pad px-4 sm:px-6 lg:px-8 pt-4 pb-12">
             {/* Person header, same card as the other detail pages */}
             <PersonHero
                 name={person.name}
-                tint={person.color || '#404040'}
+                tint={person.color || '#66757f'}
                 doneCount={
                     assignedTasks.filter((task) =>
                         [2, 3, 'done', 'archived'].includes(task.status as any)

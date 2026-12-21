@@ -31,6 +31,7 @@ import {
     todayDay,
     weekdayOf,
 } from '../Project/Timeline/timelineLayout';
+import { formatDayShort } from '../../utils/intlLocale';
 
 const TRACK_HEIGHT = 32;
 const BAR_HEIGHT = 26;
@@ -306,8 +307,8 @@ const EveryoneTimeline: React.FC<{ header: React.ReactNode }> = ({
                         <ChevronRightIcon className="h-4 w-4" />
                     </button>
                     <span className="ml-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-                        {format(dateOf(first), 'MMM d')} –{' '}
-                        {format(dateOf(last), 'MMM d')}
+                        {formatDayShort(dateOf(first))} –{' '}
+                        {formatDayShort(dateOf(last))}
                     </span>
                 </div>
                 <div
@@ -386,7 +387,7 @@ const EveryoneTimeline: React.FC<{ header: React.ReactNode }> = ({
                                                 ) * dayW,
                                         }}
                                     >
-                                        {format(dateOf(day), 'MMM d')}
+                                        {formatDayShort(dateOf(day))}
                                     </div>
                                 ) : null
                             )}

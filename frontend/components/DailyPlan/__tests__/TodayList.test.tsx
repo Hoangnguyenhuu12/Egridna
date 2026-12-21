@@ -37,6 +37,7 @@ jest.mock('react-router-dom', () => ({
     ),
 }));
 
+const mockLoadHabits = jest.fn();
 const mockLog = jest.fn().mockResolvedValue(undefined);
 const mockUnlog = jest.fn().mockResolvedValue(undefined);
 const progress = (patch = {}) => ({
@@ -75,6 +76,7 @@ jest.mock('../../../store/useStore', () => ({
             areasStore: { areas: [] },
             habitsStore: {
                 habits: mockHabits,
+                loadHabits: mockLoadHabits,
                 logCompletion: mockLog,
                 removeTodayCompletion: mockUnlog,
             },
@@ -185,6 +187,8 @@ describe('TodayList', () => {
 
     it("lists today's habits and tasks, each once", async () => {
         await show();
+        // Nothing else on the page asks for the habits.
+        expect(mockLoadHabits).toHaveBeenCalledTimes(1);
 
         const habits = within(screen.getByTestId('today-habits'));
         expect(habits.getByText('Read')).toBeInTheDocument();

@@ -83,7 +83,7 @@ const PublicNotePage: React.FC<PublicNotePageProps> = ({
     const showSignUp = !isSignedIn && registrationEnabled;
 
     return (
-        <div className="relative min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+        <div className="relative min-h-screen bg-gray-50 dark:bg-black text-gray-900 dark:text-gray-100">
             {stage === 'ready' && (
                 <PublicNoteBackground background={note?.background} />
             )}

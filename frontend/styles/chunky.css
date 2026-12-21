@@ -11,19 +11,23 @@
    A task list (.task-sheet) is one card, not a card per row.
    Add data-flat to a button that must stay flat. */
 
+/* The colors are Twemoji's, as in tailwind.config.js; the two button fills are
+   deeper, so that white words on them read well (4.5:1). */
 :root {
-    --egr-line: #e5e5e5;
-    --egr-line-strong: #d4d4d4;
-    --egr-go: #15803d;
-    --egr-go-edge: #14532d;
-    --egr-stop: #dc2626;
-    --egr-stop-edge: #7f1d1d;
+    --egr-card: #fdfefe;
+    --egr-line: #e1e8ed;
+    --egr-line-strong: #ccd6dd;
+    --egr-go: #4d8130;
+    --egr-go-edge: #365f20;
+    --egr-stop: #cc2840;
+    --egr-stop-edge: #931f30;
     --egr-depth: 3px;
 }
 
 .dark {
-    --egr-line: #303030;
-    --egr-line-strong: #404040;
+    --egr-card: #262628;
+    --egr-line: #434347;
+    --egr-line-strong: #5a5a5f;
 }
 
 /* --- Filled buttons --- */
@@ -38,7 +42,7 @@
     )[class~='text-white']:not([role='switch'], [data-flat]) {
     --egr-edge: var(--egr-go-edge);
     background-color: var(--egr-go) !important;
-    color: #fff !important;
+    color: #fdfefe !important;
 }
 
 :is(button, a, label):is(
@@ -47,7 +51,7 @@
     )[class~='text-white']:not([role='switch'], [data-flat]) {
     --egr-edge: var(--egr-stop-edge);
     background-color: var(--egr-stop) !important;
-    color: #fff !important;
+    color: #fdfefe !important;
 }
 
 /* --- Quiet buttons --- */
@@ -97,7 +101,7 @@ button:is(
     :has(> [class*='translate-x-'])
   ) {
     box-shadow: 0 var(--egr-depth) 0 var(--egr-edge);
-    font-weight: 600;
+    font-weight: 800;
 
     &:not([class~='rounded-full']) {
         border-radius: 0.75rem;
@@ -116,6 +120,11 @@ button:is(
     &:hover:not(:disabled) {
         filter: brightness(1.08);
     }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
 }
 
 /* A switch that is on. Most are a plain div around a sliding knob. */
@@ -128,17 +137,18 @@ button:is(
 
 /* --- The page you are on, in the sidebar --- */
 .egridna-sidebar [class~='bg-gray-100'] {
-    background-color: rgb(21 128 61 / 0.1) !important;
-    box-shadow: inset 0 0 0 2px rgb(21 128 61 / 0.35);
+    background-color: rgb(119 178 85 / 0.14) !important;
+    box-shadow: inset 0 0 0 2px rgb(119 178 85 / 0.5);
     border-radius: 0.75rem;
 }
 
 .dark .egridna-sidebar [class~='bg-gray-100'] {
-    background-color: rgb(74 222 128 / 0.12) !important;
-    box-shadow: inset 0 0 0 2px rgb(74 222 128 / 0.35);
+    background-color: rgb(119 178 85 / 0.16) !important;
+    box-shadow: inset 0 0 0 2px rgb(119 178 85 / 0.5);
 }
 
-/* --- Cards --- */
+/* --- Cards, menus and dialogs: a flat face, a line and a thick bottom,
+   no soft shadow --- */
 :is(div, section, article, li, ul, form, a):is(
         [class~='bg-white'],
         [class~='bg-gray-50']
@@ -151,9 +161,20 @@ button:is(
         [class~='shadow'],
         [class~='shadow-sm'],
         [class~='shadow-md'],
+        [class~='shadow-lg'],
+        [class~='shadow-xl'],
+        [class~='shadow-2xl'],
+        [class~='border'],
+        [class~='border-2'],
+        [class~='ring-1'],
         [class~='ring-gray-200']
     ):not(.task-sheet *),
-.task-sheet:has(> * + *) {
+:is(div, section, article, form, aside)[class~='bg-white']:is(
+        [class~='rounded-lg'],
+        [class~='rounded-xl'],
+        [class~='rounded-2xl']
+    ):not(.task-sheet *),
+.task-sheet:has(> *) {
     border-radius: 1rem;
     border-color: transparent;
     box-shadow:
@@ -161,13 +182,31 @@ button:is(
         0 2px 0 2px var(--egr-line);
 }
 
-/* Menus and dialogs float, so they keep their shadow. */
-:is(div, section, form, ul)[class~='bg-white']:is(
+/* All of them have the same face, whatever gray they ask for. */
+:is(div, section, article, li, ul, form, a):is(
+        [class~='bg-white'],
+        [class~='bg-gray-50']
+    ):is(
         [class~='rounded-md'],
         [class~='rounded-lg'],
-        [class~='rounded-xl']
-    ):is([class~='shadow-lg'], [class~='shadow-xl'], [class~='shadow-2xl']) {
-    border-radius: 1rem;
+        [class~='rounded-xl'],
+        [class~='rounded-2xl']
+    ):is(
+        [class*='shadow'],
+        [class~='border'],
+        [class~='border-2'],
+        [class~='ring-1']
+    ):not(.task-sheet *, [class*='hover:bg-']:hover) {
+    background-color: var(--egr-card);
+}
+
+/* The one that is picked. */
+:is(div, section, article, li, a):is(
+    [class~='border-blue-500'],
+    [class~='border-blue-600'],
+    [class~='ring-blue-500']
+) {
+    --egr-line: var(--egr-go);
 }
 
 /* --- Fields --- */

@@ -1,7 +1,7 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import TaskStatusControl from '../TaskStatusControl';
+import TaskStatusControl, { TaskStatusLabel } from '../TaskStatusControl';
 import { Task } from '../../../entities/Task';
 
 jest.mock('react-i18next', () => ({
@@ -17,97 +17,48 @@ const task: Task = {
     status: 'not_started',
     completed_at: null,
 };
+const tick = () => screen.getByRole('checkbox', { name: 'Mark as done' });
 
-const setViewport = (phone: boolean) => {
-    window.matchMedia = jest.fn().mockImplementation((query: string) => ({
-        matches: phone && query === '(max-width: 639px)',
-        media: query,
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-    })) as any;
-};
-
-const statusButton = () => screen.getByTitle('Not Started');
-const menuButton = () =>
-    screen
-        .getAllByRole('button')
-        .find((b) => b.getAttribute('aria-haspopup') === 'menu');
-
-describe('TaskStatusControl on phones (#1669)', () => {
-    const originalMatchMedia = window.matchMedia;
-    afterEach(() => {
-        window.matchMedia = originalMatchMedia;
+describe('TaskStatusControl', () => {
+    it('is one tick, with no menu of statuses', () => {
+        render(
+            <TaskStatusControl task={task} onToggleCompletion={jest.fn()} />
+        );
+        expect(tick()).not.toBeChecked();
+        expect(screen.queryByRole('button')).toBeNull();
+        expect(screen.queryByText('Not started')).toBeNull();
     });
 
-    it('opens the status menu when the status button is tapped on a phone', () => {
-        setViewport(true);
-        render(<TaskStatusControl task={task} showMobileVariant={false} />);
+    it('ticks at once, and goes back when the task did not finish', async () => {
+        let finish = () => {};
+        const toggle = jest.fn(
+            () => new Promise<void>((resolve) => (finish = resolve))
+        );
+        render(<TaskStatusControl task={task} onToggleCompletion={toggle} />);
 
-        expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
-        fireEvent.click(statusButton());
-        expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
+        fireEvent.click(tick());
+        expect(toggle).toHaveBeenCalledTimes(1);
+        expect(tick()).toBeChecked();
+        expect(tick()).toBeDisabled();
+
+        await act(async () => finish());
+        expect(tick()).not.toBeChecked();
+        expect(tick()).toBeEnabled();
     });
 
-    it('leaves the status button inert on larger screens', () => {
-        setViewport(false);
-        render(<TaskStatusControl task={task} showMobileVariant={false} />);
-
-        fireEvent.click(statusButton());
-        expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+    it('shows a finished task as ticked', () => {
+        render(
+            <TaskStatusControl
+                task={{ ...task, status: 'done' }}
+                onToggleCompletion={jest.fn()}
+            />
+        );
+        expect(tick()).toBeChecked();
     });
 
-    it('gives both buttons a thumb-sized tap target on phones', () => {
-        setViewport(true);
-        render(<TaskStatusControl task={task} showMobileVariant={false} />);
-        expect(statusButton().className).toContain('max-sm:min-h-9');
-        expect(menuButton()?.className).toContain('max-sm:min-h-9');
-    });
-});
-
-describe('TaskStatusControl menu placement', () => {
-    const originalMatchMedia = window.matchMedia;
-    const originalInnerWidth = window.innerWidth;
-    const originalGetRect = HTMLElement.prototype.getBoundingClientRect;
-    afterEach(() => {
-        window.matchMedia = originalMatchMedia;
-        Object.defineProperty(window, 'innerWidth', {
-            value: originalInnerWidth,
-            configurable: true,
-        });
-        HTMLElement.prototype.getBoundingClientRect = originalGetRect;
-    });
-
-    const placeControl = (left: number, right: number, viewport: number) => {
-        Object.defineProperty(window, 'innerWidth', {
-            value: viewport,
-            configurable: true,
-        });
-        HTMLElement.prototype.getBoundingClientRect = () =>
-            ({
-                left,
-                right,
-                top: 100,
-                bottom: 136,
-                width: right - left,
-                height: 36,
-            }) as DOMRect;
-    };
-
-    const openMenu = () => {
-        setViewport(true);
-        render(<TaskStatusControl task={task} showMobileVariant={false} />);
-        fireEvent.click(menuButton()!);
-        return screen.getByText('Set as done').closest('button')!
-            .parentElement as HTMLElement;
-    };
-
-    it('hangs the menu off the left edge when the control sits at the left of a narrow screen', () => {
-        placeControl(40, 112, 390);
-        expect(openMenu().className).toContain('left-0');
-    });
-
-    it('keeps the menu on the right edge when the control sits at the right', () => {
-        placeControl(300, 372, 390);
-        expect(openMenu().className).toContain('right-0');
+    it('names a status that was set', () => {
+        const waiting: Task = { ...task, status: 'waiting' };
+        render(<TaskStatusLabel task={waiting} />);
+        expect(screen.getByText('Waiting')).toBeInTheDocument();
     });
 });

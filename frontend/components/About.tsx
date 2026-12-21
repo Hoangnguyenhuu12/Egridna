@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { getApiPath } from '../config/paths';
 import { getFeatureFlags } from '../utils/featureFlags';
+import Hedgehog from './Shared/Hedgehog';
+import { SURFACE } from '../constants/colorPalette';
 
 interface AboutProps {
     isDarkMode?: boolean;
@@ -37,8 +39,8 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
     if (hosted) return <Navigate to="/today" replace />;
 
     return (
-        <div className="w-full px-2 sm:px-4 lg:px-6 pt-4 pb-8">
-            <div className="flex items-center mb-4">
+        <div className="mx-auto w-full max-w-page-pad px-4 pb-8 pt-4 sm:px-6 lg:px-8">
+            <div className="mb-6 flex min-h-11 items-center">
                 <h2 className="text-2xl font-light">
                     {t('about.title', 'About')}
                 </h2>
@@ -64,6 +66,27 @@ const About: React.FC<AboutProps> = ({ isDarkMode = false }) => {
                         'Plan your tasks and habits, earn coins when you finish them, and spend the coins on rewards you set for yourself.'
                     )}
                 </p>
+
+                <section
+                    className={`${SURFACE.card} mb-10 flex flex-col items-center rounded-xl p-6`}
+                >
+                    <Hedgehog className="h-40 w-40" />
+                    <h3 className="mt-4 text-lg font-bold text-gray-900 dark:text-gray-100">
+                        {t('egridna.spike.aboutTitle', 'Meet the hedgehog')}
+                    </h3>
+                    <p className="mt-1 text-gray-700 dark:text-gray-300 leading-relaxed">
+                        {t(
+                            'egridna.spike.about',
+                            'The hedgehog puts on its glasses when you start, shows off a coin when you reach your daily goal, and goes to sleep once your gift is open. After that, you can rest too.'
+                        )}
+                    </p>
+                    <Link
+                        to="/welcome?replay"
+                        className="mt-4 inline-flex min-h-11 items-center bg-blue-600 px-5 text-base text-white"
+                    >
+                        {t('egridna.welcome.again', 'See the guide again')}
+                    </Link>
+                </section>
 
                 <div className="border-t border-gray-200 dark:border-gray-800 pt-6 text-sm text-gray-500 dark:text-gray-400 space-y-2">
                     <p>

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TFunction } from 'i18next';
-import { format } from 'date-fns';
 import { PencilIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { HIDE_SHARING } from '../../constants/egridnaHidden';
 import { Project } from '../../entities/Project';
@@ -28,6 +27,8 @@ import { avatarTint } from '../../utils/avatarTint';
 import { getApiPath } from '../../config/paths';
 import { canManageProjectShares } from '../../utils/projectShareCache';
 import { tagLabel } from '../../utils/tagLabel';
+import { formatShortDate } from '../../utils/dateUtils';
+import { formatDayShort } from '../../utils/intlLocale';
 
 interface ProjectOverviewRailProps {
     project: Project;
@@ -370,10 +371,7 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
                         }
                     >
                         {project.due_date_at &&
-                            format(
-                                new Date(project.due_date_at),
-                                'MMM d, yyyy'
-                            )}
+                            formatShortDate(new Date(project.due_date_at))}
                     </EditableRow>
                 </dl>
                 {/* Egridna: the less used fields, folded. */}
@@ -516,10 +514,7 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
                             }
                         >
                             {project.start_date &&
-                                `${format(
-                                    new Date(`${project.start_date}T00:00:00`),
-                                    'MMM d, yyyy'
-                                )}${project.start_time ? ` ${project.start_time}` : ''}`}
+                                `${formatShortDate(new Date(`${project.start_date}T00:00:00`))}${project.start_time ? ` ${project.start_time}` : ''}`}
                         </EditableRow>
                         <EditableRow
                             label={t('common.tags', 'Tags')}
@@ -630,9 +625,8 @@ const ProjectOverviewRail: React.FC<ProjectOverviewRailProps> = ({
                                     </span>
                                     {note.updated_at && (
                                         <span className="text-xs text-gray-400 dark:text-gray-500">
-                                            {format(
-                                                new Date(note.updated_at),
-                                                'MMM d'
+                                            {formatDayShort(
+                                                new Date(note.updated_at)
                                             )}
                                         </span>
                                     )}

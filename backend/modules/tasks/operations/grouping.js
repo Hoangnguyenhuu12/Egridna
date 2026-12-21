@@ -65,7 +65,10 @@ function generateGroupName(dateKey, now, safeTimezone, language = 'en') {
     const momentLocale = localeMap[language] || 'en';
     const dateMoment = moment.tz(dateKey, safeTimezone).locale(momentLocale);
     const dayName = dateMoment.format('dddd');
-    const dateDisplay = dateMoment.format('MMMM D');
+    const dateDisplay = dateMoment.format(
+        // Egridna: Vietnamese puts the day before the month.
+        language === 'vi' ? 'D MMMM' : 'MMMM D'
+    );
     const isToday = dateMoment.isSame(now, 'day');
     const isTomorrow = dateMoment.isSame(now.clone().add(1, 'day'), 'day');
 
@@ -162,7 +165,7 @@ function generateGroupName(dateKey, now, safeTimezone, language = 'en') {
     } else if (isTomorrow) {
         return translations.tomorrow[language] || translations.tomorrow.en;
     } else {
-        return `${dayName}, ${dateDisplay}`;
+        return `${dayName.charAt(0).toUpperCase()}${dayName.slice(1)}, ${dateDisplay}`;
     }
 }
 

@@ -6,6 +6,7 @@ import {
     UserIcon,
 } from '@heroicons/react/24/outline';
 import { getApiPath } from '../../../config/paths';
+import Fold from '../../Shared/Fold';
 import LanguageDropdown from '../../Shared/LanguageDropdown';
 import TimezoneDropdown from '../../Shared/TimezoneDropdown';
 import FirstDayOfWeekDropdown from '../../Shared/FirstDayOfWeekDropdown';
@@ -48,7 +49,10 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
 
     const getSafeAvatarUrl = (): string => {
         if (avatarPreview) {
-            if (avatarPreview.startsWith('data:') || avatarPreview.startsWith('blob:')) {
+            if (
+                avatarPreview.startsWith('data:') ||
+                avatarPreview.startsWith('blob:')
+            ) {
                 return avatarPreview;
             }
             return '';
@@ -141,25 +145,39 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
                         className="block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         placeholder={t('profile.enterName', 'Enter your name')}
                     />
-                </div>
-
+                </div>{' '}
+                {/* Egridna: a username to sign in with instead of the email. */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        {t('profile.surname', 'Surname')}
+                    <label
+                        htmlFor="profile-username"
+                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                    >
+                        {t('auth.username', 'Username')}
                     </label>
                     <input
+                        id="profile-username"
                         type="text"
-                        name="surname"
-                        value={formData.surname || ''}
+                        name="username"
+                        value={formData.username || ''}
                         onChange={onChange}
+                        maxLength={20}
+                        autoCapitalize="none"
+                        autoComplete="username"
+                        spellCheck={false}
+                        data-testid="profile-username"
                         className="block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         placeholder={t(
-                            'profile.enterSurname',
-                            'Enter your surname'
+                            'profile.usernamePlaceholder',
+                            'e.g. hoang12'
                         )}
                     />
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        {t(
+                            'profile.usernameHint',
+                            'Sign in with this or your email. 3–20 letters and numbers, starting with a letter.'
+                        )}
+                    </p>
                 </div>
-
                 <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         {t('profile.language')}
@@ -169,28 +187,53 @@ const GeneralTab: React.FC<GeneralTabProps> = ({
                         onChange={onLanguageChange}
                     />
                 </div>
+            </div>
 
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        {t('profile.timezone')}
-                    </label>
-                    <TimezoneDropdown
-                        value={formData.timezone || 'UTC'}
-                        onChange={onTimezoneChange}
-                        timezonesByRegion={timezonesByRegion}
-                        getRegionDisplayName={getRegionDisplayName}
-                    />
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        {t('profile.firstDayOfWeek', 'First day of week')}
-                    </label>
-                    <FirstDayOfWeekDropdown
-                        value={formData.first_day_of_week ?? 1}
-                        onChange={onFirstDayChange}
-                    />
-                </div>
+            <div className="mt-6">
+                <Fold title={t('egridna.settings.more', 'More')}>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {' '}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {t('profile.surname', 'Surname')}
+                            </label>
+                            <input
+                                type="text"
+                                name="surname"
+                                value={formData.surname || ''}
+                                onChange={onChange}
+                                className="block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm px-3 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                placeholder={t(
+                                    'profile.enterSurname',
+                                    'Enter your surname'
+                                )}
+                            />
+                        </div>{' '}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {t('profile.timezone')}
+                            </label>
+                            <TimezoneDropdown
+                                value={formData.timezone || 'UTC'}
+                                onChange={onTimezoneChange}
+                                timezonesByRegion={timezonesByRegion}
+                                getRegionDisplayName={getRegionDisplayName}
+                            />
+                        </div>{' '}
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                {t(
+                                    'profile.firstDayOfWeek',
+                                    'First day of week'
+                                )}
+                            </label>
+                            <FirstDayOfWeekDropdown
+                                value={formData.first_day_of_week ?? 1}
+                                onChange={onFirstDayChange}
+                            />
+                        </div>
+                    </div>
+                </Fold>
             </div>
         </div>
     );

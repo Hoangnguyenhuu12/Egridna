@@ -428,7 +428,6 @@ tududi/                      # Repository root
 │   │   ├── timezoneUtils.ts       # Timezone handling
 │   │   ├── localeUtils.ts         # i18n helpers
 │   │   ├── keyboardShortcutsService.ts # Shortcut definitions
-│   │   ├── bannersService.ts      # Banner management
 │   │   ├── urlService.ts          # URL parsing
 │   │   ├── slugUtils.ts           # URL slug handling
 │   │   ├── userUtils.ts           # User utilities

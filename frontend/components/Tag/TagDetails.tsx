@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePersistedModal } from '../../hooks/usePersistedModal';
@@ -31,12 +32,14 @@ import { getApiPath } from '../../config/paths';
 import { getCsrfToken } from '../../utils/csrfService';
 import { SortOption } from '../Shared/SortFilterButton';
 import IconSortDropdown from '../Shared/IconSortDropdown';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 const TagDetails: React.FC = () => {
     const { t } = useTranslation();
     const { uidSlug } = useParams<{ uidSlug: string }>();
     const [tag, setTag] = useState<Tag | null>(null);
     const [tasks, setTasks] = useState<Task[]>([]);
+    useReadyMadeNames(setTasks);
     const [notes, setNotes] = useState<Note[]>([]);
     const allProjects = useStore((state: any) => state.projectsStore.projects);
     const setProjects = useStore(
@@ -265,7 +268,7 @@ const TagDetails: React.FC = () => {
             }
         };
         fetchTagData();
-    }, [uidSlug, t]);
+    }, [uidSlug]);
 
     useEffect(() => {
         const savedOrderBy =
@@ -321,26 +324,8 @@ const TagDetails: React.FC = () => {
         }
     };
 
-    const handleTaskDelete = async (taskUid: string) => {
-        try {
-            const response = await fetch(
-                getApiPath(`task/${encodeURIComponent(taskUid)}`),
-                {
-                    method: 'DELETE',
-                    headers: {
-                        'x-csrf-token': await getCsrfToken(),
-                    },
-                }
-            );
-
-            if (response.ok) {
-                setTasks((prevTasks) =>
-                    prevTasks.filter((task) => task.uid !== taskUid)
-                );
-            }
-        } catch (error) {
-            console.error('Error deleting task:', error);
-        }
+    const handleTaskDelete = (taskUid: string) => {
+        setTasks((prev) => prev.filter((task) => task.uid !== taskUid));
     };
 
     const handleTaskCompletionToggle = (updatedTask: Task) => {
@@ -484,13 +469,7 @@ const TagDetails: React.FC = () => {
     const showCompletedTasks = taskStatusFilter !== 'active';
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
-                <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    {t('tags.loading')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     if (error) {
@@ -506,7 +485,7 @@ const TagDetails: React.FC = () => {
     }
 
     return (
-        <div className="w-full px-2 sm:px-4 lg:px-6 pt-4 pb-12">
+        <div className="mx-auto w-full max-w-page-pad px-4 sm:px-6 lg:px-8 pt-4 pb-12">
             {/* Tag header, same card as goal and area details */}
             <TagHero
                 tag={tag}
@@ -927,8 +906,16 @@ const TagDetails: React.FC = () => {
                                         <button
                                             onClick={() => handleEditNote(note)}
                                             className={`text-gray-500 hover:text-blue-700 dark:hover:text-blue-300 focus:outline-none transition-opacity ${hoveredNoteId === note.uid ? 'opacity-100' : 'opacity-0'}`}
-                                            aria-label={`Edit ${note.title}`}
-                                            title={`Edit ${note.title}`}
+                                            aria-label={t(
+                                                'ui.editNamed',
+                                                'Edit {{name}}',
+                                                { name: note.title }
+                                            )}
+                                            title={t(
+                                                'ui.editNamed',
+                                                'Edit {{name}}',
+                                                { name: note.title }
+                                            )}
                                         >
                                             <PencilSquareIcon className="h-5 w-5" />
                                         </button>
@@ -937,8 +924,16 @@ const TagDetails: React.FC = () => {
                                                 handleDeleteNoteClick(note)
                                             }
                                             className={`text-gray-500 hover:text-red-700 dark:hover:text-red-300 focus:outline-none transition-opacity ${hoveredNoteId === note.uid ? 'opacity-100' : 'opacity-0'}`}
-                                            aria-label={`Delete ${note.title}`}
-                                            title={`Delete ${note.title}`}
+                                            aria-label={t(
+                                                'ui.deleteNamed',
+                                                'Delete {{name}}',
+                                                { name: note.title }
+                                            )}
+                                            title={t(
+                                                'ui.deleteNamed',
+                                                'Delete {{name}}',
+                                                { name: note.title }
+                                            )}
                                         >
                                             <TrashIcon className="h-5 w-5" />
                                         </button>

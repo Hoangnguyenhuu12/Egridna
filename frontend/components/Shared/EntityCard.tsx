@@ -16,6 +16,7 @@ export interface EntityCardPill {
 interface EntityCardProps {
     to: string;
     title: string;
+    picture?: React.ReactNode;
     description?: string | null;
     actions?: React.ReactNode;
     progress?: EntityCardProgress;
@@ -37,6 +38,7 @@ const pillStyle = (color?: string | null): React.CSSProperties | undefined =>
 const EntityCard: React.FC<EntityCardProps> = ({
     to,
     title,
+    picture,
     description,
     actions,
     progress,
@@ -55,7 +57,10 @@ const EntityCard: React.FC<EntityCardProps> = ({
             className="group relative flex h-full flex-col gap-2.5 rounded-lg bg-gray-50 p-5 shadow-sm transition-shadow duration-150 hover:shadow-md dark:bg-gray-900"
             data-testid={testId}
         >
-            <div className="flex min-w-0 items-start gap-2">
+            <div
+                className={`flex min-w-0 gap-2 ${picture ? 'items-center' : 'items-start'}`}
+            >
+                {picture}
                 <Link
                     to={to}
                     title={title}
@@ -86,7 +91,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
                             </div>
                             {pill && (
                                 <span
-                                    className={`min-w-0 truncate rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                                    className={`min-w-0 truncate rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${
                                         pill.color
                                             ? ''
                                             : 'bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
@@ -101,7 +106,7 @@ const EntityCard: React.FC<EntityCardProps> = ({
                     )}
                     {progress && (
                         <div className="space-y-2" title={progress.title}>
-                            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-gray-500 tabular-nums dark:text-gray-400">
+                            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-gray-500 tabular-nums dark:text-gray-400">
                                 <span>
                                     {progress.label && `${progress.label} · `}
                                     {progress.done}/{progress.total}

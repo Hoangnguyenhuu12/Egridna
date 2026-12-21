@@ -18,7 +18,6 @@ import { Task, PriorityType } from '../../../entities/Task';
 import BackButton from '../../Shared/BackButton';
 import { formatDateTime } from '../../../utils/dateUtils';
 import TaskStatusControl from '../TaskStatusControl';
-import { getStatusValue } from '../../../constants/taskStatus';
 import QuickCaptureInput from '../../Inbox/QuickCaptureInput';
 import CopyTaskLinkButton from '../CopyTaskLinkButton';
 import { openTaskPanel } from '../../../store/taskPanelStore';
@@ -27,7 +26,6 @@ import { tagLabel } from '../../../utils/tagLabel';
 interface TaskDetailsHeaderProps {
     task: Task;
     onTitleUpdate: (newTitle: string) => Promise<void>;
-    onStatusUpdate: (newStatus: number) => Promise<void>;
     onPriorityUpdate: (newPriority: PriorityType) => Promise<void>;
     onDelete: () => void;
     onSkipOccurrence?: () => void;
@@ -53,7 +51,6 @@ interface TaskDetailsHeaderProps {
 const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
     task,
     onTitleUpdate,
-    onStatusUpdate,
     onPriorityUpdate,
     onDelete,
     onSkipOccurrence,
@@ -180,15 +177,6 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
     const handleTitleBlur = () => {
         if (pressingInsideTitleRef.current) return;
         void handleSaveTitle();
-    };
-
-    const handleStatusControlUpdate = async (updatedTask: Task) => {
-        const currentStatusValue = getStatusValue(task.status);
-        const nextStatusValue = getStatusValue(updatedTask.status);
-
-        if (currentStatusValue !== nextStatusValue) {
-            await onStatusUpdate(nextStatusValue);
-        }
     };
 
     const getPriorityLabel = (priorityOverride?: PriorityType) => {
@@ -334,12 +322,6 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
                                             onToggleCompletion={
                                                 onQuickStatusToggle
                                             }
-                                            onTaskUpdate={
-                                                handleStatusControlUpdate
-                                            }
-                                            hoverRevealQuickActions={false}
-                                            showMobileVariant={false}
-                                            variant="square"
                                             className="flex-shrink-0"
                                         />
 
@@ -635,7 +617,7 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
                                     : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                             }`}
                         >
-                            {t('task.attachments', 'Attachments')}
+                            {t('task.attachments.title', 'Attachments')}
                             {attachmentCount > 0 && (
                                 <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full border border-white dark:border-gray-900"></span>
                             )}
@@ -689,7 +671,10 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
                                                 <ArrowUpIcon className="h-3 w-3" />
                                             </span>
                                             <span className="hidden sm:flex items-center px-1.5 text-[0.72em] font-bold uppercase tracking-wide text-blue-800 dark:text-blue-200 bg-blue-200/70 dark:bg-blue-700/60 select-none whitespace-nowrap flex-shrink-0">
-                                                PARENT TASK:
+                                                {t(
+                                                    'ui.parentTask',
+                                                    'PARENT TASK:'
+                                                )}
                                             </span>
                                             <span className="flex items-center gap-1 px-1.5 bg-blue-50/80 dark:bg-blue-900/30 overflow-hidden min-w-0">
                                                 {chain.map((ancestor, i) => (
@@ -804,7 +789,7 @@ const TaskDetailsHeader: React.FC<TaskDetailsHeaderProps> = ({
                                                                     "This task was in your plan yesterday and wasn't completed."
                                                                 )}
                                                             </p>
-                                                            <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-200">
+                                                            <p className="mt-1 text-xs text-amber-700 dark:text-amber-200">
                                                                 {t(
                                                                     'task.overdueYesterday',
                                                                     'Consider prioritizing this task or breaking it into smaller steps.'

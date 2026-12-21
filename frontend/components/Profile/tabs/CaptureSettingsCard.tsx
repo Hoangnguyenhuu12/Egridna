@@ -7,6 +7,7 @@ import {
 } from '../../../utils/captureSettings';
 import { FORM } from '../../../constants/formClasses';
 
+import Select from '../../Shared/Select';
 const selectClass = `mt-1.5 block w-full sm:w-64 ${FORM.select}`;
 
 // Settings for the shared "Add" box. They apply straight away and are kept on
@@ -50,7 +51,7 @@ const CaptureSettingsCard: React.FC = () => {
                             'Enter key on a computer keyboard'
                         )}
                     </label>
-                    <select
+                    <Select
                         id="capture-enter-keyboard"
                         value={settings.enterKeyboard}
                         onChange={(e) =>
@@ -62,7 +63,7 @@ const CaptureSettingsCard: React.FC = () => {
                         className={selectClass}
                     >
                         {enterOptions}
-                    </select>
+                    </Select>
                 </div>
 
                 <div>
@@ -75,7 +76,7 @@ const CaptureSettingsCard: React.FC = () => {
                             'Return key on a phone or tablet'
                         )}
                     </label>
-                    <select
+                    <Select
                         id="capture-enter-touch"
                         value={settings.enterTouch}
                         onChange={(e) =>
@@ -86,7 +87,7 @@ const CaptureSettingsCard: React.FC = () => {
                         className={selectClass}
                     >
                         {enterOptions}
-                    </select>
+                    </Select>
                 </div>
 
                 <label className="flex items-start gap-3 cursor-pointer">

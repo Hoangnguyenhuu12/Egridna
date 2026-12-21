@@ -8,6 +8,7 @@ import Hedgehog from '../Shared/Hedgehog';
 import RewardIcon, { CoinIcon } from './RewardIcon';
 import SuggestionsPanel from './SuggestionsPanel';
 import RewardMenu from './RewardMenu';
+import ShieldCard from './ShieldCard';
 import MoreOptions from '../Shared/MoreOptions';
 import {
     DEFAULT_REWARD_ICON,
@@ -31,6 +32,8 @@ import {
     refundPurchase,
     updateReward,
 } from '../../utils/rewardsService';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
+import NumberInput from '../Shared/NumberInput';
 
 // Egridna: spend the coins earned from tasks on rewards you set yourself.
 
@@ -53,6 +56,7 @@ const Rewards: React.FC = () => {
     const { t, i18n } = useTranslation();
     const [wallet, setWallet] = useState<CoinWallet | null>(null);
     const [rewards, setRewards] = useState<Reward[]>([]);
+    useReadyMadeNames(setWallet, setRewards);
     const [history, setHistory] = useState<CoinTransaction[]>([]);
     const [form, setForm] = useState<FormState | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -181,7 +185,7 @@ const Rewards: React.FC = () => {
         });
 
     return (
-        <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
+        <div className="w-full max-w-page-pad mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
             <div className="flex items-center justify-between gap-2 mb-6">
                 <h2 className="text-2xl font-light dark:text-white">
                     {t('rewards.title', 'Rewards')}
@@ -215,7 +219,7 @@ const Rewards: React.FC = () => {
                     <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
                         {t('rewards.balance', 'Coins')}
                     </div>
-                    <div className="flex items-center gap-1.5 text-3xl font-semibold text-amber-600 dark:text-amber-300 tabular-nums">
+                    <div className="flex items-center gap-1.5 text-2xl font-semibold text-amber-600 dark:text-amber-300 tabular-nums">
                         <CoinIcon className="h-7 w-7" />
                         {balance}
                     </div>
@@ -238,31 +242,6 @@ const Rewards: React.FC = () => {
                 </div>
             </div>
 
-            <div className="mb-6">
-                <MoreOptions
-                    label={t('egridna.howCoinsWork', 'How do I earn coins?')}
-                >
-                    {wallet && (
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {t(
-                                'rewards.howToEarn',
-                                'Finishing a task earns {{low}} coins for low priority, {{medium}} for medium and {{high}} for high. You can set a different amount on any task.',
-                                wallet.defaults
-                            )}{' '}
-                            {t(
-                                'rewards.streakHint',
-                                'Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.'
-                            )}{' '}
-                            {t(
-                                'rewards.outcomeHint',
-                                'Completing a project earns {{project}} coins and achieving a goal earns {{goal}}.',
-                                wallet.defaults
-                            )}
-                        </p>
-                    )}
-                </MoreOptions>
-            </div>
-
             {error && (
                 <div className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-4 py-2 text-sm">
                     {error}
@@ -273,7 +252,7 @@ const Rewards: React.FC = () => {
                     role="status"
                     className="mb-4 flex items-center justify-between gap-3 rounded-lg bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-4 py-2 text-sm"
                 >
-                    <Hedgehog mood="love" className="h-16 w-16" />
+                    <Hedgehog mood="done" className="h-16 w-16" />
                     <span className="flex-1 text-base font-medium">
                         {t('rewards.redeemed', 'Enjoy it: {{name}}', {
                             name: bought.name,
@@ -340,17 +319,14 @@ const Rewards: React.FC = () => {
                         }
                         className="rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent px-3 py-2 dark:text-white"
                     />
-                    <input
-                        aria-label={t('rewards.cost', 'Cost')}
-                        type="number"
+                    <NumberInput
+                        ariaLabel={t('rewards.cost', 'Cost')}
                         min={1}
                         max={100000}
                         required
                         value={form.cost}
-                        onChange={(e) =>
-                            setForm({ ...form, cost: e.target.value })
-                        }
-                        className="rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent px-3 py-2 dark:text-white"
+                        onChange={(cost) => setForm({ ...form, cost })}
+                        className="w-full"
                     />
                     <input
                         aria-label={t('rewards.description', 'Note')}
@@ -383,115 +359,173 @@ const Rewards: React.FC = () => {
                 </form>
             )}
 
-            {rewards.length === 0 && !form ? (
-                <div
-                    className={`${SURFACE.inset} flex flex-col items-center gap-3 rounded-xl p-6 text-center text-gray-500 dark:text-gray-400 mb-8`}
+            <section aria-labelledby="shelf-rewards">
+                <h3
+                    id="shelf-rewards"
+                    className="text-lg font-bold text-gray-500 dark:text-gray-400 mb-3"
                 >
-                    <Hedgehog mood="happy" className="h-24 w-24" />
-                    {t(
-                        'rewards.empty',
-                        'Add something you would enjoy, give it a price in coins, and buy it once you have earned it.'
-                    )}
-                </div>
-            ) : (
-                <ul className="grid gap-3 sm:grid-cols-2 mb-8">
-                    {rewards.map((reward) => {
-                        const affordable = balance >= reward.cost;
-                        const targetLabel = reward.is_target
-                            ? t('rewards.clearTarget', 'Stop saving up for it')
-                            : t('rewards.setTarget', 'Save up for this');
-                        return (
-                            <li
-                                key={reward.uid}
-                                className={`${SURFACE.card} rounded-xl p-4 flex items-center gap-3`}
-                            >
-                                <RewardIcon
-                                    icon={reward.icon}
-                                    className="h-8 w-8"
-                                />
-                                <div className="flex-1 min-w-0">
-                                    <div className="font-medium dark:text-white truncate">
-                                        {reward.name}
-                                        {reward.is_target && (
-                                            <FlagSolidIcon
-                                                aria-label={t(
-                                                    'egridna.savingUp',
-                                                    'Saving up for it'
-                                                )}
-                                                className="ml-1.5 inline h-4 w-4 align-[-2px] text-amber-600 dark:text-amber-300"
-                                            />
-                                        )}
-                                    </div>
-                                    <div className="text-sm text-amber-600 dark:text-amber-300">
-                                        <CoinIcon className="h-4 w-4 align-[-3px]" />{' '}
-                                        {reward.cost}
-                                        {!affordable && (
-                                            <span className="text-gray-500 dark:text-gray-400">
-                                                {' · '}
-                                                {t(
-                                                    'rewards.needMore',
-                                                    'You need {{count}} more coins',
-                                                    {
-                                                        count:
-                                                            reward.cost -
-                                                            balance,
-                                                    }
-                                                )}
-                                            </span>
-                                        )}
-                                    </div>
-                                    {reward.description && (
-                                        <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                                            {reward.description}
-                                        </div>
-                                    )}
-                                </div>
-                                <button
-                                    onClick={() => redeem(reward)}
-                                    disabled={busy || !affordable}
-                                    className="px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white disabled:bg-transparent dark:disabled:bg-transparent disabled:text-gray-400 dark:disabled:text-gray-500 disabled:ring-1 disabled:ring-gray-300 dark:disabled:ring-gray-600 disabled:cursor-not-allowed"
+                    {t('egridna.shop.rewards', 'Your rewards')}
+                </h3>
+                {rewards.length === 0 && !form ? (
+                    <div
+                        className={`${SURFACE.card} flex flex-col items-center gap-3 rounded-xl p-6 text-center text-gray-500 dark:text-gray-400 mb-8`}
+                    >
+                        <Hedgehog mood="idle" className="h-24 w-24" />
+                        {t(
+                            'rewards.empty',
+                            'Add something you would enjoy, give it a price in coins, and buy it once you have earned it.'
+                        )}
+                    </div>
+                ) : (
+                    <ul className="grid gap-3 sm:grid-cols-2 mb-8">
+                        {rewards.map((reward) => {
+                            const affordable = balance >= reward.cost;
+                            const targetLabel = reward.is_target
+                                ? t(
+                                      'rewards.clearTarget',
+                                      'Stop saving up for it'
+                                  )
+                                : t('rewards.setTarget', 'Save up for this');
+                            return (
+                                <li
+                                    key={reward.uid}
+                                    className={`${SURFACE.card} rounded-xl p-4 flex items-center gap-3`}
                                 >
-                                    {t('rewards.redeem', 'Buy')}
-                                </button>
-                                <RewardMenu
-                                    label={t(
-                                        'egridna.rewardMenu',
-                                        'Options for {{name}}',
-                                        { name: reward.name }
-                                    )}
-                                    items={[
-                                        {
-                                            label: targetLabel,
-                                            onClick: () => toggleTarget(reward),
-                                        },
-                                        {
-                                            label: t('common.edit', 'Edit'),
-                                            onClick: () =>
-                                                setForm({
-                                                    uid: reward.uid,
-                                                    name: reward.name,
-                                                    cost: String(reward.cost),
-                                                    icon: rewardIconKey(
-                                                        reward.icon
-                                                    ),
-                                                    description:
-                                                        reward.description ||
-                                                        '',
-                                                }),
-                                        },
-                                        {
-                                            label: t('common.delete', 'Delete'),
-                                            onClick: () => remove(reward),
-                                        },
-                                    ]}
-                                />
-                            </li>
-                        );
-                    })}
-                </ul>
+                                    <RewardIcon
+                                        icon={reward.icon}
+                                        className="h-8 w-8"
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                        <div className="font-medium dark:text-white truncate">
+                                            {reward.name}
+                                            {reward.is_target && (
+                                                <FlagSolidIcon
+                                                    aria-label={t(
+                                                        'egridna.savingUp',
+                                                        'Saving up for it'
+                                                    )}
+                                                    className="ml-1.5 inline h-4 w-4 align-[-2px] text-amber-600 dark:text-amber-300"
+                                                />
+                                            )}
+                                        </div>
+                                        <div className="text-sm text-amber-600 dark:text-amber-300">
+                                            <CoinIcon className="h-4 w-4 align-[-3px]" />{' '}
+                                            {reward.cost}
+                                            {!affordable && (
+                                                <span className="text-gray-500 dark:text-gray-400">
+                                                    {' · '}
+                                                    {t(
+                                                        'rewards.needMore',
+                                                        'You need {{count}} more coins',
+                                                        {
+                                                            count:
+                                                                reward.cost -
+                                                                balance,
+                                                        }
+                                                    )}
+                                                </span>
+                                            )}
+                                        </div>
+                                        {reward.description && (
+                                            <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                                                {reward.description}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <button
+                                        onClick={() => redeem(reward)}
+                                        disabled={busy || !affordable}
+                                        className="px-3 py-1.5 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white disabled:bg-transparent dark:disabled:bg-transparent disabled:text-gray-400 dark:disabled:text-gray-500 disabled:ring-1 disabled:ring-gray-300 dark:disabled:ring-gray-600 disabled:cursor-not-allowed"
+                                    >
+                                        {t('rewards.redeem', 'Buy')}
+                                    </button>
+                                    <RewardMenu
+                                        label={t(
+                                            'egridna.rewardMenu',
+                                            'Options for {{name}}',
+                                            { name: reward.name }
+                                        )}
+                                        items={[
+                                            {
+                                                label: targetLabel,
+                                                onClick: () =>
+                                                    toggleTarget(reward),
+                                            },
+                                            {
+                                                label: t('common.edit', 'Edit'),
+                                                onClick: () =>
+                                                    setForm({
+                                                        uid: reward.uid,
+                                                        name: reward.name,
+                                                        cost: String(
+                                                            reward.cost
+                                                        ),
+                                                        icon: rewardIconKey(
+                                                            reward.icon
+                                                        ),
+                                                        description:
+                                                            reward.description ||
+                                                            '',
+                                                    }),
+                                            },
+                                            {
+                                                label: t(
+                                                    'common.delete',
+                                                    'Delete'
+                                                ),
+                                                onClick: () => remove(reward),
+                                            },
+                                        ]}
+                                    />
+                                </li>
+                            );
+                        })}
+                    </ul>
+                )}
+            </section>
+
+            {wallet?.streak && (
+                <section aria-labelledby="shelf-streak">
+                    <h3
+                        id="shelf-streak"
+                        className="text-lg font-bold text-gray-500 dark:text-gray-400 mb-3"
+                    >
+                        {t('egridna.shop.streak', 'Keep your streak')}
+                    </h3>
+                    <ShieldCard streak={wallet.streak} balance={balance} />
+                </section>
             )}
 
-            <h3 className="text-sm font-semibold tracking-widest uppercase text-gray-400 dark:text-gray-500 mb-3">
+            <div className="mb-6">
+                <MoreOptions
+                    label={t('egridna.howCoinsWork', 'How do I earn coins?')}
+                >
+                    {wallet && (
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {t(
+                                'rewards.howToEarn',
+                                'Finishing a task earns {{low}} coins for low priority, {{medium}} for medium and {{high}} for high. You can set a different amount on any task.',
+                                wallet.defaults
+                            )}{' '}
+                            {t(
+                                'rewards.streakHint',
+                                'Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.'
+                            )}{' '}
+                            {t(
+                                'rewards.visitHint',
+                                'Opening the app earns 1 coin a day, with 3 more on day 7 and day 14 in a row and 5 more on day 30.'
+                            )}{' '}
+                            {t(
+                                'rewards.outcomeHint',
+                                'Completing a project earns {{project}} coins and achieving a goal earns {{goal}}.',
+                                wallet.defaults
+                            )}
+                        </p>
+                    )}
+                </MoreOptions>
+            </div>
+
+            <h3 className="text-lg font-bold text-gray-500 dark:text-gray-400 mb-3">
                 {t('rewards.history', 'History')}
             </h3>
             {history.length === 0 ? (
@@ -521,8 +555,20 @@ const Rewards: React.FC = () => {
                             </span>
                             <span className="flex-1 min-w-0">
                                 <span className="block truncate dark:text-gray-200">
-                                    {suggestedName(row.label, i18n.language) ||
-                                        t(`rewards.kind.${row.kind}`, row.kind)}
+                                    {row.kind === 'login_streak'
+                                        ? t('rewards.loginRunDay', {
+                                              defaultValue:
+                                                  'Day {{days}} in a row',
+                                              days: row.label,
+                                          })
+                                        : suggestedName(
+                                              row.label,
+                                              i18n.language
+                                          ) ||
+                                          t(
+                                              `rewards.kind.${row.kind}`,
+                                              row.kind
+                                          )}
                                 </span>
                                 {row.label && (
                                     <span className="block text-xs text-gray-500 dark:text-gray-400">

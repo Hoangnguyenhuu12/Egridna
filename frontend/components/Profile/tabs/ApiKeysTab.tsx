@@ -7,6 +7,7 @@ import {
 } from '@heroicons/react/24/outline';
 import type { ApiKeySummary } from '../../../utils/apiKeysService';
 
+import DatePicker from '../../Shared/DatePicker';
 interface ApiKeysTabProps {
     isActive: boolean;
     apiKeys: ApiKeySummary[];
@@ -100,19 +101,9 @@ const ApiKeysTab: React.FC<ApiKeysTabProps> = ({
                             'Expires on (optional)'
                         )}
                     </label>
-                    <input
-                        type="date"
+                    <DatePicker
                         value={newApiKeyExpiration}
-                        onChange={(event) =>
-                            onUpdateNewExpiration(event.target.value)
-                        }
-                        onKeyDown={(event) => {
-                            if (event.key === 'Enter') {
-                                event.preventDefault();
-                                onCreateApiKey();
-                            }
-                        }}
-                        className="block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm px-3 py-2 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        onChange={onUpdateNewExpiration}
                     />
                 </div>
                 <div className="flex items-end">
@@ -307,7 +298,7 @@ const ApiKeysTab: React.FC<ApiKeysTabProps> = ({
                                                                 key.id ||
                                                             Boolean(
                                                                 pendingDeleteId ===
-                                                                    key.id
+                                                                key.id
                                                             )
                                                         }
                                                         className={`inline-flex items-center justify-center px-3 py-1.5 rounded-md border text-xs font-medium ${

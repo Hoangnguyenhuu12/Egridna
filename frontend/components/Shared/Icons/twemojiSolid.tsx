@@ -17,7 +17,10 @@ export const BellAlertIcon = /*#__PURE__*/ twemoji('1f514', 'BellAlertIcon');
 export const BoltIcon = /*#__PURE__*/ twemoji('26a1', 'BoltIcon');
 export const BookOpenIcon = /*#__PURE__*/ twemoji('1f4d6', 'BookOpenIcon');
 export const BookmarkIcon = /*#__PURE__*/ twemoji('1f516', 'BookmarkIcon');
-export const BugAntIcon = /*#__PURE__*/ twemoji('1f41b', 'BugAntIcon');
+export const BugAntIcon = /*#__PURE__*/ twemoji(
+    'egridna-ladybug',
+    'BugAntIcon'
+);
 export const CalendarIcon = /*#__PURE__*/ twemoji('1f4c5', 'CalendarIcon');
 export const CalendarDaysIcon = /*#__PURE__*/ twemoji(
     '1f5d3',

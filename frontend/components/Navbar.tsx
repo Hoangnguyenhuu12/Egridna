@@ -49,8 +49,8 @@ interface NavbarProps {
     setCurrentUser: React.Dispatch<React.SetStateAction<any>>;
     isSidebarOpen: boolean;
     setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    // Tints the bar instead of hiding the page background photo behind it
-    transparent?: boolean;
+    // Egridna: over a background photo the bar is solid, in the sidebar's color
+    overPhoto?: boolean;
 }
 
 const Navbar: React.FC<NavbarProps> = ({
@@ -59,7 +59,7 @@ const Navbar: React.FC<NavbarProps> = ({
     isSidebarOpen,
     setIsSidebarOpen,
     isDarkMode,
-    transparent = false,
+    overPhoto = false,
 }) => {
     const { t } = useTranslation();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -204,13 +204,13 @@ const Navbar: React.FC<NavbarProps> = ({
     return (
         <nav
             className={`relative z-30 has-[[data-testid=universal-search][data-state=open]]:z-50 flex-shrink-0 text-gray-900 dark:text-white ${
-                transparent
-                    ? 'bg-gray-100/90 dark:bg-gray-900/90'
+                overPhoto
+                    ? 'bg-gray-50 dark:bg-black'
                     : 'bg-gray-100 dark:bg-gray-800'
             }`}
         >
             {/* Main bar row */}
-            <div className="h-14 flex items-center justify-between">
+            <div className="h-16 flex items-center justify-between">
                 {/* On phones with the sidebar closed, the button that brings
                     it back and the logo (the sidebar's logo is off screen);
                     then the Focus chip that scopes the app */}
@@ -220,7 +220,10 @@ const Navbar: React.FC<NavbarProps> = ({
                             <button
                                 onClick={() => setIsSidebarOpen(true)}
                                 className="sm:hidden p-2 h-12 w-12 flex items-center justify-center rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                                aria-label="Expand Sidebar"
+                                aria-label={t(
+                                    'ui.expandSidebar',
+                                    'Expand Sidebar'
+                                )}
                                 data-testid="sidebar-expand"
                             >
                                 <SidebarPanelIcon className="h-7 w-7" />
@@ -249,7 +252,7 @@ const Navbar: React.FC<NavbarProps> = ({
                 </div>
 
                 {/* Right section - Actions and user menu */}
-                <div className="flex items-center justify-end space-x-1.5 sm:space-x-4 max-md:px-2 px-4 sm:px-6 lg:px-8 flex-shrink-0">
+                <div className="flex items-center justify-end space-x-1.5 sm:space-x-2 max-md:px-2 px-4 flex-shrink-0">
                     {/* Mobile search toggle button */}
                     <button
                         onClick={() =>
@@ -268,13 +271,13 @@ const Navbar: React.FC<NavbarProps> = ({
                         aria-haspopup="dialog"
                         aria-expanded={captureOpen}
                         data-testid="capture-navbar-button"
-                        className="flex items-center bg-blue-500 hover:bg-blue-600 text-white rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 transition-all duration-200 px-2 py-2 max-md:h-11 max-md:w-11 max-md:justify-center md:px-3 md:py-2"
+                        className="hidden lg:flex items-center bg-blue-500 hover:bg-blue-600 text-white rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 transition-all duration-200 h-11 min-w-11 justify-center px-3 xl:px-4"
                         aria-label={t('navigation.quickInboxCapture')}
                         title={t('navigation.quickInboxCapture')}
                     >
-                        <BoltIcon className="h-4 w-4 text-white" />
+                        <BoltIcon className="h-5 w-5 text-white" />
                         {/* Egridna: a word, not just two icons, on wide screens */}
-                        <span className="hidden xl:inline ml-1.5 text-sm font-medium">
+                        <span className="hidden xl:inline ml-1.5 text-base font-medium">
                             {t('navigation.quickAdd', 'Quick add')}
                         </span>
                     </button>
@@ -306,7 +309,7 @@ const Navbar: React.FC<NavbarProps> = ({
                     <div className="relative" ref={dropdownRef}>
                         <button
                             onClick={toggleDropdown}
-                            className="flex items-center justify-center max-md:h-11 max-md:w-11 focus:outline-none"
+                            className="flex items-center justify-center h-11 w-11 focus:outline-none"
                             aria-label={t('navigation.userMenu')}
                             title={
                                 currentUser?.is_guest
@@ -330,14 +333,14 @@ const Navbar: React.FC<NavbarProps> = ({
                                 and a transparent picture gets a white base so
                                 a dark logo stays visible in dark mode. */}
                             <span
-                                className={`flex h-9 w-9 items-center justify-center rounded-full border-2 p-[2px] ${ringClass}`}
+                                className={`flex h-10 w-10 items-center justify-center rounded-full border-2 p-[2px] ${ringClass}`}
                             >
                                 {currentUser?.avatar_image ? (
                                     <img
                                         src={getApiPath(
                                             currentUser.avatar_image
                                         )}
-                                        alt="User Avatar"
+                                        alt={t('ui.avatar', 'User Avatar')}
                                         className="h-full w-full rounded-full object-cover bg-white"
                                     />
                                 ) : (
@@ -412,7 +415,7 @@ const Navbar: React.FC<NavbarProps> = ({
                                             <ShieldCheckIcon className="h-4 w-4 max-md:h-5 max-md:w-5 mr-2 shrink-0" />
                                             {t('navigation.admin', 'Admin')}
                                         </span>
-                                        <span className="ml-3 px-1.5 py-0.5 rounded text-[10px] font-semibold tracking-wide uppercase bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+                                        <span className="ml-3 px-1.5 py-0.5 rounded text-xs font-semibold tracking-wide uppercase bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">
                                             {featureFlags.hosted
                                                 ? t(
                                                       'admin.roles.names.superadmin',

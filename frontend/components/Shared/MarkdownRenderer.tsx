@@ -36,6 +36,7 @@ const CodeBlock: React.FC<React.HTMLAttributes<HTMLPreElement>> = ({
     children,
     ...props
 }) => {
+    const { t } = useTranslation();
     const preRef = useRef<HTMLPreElement>(null);
     const [copied, setCopied] = useState(false);
 
@@ -60,9 +61,9 @@ const CodeBlock: React.FC<React.HTMLAttributes<HTMLPreElement>> = ({
                 type="button"
                 onClick={handleCopy}
                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-700 dark:bg-gray-600 text-white text-xs px-2 py-1 rounded"
-                aria-label="Copy code"
+                aria-label={t('ui.copyCode', 'Copy code')}
             >
-                {copied ? 'Copied!' : 'Copy'}
+                {copied ? t('ui.copied', 'Copied!') : t('ui.copy', 'Copy')}
             </button>
         </div>
     );
@@ -167,6 +168,7 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     publicNoteLinks,
     publicNoteHref = publicLinkPage,
 }) => {
+    const { t } = useTranslation();
     const storeNotes = useStore((state) => state.notesStore.notes);
 
     const noteTitleToSlug = useMemo(() => {
@@ -440,7 +442,10 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                             ) : (
                                 <span
                                     className="cursor-default"
-                                    title="Note not found"
+                                    title={t(
+                                        'ui.noteNotFound',
+                                        'Note not found'
+                                    )}
                                 >
                                     {badge}
                                 </span>
@@ -504,7 +509,10 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                         }
                         return summaryMode ? (
                             <span className="text-gray-500 italic">
-                                [Diagram hidden in preview]
+                                {t(
+                                    'ui.diagramHidden',
+                                    '[Diagram hidden in preview]'
+                                )}
                             </span>
                         ) : (
                             <MermaidDiagram code={mermaidSource} />
@@ -571,7 +579,10 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                     table: ({ ...props }) =>
                         summaryMode ? (
                             <span className="text-gray-500 italic">
-                                [Table content hidden in preview]
+                                {t(
+                                    'ui.tableHidden',
+                                    '[Table content hidden in preview]'
+                                )}
                             </span>
                         ) : (
                             <div className="markdown-table-wrapper">

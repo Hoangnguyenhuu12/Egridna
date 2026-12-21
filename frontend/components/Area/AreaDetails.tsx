@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +24,7 @@ import ConfirmDialog from '../Shared/ConfirmDialog';
 import { useToast } from '../Shared/ToastContext';
 import { leaveShare } from '../../utils/sharesService';
 import { TASK_SHEET_CLASS } from '../Task/taskSheet';
+import { useReadyMadeNames } from '../../hooks/useReadyMadeNames';
 
 type AreaTab = 'projects' | 'goals' | 'tasks' | 'timeline';
 
@@ -41,6 +43,7 @@ const AreaDetails: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [isError, setIsError] = useState(false);
     const [areaTasks, setAreaTasks] = useState<Task[]>([]);
+    useReadyMadeNames(setAreaTasks);
     const [loadingTasks, setLoadingTasks] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
@@ -197,9 +200,8 @@ const AreaDetails: React.FC = () => {
 
     const handleTaskDelete = (taskUid: string) => {
         setAreaTasks((prev) => prev.filter((t) => t.uid !== taskUid));
-        tasksStore.setTasks(
-            tasksStore.tasks.filter((t: Task) => t.uid !== taskUid)
-        );
+        const store = useStore.getState().tasksStore;
+        store.setTasks(store.tasks.filter((t: Task) => t.uid !== taskUid));
     };
 
     const handleAreaSave = async (areaData: Partial<Area>) => {
@@ -248,11 +250,7 @@ const AreaDetails: React.FC = () => {
     };
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center h-64 text-gray-500 dark:text-gray-400">
-                {t('areas.loading', 'Loading…')}
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     if (isError || !area) {
@@ -282,7 +280,7 @@ const AreaDetails: React.FC = () => {
         }`;
 
     return (
-        <div className="w-full px-2 sm:px-4 lg:px-6 pt-4 pb-12">
+        <div className="mx-auto w-full max-w-page-pad px-4 sm:px-6 lg:px-8 pt-4 pb-12">
             <AreaHero
                 area={area}
                 t={t}

@@ -5,9 +5,11 @@ import React, {
     FormEvent,
     useCallback,
 } from 'react';
+import type { TFunction } from 'i18next';
+import LoadingScreen from '../Shared/LoadingScreen';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { getLocalesPath, getApiPath } from '../../config/paths';
+import { getApiPath } from '../../config/paths';
 import { useStore } from '../../store/useStore';
 import { getCsrfToken } from '../../utils/csrfService';
 import {
@@ -21,16 +23,11 @@ import {
     CpuChipIcon,
     CalendarIcon,
     CalendarDaysIcon,
-    SparklesIcon,
     SwatchIcon,
     CreditCardIcon,
-    ViewColumnsIcon,
-    QueueListIcon,
-    TableCellsIcon,
     CircleStackIcon,
 } from '@heroicons/react/24/outline';
 import { Squares2X2Icon } from '@heroicons/react/24/solid';
-import TelegramIcon from '../Shared/Icons/TelegramIcon';
 import { useToast } from '../Shared/ToastContext';
 import { dispatchTelegramStatusChange } from '../../contexts/TelegramStatusContext';
 import ConfirmDialog from '../Shared/ConfirmDialog';
@@ -40,6 +37,7 @@ import {
     getRegionDisplayName,
 } from '../../utils/timezoneUtils';
 import { setUserTimezone } from '../../utils/dateUtils';
+import { getIntlLocale } from '../../utils/intlLocale';
 import type { ApiKeySummary } from '../../utils/apiKeysService';
 import {
     fetchApiKeys,
@@ -85,19 +83,28 @@ import type {
     ProfileFormData,
 } from './types';
 import { useReverify } from '../Auth/useReverify';
+import { showLanguage } from '../../utils/switchLanguage';
+import { onLanguage } from '../../utils/readyMadeNames';
 
-const formatFrequency = (frequency: string): string => {
-    if (frequency.endsWith('h')) {
-        const value = frequency.replace('h', '');
-        return `${value} ${parseInt(value) === 1 ? 'hour' : 'hours'}`;
-    } else if (frequency === 'daily') {
-        return '1 day';
-    } else if (frequency === 'weekly') {
-        return '1 week';
-    } else if (frequency === 'weekdays') {
-        return 'Weekdays';
+const formatFrequency = (frequency: string, t: TFunction): string => {
+    if (/^\d+h$/.test(frequency)) {
+        return t('ui.everyHours', '{{count}} hours', {
+            count: parseInt(frequency),
+        });
     }
+    if (frequency === 'daily') return t('ui.everyDay', '1 day');
+    if (frequency === 'weekly') return t('ui.everyWeek', '1 week');
+    if (frequency === 'weekdays') return t('ui.weekdays', 'Weekdays');
     return frequency;
+};
+
+// Egridna: tabs that now live inside another one; their old links still work.
+const TAB_MOVED_TO: Record<string, string> = {
+    sidebar: 'features',
+    planning: 'features',
+    telegram: 'calendars',
+    'ai-assistant': 'calendars',
+    'import-export': 'backup',
 };
 
 const ProfileSettings: React.FC<ProfileSettingsProps> = ({
@@ -117,7 +124,8 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     const getTabFromQuery = useCallback(() => {
         const params = new URLSearchParams(location.search);
         // Egridna: ?tab= works as well as ?section=.
-        const section = params.get('section') || params.get('tab');
+        const asked = params.get('section') || params.get('tab');
+        const section = asked && (TAB_MOVED_TO[asked] ?? asked);
         const validTabs = [
             'general',
             'appearance',
@@ -126,17 +134,12 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             'api-keys',
             'productivity',
             'notifications',
-            'telegram',
             'keyboard-shortcuts',
             'caldav',
             'calendars',
-            'planning',
             'mcp',
-            'ai-assistant',
             'features',
             'billing',
-            'sidebar',
-            'import-export',
             'backup',
         ];
         return section &&
@@ -159,6 +162,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     const [formData, setFormData] = useState<ProfileFormData>({
         name: '',
         surname: '',
+        username: '',
         appearance: isDarkMode ? 'dark' : 'light',
         language: 'en',
         timezone: 'UTC',
@@ -191,13 +195,11 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         confirmPassword: '',
     });
     const [loading, setLoading] = useState(true);
-    const [updateKey, setUpdateKey] = useState(0);
     const [featureFlags, setFeatureFlags] = useState<FeatureFlags>({
         hosted: false,
         billing: false,
         telegram: false,
     });
-    const [isChangingLanguage, setIsChangingLanguage] = useState(false);
     const [isPolling, setIsPolling] = useState(false);
     const [telegramSetupStatus, setTelegramSetupStatus] = useState<
         'idle' | 'loading' | 'success' | 'error'
@@ -270,10 +272,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     const [avatarFile, setAvatarFile] = useState<File | null>(null);
     const [removeAvatar, setRemoveAvatar] = useState(false);
 
-    const forceUpdate = useCallback(() => {
-        setUpdateKey((prevKey) => prevKey + 1);
-    }, []);
-
     const loadApiKeys = useCallback(async () => {
         setApiKeysLoading(true);
         try {
@@ -341,66 +339,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     ) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
-    };
-
-    const handleLanguageChange = async (value: string) => {
-        try {
-            setIsChangingLanguage(true);
-
-            await i18n.changeLanguage(value);
-
-            document.documentElement.lang = value;
-
-            const resources = i18n.getResourceBundle(value, 'translation');
-
-            if (!resources || Object.keys(resources).length === 0) {
-                const loadPath = getLocalesPath(`${value}/translation.json`);
-                try {
-                    const response = await fetch(loadPath);
-                    if (response.ok) {
-                        const data = await response.json();
-                        i18n.addResourceBundle(
-                            value,
-                            'translation',
-                            data,
-                            true,
-                            true
-                        );
-
-                        if (window.forceLanguageReload) {
-                            window.forceLanguageReload(value);
-                        }
-                    }
-                } catch (error) {
-                    console.error('Failed to load language resources', error);
-                }
-            }
-
-            setTimeout(() => {
-                forceUpdate();
-
-                const checkAndLoadResources = i18n.getResourceBundle(
-                    value,
-                    'translation'
-                );
-                if (
-                    !checkAndLoadResources ||
-                    Object.keys(checkAndLoadResources).length === 0
-                ) {
-                    if (window.forceLanguageReload) {
-                        window.forceLanguageReload(value);
-                    }
-                }
-
-                setTimeout(() => {
-                    if (isChangingLanguage) {
-                        setIsChangingLanguage(false);
-                    }
-                }, 800);
-            }, 200);
-        } catch {
-            setIsChangingLanguage(false);
-        }
     };
 
     const handleCreateApiKey = async () => {
@@ -532,7 +470,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         if (Number.isNaN(parsed.getTime())) {
             return value;
         }
-        return parsed.toLocaleString();
+        return parsed.toLocaleString(getIntlLocale());
     };
 
     useEffect(() => {
@@ -557,6 +495,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 setFormData({
                     name: data.name || '',
                     surname: data.surname || '',
+                    username: data.username || '',
                     appearance: (data.ui_settings?.appearance?.theme ??
                         data.appearance ??
                         (isDarkMode ? 'dark' : 'light')) as
@@ -732,8 +671,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         fetchTelegramInfo();
     }, [featureFlags.telegram, profile?.telegram_bot_token]);
 
-    useEffect(() => {}, [updateKey, i18n.language]);
-
     useEffect(() => {
         setFormData((prev) => ({
             ...prev,
@@ -748,32 +685,15 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         }));
     }, [isDarkMode]);
 
-    useEffect(() => {
-        const handleLanguageChanged = () => {
-            forceUpdate();
-        };
-
-        const handleAppLanguageChanged = () => {
-            forceUpdate();
-            setTimeout(() => {
-                setIsChangingLanguage(false);
-            }, 300);
-        };
-
-        i18n.on('languageChanged', handleLanguageChanged);
-        window.addEventListener(
-            'app-language-changed',
-            handleAppLanguageChanged as EventListener
-        );
-
-        return () => {
-            i18n.off('languageChanged', handleLanguageChanged);
-            window.removeEventListener(
-                'app-language-changed',
-                handleAppLanguageChanged as EventListener
-            );
-        };
-    }, []);
+    // Egridna: the button in the sidebar can change the language too; without
+    // this, saving here would change it back.
+    useEffect(
+        () =>
+            onLanguage((language) =>
+                setFormData((prev) => ({ ...prev, language }))
+            ),
+        []
+    );
 
     const handleSetupTelegram = async () => {
         setTelegramSetupStatus('loading');
@@ -1004,7 +924,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 setProfile({ ...profile, avatar_image: null });
             }
 
-            showSuccessToast('Avatar removed successfully');
+            showSuccessToast(t('egridna.avatarRemoved', 'Picture removed.'));
         } catch (error) {
             showErrorToast(
                 (error as Error).message || 'Failed to remove avatar'
@@ -1220,13 +1140,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             // Avatar removal is now handled immediately by handleAvatarRemove
             // No need to handle it here anymore
 
-            // Egridna: ready-made items now have their name in the new
-            // language; reload so every list shows it.
-            if (updatedProfile.renamed_items) {
-                window.location.reload();
-                return;
-            }
-
             // Update timezone for date formatting
             if (updatedProfile.timezone) {
                 setUserTimezone(updatedProfile.timezone);
@@ -1304,9 +1217,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 toggleDarkMode();
             }
 
-            if (updatedProfile.language !== i18n.language) {
-                await handleLanguageChange(updatedProfile.language);
-            }
+            await showLanguage(i18n, updatedProfile.language);
 
             if (updatedProfile.features?.pomodoro_enabled !== undefined) {
                 window.dispatchEvent(
@@ -1422,13 +1333,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     };
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
-                <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    {t('common.loading')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     const tabs: TabConfig[] = [
@@ -1446,7 +1351,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         },
         {
             id: 'security',
-            group: 'main',
+            group: 'advanced',
             name: t('profile.tabs.security', 'Security'),
             icon: <ShieldCheckIcon className="w-5 h-5" />,
         },
@@ -1469,13 +1374,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             icon: <BellIcon className="w-5 h-5" />,
         },
         {
-            id: 'telegram',
-            group: 'advanced',
-            name: t('profile.tabs.telegram', 'Telegram'),
-            icon: <TelegramIcon className="w-5 h-5" />,
-            featureFlag: 'telegram',
-        },
-        {
             id: 'keyboard-shortcuts',
             group: 'advanced',
             name: t('profile.tabs.keyboardShortcuts', 'Shortcuts'),
@@ -1484,14 +1382,8 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         {
             id: 'calendars',
             group: 'advanced',
-            name: t('profile.tabs.calendars', 'Calendars'),
+            name: t('egridna.settings.connections', 'Connections'),
             icon: <CalendarDaysIcon className="w-5 h-5" />,
-        },
-        {
-            id: 'planning',
-            group: 'advanced',
-            name: t('profile.tabs.planning', 'Planning'),
-            icon: <QueueListIcon className="w-5 h-5" />,
         },
         {
             id: 'caldav',
@@ -1506,12 +1398,6 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             icon: <CpuChipIcon className="w-5 h-5" />,
         },
         {
-            id: 'ai-assistant',
-            group: 'advanced',
-            name: t('profile.tabs.aiAssistant', 'AI Assistant'),
-            icon: <SparklesIcon className="w-5 h-5" />,
-        },
-        {
             id: 'billing',
             group: 'advanced',
             name: t('profile.tabs.billing', 'Plan & Billing'),
@@ -1521,31 +1407,19 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         {
             id: 'features',
             group: 'advanced',
-            name: t('profile.tabs.features', 'Features & Add-ons'),
+            name: t('egridna.settings.features', 'Pages & sidebar'),
             icon: <Squares2X2Icon className="w-5 h-5" />,
-        },
-        {
-            id: 'import-export',
-            group: 'advanced',
-            name: t('spreadsheet.tab.title', 'Import & export'),
-            icon: <TableCellsIcon className="w-5 h-5" />,
-        },
-        {
-            id: 'sidebar',
-            group: 'advanced',
-            name: t('profile.tabs.sidebar', 'Sidebar'),
-            icon: <ViewColumnsIcon className="w-5 h-5" />,
         },
         // Egridna: was a separate page in the account menu
         {
             id: 'backup',
             group: 'advanced',
-            name: t('navigation.backupRestore', 'Backup & Restore'),
+            name: t('egridna.settings.data', 'Your data'),
             icon: <CircleStackIcon className="w-5 h-5" />,
         },
     ];
 
-    // Egridna: the four tabs people need, and the rest folded away.
+    // Egridna: the three tabs people need, and the rest folded away.
     const tabGroups = [
         { id: 'main', name: t('profile.title') },
         {
@@ -1554,15 +1428,13 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             folded: true,
         },
     ];
-    const mainOrder = ['general', 'security', 'appearance', 'notifications'];
+    const mainOrder = ['general', 'appearance', 'notifications'];
 
-    // Filter tabs based on feature flags. The main four keep their order, the
+    // Filter tabs based on feature flags. The main three keep their order, the
     // rest are alphabetical.
     const visibleTabs = tabs
         .filter((tab) => {
             if (HIDDEN_SETTINGS_TABS.includes(tab.id)) return false;
-            if (tab.id === 'planning' && !formData.features?.planning_enabled)
-                return false;
             if (!tab.featureFlag) return true;
             return featureFlags[tab.featureFlag as keyof FeatureFlags];
         })
@@ -1575,17 +1447,14 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     return (
         <>
             {reverifyModal}
-            <div
-                className="w-full p-4 sm:p-6"
-                key={`profile-settings-${updateKey}`}
-            >
-                <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4 sm:mb-6">
+            <div className="mx-auto w-full max-w-page-pad px-4 pb-8 pt-4 sm:px-6 lg:px-8">
+                <h2 className="mb-6 flex min-h-11 items-center text-2xl font-light">
                     {t('profile.title')}
                 </h2>
 
-                <div className="flex flex-col lg:flex-row gap-4 sm:gap-8">
+                <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
                     {/* Left Sidebar */}
-                    <aside className="w-full lg:w-80 lg:flex-shrink-0">
+                    <aside className="w-full lg:w-64 lg:flex-shrink-0">
                         <div className="lg:sticky lg:top-6 bg-white dark:bg-gray-900 rounded-lg shadow-md p-4">
                             <TabsNav
                                 tabs={visibleTabs}
@@ -1603,11 +1472,14 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                 so it sits outside the settings form (they
                                 would submit it) and has no Save button. */}
                             {activeTab === 'backup' ? (
-                                <BackupRestore
-                                    embedded
-                                    isAdmin={currentUser?.is_admin === true}
-                                    onImportSuccess={onBackupRestored}
-                                />
+                                <div className="space-y-8">
+                                    <BackupRestore
+                                        embedded
+                                        isAdmin={currentUser?.is_admin === true}
+                                        onImportSuccess={onBackupRestored}
+                                    />
+                                    <ImportExportTab isActive />
+                                </div>
                             ) : (
                                 <form
                                     onSubmit={handleSubmit}
@@ -1865,7 +1737,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                     />
 
                                     <SidebarTab
-                                        isActive={activeTab === 'sidebar'}
+                                        isActive={activeTab === 'features'}
                                         isAdmin={currentUser?.is_admin === true}
                                         visibleSections={
                                             formData.sidebar_settings
@@ -1914,7 +1786,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                     />
 
                                     <AIAssistantTab
-                                        isActive={activeTab === 'ai-assistant'}
+                                        isActive={activeTab === 'calendars'}
                                         formData={formData}
                                         hosted={featureFlags.hosted}
                                         onToggleAi={(field) =>
@@ -1982,7 +1854,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                     <TelegramTab
                                         isActive={
                                             featureFlags.telegram &&
-                                            activeTab === 'telegram'
+                                            activeTab === 'calendars'
                                         }
                                         formData={formData}
                                         profile={profile}
@@ -2012,7 +1884,9 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                         onSendTestSummary={
                                             handleSendTestSummary
                                         }
-                                        formatFrequency={formatFrequency}
+                                        formatFrequency={(frequency) =>
+                                            formatFrequency(frequency, t)
+                                        }
                                     />
 
                                     <KeyboardShortcutsTab
@@ -2039,15 +1913,17 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                     />
 
                                     <PlanningTab
-                                        isActive={activeTab === 'planning'}
+                                        isActive={
+                                            activeTab === 'features' &&
+                                            Boolean(
+                                                formData.features
+                                                    ?.planning_enabled
+                                            )
+                                        }
                                     />
 
                                     <BillingTab
                                         isActive={activeTab === 'billing'}
-                                    />
-
-                                    <ImportExportTab
-                                        isActive={activeTab === 'import-export'}
                                     />
 
                                     <div className="flex justify-end dark:border-gray-700">

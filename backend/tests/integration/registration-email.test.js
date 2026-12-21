@@ -13,6 +13,13 @@ jest.mock('../../services/emailService', () => ({
 }));
 
 const app = require('../../app');
+
+// Egridna: sign-up needs a username (3-20 letters and digits).
+const newUsername = () =>
+    `u${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`.slice(
+        0,
+        20
+    );
 const { User, Setting } = require('../../models');
 
 describe('Registration when email cannot be sent', () => {
@@ -28,7 +35,7 @@ describe('Registration when email cannot be sent', () => {
 
         const res = await request(app)
             .post('/api/register')
-            .send({ email, password: 'password123' });
+            .send({ email, password: 'password123', username: newUsername() });
 
         expect(res.status).toBe(503);
         expect(res.body.error).toMatch(/temporarily unavailable/);
@@ -40,7 +47,7 @@ describe('Registration when email cannot be sent', () => {
 
         const res = await request(app)
             .post('/api/register')
-            .send({ email, password: 'password123' });
+            .send({ email, password: 'password123', username: newUsername() });
 
         expect(res.status).toBe(201);
         expect(mockSentEmails).toHaveLength(1);
@@ -58,7 +65,7 @@ describe('POST /api/resend-verification', () => {
         const email = `pending_${Date.now()}@example.com`;
         await request(app)
             .post('/api/register')
-            .send({ email, password: 'password123' });
+            .send({ email, password: 'password123', username: newUsername() });
         const before = await User.findOne({ where: { email } });
         const oldToken = before.email_verification_token;
 

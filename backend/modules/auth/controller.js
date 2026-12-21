@@ -41,12 +41,21 @@ const authController = {
 
     async register(req, res, next) {
         try {
-            const { email, password, language } = req.body;
+            const { email, password, language, username } = req.body;
             const result = await authService.register(
                 email,
                 password,
-                language
+                language,
+                username,
+                req
             );
+            if (result.signed_in) {
+                await auditService.logLoginSuccess(
+                    req.session.userId,
+                    auditService.AUTH_METHODS.EMAIL_PASSWORD,
+                    req
+                );
+            }
             res.status(201).json(result);
         } catch (error) {
             // Handle specific error messages for compatibility
@@ -58,6 +67,7 @@ const authController = {
                     error: error.message,
                     ...(error.field ? { field: error.field } : {}),
                     ...(error.email_taken ? { email_taken: true } : {}),
+                    ...(error.username_taken ? { username_taken: true } : {}),
                 });
             }
             if (error.statusCode === 403) {
@@ -131,7 +141,10 @@ const authController = {
     },
 
     async login(req, res, next) {
-        const { email, password } = req.body;
+        // Egridna: `identifier` is the "email or username" field; `email`
+        // still works for API callers.
+        const email = req.body.identifier ?? req.body.email;
+        const { password } = req.body;
         try {
             const result = await authService.login(email, password, req);
             if (result.mfa_required) return res.json(result);
@@ -182,9 +195,16 @@ const authController = {
 
     async forgotPassword(req, res, next) {
         try {
-            const result = await authService.forgotPassword(req.body.email);
+            const result = await authService.forgotPassword(
+                req.body.identifier ?? req.body.email
+            );
             res.json(result);
         } catch (error) {
+            if (error.no_email) {
+                return res
+                    .status(400)
+                    .json({ error: error.message, no_email: true });
+            }
             next(error);
         }
     },

@@ -44,7 +44,7 @@ interface AgendaListProps {
     onTaskUpdate: (task: Task) => Promise<void>;
     // Called with the saved task after its checkbox is toggled.
     onTaskComplete?: (task: Task) => void;
-    onTaskDelete: (taskUid: string) => Promise<void>;
+    onTaskDelete: (taskUid: string) => void;
     // Makes the "Anytime" tasks draggable; timed ones follow the clock.
     // Called with their task uids in the new order.
     onReorderUntimed?: (orderedUids: string[]) => void;
@@ -195,7 +195,7 @@ const AgendaList: React.FC<AgendaListProps> = ({
                                             'Done for today'
                                         )}
                                     />
-                                    <span className="min-w-0 flex-1 truncate text-[15px] font-medium tracking-tight text-gray-400 line-through dark:text-gray-500">
+                                    <span className="min-w-0 flex-1 truncate text-[17px] font-medium tracking-tight text-gray-400 line-through dark:text-gray-500">
                                         {item.task.name}
                                     </span>
                                     {item.task.due_date && (
@@ -237,7 +237,6 @@ const AgendaList: React.FC<AgendaListProps> = ({
                                         }}
                                         onTaskDelete={onTaskDelete}
                                         compact
-                                        saveStatusChanges
                                     />
                                 </div>
                             )}

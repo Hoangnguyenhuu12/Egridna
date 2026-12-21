@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import LoadingScreen from './Shared/LoadingScreen';
 import { useTranslation } from 'react-i18next';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import ConfirmDialog from './Shared/ConfirmDialog';
@@ -111,13 +112,7 @@ const Tags: React.FC = () => {
     });
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center h-screen bg-gray-100 dark:bg-gray-900">
-                <div className="text-xl font-semibold text-gray-700 dark:text-gray-200">
-                    {t('tags.loadingTags', 'Loading tags...')}
-                </div>
-            </div>
-        );
+        return <LoadingScreen />;
     }
 
     if (isError) {
@@ -130,9 +125,9 @@ const Tags: React.FC = () => {
 
     return (
         <div className="w-full px-4 sm:px-6 lg:px-8 pt-4 pb-8">
-            <div className="w-full max-w-7xl mx-auto">
+            <div className="w-full max-w-page mx-auto">
                 {/* Header */}
-                <div className="flex items-center justify-between gap-2 mb-8">
+                <div className="flex items-center justify-between gap-2 mb-6">
                     <h2 className="text-2xl font-light">
                         {t('tags.title', 'Tags')}
                     </h2>
@@ -253,7 +248,11 @@ const Tags: React.FC = () => {
                 {isConfirmDialogOpen && tagToDelete && (
                     <ConfirmDialog
                         title={t('modals.deleteTag.title')}
-                        message={`Are you sure you want to delete the tag "${tagToDelete.name}"?`}
+                        message={t(
+                            'ui.deleteTag',
+                            'Are you sure you want to delete the tag "{{name}}"?',
+                            { name: tagToDelete.name }
+                        )}
                         onConfirm={handleDeleteTag}
                         onCancel={closeConfirmDialog}
                     />

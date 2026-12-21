@@ -10,6 +10,7 @@ import {
     reorderBlock,
     turnInto,
 } from './blocks';
+import { uiText } from '../../../utils/uiText';
 
 const TURN_INTO_OPTIONS: { kind: BlockKind; label: string }[] = [
     { kind: 'paragraph', label: 'Text' },
@@ -82,7 +83,7 @@ class BlockHandlePlugin {
         this.plusBtn.type = 'button';
         this.plusBtn.className = 'cm-block-handle-btn cm-block-handle-plus';
         this.plusBtn.textContent = '+';
-        this.plusBtn.title = 'Insert below';
+        this.plusBtn.title = uiText('insertBelow', 'Insert below');
         this.plusBtn.addEventListener('mousedown', (e) => e.preventDefault());
         this.plusBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -102,7 +103,10 @@ class BlockHandlePlugin {
         this.handleBtn.type = 'button';
         this.handleBtn.className = 'cm-block-handle-btn cm-block-handle-drag';
         this.handleBtn.textContent = '⋮⋮';
-        this.handleBtn.title = 'Drag to move, click for more actions';
+        this.handleBtn.title = uiText(
+            'dragBlock',
+            'Drag to move, click for more actions'
+        );
         this.handleBtn.addEventListener('mousedown', this.onHandleMouseDown);
         this.handleBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -248,32 +252,32 @@ class BlockHandlePlugin {
 
         const turnIntoGroup = document.createElement('div');
         turnIntoGroup.className = 'cm-block-handle-menu-label';
-        turnIntoGroup.textContent = 'Turn into';
+        turnIntoGroup.textContent = uiText('turnInto', 'Turn into');
         menu.append(turnIntoGroup);
 
         for (const option of TURN_INTO_OPTIONS) {
             if (option.kind === block.kind) continue;
-            addItem(option.label, () => {
+            addItem(uiText(`block.${option.kind}`, option.label), () => {
                 const spec = turnInto(this.view.state, block.from, option.kind);
                 if (spec) this.view.dispatch(spec);
             });
         }
 
         addSeparator();
-        addItem('Duplicate', () => {
+        addItem(uiText('duplicate', 'Duplicate'), () => {
             const spec = duplicateBlock(this.view.state, block.from);
             if (spec) this.view.dispatch(spec);
         });
-        addItem('Move up', () => {
+        addItem(uiText('moveUp', 'Move up'), () => {
             const spec = moveBlock(this.view.state, block.from, -1);
             if (spec) this.view.dispatch(spec);
         });
-        addItem('Move down', () => {
+        addItem(uiText('moveDown', 'Move down'), () => {
             const spec = moveBlock(this.view.state, block.from, 1);
             if (spec) this.view.dispatch(spec);
         });
         addSeparator();
-        addItem('Delete', () => {
+        addItem(uiText('deleteBlock', 'Delete'), () => {
             const spec = deleteBlock(this.view.state, block.from);
             if (spec) this.view.dispatch(spec);
         });
@@ -445,8 +449,8 @@ export const blockHandleTheme = EditorView.baseTheme({
         borderRadius: '1px',
         pointerEvents: 'none',
     },
-    '&light .cm-block-handle-dropline': { background: '#404040' },
-    '&dark .cm-block-handle-dropline': { background: '#a3a3a3' },
+    '&light .cm-block-handle-dropline': { background: '#66757f' },
+    '&dark .cm-block-handle-dropline': { background: '#99aab5' },
     '.cm-block-handle-menu': {
         position: 'absolute',
         minWidth: '160px',
@@ -463,7 +467,7 @@ export const blockHandleTheme = EditorView.baseTheme({
         border: '1px solid rgba(0,0,0,0.1)',
     },
     '&dark .cm-block-handle-menu': {
-        background: '#171717',
+        background: '#262628',
         border: '1px solid rgba(255,255,255,0.1)',
     },
     '.cm-block-handle-menu-label': {
@@ -484,8 +488,8 @@ export const blockHandleTheme = EditorView.baseTheme({
         cursor: 'pointer',
         fontSize: '13px',
     },
-    '&light .cm-block-handle-menu-item': { color: '#0a0a0a' },
-    '&dark .cm-block-handle-menu-item': { color: '#f3f4f6' },
+    '&light .cm-block-handle-menu-item': { color: '#37474f' },
+    '&dark .cm-block-handle-menu-item': { color: '#e1e8ed' },
     '&light .cm-block-handle-menu-item:hover': {
         background: 'rgba(0,0,0,0.06)',
     },

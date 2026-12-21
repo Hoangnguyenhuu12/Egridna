@@ -21,7 +21,7 @@ interface SidebarNotesTreeProps {
     handleNavClick: (path: string, title: string, icon: JSX.Element) => void;
 }
 
-const BASE_PADDING_PX = 30;
+const BASE_PADDING_PX = 52;
 const RECENT_LIMIT = 3;
 // The notes table is the place for the full list.
 const TAG_NOTES_LIMIT = 10;
@@ -61,12 +61,12 @@ const SidebarNotesTree: React.FC<SidebarNotesTreeProps> = ({
     );
 
     const itemClass = (isActive: boolean) =>
-        `flex justify-between items-center gap-2 rounded-[8px] py-[4px] max-sm:min-h-[44px] pr-[10px] text-[13.5px] max-sm:text-[16px] cursor-pointer text-gray-500 dark:text-[oklch(82%_0_0)] hover:bg-gray-100 dark:hover:bg-[oklch(24%_0_0)] ${
-            isActive ? 'bg-gray-100 dark:bg-[oklch(24%_0_0)]' : ''
+        `flex justify-between items-center gap-2 rounded-xl py-2 min-h-[44px] pr-3 text-[15px] cursor-pointer text-gray-500 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 ${
+            isActive ? 'bg-gray-100 dark:bg-gray-800' : ''
         }`;
 
     const sectionLabelClass =
-        'pt-2 pb-0.5 pr-[10px] text-[10px] font-semibold uppercase tracking-[0.04em] text-gray-400 dark:text-gray-500';
+        'pt-2 pb-0.5 pr-[10px] text-[13px] font-bold uppercase tracking-[0.04em] text-gray-400 dark:text-gray-500';
 
     const renderNoteRow = (note: Note) => {
         const path = getNotePath(note);
@@ -88,7 +88,7 @@ const SidebarNotesTree: React.FC<SidebarNotesTreeProps> = ({
                 </span>
                 {note.is_public && (
                     <GlobeAltIcon
-                        className="h-3.5 w-3.5 flex-shrink-0 text-green-600 dark:text-green-400"
+                        className="h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400"
                         title={t(
                             'notes.publicShare.sharedTitle',
                             'Shared with anyone who has the link'
@@ -127,7 +127,7 @@ const SidebarNotesTree: React.FC<SidebarNotesTreeProps> = ({
                                     setSelectedTag(isSelected ? null : tag.name)
                                 }
                                 aria-pressed={isSelected}
-                                className={`flex items-center gap-1 rounded-full px-2 py-[2px] text-[12px] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                                className={`flex items-center gap-1 rounded-full px-2 py-1 text-[14px] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                                     isSelected
                                         ? 'bg-gray-800 text-white dark:bg-gray-200 dark:text-gray-900'
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900 dark:bg-white/5 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white'

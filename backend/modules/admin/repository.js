@@ -13,6 +13,7 @@ class AdminRepository {
             attributes: [
                 'id',
                 'email',
+                'username',
                 'name',
                 'surname',
                 'created_at',

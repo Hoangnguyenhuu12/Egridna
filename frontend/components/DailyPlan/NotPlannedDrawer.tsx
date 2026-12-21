@@ -13,7 +13,7 @@ interface NotPlannedDrawerProps {
     onAdd: (task: Task) => void;
     projects: Project[];
     onTaskUpdate: (task: Task) => Promise<void>;
-    onTaskDelete: (taskUid: string) => Promise<void>;
+    onTaskDelete: (taskUid: string) => void;
 }
 
 const NotPlannedDrawer: React.FC<NotPlannedDrawerProps> = ({
@@ -125,7 +125,6 @@ const NotPlannedDrawer: React.FC<NotPlannedDrawerProps> = ({
                                                 }}
                                                 onTaskDelete={onTaskDelete}
                                                 compact
-                                                saveStatusChanges
                                             />
                                         </div>
                                         {/* Icon only on phones, so the title keeps the row's width. */}
