@@ -5,6 +5,7 @@ import AIChatPanel from '../AIChatPanel';
 import {
     ChatError,
     confirmChatAction,
+    fetchChatStatus,
     sendChat,
 } from '../../../utils/aiChatService';
 
@@ -25,7 +26,12 @@ jest.mock('react-i18next', () => ({
 
 jest.mock('../../../utils/aiChatService', () => {
     const actual = jest.requireActual('../../../utils/aiChatService');
-    return { ...actual, sendChat: jest.fn(), confirmChatAction: jest.fn() };
+    return {
+        ...actual,
+        sendChat: jest.fn(),
+        confirmChatAction: jest.fn(),
+        fetchChatStatus: jest.fn(),
+    };
 });
 
 jest.mock('../../../utils/rewardsService', () => ({
@@ -43,6 +49,50 @@ describe('AIChatPanel', () => {
         sessionStorage.clear();
         (sendChat as jest.Mock).mockReset();
         (confirmChatAction as jest.Mock).mockReset();
+        (fetchChatStatus as jest.Mock).mockReset();
+        (fetchChatStatus as jest.Mock).mockResolvedValue({
+            mode: 'online',
+            provider: 'Google Gemini',
+        });
+    });
+
+    it('shows the offline assistant and where to add a key', async () => {
+        (fetchChatStatus as jest.Mock).mockResolvedValue({
+            mode: 'offline',
+            provider: null,
+        });
+        render(<AIChatPanel onClose={jest.fn()} />);
+
+        expect(await screen.findByTestId('ai-chat-mode')).toHaveTextContent(
+            'Offline'
+        );
+        expect(screen.getByText('Add my AI key')).toHaveAttribute(
+            'href',
+            expect.stringContaining('/profile?section=ai-assistant')
+        );
+        expect(screen.getByText('How do I earn coins?')).toBeInTheDocument();
+    });
+
+    it('says when the key stopped working and answers offline', async () => {
+        render(<AIChatPanel onClose={jest.fn()} />);
+        expect(await screen.findByTestId('ai-chat-mode')).toHaveTextContent(
+            'Online'
+        );
+        (sendChat as jest.Mock).mockResolvedValue({
+            reply: 'Chào bạn!',
+            actions: [],
+            pending: [],
+            mode: 'offline',
+            key_problem: 'invalid',
+        });
+
+        typeAndSend('xin chào');
+
+        expect(
+            await screen.findByText(/Your AI key does not work any more/)
+        ).toBeInTheDocument();
+        expect(screen.getByText('Chào bạn!')).toBeInTheDocument();
+        expect(screen.getByTestId('ai-chat-mode')).toHaveTextContent('Offline');
     });
 
     it('sends the talk so far and shows the answer', async () => {

@@ -1,7 +1,13 @@
 'use strict';
 
 const { Op } = require('sequelize');
-const { sequelize, Reward, CoinTransaction } = require('../../models');
+const {
+    sequelize,
+    Reward,
+    CoinTransaction,
+    Task,
+    RecurringCompletion,
+} = require('../../models');
 const { NotFoundError, ValidationError } = require('../../shared/errors');
 const coins = require('./coins');
 const { SHIELD_COST, getStreak } = require('./streak');
@@ -407,6 +413,65 @@ const rewardsService = {
             );
             return { balance: await coins.getBalance(userId, { transaction }) };
         });
+    },
+
+    // Egridna: takes back a task finished or a habit checked in by
+    // mistake. The task opens again (or the check-in goes away), the coins
+    // go back, and the history rows for it are removed, as if it never
+    // happened.
+    async undoEntry(userId, transactionUid) {
+        const row = await CoinTransaction.findOne({
+            where: { uid: transactionUid, user_id: userId },
+            include: [
+                {
+                    model: Task,
+                    as: 'Task',
+                    attributes: ['id', 'uid', 'status', 'habit_mode'],
+                    required: false,
+                },
+            ],
+        });
+        if (!row) throw new NotFoundError('History entry not found');
+        const live = new Set();
+        if (row.kind === coins.KIND.CHECKIN && row.completion_id) {
+            const completion = await RecurringCompletion.findByPk(
+                row.completion_id
+            );
+            if (completion) live.add(completion.id);
+        }
+        if (!coins.canUndo(row, live)) {
+            throw new ValidationError('This entry cannot be undone');
+        }
+
+        // The change itself first, through the same code as the app, so
+        // every other effect (habit streaks, the Today page) follows it.
+        if (row.kind === coins.KIND.TASK_DONE) {
+            const task = await Task.findOne({
+                where: { id: row.task_id, user_id: userId },
+            });
+            if (!task) throw new NotFoundError('Task not found');
+            task.status = Task.STATUS.NOT_STARTED;
+            task.completed_at = null;
+            await task.save();
+            await CoinTransaction.destroy({
+                where: {
+                    user_id: userId,
+                    task_id: task.id,
+                    kind: [coins.KIND.TASK_DONE, coins.KIND.TASK_UNDONE],
+                },
+            });
+        } else {
+            const habitsService = require('../habits/service');
+            await habitsService.deleteCompletion(
+                userId,
+                row.Task.uid,
+                row.completion_id
+            );
+            await CoinTransaction.destroy({
+                where: { user_id: userId, completion_id: row.completion_id },
+            });
+        }
+        return { balance: await coins.getBalance(userId) };
     },
 };
 

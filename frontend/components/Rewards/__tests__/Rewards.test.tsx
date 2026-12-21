@@ -36,6 +36,7 @@ jest.mock('../../Shared/ToastContext', () => ({
 const mockRedeem = jest.fn();
 const mockRefund = jest.fn();
 const mockUpdate = jest.fn();
+const mockUndoEntry = jest.fn();
 jest.mock('../../../utils/rewardsService', () => ({
     COINS_CHANGED_EVENT: 'egridna:coins-changed',
     fetchWallet: () =>
@@ -60,7 +61,17 @@ jest.mock('../../../utils/rewardsService', () => ({
                 refundable: false,
                 created_at: '2026-12-19T10:00:00Z',
             },
+            {
+                uid: 'd1',
+                amount: 3,
+                kind: 'task_done',
+                label: 'Wipe the desk',
+                refundable: false,
+                undoable: true,
+                created_at: '2026-12-21T09:00:00Z',
+            },
         ]),
+    undoHistoryEntry: (uid: string) => mockUndoEntry(uid),
     buyShield: () => mockBuyShield(),
     redeemReward: (uid: string) => mockRedeem(uid),
     refundPurchase: (uid: string) => mockRefund(uid),
@@ -75,6 +86,19 @@ describe('Rewards', () => {
         mockRedeem.mockResolvedValue({ transaction_uid: 'tx1' });
         mockRefund.mockResolvedValue(undefined);
         mockUpdate.mockResolvedValue({});
+        mockUndoEntry.mockResolvedValue(undefined);
+    });
+
+    it('removes a task finished by mistake from the history', async () => {
+        render(<Rewards />);
+        await screen.findByText('Wipe the desk');
+        // Only entries that can be taken back get the button.
+        expect(screen.queryByTestId('history-undo-p1')).toBeNull();
+        fireEvent.click(screen.getByTestId('history-undo-d1'));
+        await waitFor(() => expect(mockUndoEntry).toHaveBeenCalledWith('d1'));
+        await waitFor(() =>
+            expect(screen.queryByText('Wipe the desk')).not.toBeInTheDocument()
+        );
     });
 
     it('offers to undo a purchase right after it', async () => {

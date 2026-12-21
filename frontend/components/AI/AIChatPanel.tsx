@@ -10,10 +10,13 @@ import {
 import {
     ChatError,
     ChatMessage,
+    ChatMode,
     PendingAction,
     confirmChatAction,
+    fetchChatStatus,
     sendChat,
 } from '../../utils/aiChatService';
+import { getBasePath } from '../../config/paths';
 import { notifyCoinsChanged } from '../../utils/rewardsService';
 
 interface AIChatPanelProps {
@@ -47,6 +50,9 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ onClose }) => {
     const [entries, setEntries] = useState<Entry[]>(loadEntries);
     const [draft, setDraft] = useState('');
     const [busy, setBusy] = useState(false);
+    // Egridna: online with the person's own key, or the offline assistant.
+    const [mode, setMode] = useState<ChatMode | null>(null);
+    const [provider, setProvider] = useState<string | null>(null);
     const endRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -54,6 +60,20 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ onClose }) => {
         sessionStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
         endRef.current?.scrollIntoView?.({ block: 'end' });
     }, [entries]);
+
+    useEffect(() => {
+        let alive = true;
+        fetchChatStatus()
+            .then((status) => {
+                if (!alive) return;
+                setMode(status.mode);
+                setProvider(status.provider);
+            })
+            .catch(() => undefined);
+        return () => {
+            alive = false;
+        };
+    }, []);
 
     useEffect(() => {
         inputRef.current?.focus();
@@ -121,7 +141,25 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ onClose }) => {
                 .map(({ role, content: c }) => ({ role, content: c }));
             const result = await sendChat(history);
             if (result.actions.some((a) => a.ok)) markChanged();
+            if (result.mode) setMode(result.mode);
             const added: Entry[] = [];
+            if (result.key_problem) {
+                added.push({
+                    kind: 'message',
+                    role: 'assistant',
+                    error: true,
+                    content:
+                        result.key_problem === 'quota'
+                            ? t(
+                                  'aiChat.keyQuota',
+                                  'Your AI key has no requests left on its plan right now, so the offline assistant answers for now. Try again later.'
+                              )
+                            : t(
+                                  'aiChat.keyInvalid',
+                                  'Your AI key does not work any more (wrong or expired). Paste a new one in Settings → Connections → AI. For now the offline assistant answers.'
+                              ),
+                });
+            }
             const reply =
                 result.reply ||
                 (result.incomplete
@@ -174,11 +212,22 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ onClose }) => {
         inputRef.current?.focus();
     };
 
-    const examples = [
-        t('aiChat.example1', 'Add “practise piano 30 minutes” every evening'),
-        t('aiChat.example2', 'Move my overdue gym tasks to tomorrow'),
-        t('aiChat.example3', 'What should I focus on today?'),
-    ];
+    const examples =
+        mode === 'offline'
+            ? [
+                  t('aiChat.offlineExample1', 'What do I have today?'),
+                  t('aiChat.offlineExample2', 'Add task buy milk'),
+                  t('aiChat.offlineExample3', 'How do I earn coins?'),
+              ]
+            : [
+                  t(
+                      'aiChat.example1',
+                      'Add “practise piano 30 minutes” every evening'
+                  ),
+                  t('aiChat.example2', 'Move my overdue gym tasks to tomorrow'),
+                  t('aiChat.example3', 'What should I focus on today?'),
+              ];
+    const settingsLink = `${getBasePath()}/profile?section=ai-assistant`;
 
     const deleteTitle = (action: PendingAction) => {
         const kind = t(
@@ -221,6 +270,28 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ onClose }) => {
                                 className="text-lg font-semibold text-gray-900 dark:text-white"
                             >
                                 {t('aiChat.title', 'Chat with AI')}
+                                {mode && (
+                                    <span
+                                        data-testid="ai-chat-mode"
+                                        className={`ml-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 align-middle text-xs font-semibold ${
+                                            mode === 'online'
+                                                ? 'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300'
+                                                : 'bg-gray-100 text-gray-600 dark:bg-white/10 dark:text-gray-300'
+                                        }`}
+                                        title={provider || undefined}
+                                    >
+                                        <span
+                                            className={`h-1.5 w-1.5 rounded-full ${
+                                                mode === 'online'
+                                                    ? 'bg-green-500'
+                                                    : 'bg-gray-400'
+                                            }`}
+                                        />
+                                        {mode === 'online'
+                                            ? t('aiChat.online', 'Online')
+                                            : t('aiChat.offline', 'Offline')}
+                                    </span>
+                                )}
                             </h2>
                             <p className="text-sm text-gray-500 dark:text-gray-400">
                                 {t(
@@ -260,6 +331,25 @@ const AIChatPanel: React.FC<AIChatPanelProps> = ({ onClose }) => {
                     className="flex-1 space-y-3 overflow-y-auto px-5 py-5"
                     aria-live="polite"
                 >
+                    {mode === 'offline' && entries.length === 0 && (
+                        <div
+                            className="rounded-xl bg-amber-50 dark:bg-amber-500/10 px-3.5 py-3 text-sm text-amber-900 dark:text-amber-100"
+                            data-testid="ai-chat-offline-note"
+                        >
+                            <p>
+                                {t(
+                                    'aiChat.offlineNote',
+                                    'This is the offline assistant: it answers common questions and simple commands. Paste your own AI key to turn on the full AI.'
+                                )}
+                            </p>
+                            <a
+                                href={settingsLink}
+                                className="mt-2 inline-block font-semibold underline underline-offset-2"
+                            >
+                                {t('aiChat.addKey', 'Add my AI key')}
+                            </a>
+                        </div>
+                    )}
                     {entries.length === 0 && (
                         <div>
                             <p className="text-sm text-gray-500 dark:text-gray-400">

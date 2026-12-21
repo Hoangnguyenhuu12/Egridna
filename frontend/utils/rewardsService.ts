@@ -33,6 +33,9 @@ export interface CoinTransaction {
     task_uid: string | null;
     // A purchase recent enough to undo.
     refundable: boolean;
+    // Egridna: a task finished or a habit checked in by mistake, which can
+    // be taken back.
+    undoable?: boolean;
     created_at: string;
 }
 
@@ -177,6 +180,13 @@ export async function redeemReward(
     }>(`rewards/${uid}/redeem`, 'POST');
     notifyCoinsChanged();
     return result;
+}
+
+// Opens the task again (or removes the check-in), gives the coins back and
+// drops the entry from the history.
+export async function undoHistoryEntry(transactionUid: string): Promise<void> {
+    await request(`coins/${transactionUid}/undo`, 'POST');
+    notifyCoinsChanged();
 }
 
 export async function refundPurchase(transactionUid: string): Promise<void> {

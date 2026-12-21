@@ -11,8 +11,16 @@ const { logError } = require('../../services/logService');
 const entitlements = require('../../services/entitlementsService');
 const ai = require('../ai-assistant/service');
 const { registerAllTools } = require('../mcp/toolRegistry');
+const dailyPlanService = require('../daily-plan/service');
+const habitsService = require('../habits/service');
+const offline = require('./offline');
+const {
+    classifyKeyError,
+    providerForBaseUrl,
+} = require('../ai-assistant/keyProviders');
 
 const READ_TOOLS = [
+    'get_today',
     'list_tasks',
     'get_task',
     'search',
@@ -79,10 +87,87 @@ async function loadTools(userId) {
     if (!user) throw new AppError('User not found', 404);
     const tools = [];
     registerAllTools(null, { userId: user.id, user }, tools);
+    tools.push(todayTool(user));
     const byName = new Map(
         tools.filter((tool) => ALLOWED.has(tool.name)).map((t) => [t.name, t])
     );
     return { user, byName };
+}
+
+const STATUS_NAMES = {
+    0: 'not_started',
+    1: 'in_progress',
+    2: 'done',
+    3: 'archived',
+    4: 'waiting',
+    5: 'cancelled',
+    6: 'planned',
+};
+
+const taskSummary = (task) => {
+    const plain = task?.get ? task.get({ plain: true }) : task;
+    return {
+        uid: plain.uid,
+        name: plain.name,
+        status: STATUS_NAMES[plain.status] ?? plain.status,
+        due_date: plain.due_date || null,
+        project: plain.Project?.name || plain.project?.name || undefined,
+    };
+};
+
+// The Today page as the user sees it: the same task groups and the habits
+// due today. list_tasks with type today is narrower than that page.
+function todayTool(user) {
+    return {
+        name: 'get_today',
+        description:
+            'What the Today page shows right now: open tasks for today (due today, tagged today, in progress), overdue tasks, and the habits due today with whether each is done. Use this for any question about today.',
+        inputSchema: { type: 'object', properties: {} },
+        handler: async () => {
+            const [found, { habits }] = await Promise.all([
+                dailyPlanService.getCandidates(user),
+                habitsService.getAll(user.id),
+            ]);
+            const seen = new Set();
+            const tasks = [
+                ...(found.due_today || []),
+                ...(found.tagged_today || []),
+                ...(found.in_progress || []),
+            ]
+                .filter((task) => !task.habit_mode)
+                .filter((task) => !seen.has(task.uid) && seen.add(task.uid))
+                .map(taskSummary);
+            const overdue = (found.overdue || [])
+                .filter((task) => !task.habit_mode && !seen.has(task.uid))
+                .map(taskSummary);
+            const todayHabits = habits
+                .filter((habit) => habit.habit_polarity !== 'quit')
+                .filter((habit) => !habit.habit_archived)
+                .filter((habit) => {
+                    const p = habit.habit_progress;
+                    if (!p) return true;
+                    return p.today_check_ins > 0 || p.scheduled_today;
+                })
+                .map((habit) => ({
+                    uid: habit.uid,
+                    name: habit.name,
+                    done_today: !!habit.habit_progress?.met,
+                    skipped_today: !!habit.habit_progress?.skipped,
+                }));
+            return {
+                content: [
+                    {
+                        type: 'text',
+                        text: JSON.stringify({
+                            tasks,
+                            overdue,
+                            habits: todayHabits,
+                        }),
+                    },
+                ],
+            };
+        },
+    };
 }
 
 // Gemini's OpenAI-compatible endpoint takes a smaller JSON Schema than
@@ -195,7 +280,8 @@ Rules:
 - Reply in ${ai.languageName(user.language)}. Keep names exactly as the user wrote them.
 - Do what is asked straight away with the tools; do not ask "shall I?". Ask one short question only when you cannot tell what they mean, such as which of two tasks with the same name.
 - Before changing or completing an existing item, find it (search or list_tasks) to get its id.
-- Habits are things done again and again (daily, a few times a week); single to-dos are tasks.
+- Tasks and habits are different things. Tasks come from list_tasks and get_task; habits come from list_habits and get_habit. Never call a habit a task or count it as one. Habits are things done again and again (daily, a few times a week); single to-dos are tasks.
+- For anything about today ("what do I have today", "what's left"), call get_today: it shows exactly what the Today page shows. Name tasks and habits in separate groups, and say which habits are already done.
 - Deleting is held for the user: call the delete tool once and say that a button to confirm is shown. Never delete without being asked.
 - Finishing a task through you earns the same coins as tapping it.
 - After acting, answer in one or two short sentences saying what you did. Plain text, no markdown tables.`;
@@ -224,9 +310,23 @@ async function chat(userId, messages) {
         throw new AppError('Send a message to the assistant.', 400);
     }
 
-    const client = await ai.getOpenAIClient(userId);
     const { user, byName } = await loadTools(userId);
-    await entitlements.consumeUsage(userId, 'ai_requests');
+    const lastText = history[history.length - 1].content;
+    const offlineReply = async (keyProblem) => ({
+        ...(await offline.answer({ userId, user, byName, text: lastText })),
+        pending: [],
+        mode: 'offline',
+        ...(keyProblem ? { key_problem: keyProblem } : {}),
+    });
+
+    // Egridna: no key of their own means the offline assistant.
+    const { apiKey } = await ai.resolveAIConfig(userId);
+    if (!apiKey) return offlineReply(null);
+
+    const client = await ai.getOpenAIClient(userId);
+    if (!(await ai.usesOwnKey(userId))) {
+        await entitlements.consumeUsage(userId, 'ai_requests');
+    }
 
     const conversation = [
         { role: 'system', content: systemPrompt(user) },
@@ -238,14 +338,25 @@ async function chat(userId, messages) {
     const model = await ai.getAIModel(userId);
 
     for (let round = 0; round < MAX_ROUNDS; round++) {
-        const response = await ai.callWithFallback(client, userId, {
-            model,
-            messages: conversation,
-            tools,
-            tool_choice: 'auto',
-            max_tokens: ai.getMaxTokens('LLM_MAX_TOKENS_CHAT', 4000),
-            ...ai.getExtraBodyParams(),
-        });
+        let response;
+        try {
+            response = await ai.callWithFallback(client, userId, {
+                model,
+                messages: conversation,
+                tools,
+                tool_choice: 'auto',
+                max_tokens: ai.getMaxTokens('LLM_MAX_TOKENS_CHAT', 4000),
+                ...ai.getExtraBodyParams(),
+            });
+        } catch (error) {
+            // A key that stopped working, or a plan used up: say so and
+            // answer offline, unless something was already done this turn.
+            const problem = classifyKeyError(error);
+            if (problem === 'other' || actions.length || pending.length) {
+                throw error;
+            }
+            return offlineReply(problem);
+        }
         const message = response?.choices?.[0]?.message;
         const calls = message?.tool_calls || [];
 
@@ -254,6 +365,7 @@ async function chat(userId, messages) {
                 reply: (message?.content || '').trim(),
                 actions,
                 pending,
+                mode: 'online',
             };
         }
 
@@ -307,6 +419,16 @@ async function chat(userId, messages) {
         actions,
         pending,
         incomplete: true,
+        mode: 'online',
+    };
+}
+
+// Whether the chat runs online (the person's own key) or offline.
+async function status(userId) {
+    const { apiKey, baseURL } = await ai.resolveAIConfig(userId);
+    return {
+        mode: apiKey ? 'online' : 'offline',
+        provider: apiKey ? providerForBaseUrl(baseURL)?.name || null : null,
     };
 }
 
@@ -332,6 +454,7 @@ async function confirmAction(userId, tool, args) {
 
 module.exports = {
     chat,
+    status,
     confirmAction,
     cleanSchema,
     READ_TOOLS,

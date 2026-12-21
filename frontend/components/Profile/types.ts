@@ -160,6 +160,7 @@ export interface Profile {
     ai_base_url?: string | null;
     ai_model?: string | null;
     ai_api_key_set?: boolean;
+    ai_provider?: string | null;
     ai_api_key_last4?: string | null;
 }
 

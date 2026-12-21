@@ -47,6 +47,7 @@ describe('Profile AI settings', () => {
         expect(response.body).toEqual({
             ai_base_url: null,
             ai_model: null,
+            ai_provider: null,
             ai_api_key_set: false,
             ai_api_key_last4: null,
         });
@@ -63,15 +64,21 @@ describe('Profile AI settings', () => {
         expect(putResponse.body).toEqual({
             ai_base_url: 'https://api.example.com/v1',
             ai_model: 'llama3.2',
+            ai_provider: null,
             ai_api_key_set: true,
             ai_api_key_last4: '1234',
+            warning: null,
+            warning_code: null,
         });
         expect(JSON.stringify(putResponse.body)).not.toContain(
             'sk-test-secret-key-1234'
         );
 
         const getResponse = await agent.get('/api/profile/ai-settings');
-        expect(getResponse.body).toEqual(putResponse.body);
+        // eslint-disable-next-line no-unused-vars
+        const { warning, warning_code, ...saved } = putResponse.body;
+        expect(warning).toBeNull();
+        expect(getResponse.body).toEqual(saved);
     });
 
     it('leaves the stored key untouched when omitted from the update', async () => {
@@ -186,7 +193,8 @@ describe('Profile AI settings', () => {
     // resolveAIConfig's hosted branch in ai-assistant/service.js) - writing
     // a per-user override must be rejected server-side, not just hidden in
     // the UI.
-    it('rejects writes in hosted mode', async () => {
+    // Egridna: every account brings its own key, hosted or not.
+    it('accepts writes in hosted mode', async () => {
         const config = getConfig();
         config.hosted.enabled = true;
         try {
@@ -194,7 +202,7 @@ describe('Profile AI settings', () => {
                 .put('/api/profile/ai-settings')
                 .send({ ai_model: 'gpt-4o' });
 
-            expect(response.status).toBe(403);
+            expect(response.status).toBe(200);
         } finally {
             config.hosted.enabled = false;
         }

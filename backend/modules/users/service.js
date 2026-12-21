@@ -38,12 +38,23 @@ function maskAiSettings(user) {
     return {
         ai_base_url: user.ai_base_url || null,
         ai_model: user.ai_model || null,
+        ai_provider: providerForBaseUrl(user.ai_base_url)?.name || null,
         ai_api_key_set: encrypted.length > 0,
         ai_api_key_last4: plaintext.length >= 4 ? plaintext.slice(-4) : null,
     };
 }
 
 const { renameSuggestions } = require('../rewards/renameSuggestions');
+const {
+    PROVIDERS,
+    detectProvider,
+    providerForBaseUrl,
+} = require('../ai-assistant/keyProviders');
+// Loaded when used: the AI service requires models this file also loads.
+const aiService = () => require('../ai-assistant/service');
+// Tests check keys only when they ask to, so none of them reach a provider.
+const shouldTestKeys = () =>
+    process.env.NODE_ENV !== 'test' || process.env.EGRIDNA_TEST_AI_KEYS === '1';
 const { normalizeUsername, usernameProblem } = require('../auth/username');
 const usersRepository = require('./repository');
 const {
@@ -60,6 +71,7 @@ const {
     NotFoundError,
     ValidationError,
     ForbiddenError,
+    AppError,
 } = require('../../shared/errors');
 const { User, Role } = require('../../models');
 const { isAdmin } = require('../../services/rolesService');
@@ -893,21 +905,79 @@ class UsersService {
      * null/'' clears it.
      */
     async updateAiSettings(userId, data) {
-        if (entitlements.isHostedMode()) {
-            throw new ForbiddenError(
-                'AI provider settings are managed by the operator on the hosted plan.'
-            );
-        }
-
+        // Egridna: every account brings its own key, hosted or not.
         const user = await usersRepository.findAiSettings(userId);
         if (!user) {
             throw new NotFoundError('User not found.');
         }
 
-        const { ai_api_key, ai_base_url, ai_model } = data;
+        const { ai_base_url, ai_model } = data;
+        const ai_api_key =
+            typeof data.ai_api_key === 'string'
+                ? data.ai_api_key.trim()
+                : data.ai_api_key;
         await validateAiSettings({ ai_base_url, ai_model });
 
         const updates = {};
+        let warning = null;
+        let warningCode = null;
+        if (ai_api_key) {
+            // Egridna: the key alone says which service it is for; check it
+            // works before keeping it.
+            const provider = detectProvider(ai_api_key);
+            // A service or model left over from an earlier key of another
+            // kind is replaced by what fits this key; only a custom service
+            // or model typed under Advanced is kept.
+            const leftover = (value, field) =>
+                provider &&
+                PROVIDERS.some(
+                    (p) => p.id !== provider.id && p[field] === value
+                );
+            const ownBase =
+                ai_base_url && !leftover(ai_base_url, 'baseURL')
+                    ? ai_base_url
+                    : null;
+            const ownModel =
+                ai_model &&
+                !leftover(ai_model, 'model') &&
+                !(ownBase === null && leftover(ai_base_url, 'baseURL'))
+                    ? ai_model
+                    : null;
+            const baseURL = ownBase || provider?.baseURL;
+            const model = ownModel || provider?.model;
+            if (!baseURL || !model) {
+                throw new AppError(
+                    'This key is not one we recognise. Paste a key from Google Gemini (starts with AIza), Groq (gsk_), OpenRouter (sk-or-) or OpenAI (sk-).',
+                    400,
+                    'AI_KEY_UNKNOWN'
+                );
+            }
+            const problem = shouldTestKeys()
+                ? await aiService().testApiKey({
+                      apiKey: ai_api_key,
+                      baseURL,
+                      model,
+                  })
+                : null;
+            if (problem === 'invalid') {
+                throw new AppError(
+                    'This API key does not work: it is wrong, expired or turned off. Copy it again from your provider and paste the whole key.',
+                    400,
+                    'AI_KEY_INVALID'
+                );
+            }
+            if (problem === 'quota') {
+                warningCode = 'quota';
+                warning =
+                    'The key works, but its plan has no requests left right now. The AI will answer again once your provider allows more.';
+            } else if (problem === 'other') {
+                warningCode = 'unreachable';
+                warning =
+                    'The key is saved, but the provider could not be reached to check it. If the chat says the key does not work, paste it again.';
+            }
+            updates.ai_base_url = baseURL;
+            updates.ai_model = model;
+        }
         if (ai_api_key !== undefined) {
             if (ai_api_key) {
                 if (!secretCipher.hasKeyMaterial()) {
@@ -918,16 +988,24 @@ class UsersService {
                 }
                 updates.ai_api_key = secretCipher.encrypt(ai_api_key);
             } else {
+                // Clearing the key goes back to the offline assistant.
                 updates.ai_api_key = null;
+                updates.ai_base_url = null;
+                updates.ai_model = null;
             }
         }
-        if (ai_base_url !== undefined)
+        if (!ai_api_key && ai_base_url !== undefined)
             updates.ai_base_url = ai_base_url || null;
-        if (ai_model !== undefined) updates.ai_model = ai_model || null;
+        if (!ai_api_key && ai_model !== undefined)
+            updates.ai_model = ai_model || null;
 
         await usersRepository.update(user, updates);
         const updated = await usersRepository.findAiSettings(userId);
-        return maskAiSettings(updated);
+        return {
+            ...maskAiSettings(updated),
+            warning,
+            warning_code: warningCode,
+        };
     }
 }
 
