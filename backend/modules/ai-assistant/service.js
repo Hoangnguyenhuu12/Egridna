@@ -37,7 +37,8 @@ async function resolveAIConfig(userId) {
     let dbBaseUrl = null;
     let dbModel = null;
 
-    if (userId && !entitlements.isHostedMode()) {
+    // Egridna: everyone brings their own key, hosted or not.
+    if (userId) {
         const user = await User.findByPk(userId, {
             attributes: ['ai_api_key', 'ai_base_url', 'ai_model'],
         });
@@ -66,6 +67,38 @@ async function resolveAIConfig(userId) {
         model: dbModel || envModel || 'gpt-4o-mini',
         modelSource: dbModel ? 'user' : envModel ? 'env' : 'default',
     };
+}
+
+// Egridna: one small call with a key someone is about to save, so a wrong
+// key is caught in Settings rather than later in the chat. Returns null when
+// the key works, or 'invalid' | 'quota' | 'other'.
+async function testApiKey({ apiKey, baseURL, model }) {
+    const { classifyKeyError } = require('./keyProviders');
+    try {
+        const client = new OpenAI({ apiKey, baseURL, timeout: 20000 });
+        await client.chat.completions.create({
+            model,
+            messages: [{ role: 'user', content: 'Reply with OK.' }],
+            max_tokens: 16,
+        });
+        return null;
+    } catch (error) {
+        return classifyKeyError(error);
+    }
+}
+
+// Egridna: someone using their own key pays their provider for it, so the
+// app counts nothing against them; how much they can use is up to their
+// provider's plan.
+async function usesOwnKey(userId) {
+    const { apiKeySource } = await resolveAIConfig(userId);
+    return apiKeySource === 'user';
+}
+
+async function chargeUsage(userId) {
+    if (await usesOwnKey(userId)) return;
+    await entitlements.consumeUsage(userId, 'ai_requests');
+    await entitlements.consumeMonthlyUsage(userId, 'ai_credits');
 }
 
 async function isAIConfigured(userId) {
@@ -540,8 +573,7 @@ async function generateDailyBrief(userId) {
     // Charged once there is something to send, not on the way in: gathering
     // the context is a database read that can fail on its own, and losing a
     // day's allowance to our own error is not the user's mistake.
-    await entitlements.consumeUsage(userId, 'ai_requests');
-    await entitlements.consumeMonthlyUsage(userId, 'ai_credits');
+    await chargeUsage(userId);
 
     const systemPrompt = `You are a productivity assistant in Tududi. Return a daily brief as JSON. Keep every field very short — no full sentences, no filler words.
 
@@ -706,8 +738,7 @@ async function updateTaskInsightsDismissed(taskUid, userId, dismissed) {
 
 async function generateTaskInsights(taskContext, userId) {
     const client = await getOpenAIClient(userId);
-    await entitlements.consumeUsage(userId, 'ai_requests');
-    await entitlements.consumeMonthlyUsage(userId, 'ai_credits');
+    await chargeUsage(userId);
 
     const {
         taskUid,
@@ -918,8 +949,7 @@ async function updateProjectInsightsDismissed(projectUid, userId, dismissed) {
 
 async function generateProjectInsights(projectContext, userId) {
     const client = await getOpenAIClient(userId);
-    await entitlements.consumeUsage(userId, 'ai_requests');
-    await entitlements.consumeMonthlyUsage(userId, 'ai_credits');
+    await chargeUsage(userId);
 
     const {
         projectUid,
@@ -1029,6 +1059,8 @@ Rules:
 
 module.exports = {
     resolveAIConfig,
+    testApiKey,
+    usesOwnKey,
     isAIConfigured,
     // Shared with other AI features (daily plan) so they call the provider
     // the same way: same client, fallbacks, JSON handling and accounting.

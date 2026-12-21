@@ -10,6 +10,7 @@ router.post('/coins/gift', controller.claimGift);
 router.post('/coins/visit', controller.recordVisit);
 router.post('/coins/shield', controller.buyShield);
 router.post('/coins/:uid/refund', controller.refund);
+router.post('/coins/:uid/undo', controller.undoEntry);
 router.get('/rewards', controller.list);
 router.post('/rewards', controller.create);
 router.patch('/rewards/:uid', controller.update);

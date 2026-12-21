@@ -461,6 +461,37 @@ function canStillRefund(row) {
     );
 }
 
+// Egridna: a task finished or a habit checked in by mistake can be taken
+// back from the history. A finished one-off task is undoable while it is
+// still done; a habit check-in while it still exists. Recurring tasks are
+// left out: their next date has already moved on.
+function canUndo(row, liveCompletions) {
+    if (row.kind === KIND.TASK_DONE) {
+        return row.Task?.status === Task.STATUS.DONE;
+    }
+    if (row.kind === KIND.CHECKIN) {
+        return (
+            !!row.Task?.habit_mode &&
+            !!row.completion_id &&
+            liveCompletions.has(row.completion_id)
+        );
+    }
+    return false;
+}
+
+async function stillCheckedIn(rows) {
+    const ids = rows
+        .filter((row) => row.kind === KIND.CHECKIN && row.completion_id)
+        .map((row) => row.completion_id);
+    if (ids.length === 0) return new Set();
+    const found = await RecurringCompletion.findAll({
+        attributes: ['id'],
+        where: { id: ids },
+        raw: true,
+    });
+    return new Set(found.map((row) => row.id));
+}
+
 async function getHistory(userId, { limit = 50, before } = {}) {
     const where = { user_id: userId };
     if (before) where.id = { [Op.lt]: before };
@@ -469,9 +500,15 @@ async function getHistory(userId, { limit = 50, before } = {}) {
         order: [['id', 'DESC']],
         limit: Math.min(Math.max(Number(limit) || 50, 1), 200),
         include: [
-            { model: Task, as: 'Task', attributes: ['uid'], required: false },
+            {
+                model: Task,
+                as: 'Task',
+                attributes: ['uid', 'status', 'habit_mode'],
+                required: false,
+            },
         ],
     });
+    const liveCompletions = await stillCheckedIn(rows);
     const purchases = rows.filter((row) => canStillRefund(row));
     const refunded = new Set(
         purchases.length === 0
@@ -489,6 +526,7 @@ async function getHistory(userId, { limit = 50, before } = {}) {
     );
     return rows.map((row) => ({
         refundable: canStillRefund(row) && !refunded.has(row.id),
+        undoable: canUndo(row, liveCompletions),
         uid: row.uid,
         amount: row.amount,
         kind: row.kind,
@@ -523,5 +561,6 @@ module.exports = {
     getLifetimeEarned,
     levelFor,
     canStillRefund,
+    canUndo,
     getHistory,
 };

@@ -2,9 +2,11 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import AIChatPanel from '../AIChatPanel';
+import { setChatbotRunner } from '../chatbotActions';
 import {
     ChatError,
     confirmChatAction,
+    fetchChatStatus,
     sendChat,
 } from '../../../utils/aiChatService';
 
@@ -25,7 +27,12 @@ jest.mock('react-i18next', () => ({
 
 jest.mock('../../../utils/aiChatService', () => {
     const actual = jest.requireActual('../../../utils/aiChatService');
-    return { ...actual, sendChat: jest.fn(), confirmChatAction: jest.fn() };
+    return {
+        ...actual,
+        sendChat: jest.fn(),
+        confirmChatAction: jest.fn(),
+        fetchChatStatus: jest.fn(),
+    };
 });
 
 jest.mock('../../../utils/rewardsService', () => ({
@@ -43,6 +50,118 @@ describe('AIChatPanel', () => {
         sessionStorage.clear();
         (sendChat as jest.Mock).mockReset();
         (confirmChatAction as jest.Mock).mockReset();
+        (fetchChatStatus as jest.Mock).mockReset();
+        (fetchChatStatus as jest.Mock).mockResolvedValue({
+            mode: 'online',
+            provider: 'Google Gemini',
+        });
+    });
+
+    it('opens the page the answer asks for, after a moment', async () => {
+        jest.useFakeTimers();
+        const runner = {
+            navigate: jest.fn(),
+            openCreate: jest.fn(),
+            setTheme: jest.fn(),
+        };
+        const remove = setChatbotRunner(runner);
+        const onClose = jest.fn();
+        (sendChat as jest.Mock).mockResolvedValue({
+            reply: 'Mở trang Phần thưởng.',
+            actions: [],
+            pending: [],
+            action: { name: 'navigate', params: { page: 'rewards' } },
+        });
+        render(<AIChatPanel onClose={onClose} />);
+
+        fireEvent.click(screen.getByText('Open rewards'));
+        expect(
+            await screen.findByText('Mở trang Phần thưởng.')
+        ).toBeInTheDocument();
+        expect(runner.navigate).not.toHaveBeenCalled();
+        jest.advanceTimersByTime(300);
+        expect(runner.navigate).toHaveBeenCalledWith('/rewards');
+        expect(onClose).toHaveBeenCalled();
+        remove();
+        jest.useRealTimers();
+    });
+
+    it('does nothing for an action that is not allowed, and says so', async () => {
+        jest.useFakeTimers();
+        const runner = {
+            navigate: jest.fn(),
+            openCreate: jest.fn(),
+            setTheme: jest.fn(),
+        };
+        const remove = setChatbotRunner(runner);
+        (sendChat as jest.Mock).mockResolvedValue({
+            reply: 'Ok.',
+            actions: [],
+            pending: [],
+            action: { name: 'navigate', params: { page: 'javascript:x' } },
+        });
+        render(<AIChatPanel onClose={jest.fn()} />);
+
+        typeAndSend('mở trang lạ');
+        await screen.findByText('Ok.');
+        jest.advanceTimersByTime(300);
+        expect(
+            await screen.findByText('I can’t do that on the page.')
+        ).toBeInTheDocument();
+        expect(runner.navigate).not.toHaveBeenCalled();
+        remove();
+        jest.useRealTimers();
+    });
+
+    it('offers quick replies', () => {
+        render(<AIChatPanel onClose={jest.fn()} />);
+        for (const text of [
+            'What can you do?',
+            'How do I use this?',
+            'What do I have today?',
+            'Open rewards',
+        ]) {
+            expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+        }
+    });
+
+    it('shows the offline assistant and where to add a key', async () => {
+        (fetchChatStatus as jest.Mock).mockResolvedValue({
+            mode: 'offline',
+            provider: null,
+        });
+        render(<AIChatPanel onClose={jest.fn()} />);
+
+        expect(await screen.findByTestId('ai-chat-mode')).toHaveTextContent(
+            'Offline'
+        );
+        expect(screen.getByText('Add my AI key')).toHaveAttribute(
+            'href',
+            expect.stringContaining('/profile?section=ai-assistant')
+        );
+        expect(screen.getByText('How do I earn coins?')).toBeInTheDocument();
+    });
+
+    it('says when the key stopped working and answers offline', async () => {
+        render(<AIChatPanel onClose={jest.fn()} />);
+        expect(await screen.findByTestId('ai-chat-mode')).toHaveTextContent(
+            'Online'
+        );
+        (sendChat as jest.Mock).mockResolvedValue({
+            reply: 'Chào bạn!',
+            actions: [],
+            pending: [],
+            mode: 'offline',
+            key_problem: 'invalid',
+        });
+
+        typeAndSend('xin chào');
+
+        expect(
+            await screen.findByText(/Your AI key does not work any more/)
+        ).toBeInTheDocument();
+        expect(screen.getByText('Chào bạn!')).toBeInTheDocument();
+        expect(screen.getByTestId('ai-chat-mode')).toHaveTextContent('Offline');
     });
 
     it('sends the talk so far and shows the answer', async () => {

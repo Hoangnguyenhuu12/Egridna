@@ -21,6 +21,8 @@ export const fetchAIConfig = async (): Promise<AIConfig | null> => {
 export interface AiProviderSettings {
     ai_base_url: string | null;
     ai_model: string | null;
+    // Egridna: the service the key belongs to, worked out from the key.
+    ai_provider?: string | null;
     ai_api_key_set: boolean;
     ai_api_key_last4: string | null;
 }

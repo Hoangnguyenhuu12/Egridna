@@ -1093,6 +1093,8 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             let aiSettingsResult: {
                 ai_base_url: string | null;
                 ai_model: string | null;
+                ai_provider?: string | null;
+                warning_code?: 'quota' | 'unreachable' | null;
                 ai_api_key_set: boolean;
                 ai_api_key_last4: string | null;
             } | null = null;
@@ -1124,11 +1126,38 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 );
                 if (!aiResponse.ok) {
                     const data = await aiResponse.json();
+                    // Egridna: say what is wrong with the key in their language.
                     throw new Error(
-                        data.error || 'Failed to update AI provider settings.'
+                        data.code === 'AI_KEY_INVALID'
+                            ? t(
+                                  'profile.aiKeyInvalid',
+                                  'This API key does not work: it is wrong, expired or turned off. Copy it again from your provider and paste the whole key.'
+                              )
+                            : data.code === 'AI_KEY_UNKNOWN'
+                              ? t(
+                                    'profile.aiKeyUnknown',
+                                    'This key is not one we recognise. Paste a key from Google Gemini (starts with AIza), Groq (gsk_), OpenRouter (sk-or-) or OpenAI (sk-).'
+                                )
+                              : data.error ||
+                                'Failed to update AI provider settings.'
                     );
                 }
                 aiSettingsResult = await aiResponse.json();
+                if (aiSettingsResult?.warning_code === 'quota') {
+                    showErrorToast(
+                        t(
+                            'profile.aiKeyQuota',
+                            'The key works, but its plan has no requests left right now. The AI will answer again once your provider allows more.'
+                        )
+                    );
+                } else if (aiSettingsResult?.warning_code === 'unreachable') {
+                    showErrorToast(
+                        t(
+                            'profile.aiKeyUnchecked',
+                            'The key is saved, but the provider could not be reached to check it. If the chat says the key does not work, paste it again.'
+                        )
+                    );
+                }
             }
 
             if (avatarFile) {
@@ -1200,6 +1229,7 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     ? {
                           ai_base_url: aiSettingsResult.ai_base_url,
                           ai_model: aiSettingsResult.ai_model,
+                          ai_provider: aiSettingsResult.ai_provider ?? null,
                           ai_api_key_set: aiSettingsResult.ai_api_key_set,
                           ai_api_key_last4: aiSettingsResult.ai_api_key_last4,
                           // Clear the write-only input now that it's saved.
@@ -1828,6 +1858,9 @@ const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                                 ai_base_url:
                                                     settings.ai_base_url,
                                                 ai_model: settings.ai_model,
+                                                ai_provider:
+                                                    settings.ai_provider ??
+                                                    null,
                                                 ai_api_key_set:
                                                     settings.ai_api_key_set,
                                                 ai_api_key_last4:

@@ -14,6 +14,16 @@ module.exports = {
         }
     },
 
+    async status(req, res, next) {
+        try {
+            const userId = getAuthenticatedUserId(req);
+            if (!userId) return res.status(401).json({ error: 'Unauthorized' });
+            res.json(await chatService.status(userId));
+        } catch (error) {
+            next(error);
+        }
+    },
+
     async confirm(req, res, next) {
         try {
             const userId = getAuthenticatedUserId(req);

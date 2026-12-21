@@ -951,7 +951,18 @@
       "data": "Dữ liệu"
     },
     "usernamePlaceholder": "ví dụ: hoang12",
-    "usernameHint": "Đăng nhập bằng tên này hoặc email. 3–20 chữ cái và số, bắt đầu bằng chữ cái."
+    "usernameHint": "Đăng nhập bằng tên này hoặc email. 3–20 chữ cái và số, bắt đầu bằng chữ cái.",
+    "aiKeySection": "Key AI của bạn",
+    "aiKeyDescription": "Chưa có key thì chat dùng trợ lý offline (câu hỏi thường gặp và lệnh đơn giản). Dán key của Google Gemini (miễn phí ở aistudio.google.com), Groq, OpenRouter hoặc OpenAI để bật AI đầy đủ. Dùng được nhiều hay ít tuỳ gói của key.",
+    "aiGetKey": "Lấy key Gemini miễn phí",
+    "aiKeyPlaceholder": "Dán key vào đây (AIza…, gsk_…, sk-or-…, sk-…)",
+    "aiKeyCheckedOnSave": "Bấm Lưu: key sẽ được thử trước, key sai sẽ không được lưu.",
+    "aiAdvanced": "Nâng cao",
+    "aiAdvancedHint": "Chỉ dùng khi muốn dịch vụ khác tương thích OpenAI hoặc model khác. Để trống thì tự chọn theo key.",
+    "aiKeyInvalid": "API key này không dùng được: sai, hết hạn hoặc đã bị tắt. Hãy sao chép lại từ nhà cung cấp và dán đủ cả key.",
+    "aiKeyUnknown": "Không nhận ra loại key này. Hãy dán key của Google Gemini (bắt đầu bằng AIza), Groq (gsk_), OpenRouter (sk-or-) hoặc OpenAI (sk-).",
+    "aiKeyQuota": "Key dùng được nhưng gói đang hết lượt. AI sẽ trả lời lại khi nhà cung cấp cho thêm lượt.",
+    "aiKeyUnchecked": "Đã lưu key nhưng chưa kết nối được để thử. Nếu chat báo key không dùng được, hãy dán lại."
   },
   "productivity": {
     "stalledProjects": "Dự án Đang Tạm Dừng",
@@ -4402,7 +4413,9 @@
       "added": "Đã có",
       "weekly": "Làm đủ các thói quen đã chọn được khoảng {{coins}} xu mỗi tuần.",
       "add": "Thêm {{n}} mục"
-    }
+    },
+    "undoEntry": "Xoá",
+    "undoEntryHint": "Xoá nếu lỡ bấm nhầm: việc trở lại chưa xong và trừ lại số xu."
   },
   "comments": {
     "count": "{{count}} bình luận",
@@ -4584,7 +4597,22 @@
       "area": "khu vực",
       "goal": "mục tiêu",
       "habit_completion": "lần check-in"
-    }
+    },
+    "online": "Online",
+    "offline": "Offline",
+    "keyQuota": "Key AI của bạn đã hết lượt theo gói, nên tạm thời trợ lý offline trả lời. Thử lại sau nhé.",
+    "keyInvalid": "Key AI của bạn không dùng được nữa (sai hoặc hết hạn). Dán key mới ở Cài đặt → Kết nối → AI. Tạm thời trợ lý offline trả lời.",
+    "offlineExample1": "Hôm nay có gì?",
+    "offlineExample2": "Thêm việc mua sữa",
+    "offlineExample3": "Làm sao để kiếm xu?",
+    "offlineNote": "Đây là trợ lý offline: trả lời câu hỏi thường gặp và lệnh đơn giản. Dán API key của bạn để bật AI đầy đủ.",
+    "addKey": "Thêm key AI của tôi",
+    "actionNotAllowed": "Mình không làm được thao tác đó trên trang.",
+    "actionUnavailable": "Không làm được ở đây. Hãy mở trang từ menu rồi thử lại.",
+    "quickWhatCanYouDo": "Bạn làm được gì?",
+    "quickGuide": "Hướng dẫn sử dụng",
+    "quickToday": "Hôm nay có gì?",
+    "quickRewards": "Mở phần thưởng"
   },
   "egridna": {
     "shop": {

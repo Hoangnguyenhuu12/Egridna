@@ -231,6 +231,9 @@ function registerTaskTools(server, context, tools) {
                     context.userId
                 );
             const limit = params.limit || 50;
+            // Egridna: habits have their own tools (list_habits); leave
+            // them out so a model does not call a habit a task.
+            whereClause.habit_mode = false;
 
             if (params.status) {
                 const statusMap = {

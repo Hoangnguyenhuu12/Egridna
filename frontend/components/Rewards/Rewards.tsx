@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SparklesIcon } from '@heroicons/react/24/outline';
+import { SparklesIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { FlagIcon as FlagSolidIcon } from '@heroicons/react/24/solid';
 import { SURFACE } from '../../constants/colorPalette';
 import NewItemButton from '../Shared/NewItemButton';
@@ -26,6 +26,7 @@ import {
     createReward,
     deleteReward,
     fetchCoinHistory,
+    undoHistoryEntry,
     fetchRewards,
     fetchWallet,
     redeemReward,
@@ -144,6 +145,22 @@ const Rewards: React.FC = () => {
             await refundPurchase(transactionUid);
             setBought((current) =>
                 current?.transactionUid === transactionUid ? null : current
+            );
+        } catch (e) {
+            setError((e as Error).message);
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    // Egridna: take back a task finished or a habit checked in by mistake.
+    const undoEntry = async (transactionUid: string) => {
+        setBusy(true);
+        setError(null);
+        try {
+            await undoHistoryEntry(transactionUid);
+            setHistory((rows) =>
+                rows.filter((row) => row.uid !== transactionUid)
             );
         } catch (e) {
             setError((e as Error).message);
@@ -592,6 +609,26 @@ const Rewards: React.FC = () => {
                             <span className="text-xs text-gray-400">
                                 {formatTime(row.created_at)}
                             </span>
+                            {row.undoable && (
+                                <button
+                                    type="button"
+                                    data-flat
+                                    disabled={busy}
+                                    onClick={() => undoEntry(row.uid)}
+                                    title={t(
+                                        'rewards.undoEntryHint',
+                                        'Remove this if it was a mistake: it is no longer done and the coins go back.'
+                                    )}
+                                    aria-label={t(
+                                        'rewards.undoEntry',
+                                        'Remove'
+                                    )}
+                                    data-testid={`history-undo-${row.uid}`}
+                                    className="-mr-1 p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 dark:hover:text-red-400 disabled:opacity-50"
+                                >
+                                    <TrashIcon className="h-4 w-4" />
+                                </button>
+                            )}
                         </li>
                     ))}
                 </ul>

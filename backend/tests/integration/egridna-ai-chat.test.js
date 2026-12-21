@@ -170,15 +170,129 @@ describe('Egridna AI chat', () => {
         expect(toolMessage.content).toContain('error');
     });
 
-    it('says when AI is not set up, and needs a signed-in user', async () => {
+    it('answers offline without a key, and needs a signed-in user', async () => {
         delete process.env.LLM_API_KEY;
-        const res = await say('hi');
-        expect(res.status).toBe(503);
-        expect(res.body.code).toBe('AI_NOT_CONFIGURED');
+
+        const status = await agent.get('/api/ai-chat/status');
+        expect(status.body).toEqual({ mode: 'offline', provider: null });
+
+        const hello = await say('xin chào');
+        expect(hello.status).toBe(200);
+        expect(hello.body.mode).toBe('offline');
+        expect(hello.body.reply).toMatch(/offline/);
+        expect(mockCreate).not.toHaveBeenCalled();
 
         const anonymous = await request(app)
             .post('/api/ai-chat')
             .send({ messages: [{ role: 'user', content: 'hi' }] });
         expect(anonymous.status).toBe(401);
+    });
+
+    it('adds, lists and finishes tasks offline', async () => {
+        delete process.env.LLM_API_KEY;
+
+        const add = await say('Thêm việc Mua sữa tươi');
+        expect(add.body.reply).toBe('Đã thêm việc “Mua sữa tươi”.');
+        const task = await Task.findOne({
+            where: { user_id: user.id, name: 'Mua sữa tươi' },
+        });
+        expect(task).not.toBeNull();
+        await task.update({ status: 1 });
+
+        const today = await say('hôm nay có gì?');
+        expect(today.body.reply).toContain('Mua sữa tươi');
+
+        const done = await say('xong việc mua sữa tươi');
+        expect(done.body.reply).toContain('Mua sữa tươi');
+        expect(done.body.actions).toEqual([
+            { tool: 'complete_task', ok: true },
+        ]);
+        await task.reload();
+        expect(task.status).toBe(Task.STATUS.DONE);
+        // Finishing offline earns coins like a tap.
+        await new Promise((r) => setTimeout(r, 50));
+        expect(
+            await CoinTransaction.count({ where: { task_id: task.id } })
+        ).toBe(1);
+
+        const faq = await say('làm sao để kiếm xu?');
+        expect(faq.body.reply).toMatch(/xu/);
+    });
+
+    it('falls back to offline and says so when the key stops working', async () => {
+        const unauthorized = Object.assign(new Error('Incorrect API key'), {
+            status: 401,
+        });
+        mockCreate.mockRejectedValueOnce(unauthorized);
+
+        const res = await say('xin chào');
+        expect(res.status).toBe(200);
+        expect(res.body.mode).toBe('offline');
+        expect(res.body.key_problem).toBe('invalid');
+
+        const quota = Object.assign(new Error('Resource exhausted'), {
+            status: 429,
+        });
+        mockCreate.mockRejectedValueOnce(quota);
+        const later = await say('xin chào');
+        expect(later.body.key_problem).toBe('quota');
+    });
+
+    it('answers questions about today from what the Today page shows', async () => {
+        await Task.create({
+            user_id: user.id,
+            name: 'Wipe the desk',
+            status: 1,
+        });
+        await Task.create({
+            user_id: user.id,
+            name: 'Someday task',
+            status: 0,
+        });
+        await Task.create({
+            user_id: user.id,
+            name: 'Brush teeth',
+            habit_mode: true,
+            recurrence_type: 'daily',
+            habit_target_count: 1,
+            habit_frequency_period: 'daily',
+        });
+        mockCreate
+            .mockResolvedValueOnce(toolCall([['get_today', {}]]))
+            .mockResolvedValueOnce(answer('ok'));
+
+        const res = await say('Hôm nay tôi có việc gì?');
+        expect(res.status).toBe(200);
+
+        const toolMessage = mockCreate.mock.calls[1][0].messages.find(
+            (m) => m.role === 'tool'
+        );
+        const today = JSON.parse(toolMessage.content);
+        expect(today.tasks.map((t) => t.name)).toEqual(['Wipe the desk']);
+        expect(today.tasks[0].status).toBe('in_progress');
+        expect(today.habits.map((h) => h.name)).toEqual(['Brush teeth']);
+        expect(today.habits[0].done_today).toBe(false);
+    });
+
+    it('keeps habits out of list_tasks', async () => {
+        await Task.create({ user_id: user.id, name: 'Real task', status: 0 });
+        await Task.create({
+            user_id: user.id,
+            name: 'A habit',
+            habit_mode: true,
+            recurrence_type: 'daily',
+        });
+        mockCreate
+            .mockResolvedValueOnce(toolCall([['list_tasks', {}]]))
+            .mockResolvedValueOnce(answer('ok'));
+
+        await say('Liệt kê việc của tôi');
+
+        const toolMessage = mockCreate.mock.calls[1][0].messages.find(
+            (m) => m.role === 'tool'
+        );
+        const names = JSON.parse(toolMessage.content).tasks.map((t) => t.name);
+        expect(names).toContain('Real task');
+        expect(names).not.toContain('A habit');
     });
 });

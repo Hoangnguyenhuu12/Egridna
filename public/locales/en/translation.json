@@ -938,7 +938,18 @@
       "data": "Data"
     },
     "usernamePlaceholder": "e.g. hoang12",
-    "usernameHint": "Sign in with this or your email. 3–20 letters and numbers, starting with a letter."
+    "usernameHint": "Sign in with this or your email. 3–20 letters and numbers, starting with a letter.",
+    "aiKeySection": "Your AI key",
+    "aiKeyDescription": "Without a key the chat uses the offline assistant (common questions and simple commands). Paste a key from Google Gemini (free at aistudio.google.com), Groq, OpenRouter or OpenAI to turn on the full AI. How much you can use depends on your key’s plan.",
+    "aiGetKey": "Get a free Gemini key",
+    "aiKeyPlaceholder": "Paste your key (AIza…, gsk_…, sk-or-…, sk-…)",
+    "aiKeyCheckedOnSave": "Press Save: the key is checked first, and a wrong key is not kept.",
+    "aiAdvanced": "Advanced",
+    "aiAdvancedHint": "Only for another OpenAI-compatible service or a different model. Leave empty to use what fits your key.",
+    "aiKeyInvalid": "This API key does not work: it is wrong, expired or turned off. Copy it again from your provider and paste the whole key.",
+    "aiKeyUnknown": "This key is not one we recognise. Paste a key from Google Gemini (starts with AIza), Groq (gsk_), OpenRouter (sk-or-) or OpenAI (sk-).",
+    "aiKeyQuota": "The key works, but its plan has no requests left right now. The AI will answer again once your provider allows more.",
+    "aiKeyUnchecked": "The key is saved, but the provider could not be reached to check it. If the chat says the key does not work, paste it again."
   },
   "productivity": {
     "nothingYet": "Nothing to review yet.",
@@ -4173,7 +4184,9 @@
       "added": "Added",
       "weekly": "Doing all the ticked habits earns about {{coins}} coins a week.",
       "add": "Add {{n}} items"
-    }
+    },
+    "undoEntry": "Remove",
+    "undoEntryHint": "Remove this if it was a mistake: it is no longer done and the coins go back."
   },
   "insights": {
     "burndown": {
@@ -4247,7 +4260,22 @@
       "area": "area",
       "goal": "goal",
       "habit_completion": "check-in"
-    }
+    },
+    "online": "Online",
+    "offline": "Offline",
+    "keyQuota": "Your AI key has no requests left on its plan right now, so the offline assistant answers for now. Try again later.",
+    "keyInvalid": "Your AI key does not work any more (wrong or expired). Paste a new one in Settings → Connections → AI. For now the offline assistant answers.",
+    "offlineExample1": "What do I have today?",
+    "offlineExample2": "Add task buy milk",
+    "offlineExample3": "How do I earn coins?",
+    "offlineNote": "This is the offline assistant: it answers common questions and simple commands. Paste your own AI key to turn on the full AI.",
+    "addKey": "Add my AI key",
+    "actionNotAllowed": "I can’t do that on the page.",
+    "actionUnavailable": "That can’t be done from here. Open the page from the menu and try again.",
+    "quickWhatCanYouDo": "What can you do?",
+    "quickGuide": "How do I use this?",
+    "quickToday": "What do I have today?",
+    "quickRewards": "Open rewards"
   },
   "egridna": {
     "shop": {

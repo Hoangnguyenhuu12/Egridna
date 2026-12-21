@@ -15,11 +15,26 @@ export interface PendingAction {
     label: string | null;
 }
 
+export type ChatMode = 'online' | 'offline';
+
 export interface ChatResult {
     reply: string;
     actions: { tool: string; ok: boolean }[];
     pending: PendingAction[];
     incomplete?: boolean;
+    // online: the person's own AI key; offline: the built-in assistant.
+    mode?: ChatMode;
+    // Set when their key stopped working (invalid) or its plan ran out
+    // (quota); the reply then comes from the offline assistant.
+    key_problem?: 'invalid' | 'quota';
+    // One thing to do on the page (open a page, a form, dark mode). It
+    // runs only if components/AI/chatbotActions.ts allows it.
+    action?: { name: string; params?: Record<string, unknown> } | null;
+}
+
+export interface ChatStatus {
+    mode: ChatMode;
+    provider: string | null;
 }
 
 export class ChatError extends Error {
@@ -53,6 +68,14 @@ async function post<T>(path: string, body: unknown): Promise<T> {
         throw new ChatError(message, code);
     }
     return (await response.json()) as T;
+}
+
+export async function fetchChatStatus(): Promise<ChatStatus> {
+    const response = await fetch(getApiPath('ai-chat/status'), {
+        credentials: 'include',
+    });
+    if (!response.ok) throw new ChatError('Could not load', null);
+    return (await response.json()) as ChatStatus;
 }
 
 export const sendChat = (messages: ChatMessage[]) =>

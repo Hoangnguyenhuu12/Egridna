@@ -5,8 +5,7 @@ import {
     fetchAiProviderSettings,
     AiProviderSettings,
 } from '../../../utils/aiAssistantService';
-import { fetchBillingStatus } from '../../../utils/billingService';
-import UsageBar from '../../Shared/UsageBar';
+import Fold from '../../Shared/Fold';
 import TrialLockNotice from '../../Billing/TrialLockNotice';
 import { useTrialLock } from '../../../hooks/useTrialStatus';
 import type { ProfileFormData, Features } from '../types';
@@ -32,44 +31,21 @@ const AIAssistantTab: React.FC<AIAssistantTabProps> = ({
     onAiProviderFieldChange,
     onClearAiApiKey,
     onLoadAiProviderSettings,
-    hosted,
 }) => {
     const { t } = useTranslation();
     const [loaded, setLoaded] = useState(false);
     const hasFetched = useRef(false);
-    const [credits, setCredits] = useState<{
-        used: number;
-        limit: number | null;
-    } | null>(null);
 
     useEffect(() => {
         if (!isActive || hasFetched.current) return;
         hasFetched.current = true;
-
-        // Hosted subscribers don't pick their own provider - they get a
-        // monthly AI Credits balance instead (see the hosted branch below).
-        // Fetching/populating provider-settings formData in hosted mode
-        // would also make ProfileSettings' generic Save PUT them, which the
-        // server now rejects for hosted accounts.
-        if (hosted) {
-            fetchBillingStatus()
-                .then((status) => {
-                    setCredits({
-                        used: status.usage?.ai_credits_used_this_month ?? 0,
-                        limit: status.limits.ai_credits_per_month,
-                    });
-                })
-                .catch(() => setCredits(null))
-                .finally(() => setLoaded(true));
-            return;
-        }
-
+        // Egridna: everyone brings their own key, hosted or not.
         fetchAiProviderSettings()
             .then((settings) => {
                 if (settings) onLoadAiProviderSettings(settings);
             })
             .finally(() => setLoaded(true));
-    }, [isActive, hosted, onLoadAiProviderSettings]);
+    }, [isActive, onLoadAiProviderSettings]);
 
     const aiLocked = useTrialLock('ai');
 
@@ -93,151 +69,132 @@ const AIAssistantTab: React.FC<AIAssistantTabProps> = ({
 
             <TrialLockNotice feature="ai" className="mb-6" />
 
-            {hosted ? (
-                /* Hosted subscribers share the operator's own provider and
-                   get a monthly AI Credits allowance bundled with their
-                   plan instead of picking a service/model themselves. */
-                <div className="mb-8">
-                    <h4 className="text-base font-semibold text-gray-900 dark:text-white mb-1">
-                        {t('profile.aiCreditsSection', 'AI Credits')}
-                    </h4>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
-                        {t(
-                            'profile.aiCreditsDescription',
-                            'One credit is used for each daily brief, task insight, or project insight you generate. Your balance resets on the 1st of each month.'
-                        )}
-                    </p>
-                    {credits ? (
-                        <UsageBar
-                            label={t(
-                                'profile.aiCreditsLabel',
-                                'Credits this month'
-                            )}
-                            used={credits.used}
-                            limit={credits.limit}
-                        />
-                    ) : (
-                        <p className="text-sm text-gray-400 dark:text-gray-500">
-                            {loaded ? '—' : '…'}
-                        </p>
+            {/* Egridna: paste one key; the server works out the service,
+                checks the key and turns the chat online. */}
+            <div className="mb-8">
+                <h4 className="text-base font-semibold text-gray-900 dark:text-white mb-1">
+                    {t('profile.aiKeySection', 'Your AI key')}
+                </h4>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                    {t(
+                        'profile.aiKeyDescription',
+                        'Without a key the chat uses the offline assistant (common questions and simple commands). Paste a key from Google Gemini (free at aistudio.google.com), Groq, OpenRouter or OpenAI to turn on the full AI. How much you can use depends on your key’s plan.'
                     )}
-                </div>
-            ) : (
-                /* AI Provider: per-user API key/base URL/model, stored (and
-                   encrypted) in the database. Falls back to the server's own
-                   LLM_API_KEY/.env when left blank, so nothing changes for a
-                   self-hoster who never sets these. */
-                <div className="mb-8">
-                    <h4 className="text-base font-semibold text-gray-900 dark:text-white mb-1">
-                        {t('profile.aiProviderSection', 'AI Provider')}
-                    </h4>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                </p>
+                <a
+                    href="https://aistudio.google.com/app/apikey"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mb-3 inline-block text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                >
+                    {t('profile.aiGetKey', 'Get a free Gemini key')} ↗
+                </a>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    {t('profile.aiApiKey', 'API Key')}
+                </label>
+                {apiKeySet && formData.ai_api_key === undefined ? (
+                    <div
+                        className="flex items-center justify-between rounded-md border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 px-3 py-2"
+                        data-testid="ai-key-saved"
+                    >
+                        <span className="text-sm text-gray-600 dark:text-gray-300">
+                            <span className="mr-2 inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700 dark:bg-green-500/15 dark:text-green-300">
+                                {t('aiChat.online', 'Online')}
+                            </span>
+                            {formData.ai_provider || ''}
+                            <span className="ml-2 font-mono">
+                                ••••{apiKeyLast4 || ''}
+                            </span>
+                        </span>
+                        <button
+                            type="button"
+                            onClick={onClearAiApiKey}
+                            className="flex items-center gap-1 text-xs font-medium text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300"
+                        >
+                            <XMarkIcon className="w-4 h-4" />
+                            {t('profile.aiApiKeyClear', 'Clear')}
+                        </button>
+                    </div>
+                ) : (
+                    <input
+                        type="password"
+                        name="ai_api_key"
+                        autoComplete="off"
+                        value={formData.ai_api_key || ''}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                            onAiProviderFieldChange('ai_api_key', e.target.value)
+                        }
+                        placeholder={
+                            loaded
+                                ? t(
+                                      'profile.aiKeyPlaceholder',
+                                      'Paste your key (AIza…, gsk_…, sk-or-…, sk-…)'
+                                  )
+                                : '…'
+                        }
+                        className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                )}
+                {formData.ai_api_key ? (
+                    <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                         {t(
-                            'profile.aiProviderDescription',
-                            'Bring your own API key for any OpenAI-compatible provider. Leave blank to use the server default, if one is configured.'
+                            'profile.aiKeyCheckedOnSave',
+                            'Press Save: the key is checked first, and a wrong key is not kept.'
                         )}
                     </p>
-                    <div className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                {t('profile.aiApiKey', 'API Key')}
-                            </label>
-                            {apiKeySet && formData.ai_api_key === undefined ? (
-                                <div className="flex items-center justify-between rounded-md border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700/50 px-3 py-2">
-                                    <span className="text-sm font-mono text-gray-600 dark:text-gray-300">
-                                        ••••••••
-                                        {apiKeyLast4 || ''}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        onClick={onClearAiApiKey}
-                                        className="flex items-center gap-1 text-xs font-medium text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300"
-                                    >
-                                        <XMarkIcon className="w-4 h-4" />
-                                        {t('profile.aiApiKeyClear', 'Clear')}
-                                    </button>
-                                </div>
-                            ) : (
+                ) : null}
+
+                <div className="mt-4">
+                    <Fold title={t('profile.aiAdvanced', 'Advanced')}>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                            {t(
+                                'profile.aiAdvancedHint',
+                                'Only for another OpenAI-compatible service or a different model. Leave empty to use what fits your key.'
+                            )}
+                        </p>
+                        <div className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                    {t('profile.aiBaseUrl', 'Base URL')}
+                                </label>
                                 <input
-                                    type="password"
-                                    name="ai_api_key"
-                                    autoComplete="off"
-                                    value={formData.ai_api_key || ''}
+                                    type="text"
+                                    name="ai_base_url"
+                                    value={formData.ai_base_url || ''}
                                     onChange={(
                                         e: ChangeEvent<HTMLInputElement>
                                     ) =>
                                         onAiProviderFieldChange(
-                                            'ai_api_key',
+                                            'ai_base_url',
                                             e.target.value
                                         )
                                     }
-                                    placeholder={
-                                        loaded
-                                            ? t(
-                                                  'profile.aiApiKeyPlaceholder',
-                                                  'sk-...'
-                                              )
-                                            : '…'
-                                    }
-                                    className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm text-gray-900 dark:text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-mono text-gray-900 dark:text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
-                            )}
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                    {t('profile.aiModel', 'Model')}
+                                </label>
+                                <input
+                                    type="text"
+                                    name="ai_model"
+                                    value={formData.ai_model || ''}
+                                    onChange={(
+                                        e: ChangeEvent<HTMLInputElement>
+                                    ) =>
+                                        onAiProviderFieldChange(
+                                            'ai_model',
+                                            e.target.value
+                                        )
+                                    }
+                                    className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-mono text-gray-900 dark:text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
+                            </div>
                         </div>
-
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                {t('profile.aiBaseUrl', 'Base URL')}
-                            </label>
-                            <input
-                                type="text"
-                                name="ai_base_url"
-                                value={formData.ai_base_url || ''}
-                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                                    onAiProviderFieldChange(
-                                        'ai_base_url',
-                                        e.target.value
-                                    )
-                                }
-                                placeholder={t(
-                                    'profile.aiBaseUrlPlaceholder',
-                                    'https://api.openai.com/v1 (default)'
-                                )}
-                                className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-mono text-gray-900 dark:text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                {t('profile.aiModel', 'Model')}
-                            </label>
-                            <input
-                                type="text"
-                                name="ai_model"
-                                value={formData.ai_model || ''}
-                                onChange={(e: ChangeEvent<HTMLInputElement>) =>
-                                    onAiProviderFieldChange(
-                                        'ai_model',
-                                        e.target.value
-                                    )
-                                }
-                                placeholder={t(
-                                    'profile.aiModelPlaceholder',
-                                    'gpt-4o-mini (default)'
-                                )}
-                                className="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm font-mono text-gray-900 dark:text-gray-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            />
-                        </div>
-                    </div>
-                    {loaded && !apiKeySet && !formData.ai_api_key && (
-                        <p className="mt-2 text-xs text-amber-500 dark:text-amber-400">
-                            {t(
-                                'profile.aiKeyMissingHint',
-                                'Set an API key above to enable AI features.'
-                            )}
-                        </p>
-                    )}
+                    </Fold>
                 </div>
-            )}
+            </div>
 
             {/* Enable toggle */}
             <div className="mb-8">
