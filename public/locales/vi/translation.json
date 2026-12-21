@@ -4348,6 +4348,8 @@
       "adjustment": "Điều chỉnh",
       "streak_bonus": "Thưởng chuỗi ngày",
       "daily_gift": "Quà mỗi ngày",
+      "login_day": "Mở app hôm nay",
+      "login_streak": "Mở app liên tiếp",
       "shield_bought": "Mua khiên",
       "project_done": "Xong dự án",
       "project_undone": "Mở lại dự án",
@@ -4355,6 +4357,10 @@
       "goal_reopened": "Mở lại mục tiêu",
       "reward_refunded": "Hoàn xu đã đổi"
     },
+    "visitDay": "Chào bạn quay lại! +{{amount}} xu",
+    "visitBonus": "Ngày thứ {{days}} liên tiếp! +{{amount}} xu",
+    "loginRunDay": "Ngày thứ {{days}} liên tiếp",
+    "visitHint": "Mỗi ngày mở app được 1 xu; mở liên tiếp đến ngày thứ 7 và thứ 14 được thêm 3 xu, đến ngày thứ 30 được thêm 5 xu.",
     "streakHint": "Thói quen còn được thưởng thêm khi giữ chuỗi 3, 7, 14, 30, 60, 100 hoặc 365 lần liên tiếp.",
     "outcomeHint": "Xong một dự án được {{project}} xu, đạt một mục tiêu được {{goal}} xu.",
     "todayEarned": "+{{count}} hôm nay",
@@ -4679,6 +4685,8 @@
     }
   },
   "ui": {
+    "hours": "Giờ",
+    "minutes": "Phút",
     "loading": "Đang tải...",
     "deleteArea": "Bạn có chắc muốn xoá khu vực \"{{name}}\"?",
     "deleteTag": "Bạn có chắc muốn xoá thẻ \"{{name}}\"?",

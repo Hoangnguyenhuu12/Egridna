@@ -106,6 +106,25 @@ export async function openDailyGift(): Promise<{
     return result;
 }
 
+export interface VisitResult {
+    first_today: boolean;
+    amount: number;
+    day_coins: number;
+    bonus: { days: number; coins: number } | null;
+    run: number;
+    next: { days: number; coins: number } | null;
+    balance: number;
+}
+
+// Egridna: tells the server the app was opened. The first call of a day
+// earns a coin (and a bonus on day 7, 14 and 30 in a row); later calls that
+// day earn nothing.
+export async function recordVisit(): Promise<VisitResult> {
+    const result = await request<VisitResult>('coins/visit', 'POST');
+    if (result.amount > 0) notifyCoinsChanged();
+    return result;
+}
+
 export async function buyShield(): Promise<void> {
     await request('coins/shield', 'POST');
     notifyCoinsChanged();

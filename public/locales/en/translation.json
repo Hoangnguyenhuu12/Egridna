@@ -4119,6 +4119,8 @@
       "adjustment": "Adjustment",
       "streak_bonus": "Streak bonus",
       "daily_gift": "Daily gift",
+      "login_day": "Opened the app",
+      "login_streak": "Days in a row",
       "shield_bought": "Streak shield",
       "project_done": "Project completed",
       "project_undone": "Project reopened",
@@ -4126,6 +4128,10 @@
       "goal_reopened": "Goal reopened",
       "reward_refunded": "Purchase undone"
     },
+    "visitDay": "Welcome back! +{{amount}} coin",
+    "visitBonus": "Day {{days}} in a row! +{{amount}} coins",
+    "loginRunDay": "Day {{days}} in a row",
+    "visitHint": "Opening the app earns 1 coin a day, with 3 more on day 7 and day 14 in a row and 5 more on day 30.",
     "streakHint": "Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.",
     "outcomeHint": "Completing a project earns {{project}} coins and achieving a goal earns {{goal}}.",
     "todayEarned": "+{{count}} today",
@@ -4342,6 +4348,8 @@
     }
   },
   "ui": {
+    "hours": "Hours",
+    "minutes": "Minutes",
     "loading": "Loading...",
     "deleteArea": "Are you sure you want to delete the area \"{{name}}\"?",
     "deleteTag": "Are you sure you want to delete the tag \"{{name}}\"?",

@@ -12,6 +12,8 @@
 // - Completing a project or achieving a goal earns a fixed amount; reopening
 //   it takes the coins back.
 // - Finishing DAILY_GOAL things in a day lets the user open one gift that day.
+// - Opening the app earns LOGIN_DAY_COINS once a day; reaching day 7, 14 and
+//   30 of opening it every day in a row earns a bonus on top.
 // - Deleting a check-in takes its coins back, bonus included.
 // Every sync is idempotent: it looks at what the ledger already holds for the
 // task or check-in and writes only the difference.
@@ -48,6 +50,8 @@ const KIND = {
     REWARD_REDEEMED: 'reward_redeemed',
     REWARD_REFUNDED: 'reward_refunded',
     DAILY_GIFT: 'daily_gift',
+    LOGIN_DAY: 'login_day',
+    LOGIN_STREAK: 'login_streak',
     SHIELD_BOUGHT: SHIELD_KIND,
     ADJUSTMENT: 'adjustment',
 };
@@ -66,6 +70,15 @@ const REFUND_WINDOW_MS = 24 * 60 * 60 * 1000;
 // The gift for finishing this many tasks or habits in one day.
 const DAILY_GOAL = 3;
 const DAILY_GIFT_COINS = 5;
+
+// Opening the app: once a day, and a bonus on these days of a run without a
+// missed day. A missed day starts the run again from day 1.
+const LOGIN_DAY_COINS = 1;
+const LOGIN_BONUSES = [
+    [7, 3],
+    [14, 3],
+    [30, 5],
+];
 
 const PROJECT_COINS = 10;
 const GOAL_COINS = 30;
@@ -493,6 +506,8 @@ module.exports = {
     PROJECT_COINS,
     GOAL_COINS,
     DAILY_GIFT_COINS,
+    LOGIN_DAY_COINS,
+    LOGIN_BONUSES,
     STREAK_BONUSES,
     streakMilestoneCrossed,
     coinsForTask,

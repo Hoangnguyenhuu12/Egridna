@@ -31,7 +31,7 @@ module.exports = (sequelize) => {
             // task_done | task_undone | checkin | checkin_undone |
             // streak_bonus | project_done | project_undone | goal_achieved |
             // goal_reopened | reward_redeemed | reward_refunded | daily_gift |
-            // shield_bought | adjustment
+            // shield_bought | login_day | login_streak | adjustment
             kind: {
                 type: DataTypes.STRING(32),
                 allowNull: false,

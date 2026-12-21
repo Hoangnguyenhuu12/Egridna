@@ -182,6 +182,7 @@ Chốt: học trải nghiệm của Duolingo, không dùng hình của họ. Gi�
 Đợt 1, trang Hôm nay:
 - [x] **Việc tiếp theo** (`DailyPlan/NextUpCard.tsx`, thứ tự chọn ở `nextUp.ts`): thói quen của buổi này, rồi công việc, rồi thói quen khác. "Việc khác" để dành việc đó ra sau.
 - [x] **Mục tiêu ngày** (`Rewards/DailyGoal.tsx`): đủ 3 việc thì mở hộp quà 5 xu, mỗi ngày một lần. Một thói quen chỉ tính một lần mỗi ngày. Số 3 và 5 nằm ở `DAILY_GOAL`, `DAILY_GIFT_COINS` trong `backend/modules/rewards/coins.js`; mở quà qua `POST /api/coins/gift`.
+- [x] **Thưởng mở app** (quyết 2026-12-21): mỗi ngày mở app lần đầu +1 xu; mở liên tiếp đến ngày thứ 7 và thứ 14 +3 xu, đến ngày thứ 30 +5 xu; lỡ một ngày thì tính lại từ ngày 1. Không tính là "hoạt động" cho chuỗi ngày. Số nằm ở `LOGIN_DAY_COINS`, `LOGIN_BONUSES` trong `backend/modules/rewards/coins.js`; ô xu trên thanh trên gọi `POST /api/coins/visit` khi mở app.
 - [x] **Màn hình chúc mừng** (`Rewards/DailyGiftDialog.tsx`): tự hiện khi vừa đủ mục tiêu.
 - [x] Thanh xu và cấp độ chuyển xuống cuối trang; bỏ dòng "x/13 đã xong".
 - [x] Logo một màu nâu, giống nhau ở cả nền sáng và tối.
@@ -297,3 +298,6 @@ Mẫu dự án có sẵn (20/12/2026):
 - Bấm icon ở trang dự án để đổi. Danh sách hình và từ khoá ở `frontend/constants/projectIcons.ts`; thêm hình thì thêm cả SVG vào `public/twemoji`.
 - Cột `projects.icon` để trống nghĩa là tự chọn. Cột `image_url` vẫn giữ dữ liệu cũ nhưng không hiện nữa.
 - Hàng nút dưới thanh bên chia cột đều nhau, nên kéo rộng hẹp vẫn cách đều; khung trang chừa 1px bên trái để viền không bị thanh bên che.
+
+Ô chọn, giờ và ngày (21/12/2026):
+- [x] Mọi `<select>` gốc dùng `Shared/Select.tsx` (viết y như `<select>`, có `<select>` ẩn phía sau cho form và test). Giờ dùng `Shared/TimeInput.tsx`, ngày dùng `Shared/DatePicker.tsx`. Danh sách mở ra nằm trên `<body>` qua `Shared/useAnchoredPanel.ts`. Code mới không dùng `<select>`, `type="time"`, `type="date"` gốc nữa.

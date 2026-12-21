@@ -514,6 +514,10 @@ const Rewards: React.FC = () => {
                                 'Habits also earn a bonus when a streak reaches 3, 7, 14, 30, 60, 100 or 365 in a row.'
                             )}{' '}
                             {t(
+                                'rewards.visitHint',
+                                'Opening the app earns 1 coin a day, with 3 more on day 7 and day 14 in a row and 5 more on day 30.'
+                            )}{' '}
+                            {t(
                                 'rewards.outcomeHint',
                                 'Completing a project earns {{project}} coins and achieving a goal earns {{goal}}.',
                                 wallet.defaults
@@ -553,8 +557,20 @@ const Rewards: React.FC = () => {
                             </span>
                             <span className="flex-1 min-w-0">
                                 <span className="block truncate dark:text-gray-200">
-                                    {suggestedName(row.label, i18n.language) ||
-                                        t(`rewards.kind.${row.kind}`, row.kind)}
+                                    {row.kind === 'login_streak'
+                                        ? t('rewards.loginRunDay', {
+                                              defaultValue:
+                                                  'Day {{days}} in a row',
+                                              days: row.label,
+                                          })
+                                        : suggestedName(
+                                              row.label,
+                                              i18n.language
+                                          ) ||
+                                          t(
+                                              `rewards.kind.${row.kind}`,
+                                              row.kind
+                                          )}
                                 </span>
                                 {row.label && (
                                     <span className="block text-xs text-gray-500 dark:text-gray-400">
