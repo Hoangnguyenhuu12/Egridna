@@ -17,6 +17,18 @@ const run = (command, cwd = root) => {
     execSync(command, { cwd, env, stdio: 'inherit' });
 };
 
+// Preview deployments (pull requests and branches other than main) only
+// build the site. They never touch the database: Vercel usually gives
+// previews no database address, and when it does it is often the production
+// one, which an unmerged branch must not migrate.
+if (process.env.VERCEL_ENV === 'preview') {
+    console.log(
+        'Preview deployment: building the site only, database steps skipped.'
+    );
+    run('npm run frontend:build');
+    process.exit(0);
+}
+
 if (!process.env.DATABASE_URL && !process.env.DB_HOST) {
     console.error(
         [
