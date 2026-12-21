@@ -22,6 +22,7 @@ import { FORM } from '../../constants/formClasses';
 import { tagLabel } from '../../utils/tagLabel';
 import { getIntlLocale } from '../../utils/intlLocale';
 
+import Select from '../Shared/Select';
 export const shouldUseLightText = (hexColor: string | undefined): boolean => {
     if (!hexColor) return false;
     const hex = hexColor.replace('#', '');
@@ -417,7 +418,7 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         {t('ui.selectProject', 'Select Project')}
                     </label>
-                    <select
+                    <Select
                         value={note.project_uid || ''}
                         onChange={(e) => {
                             const projectUid = e.target.value || null;
@@ -440,7 +441,7 @@ const NoteEditorView: React.FC<NoteEditorViewProps> = ({
                                 {project.name}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 </div>
             )}
 

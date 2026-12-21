@@ -53,6 +53,7 @@ import {
     TaskPanelSavedDetail,
 } from '../../store/taskPanelStore';
 
+import Select from '../Shared/Select';
 interface TaskModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -583,7 +584,7 @@ const TaskModal: React.FC<TaskModalProps> = ({
             </SidePanelSection>
 
             <SidePanelSection title={t('rewards.taskCoins', 'Coins')}>
-                <select
+                <Select
                     aria-label={t('rewards.taskCoins', 'Coins')}
                     data-testid="task-panel-coins"
                     value={form.rewardCoins ?? ''}
@@ -605,7 +606,7 @@ const TaskModal: React.FC<TaskModalProps> = ({
                             {coins}
                         </option>
                     ))}
-                </select>
+                </Select>
             </SidePanelSection>
 
             <SidePanelSection title={t('forms.project', 'Project')}>

@@ -18,6 +18,7 @@ import {
     shortcutDate,
 } from '../../utils/dateShortcuts';
 
+import Select from './Select';
 interface DateTimePickerProps {
     value: string; // ISO string
     onChange: (value: string) => void;
@@ -473,7 +474,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                             <label className="text-xs font-medium text-gray-700 dark:text-gray-300 block mb-2">
                                 {t('ui.time', 'Time')}
                             </label>
-                            <select
+                            <Select
                                 value={selectedTime}
                                 onChange={(e) =>
                                     setSelectedTime(e.target.value)
@@ -498,7 +499,7 @@ const DateTimePicker: React.FC<DateTimePickerProps> = ({
                                         </option>
                                     );
                                 })}
-                            </select>
+                            </Select>
                         </div>
 
                         {/* Footer */}

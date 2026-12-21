@@ -17,6 +17,7 @@ import { useTrialLock } from '../../../hooks/useTrialStatus';
 import TrialLockNotice from '../../Billing/TrialLockNotice';
 import { getIntlLocale } from '../../../utils/intlLocale';
 
+import Select from '../../Shared/Select';
 const inputClass =
     'w-full rounded-md bg-white dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500';
 const smallButton =
@@ -246,7 +247,7 @@ const WebhookForm: React.FC<WebhookFormProps> = ({
                                         'notifications.webhooks.summaryAt',
                                         'at'
                                     )}
-                                    <select
+                                    <Select
                                         value={form.summaryHour}
                                         onChange={(e) =>
                                             setForm({
@@ -263,7 +264,7 @@ const WebhookForm: React.FC<WebhookFormProps> = ({
                                                 {`${String(h).padStart(2, '0')}:00`}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </label>
                             )}
                     </div>

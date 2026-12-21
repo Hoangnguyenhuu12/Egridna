@@ -5,6 +5,8 @@ import { Template, CloneTemplateOptions } from '../../entities/Template';
 import { Area } from '../../entities/Area';
 import { FORM } from '../../constants/formClasses';
 
+import Select from '../Shared/Select';
+import DatePicker from '../Shared/DatePicker';
 interface TemplateCloneModalProps {
     template: Template;
     areas: Area[];
@@ -93,7 +95,7 @@ const TemplateCloneModal: React.FC<TemplateCloneModalProps> = ({
                                 {t('common.optional', '(optional)')}
                             </span>
                         </label>
-                        <select
+                        <Select
                             value={areaUid}
                             onChange={(e) => setAreaUid(e.target.value)}
                             className={`${FORM.select} w-full`}
@@ -106,7 +108,7 @@ const TemplateCloneModal: React.FC<TemplateCloneModalProps> = ({
                                     {area.name}
                                 </option>
                             ))}
-                        </select>
+                        </Select>
                     </div>
 
                     <div>
@@ -119,12 +121,7 @@ const TemplateCloneModal: React.FC<TemplateCloneModalProps> = ({
                                 )}
                             </span>
                         </label>
-                        <input
-                            type="date"
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                            className="w-full border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
+                        <DatePicker value={startDate} onChange={setStartDate} />
                         <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
                             {t(
                                 'templates.startDateHint',

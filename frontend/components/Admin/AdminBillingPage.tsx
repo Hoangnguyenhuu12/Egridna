@@ -24,6 +24,8 @@ import {
 } from './SortableTable';
 import AdminSubscriptionsTable from './AdminSubscriptionsTable';
 
+import Select from '../Shared/Select';
+import DatePicker from '../Shared/DatePicker';
 const AdminBillingPage: React.FC = () => {
     const { t } = useTranslation();
     const { showSuccessToast, showErrorToast } = useToast();
@@ -507,7 +509,7 @@ const AdminBillingPage: React.FC = () => {
                         <div className="px-6 py-4 space-y-3">
                             <label className="block text-sm text-gray-700 dark:text-gray-300">
                                 {t('admin.billing.plan', 'Plan')}
-                                <select
+                                <Select
                                     value={overridePlan}
                                     onChange={(e) =>
                                         setOverridePlan(e.target.value)
@@ -528,21 +530,19 @@ const AdminBillingPage: React.FC = () => {
                                         </option>
                                     ))}
                                     <option value="free">free</option>
-                                </select>
+                                </Select>
                             </label>
                             <label className="block text-sm text-gray-700 dark:text-gray-300">
                                 {t(
                                     'admin.billing.expires',
                                     'Expires (optional)'
                                 )}
-                                <input
-                                    type="date"
-                                    value={overrideExpires}
-                                    onChange={(e) =>
-                                        setOverrideExpires(e.target.value)
-                                    }
-                                    className="mt-1 w-full rounded border px-3 py-2 bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
-                                />
+                                <div className="mt-1">
+                                    <DatePicker
+                                        value={overrideExpires}
+                                        onChange={setOverrideExpires}
+                                    />
+                                </div>
                             </label>
                             <label className="block text-sm text-gray-700 dark:text-gray-300">
                                 {t('admin.billing.reason', 'Reason (optional)')}

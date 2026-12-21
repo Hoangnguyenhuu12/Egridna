@@ -18,6 +18,7 @@ import {
 } from '../../utils/billingPlans';
 import { getIntlLocale } from '../../utils/intlLocale';
 
+import Select from '../Shared/Select';
 type Interval = 'month' | 'year';
 
 // The wall an account meets on an instance that sells access: no
@@ -272,7 +273,7 @@ const SubscriptionRequired: React.FC = () => {
                                             'Who is it for?'
                                         )}
                                     </label>
-                                    <select
+                                    <Select
                                         id="subscription-plan"
                                         value={chosen.key}
                                         onChange={(e) =>
@@ -296,7 +297,7 @@ const SubscriptionRequired: React.FC = () => {
                                                 })}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </div>
                             )}
 

@@ -17,6 +17,7 @@ import DurationChips from './DurationChips';
 import { formatMinute } from './planUtils';
 import { openTaskPanel } from '../../store/taskPanelStore';
 
+import TimeInput from '../Shared/TimeInput';
 interface PlanListProps {
     items: DailyPlanItem[];
     onDurationChange: (taskUid: string, duration: number) => void;
@@ -103,24 +104,18 @@ const PlanRow: React.FC<{
                 </span>
             </div>
             <div className="flex flex-wrap items-center gap-2 pl-11 sm:pl-0">
-                <label className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-400">
-                    <span className="sr-only">
-                        {t('dailyPlan.startTime', 'Start time')}
-                    </span>
-                    <input
-                        type="time"
-                        step={900}
-                        value={
-                            item.start_minute !== null
-                                ? formatMinute(item.start_minute)
-                                : ''
-                        }
-                        onChange={(e) =>
-                            onTimeChange(parseTime(e.target.value))
-                        }
-                        className="h-8 rounded-md border-0 bg-gray-100 px-1.5 text-xs text-gray-900 dark:bg-gray-700 dark:text-gray-100"
-                    />
-                </label>
+                <TimeInput
+                    size="sm"
+                    step={15}
+                    clearable
+                    ariaLabel={t('dailyPlan.startTime', 'Start time')}
+                    value={
+                        item.start_minute !== null
+                            ? formatMinute(item.start_minute)
+                            : ''
+                    }
+                    onChange={(v) => onTimeChange(parseTime(v))}
+                />
                 <DurationChips
                     value={item.duration_minutes}
                     onChange={onDurationChange}

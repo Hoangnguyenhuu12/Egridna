@@ -15,6 +15,7 @@ import {
     sidePanelInputClass,
 } from '../SidePanel/SidePanelParts';
 
+import Select from '../Shared/Select';
 interface GoalModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -200,7 +201,7 @@ const GoalModal: React.FC<GoalModalProps> = ({
 
             <SidePanelSection title={t('forms.goalHorizon', 'Horizon')}>
                 <div className="grid grid-cols-2 gap-3">
-                    <select
+                    <Select
                         aria-label={t('forms.goalHorizon', 'Horizon')}
                         name="horizon"
                         value={formData.horizon ?? 'season'}
@@ -213,8 +214,8 @@ const GoalModal: React.FC<GoalModalProps> = ({
                         <option value="year">
                             {t('goals.horizon.year', 'Year')}
                         </option>
-                    </select>
-                    <select
+                    </Select>
+                    <Select
                         aria-label={t('forms.goalStatus', 'Status')}
                         name="status"
                         value={formData.status ?? 'active'}
@@ -233,7 +234,7 @@ const GoalModal: React.FC<GoalModalProps> = ({
                         <option value="dropped">
                             {t('goals.status.dropped', 'Dropped')}
                         </option>
-                    </select>
+                    </Select>
                 </div>
             </SidePanelSection>
 
@@ -254,7 +255,7 @@ const GoalModal: React.FC<GoalModalProps> = ({
                 label={`${t('forms.goalArea', 'Area')} (${t('common.optional', 'optional')})`}
                 htmlFor="goalArea"
             >
-                <select
+                <Select
                     id="goalArea"
                     name="area_id"
                     value={formData.area_id ?? ''}
@@ -267,7 +268,7 @@ const GoalModal: React.FC<GoalModalProps> = ({
                             {area.name}
                         </option>
                     ))}
-                </select>
+                </Select>
             </SidePanelField>
 
             <SidePanelSection title={t('forms.color', 'Color')}>

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Project } from '../../entities/Project';
 import { FORM } from '../../constants/formClasses';
 
+import Select from '../Shared/Select';
 interface CalendarNewTaskProps {
     start: Date;
     allDay: boolean;
@@ -74,7 +75,7 @@ const CalendarNewTask: React.FC<CalendarNewTaskProps> = ({
                     className={`${FORM.input} w-full`}
                 />
                 {projects.length > 0 && (
-                    <select
+                    <Select
                         value={project ?? ''}
                         onChange={(event) =>
                             setProject(Number(event.target.value) || null)
@@ -90,7 +91,7 @@ const CalendarNewTask: React.FC<CalendarNewTaskProps> = ({
                                 {item.name}
                             </option>
                         ))}
-                    </select>
+                    </Select>
                 )}
                 <div className="flex justify-end gap-3">
                     <button

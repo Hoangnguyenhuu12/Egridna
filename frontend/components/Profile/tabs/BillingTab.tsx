@@ -27,6 +27,7 @@ import { useToast } from '../../Shared/ToastContext';
 import UsageBar from '../../Shared/UsageBar';
 import { getIntlLocale } from '../../../utils/intlLocale';
 
+import Select from '../../Shared/Select';
 interface BillingTabProps {
     isActive: boolean;
 }
@@ -281,7 +282,7 @@ const BillingTab: React.FC<BillingTabProps> = ({ isActive }) => {
                             </div>
                             <div className="flex items-center">
                                 {status.plan_change_available && (
-                                    <select
+                                    <Select
                                         value={status.plan}
                                         onChange={(e) =>
                                             onChangePlan(e.target.value)
@@ -315,7 +316,7 @@ const BillingTab: React.FC<BillingTabProps> = ({ isActive }) => {
                                                     )}
                                                 </option>
                                             ))}
-                                    </select>
+                                    </Select>
                                 )}
                                 {status.portal_available && (
                                     <button
@@ -441,7 +442,7 @@ const BillingTab: React.FC<BillingTabProps> = ({ isActive }) => {
                                             {t('billing.team', 'Team')}
                                         </button>
                                         {chosenPlan.key !== 'pro' && (
-                                            <select
+                                            <Select
                                                 value={chosenPlan.key}
                                                 onChange={(e) =>
                                                     setPlanKey(e.target.value)
@@ -468,7 +469,7 @@ const BillingTab: React.FC<BillingTabProps> = ({ isActive }) => {
                                                         )}
                                                     </option>
                                                 ))}
-                                            </select>
+                                            </Select>
                                         )}
                                     </div>
                                 )}

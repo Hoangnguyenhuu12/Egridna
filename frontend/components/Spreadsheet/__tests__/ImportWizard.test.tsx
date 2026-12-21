@@ -145,7 +145,12 @@ describe('ImportWizard', () => {
             await screen.findByText('Match the columns')
         ).toBeInTheDocument();
         expect(screen.getByText('Contractor')).toBeInTheDocument();
-        expect(screen.getByLabelText('Contractor')).toHaveValue('note_append');
+        // The label names the styled button; its native select holds the value.
+        expect(
+            screen
+                .getByLabelText('Contractor')
+                .parentElement?.querySelector('select')
+        ).toHaveValue('note_append');
 
         fireEvent.click(screen.getByText('Check the rows'));
         await waitFor(() => expect(previewImport).toHaveBeenCalled());

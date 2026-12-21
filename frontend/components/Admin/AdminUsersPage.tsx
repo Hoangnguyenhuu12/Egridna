@@ -47,6 +47,7 @@ import {
     useSortedRows,
 } from './SortableTable';
 
+import Select from '../Shared/Select';
 type AccountStatus = 'active' | 'invited' | 'no_sign_in';
 
 interface AdminUserItem {
@@ -448,7 +449,7 @@ const AddUserModal: React.FC<{
                                     'Turn one of your contacts into this account (optional)'
                                 )}
                             </label>
-                            <select
+                            <Select
                                 id="admin-user-contact"
                                 data-testid="admin-user-contact"
                                 className={`${FORM.select} w-full`}
@@ -466,7 +467,7 @@ const AddUserModal: React.FC<{
                                         {p.email ? ` (${p.email})` : ''}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                             {selectedPersonUid && (
                                 <p
                                     className="mt-1 text-xs text-gray-500 dark:text-gray-400"

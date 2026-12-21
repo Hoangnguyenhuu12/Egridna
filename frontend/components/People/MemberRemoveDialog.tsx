@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchMemberHandoff, MemberHandoff } from '../../utils/membersService';
 import { sidePanelInputClass } from '../SidePanel/SidePanelParts';
 
+import Select from '../Shared/Select';
 interface MemberRemoveDialogProps {
     memberId: number;
     memberName: string;
@@ -98,7 +99,7 @@ const MemberRemoveDialog: React.FC<MemberRemoveDialogProps> = ({
                         >
                             {t('members.handTo', 'Hand their tasks to')}
                         </label>
-                        <select
+                        <Select
                             id="memberHandoffTarget"
                             className={sidePanelInputClass}
                             value={target}
@@ -121,7 +122,7 @@ const MemberRemoveDialog: React.FC<MemberRemoveDialogProps> = ({
                                     'Nobody, leave them unassigned'
                                 )}
                             </option>
-                        </select>
+                        </Select>
                         <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
                             {t(
                                 'members.handToHint',
