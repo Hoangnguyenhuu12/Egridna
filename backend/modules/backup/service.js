@@ -38,7 +38,7 @@ class BackupService {
     async exportData(userId) {
         const backupData = await exportUserData(userId);
         const backup = await saveBackup(userId, backupData);
-        return {
+        const result = {
             success: true,
             message: 'Backup created successfully',
             backup: {
@@ -48,6 +48,14 @@ class BackupService {
                 created_at: backup.created_at,
             },
         };
+        // Egridna: on Vercel the saved file sits in the function's /tmp and
+        // is gone once that instance stops, so send the backup back now for
+        // the browser to keep as a file.
+        const { getConfig } = require('../../config/config');
+        if (getConfig().serverless) {
+            result.download = backupData;
+        }
+        return result;
     }
 
     async importData(userId, file, options = {}) {

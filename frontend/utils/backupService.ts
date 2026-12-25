@@ -102,7 +102,29 @@ export const createBackup = async (): Promise<SavedBackup> => {
 
     await handleAuthResponse(response, 'Failed to create backup.');
     const result = await response.json();
+    // Egridna: a server that can't keep the file (Vercel) sends the backup
+    // back with the answer; save it on this device straight away.
+    if (result.download) {
+        saveJsonFile(
+            result.download,
+            `egridna-backup-${new Date().toISOString().split('T')[0]}.json`
+        );
+    }
     return result.backup;
+};
+
+const saveJsonFile = (data: unknown, filename: string) => {
+    const blob = new Blob([JSON.stringify(data)], {
+        type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 };
 
 /**
